@@ -1,0 +1,60 @@
+{
+  "command": "node verification/sgp4/diagnose-case-31.ts",
+  "measured_utc": "2026-12-02T16:13:32Z",
+  "case": {
+    "index": 31,
+    "object": 33334,
+    "authors_comment": "try and check error code 2 but this",
+    "line1": "1 33334U 78066F   06174.85818871  .00000620  00000-0  10000-3 0  6809",
+    "line2": "2 33334  68.4714 236.1303 5602877 123.7484 302.5767  0.00001000 67521"
+  },
+  "reference_lists_at_epoch": {
+    "position_km": [
+      23876.96955477,
+      -37275.65263893,
+      -8113.95104473
+    ],
+    "velocity_km_s": [
+      0.58910813,
+      -0.767768418,
+      -0.260379679
+    ]
+  },
+  "site_code_at_epoch": {
+    "state": false,
+    "model_error": 3,
+    "detail": "the model reports an error at the epoch, when the record is built"
+  },
+  "library_copy_that_carries_on_after_error_3": {
+    "statement_taken_out": [
+      "satrec.error = SatRecError.PerturbedEccentricityOutOfRange;",
+      "//  sgp4fix add return",
+      "return null;"
+    ],
+    "model_error_reported_at_epoch": 4,
+    "state_km_and_km_s": null,
+    "position_difference_from_reference_m": null,
+    "velocity_difference_from_reference_mm_s": null
+  },
+  "previous_case": {
+    "index": 30,
+    "object": 33333,
+    "last_listed_minutes_since_epoch": 20,
+    "last_listed_position_km": [
+      23876.96955477,
+      -37275.65263893,
+      -8113.95104473
+    ],
+    "last_listed_velocity_km_s": [
+      0.58910813,
+      -0.767768418,
+      -0.260379679
+    ],
+    "equals_the_line_listed_for_case_31": true
+  },
+  "reading": [
+    "Explanation 1 does not hold: carrying on after error 3, the model reports error 4 and computes no state.",
+    "Explanation 2 holds: the line listed for case 31 is, digit for digit, the last line listed for case 30. The reference program wrote the epoch line of case 31 without a new state having been computed. The listed numbers are not a state of this object; the model, in the reference and in the site alike, ends this case in an error at its epoch.",
+    "The cause of the miss is established."
+  ]
+}

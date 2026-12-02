@@ -1,0 +1,39 @@
+{
+  "what": "Every request made by the station comparison, in the order made. Written by verification/station/run.ts as each request ends.",
+  "requests": [
+    {
+      "what": "NASA ISS trajectory (CCSDS OEM, J2000)",
+      "url": "https://nasa-public-data.s3.amazonaws.com/iss-coords/current/ISS_OEM/ISS.OEM_J2K_EPH.txt",
+      "run_date": "2026-12-02",
+      "started_utc": "2026-12-02T15:55:51.753Z",
+      "finished_utc": "2026-12-02T15:55:55.333Z",
+      "status": 200,
+      "etag": "\"0319e43649d1215d696be0d6c2846d91\"",
+      "last_modified": "Mon, 30 Nov 2026 18:50:52 GMT",
+      "content_length": 717568,
+      "bytes": 717568,
+      "sha256": "340e2aebea0af46cfae5289c5e2498134e238fc05ee46e75a5a777526362abff",
+      "saved_as": "verification/station/runs/2026-12-02/ISS.OEM_J2K_EPH.txt",
+      "headers_saved_as": "verification/station/runs/2026-12-02/ISS.OEM_J2K_EPH.txt.headers.txt",
+      "ok": true,
+      "problem": null
+    },
+    {
+      "what": "Standard element set for catalogue number 25544 (CSV)",
+      "url": "https://celestrak.org/NORAD/elements/gp.php?CATNR=25544&FORMAT=csv",
+      "run_date": "2026-12-02",
+      "started_utc": "2026-12-02T15:55:55.369Z",
+      "finished_utc": "2026-12-02T15:55:58.173Z",
+      "status": 200,
+      "etag": null,
+      "last_modified": null,
+      "content_length": 377,
+      "bytes": 377,
+      "sha256": "3e071a7474b41e20e0a20f476e8fecf4cb7d1b5995752070afad5711061de52f",
+      "saved_as": "verification/station/runs/2026-12-02/gp_25544.csv",
+      "headers_saved_as": "verification/station/runs/2026-12-02/gp_25544.csv.headers.txt",
+      "ok": true,
+      "problem": null
+    }
+  ]
+}

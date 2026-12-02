@@ -1,0 +1,41 @@
+{
+  "archive": {
+    "bytes": 1248284,
+    "entries": 163,
+    "http_status": 200,
+    "last_modified_header": "Wed, 10 May 2023 23:17:06 GMT",
+    "note": "Requested once. The archive holds source code in six languages, test programs, two compiled programs and output files. It was listed without being unpacked, nothing in it was run, and only the two files below were taken out. The archive itself, the source code and the paper are not kept in this repository.",
+    "retrieved_utc": "2026-12-02T15:32:53Z",
+    "sha256": "3642043b706c76be87cf012db3f22e04da6b80498d00f515e51879e0ffadc115",
+    "url": "https://celestrak.org/publications/AIAA/2006-6753/AIAA-2006-6753.zip"
+  },
+  "citation": "Vallado, D. A., Crawford, P., Hujsak, R., Kelso, T. S., \"Revisiting Spacetrack Report #3\", AIAA/AAS Astrodynamics Specialist Conference, Keystone, Colorado, 21-24 August 2006, AIAA 2006-6753.",
+  "files": [
+    {
+      "bytes": 8616,
+      "member": "sgp4/cpp/testsgp4/SGP4-VER.TLE",
+      "path": "SGP4-VER.TLE",
+      "sha256": "d246d1d9d768ace445a38a965713fa9ba52d80fd8a41a0502ff83d7acffe2881",
+      "sha256_with_lf_line_endings": "1680b1d2c2eb323589d92e0870cc3bd69a637a91646b1e65d9e3c3ed6c2c825a",
+      "what": "The verification element sets: 33 two-line element sets, each second line followed by the start, stop and step of its test in minutes from the epoch"
+    },
+    {
+      "bytes": 142427,
+      "member": "sgp4/for/tforverf.out",
+      "path": "tforverf.out",
+      "sha256": "cbe6f3ed115de11e0fe0a803910a3f99d41ccf2bb678881836b1cb5fee1efec7",
+      "sha256_with_lf_line_endings": "2bd92ec78e9465cb7d407108d34b5d737383ffcb73955122cc94a7602df367fc",
+      "what": "The expected output: for each element set, the time in minutes from the epoch, the position in km and the velocity in km/s in TEME, as written by the paper's FORTRAN test program"
+    }
+  ],
+  "publication_page": {
+    "bytes": 9167,
+    "http_status": 200,
+    "note": "Read for the address of the archive. Not kept in this repository.",
+    "retrieved_utc": "2026-12-02T15:32:33Z",
+    "sha256": "225c22a0dddf170b88cd134fc6bc683a178e4ee0d7f93417706c438ec1986d1e",
+    "url": "https://celestrak.org/publications/AIAA/2006-6753/"
+  },
+  "schema_version": 1,
+  "terms": "No licence is stated on the publication page or in the archive. The two files are test data published with the paper for the purpose of verifying an implementation, and are used here for that purpose with the citation above. That this use is allowed is this project's reading, not a permission the publisher has stated."
+}
