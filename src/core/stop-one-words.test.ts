@@ -1,0 +1,76 @@
+import { describe, expect, it } from 'vitest';
+import { roundedThousands } from './phrases.ts';
+import {
+  dataCredit,
+  formatClock,
+  noObjectsLine,
+  ringLabel,
+  ruleLine,
+  ruleLineWithoutPicture,
+} from './stop-one-words.ts';
+
+describe('the small line when something is missing', () => {
+  it('says the number could not be computed, without naming a number', () => {
+    expect(noObjectsLine()).toBe(
+      'Their number could not be computed here. Reloading the page may help.',
+    );
+    expect(noObjectsLine()).not.toMatch(/\d/);
+  });
+
+  it('states the rule without speaking of points when there is no picture', () => {
+    expect(ruleLineWithoutPicture(10)).toBe(
+      'Each is more than 10° above the horizon. This browser cannot draw the picture.',
+    );
+  });
+});
+
+describe('the one small line of the first screen', () => {
+  it('states the rule alone before the picture has been counted', () => {
+    expect(ruleLine(10, null)).toBe('The lit points are more than 10° above the horizon.');
+  });
+
+  it('states the rule alone when every lit point is in the picture', () => {
+    expect(ruleLine(10, { above: 40, outside: 0, higher: 0 })).toBe(
+      'The lit points are more than 10° above the horizon.',
+    );
+  });
+
+  it('says most, and higher up, when most are outside and nearly all of those are higher', () => {
+    expect(ruleLine(10, { above: 1517, outside: 900, higher: 880 })).toBe(
+      'The lit points are more than 10° above the horizon. Most are outside this window, higher up.',
+    );
+  });
+
+  it('gives the number when half or fewer are outside', () => {
+    expect(ruleLine(10, { above: 3000, outside: 1500, higher: 100 })).toBe(
+      'The lit points are more than 10° above the horizon. 1,500 are outside this window.',
+    );
+  });
+
+  it('does not say higher up when only nine in ten are higher', () => {
+    expect(ruleLine(10, { above: 100, outside: 60, higher: 54 })).toBe(
+      'The lit points are more than 10° above the horizon. Most are outside this window.',
+    );
+  });
+});
+
+describe('the other computed words of the first screen', () => {
+  it('labels the ring in two lines', () => {
+    expect(ringLabel(10, 550)).toEqual(['10° above the horizon,', 'for an object 550 km up']);
+  });
+
+  it('prints the clock of a place eight hours ahead of UTC', () => {
+    expect(formatClock(Date.parse('2026-12-01T11:59:48Z'), 8)).toBe('19:59:48');
+    expect(formatClock(Date.parse('2026-12-01T16:00:05Z'), 8)).toBe('00:00:05');
+  });
+
+  it('credits the data with the day it was downloaded', () => {
+    expect(dataCredit(Date.parse('2026-12-01T01:56:06Z'))).toBe('CelesTrak data, 1 December 2026.');
+  });
+
+  it('rounds a count to the nearest thousand for the public description', () => {
+    expect(roundedThousands(29401)).toBe('29,000');
+    expect(roundedThousands(29500)).toBe('30,000');
+    expect(roundedThousands(499)).toBe('0');
+  });
+});

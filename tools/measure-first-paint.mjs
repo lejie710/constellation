@@ -1,0 +1,316 @@
+/* global window, document, performance, MutationObserver */
+// Measures the first paint of the built site as the declared measure states it
+// and writes evidence/first-paint/report.md and report.json.
+//
+//   npm run build
+//   node tools/measure-first-paint.mjs [--runs 3]
+//
+// The measure, written down before this script existed: from a cold cache on a
+// connection throttled to 1.6 megabits a second with 150 ms delay, the first
+// sentence and the picture of the Earth within 3 seconds and points moving
+// within 10 seconds; on an unthrottled connection, points moving within 3
+// seconds. A result outside a limit is written as a miss.
+//
+// What is measured, in milliseconds from the start of the navigation:
+//   sentence  the browser's first contentful paint: the sentence is in the page itself
+//   earth     the Earth, drawn from its pictures, fully shown: the canvas has ended its fade-in.
+//             The moment the fade begins is recorded beside it and is not what is judged
+//   points    the first picture with every object placed by the orbit worker
+//
+// The site is served by this script on 127.0.0.1 from dist/, with its text
+// files compressed beforehand. Which compression a host uses decides the
+// result, so each is measured: gzip at level 6 (what a host that compresses as
+// it serves does by default), gzip at level 9 and brotli at quality 11 (what a
+// host can serve when the files are compressed ahead of time), and none.
+// Chrome runs headless on the machine's graphics processor; the throttle is
+// the browser's own network emulation.
+import { createServer } from 'node:http';
+import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
+import { extname, join, relative, resolve } from 'node:path';
+import { arch, cpus, release, type } from 'node:os';
+import { brotliCompressSync, constants, gzipSync } from 'node:zlib';
+import { chromium } from '@playwright/test';
+
+const ROOT = resolve(import.meta.dirname, '..');
+const DIST = resolve(ROOT, 'dist');
+const OUT = resolve(ROOT, 'evidence/first-paint');
+const args = process.argv.slice(2);
+const RUNS = Number(args[args.indexOf('--runs') + 1] ?? 3) || 3;
+
+const LIMITS = { throttled: { earthMs: 3000, pointsMs: 10000 }, unthrottled: { pointsMs: 3000 } };
+const THROTTLE = { megabitsPerSecond: 1.6, delayMs: 150 };
+const TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.csv': 'text/csv; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.txt': 'text/plain; charset=utf-8',
+  '.map': 'application/json',
+  '.jpg': 'image/jpeg',
+  '.woff2': 'font/woff2',
+};
+const COMPRESSIBLE = new Set(['.html', '.js', '.css', '.csv', '.json', '.svg', '.txt', '.map']);
+
+async function filesUnder(folder) {
+  const found = [];
+  for (const entry of await readdir(folder, { withFileTypes: true })) {
+    const path = join(folder, entry.name);
+    if (entry.isDirectory()) found.push(...(await filesUnder(path)));
+    else found.push(path);
+  }
+  return found;
+}
+
+/** Every file of dist/, read once, with its compressed forms. */
+async function loadSite() {
+  const site = new Map();
+  for (const path of await filesUnder(DIST)) {
+    const bytes = await readFile(path);
+    const extension = extname(path);
+    const url = `/${relative(DIST, path).replaceAll('\\', '/')}`;
+    const entry = { type: TYPES[extension] ?? 'application/octet-stream', none: bytes };
+    if (COMPRESSIBLE.has(extension)) {
+      entry.gzip6 = gzipSync(bytes, { level: 6 });
+      entry.gzip9 = gzipSync(bytes, { level: 9 });
+      entry.br = brotliCompressSync(bytes, {
+        params: { [constants.BROTLI_PARAM_QUALITY]: 11 },
+      });
+    }
+    site.set(url, entry);
+  }
+  return site;
+}
+
+function serve(site, encoding) {
+  const sent = [];
+  const server = createServer((request, response) => {
+    const path = (request.url ?? '/').split('?')[0];
+    const entry = site.get(path === '/' ? '/index.html' : path);
+    if (entry === undefined) {
+      response.writeHead(404).end();
+      return;
+    }
+    const body = entry[encoding] ?? entry.none;
+    const headers = { 'Content-Type': entry.type, 'Content-Length': body.length };
+    if (entry[encoding] !== undefined && encoding !== 'none')
+      headers['Content-Encoding'] = encoding === 'br' ? 'br' : 'gzip';
+    sent.push({ path, bytes: body.length });
+    response.writeHead(200, headers).end(body);
+  });
+  return new Promise((done) => {
+    server.listen(0, '127.0.0.1', () => {
+      done({ server, sent, url: `http://127.0.0.1:${String(server.address().port)}/?probe` });
+    });
+  });
+}
+
+/** Runs in the page before anything else: notes when each state of the page begins. */
+function watch() {
+  window.__firstPaint = {};
+  const note = () => {
+    const marks = window.__firstPaint;
+    const root = document.documentElement;
+    if (root === null) return;
+    if (root.classList.contains('has-picture') && marks.earthBegins === undefined) {
+      marks.earthBegins = performance.now();
+      // The Earth counts from when it is fully shown: the canvas's own opacity, read every picture.
+      const canvas = document.querySelector('#picture');
+      const shown = () => {
+        if (canvas !== null && Number(window.getComputedStyle(canvas).opacity) >= 0.99) {
+          marks.earth = performance.now();
+        } else {
+          window.requestAnimationFrame(shown);
+        }
+      };
+      shown();
+    }
+    if (root.classList.contains('is-live') && marks.points === undefined) {
+      marks.points = performance.now();
+    }
+  };
+  // The document has no root element yet when this runs, so the whole document is watched.
+  new MutationObserver(note).observe(document, {
+    attributes: true,
+    subtree: true,
+    attributeFilter: ['class'],
+  });
+}
+
+async function run(browser, site, encoding, throttled) {
+  const { server, sent, url } = await serve(site, encoding);
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await context.newPage();
+  await page.addInitScript(watch);
+  const session = await context.newCDPSession(page);
+  await session.send('Network.enable');
+  await session.send('Network.setCacheDisabled', { cacheDisabled: true });
+  if (throttled) {
+    const bytesPerSecond = (THROTTLE.megabitsPerSecond * 1_000_000) / 8;
+    await session.send('Network.emulateNetworkConditions', {
+      offline: false,
+      latency: THROTTLE.delayMs,
+      downloadThroughput: bytesPerSecond,
+      uploadThroughput: bytesPerSecond,
+    });
+  }
+  await page.goto(url, { waitUntil: 'commit' });
+  await page.waitForFunction(
+    () => window.__firstPaint?.points !== undefined && window.__firstPaint.earth !== undefined,
+    null,
+    { timeout: 60_000 },
+  );
+  // One more picture, so the mark is of points on screen and not of a class name.
+  const result = await page.evaluate(
+    () =>
+      new Promise((done) => {
+        const paint = performance
+          .getEntriesByType('paint')
+          .find((entry) => entry.name === 'first-contentful-paint');
+        const graphics = (() => {
+          const gl = document.createElement('canvas').getContext('webgl2');
+          const info = gl?.getExtension('WEBGL_debug_renderer_info');
+          return info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : 'not reported';
+        })();
+        done({
+          sentenceMs: Math.round(paint?.startTime ?? Number.NaN),
+          earthBeginsMs: Math.round(window.__firstPaint.earthBegins),
+          earthMs: Math.round(window.__firstPaint.earth),
+          pointsMs: Math.round(window.__firstPaint.points),
+          objects: window.__constellationProbe.objects,
+          graphics,
+        });
+      }),
+  );
+  const firstPicture = sent.filter(
+    (file) =>
+      !file.path.includes('4096') &&
+      !file.path.endsWith('drawn.csv') &&
+      !file.path.endsWith('.map'),
+  );
+  result.bytesBeforePoints = firstPicture.reduce((sum, file) => sum + file.bytes, 0);
+  await context.close();
+  await new Promise((done) => server.close(done));
+  return result;
+}
+
+/**
+ * How the picture was drawn, without the name of any maker or product: the
+ * measure depends on whether a graphics processor did the work and through
+ * which interface, not on whose it is.
+ */
+function graphicsKind(renderer) {
+  const text = String(renderer);
+  const software = /swiftshader|llvmpipe|software|basic render/i.test(text);
+  const through = /direct3d ?11|d3d11/i.test(text)
+    ? 'Direct3D 11'
+    : /direct3d|d3d/i.test(text)
+      ? 'Direct3D'
+      : /vulkan/i.test(text)
+        ? 'Vulkan'
+        : /metal/i.test(text)
+          ? 'Metal'
+          : /opengl/i.test(text)
+            ? 'OpenGL'
+            : 'an interface not reported';
+  return `${software ? 'software rendering' : 'the machine\u2019s graphics processor'}, through ${through}`;
+}
+
+const NAMES = {
+  gzip6: 'gzip, level 6',
+  gzip9: 'gzip, level 9',
+  br: 'brotli, quality 11',
+  none: 'none',
+};
+
+const median = (values) => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)];
+const verdict = (value, limit) => (value <= limit ? 'within' : 'MISS');
+
+const site = await loadSite();
+const browser = await chromium.launch({
+  channel: 'chrome',
+  headless: true,
+  args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'],
+});
+const cases = [];
+for (const [encoding, throttled] of [
+  ['gzip6', true],
+  ['gzip9', true],
+  ['br', true],
+  ['none', true],
+  ['gzip6', false],
+]) {
+  const runs = [];
+  for (let i = 0; i < RUNS; i++) {
+    const one = await run(browser, site, encoding, throttled);
+    one.graphics = graphicsKind(one.graphics);
+    runs.push(one);
+  }
+  const row = {
+    compression: NAMES[encoding],
+    throttled,
+    runs,
+    sentenceMs: median(runs.map((r) => r.sentenceMs)),
+    earthBeginsMs: median(runs.map((r) => r.earthBeginsMs)),
+    earthMs: median(runs.map((r) => r.earthMs)),
+    pointsMs: median(runs.map((r) => r.pointsMs)),
+    worstPointsMs: Math.max(...runs.map((r) => r.pointsMs)),
+    worstEarthMs: Math.max(...runs.map((r) => r.earthMs)),
+    bytesBeforePoints: runs[0].bytesBeforePoints,
+  };
+  cases.push(row);
+  console.log(
+    `${NAMES[encoding]}${throttled ? ', throttled' : ', unthrottled'}: sentence ${String(row.sentenceMs)} ms, ` +
+      `Earth ${String(row.earthMs)} ms, points ${String(row.pointsMs)} ms (worst ${String(row.worstPointsMs)})`,
+  );
+}
+const browserName = `Chrome ${browser.version()}`;
+await browser.close();
+
+const report = {
+  made_by: 'node tools/measure-first-paint.mjs',
+  measured_utc: new Date().toISOString().replace(/\.\d+Z$/, 'Z'),
+  system: `${type()} ${release()}, ${arch()}, ${String(cpus().length)} logical processors`,
+  browser: `${browserName}, headless, 1440 by 900`,
+  graphics: cases[0].runs[0].graphics,
+  throttle: THROTTLE,
+  limits: LIMITS,
+  runs_per_case: RUNS,
+  objects: cases[0].runs[0].objects,
+  cases,
+};
+const line = (row) => {
+  const limits = row.throttled ? LIMITS.throttled : LIMITS.unthrottled;
+  const earth = row.throttled
+    ? `${String(row.worstEarthMs)} (${verdict(row.worstEarthMs, limits.earthMs)})`
+    : String(row.worstEarthMs);
+  return (
+    `| ${row.compression} | ${row.throttled ? 'yes' : 'no'} | ${row.bytesBeforePoints.toLocaleString('en-US')} | ` +
+    `${String(row.sentenceMs)} | ${String(row.earthBeginsMs)} | ${String(row.earthMs)} | ${earth} | ${String(row.pointsMs)} | ` +
+    `${String(row.worstPointsMs)} (${verdict(row.worstPointsMs, limits.pointsMs)}) |`
+  );
+};
+const text = `# First paint, measured
+
+Written by \`node tools/measure-first-paint.mjs\`. The built site was served on 127.0.0.1 with its text files compressed beforehand (gzip level 6, gzip level 9, brotli quality 11, or not at all) and loaded with a cold cache, ${String(RUNS)} times for each case.
+
+- Measured: ${report.measured_utc}
+- System: ${report.system}
+- Browser: ${report.browser}; graphics: ${report.graphics}
+- Throttle: the browser's network emulation, ${String(THROTTLE.megabitsPerSecond)} megabits a second down and up, ${String(THROTTLE.delayMs)} ms delay
+- Objects placed: ${report.objects.toLocaleString('en-US')}
+
+The limits, written down before the measurement: throttled, the sentence and the picture of the Earth within ${String(LIMITS.throttled.earthMs)} ms and points moving within ${String(LIMITS.throttled.pointsMs)} ms; unthrottled, points moving within ${String(LIMITS.unthrottled.pointsMs)} ms. A case is judged by its slowest run.
+
+| Compression | Throttled | Bytes sent before the points | Sentence, median ms | Earth begins to show, median ms | Earth fully shown, median ms | Earth fully shown, slowest ms | Points, median ms | Points, slowest ms |
+|---|---|---|---|---|---|---|---|---|
+${cases.map(line).join('\n')}
+
+Times are from the start of the navigation. "Sentence" is the browser's first contentful paint; the sentence is in the page itself. "Earth begins to show" is the moment the page has drawn the Earth from its pictures and starts to fade the canvas in; "Earth fully shown" is the moment that fade has ended, and it is the one judged. Gzip at level 6 is what a host does when it compresses as it serves; level 9 and brotli at quality 11 need files compressed ahead of time. "Points" is the moment the first answer of the orbit worker has been handed to the picture. "Bytes sent before the points" leaves out what the page asks for afterwards: the large pictures of the Earth and \`drawn.csv\`.
+
+Not measured here: a real slow connection, a phone, a host's own compression settings, and a second machine.
+`;
+await mkdir(OUT, { recursive: true });
+await writeFile(resolve(OUT, 'report.json'), `${JSON.stringify(report, null, 2)}\n`);
+await writeFile(resolve(OUT, 'report.md'), text);

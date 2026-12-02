@@ -20,3 +20,6 @@ __pycache__/
 Thumbs.db
 .vscode/
 .idea/
+
+# Pictures taken for looking at, by tools/capture-first-screen.mjs
+captures/

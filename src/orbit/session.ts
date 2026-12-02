@@ -5,6 +5,7 @@
  */
 import { DEFAULT_OBSERVER, observerFrame, type ObserverFrame } from '../core/observer-geometry.ts';
 import { allocateBatch, batchBuffers, propagateBatch } from './batch.ts';
+import { csvFromElementColumns } from './element-columns.ts';
 import { parseElementsCsv } from './elements-csv.ts';
 import { findNextPass, PASS_SEARCH_HORIZON_MS } from './passes.ts';
 import { orbitPath } from './path.ts';
@@ -92,6 +93,11 @@ export class OrbitSession {
           transfer: [noradIds.buffer, epochsMs.buffer],
         };
       }
+      case 'loadColumns':
+        return this.#answer({
+          type: 'load',
+          elementsCsv: csvFromElementColumns(request.elementColumns),
+        });
       case 'observer': {
         // Throws for a place that is not on the Earth; the previous observer is then kept.
         this.#frame = observerFrame(request.observer);

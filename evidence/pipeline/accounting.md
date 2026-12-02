@@ -141,6 +141,7 @@ The operator rule (`pipeline/sql/reports/operator_starlink.sql`): of 17,482 work
 | `answers.json` | 7 | 3,105 | `8d02545eac4efb4d0e7481e9ac1df084fa70895ee6a1880e74c547e69e9391ed` |
 | `catalogue.csv` | 71,478 | 5,922,160 | `b064a4f08b4e93335e01704c45b93bb466bd8e2eb4ca5bf4ffcaaa4b18e6556d` |
 | `drawn.csv` | 29,401 | 811,124 | `197311991cd1f78d19944d758083e2d2759a2b46142f3cf7500879fff6f78f1d` |
+| `elements.columns.txt` | 29,401 | 4,350,154 | `f5e8309ea091e22d12e735c686f6f96897cdc11a68662fddeb1271e134f38005` |
 | `elements.csv` | 29,401 | 4,350,154 | `f2b6fa3a150b7dda0c51139cd2608da14e4dbdb4de8ae374615b9d4fba958e39` |
 | `history.csv` | 70 | 2,380 | `09b048059b9554222a8b822a9bf445383303776e6112a9fc633b5e23d1b2c85d` |
 

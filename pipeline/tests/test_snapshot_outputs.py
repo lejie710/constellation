@@ -126,8 +126,8 @@ def test_every_output_is_utf8_with_line_feeds_and_one_final_newline(real_build):
 
 def test_the_snapshot_is_the_agreed_files_and_the_manifest_lists_the_others(real_build):
     assert sorted(real_build.snapshot) == [
-        "accounting.json", "answers.json", "catalogue.csv", "drawn.csv", "elements.csv",
-        "history.csv", "meta.json",
+        "accounting.json", "answers.json", "catalogue.csv", "drawn.csv", "elements.columns.txt",
+        "elements.csv", "history.csv", "meta.json",
     ]
     meta = json.loads(real_build.snapshot["meta.json"])
     assert sorted(meta["outputs"]) == sorted(set(real_build.snapshot) - {"meta.json"})
@@ -237,3 +237,22 @@ def test_the_drawn_file_describes_the_elements_file_row_for_row(real_build):
             source["object_class"], source["operator"], source["launch_year"],
         )
         assert row["object_class"] in snapshot.OBJECT_CLASSES
+
+
+def test_the_element_sets_column_by_column_are_the_rows_of_the_csv(real_build):
+    """The second form of the element sets holds the same fields: the CSV is rebuilt from it."""
+    lines = real_build.snapshot[snapshot.ELEMENT_COLUMNS_FILE].decode("utf-8").split("\n")
+    assert lines[-1] == ""
+    names = lines[0].split(",")
+    assert tuple(names) == tuple(staging.ELEMENT_COLUMNS)
+    columns = [line.split(files.UNIT_SEPARATOR) for line in lines[1:-1]]
+    assert len(columns) == len(names)
+    assert {len(column) for column in columns} == {len(columns[0])}
+    rebuilt = files.csv_bytes(names, zip(*columns))
+    assert rebuilt == real_build.snapshot["elements.csv"]
+    meta = json.loads(real_build.snapshot["meta.json"])
+    assert (
+        meta["outputs"][snapshot.ELEMENT_COLUMNS_FILE]["rows"]
+        == meta["outputs"]["elements.csv"]["rows"]
+        == len(columns[0])
+    )

@@ -8,3 +8,4 @@ package-lock.json
 # Kept byte for byte: downloaded files, pipeline output, evidence written by scripts.
 data/
 evidence/
+captures/

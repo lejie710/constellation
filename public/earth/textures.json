@@ -1,0 +1,54 @@
+{
+  "made_by": "node tools/prepare-earth-textures.mjs",
+  "browser": "Chrome 158.0.8127.89",
+  "sources": [
+    {
+      "path": "data/raw/nasa/world.topo.bathy.200412.3x5400x2700.jpg",
+      "bytes": 2566770,
+      "sha256": "a9f0088972dee0254610af851c4d6838ca3f2cf79176987e0a5713e2c15ec042"
+    },
+    {
+      "path": "data/raw/nasa/BlackMarble_2016_3km.jpg",
+      "bytes": 8106233,
+      "sha256": "230aac448ae68c358be433dd518888cccb3a85ccf66f7b44326441c324ad6725"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "public/earth/day-4096.jpg",
+      "from": "data/raw/nasa/world.topo.bathy.200412.3x5400x2700.jpg",
+      "width": 4096,
+      "height": 2048,
+      "jpeg_quality": 0.8,
+      "bytes": 966490,
+      "sha256": "7074afd52095a91e4e9c0cb288fce3a9b1a10248f5efc248c062d679cffd85d0"
+    },
+    {
+      "path": "public/earth/day-1024.jpg",
+      "from": "data/raw/nasa/world.topo.bathy.200412.3x5400x2700.jpg",
+      "width": 1024,
+      "height": 512,
+      "jpeg_quality": 0.6,
+      "bytes": 54335,
+      "sha256": "3c907aea30926b2bc36b1274b8bd968e96fa9447d13059f9b7d3cc8242d42f4f"
+    },
+    {
+      "path": "public/earth/night-4096.jpg",
+      "from": "data/raw/nasa/BlackMarble_2016_3km.jpg",
+      "width": 4096,
+      "height": 2048,
+      "jpeg_quality": 0.8,
+      "bytes": 384003,
+      "sha256": "d508293532dfa82c6744d8ae5171ef97516a723479ae79d9fb2b87c401171dfb"
+    },
+    {
+      "path": "public/earth/night-1024.jpg",
+      "from": "data/raw/nasa/BlackMarble_2016_3km.jpg",
+      "width": 1024,
+      "height": 512,
+      "jpeg_quality": 0.6,
+      "bytes": 19680,
+      "sha256": "d9ddc485a69c597c4de506dc5248119d67101b8625b25b4f28aa9cd27e8dd7be"
+    }
+  ]
+}

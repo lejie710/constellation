@@ -2,15 +2,18 @@
 
 The contracts between the parts. A part may change anything inside itself; a change to anything on this page is a change for everyone, and is made here, in the type file named beside it, and in `decisions.md`, in the same commit.
 
-| #   | Between                                 | Contract                      | Type file                   |
-| --- | --------------------------------------- | ----------------------------- | --------------------------- |
-| 1   | Downloads and the pipeline              | The raw folder and its record | `pipeline/rawfiles.py`      |
-| 2   | The pipeline and the site               | The snapshot files            | `src/core/snapshot.ts`      |
-| 3   | The pipeline and the browser's database | The SQL questions             | `pipeline/sql/README.md`    |
-| 4   | The page and the orbit worker           | Messages                      | `src/orbit/protocol.ts`     |
-| 5   | The page and the browser's database     | One interface                 | `src/db/catalogue-db.ts`    |
-| 6   | Everything in `src`                     | Shared vocabulary and units   | `src/core/types.ts`         |
-| 7   | Any claim and its proof                 | Evidence files                | `conventions.md`, section 4 |
+| #   | Between                                 | Contract                      | Type file                    |
+| --- | --------------------------------------- | ----------------------------- | ---------------------------- |
+| 1   | Downloads and the pipeline              | The raw folder and its record | `pipeline/rawfiles.py`       |
+| 2   | The pipeline and the site               | The snapshot files            | `src/core/snapshot.ts`       |
+| 3   | The pipeline and the browser's database | The SQL questions             | `pipeline/sql/README.md`     |
+| 4   | The page and the orbit worker           | Messages                      | `src/orbit/protocol.ts`      |
+| 5   | The page and the browser's database     | One interface                 | `src/db/catalogue-db.ts`     |
+| 6   | Everything in `src`                     | Shared vocabulary and units   | `src/core/types.ts`          |
+| 7   | Any claim and its proof                 | Evidence files                | `conventions.md`, section 4  |
+| 8   | The page and the picture                | The scene                     | `src/scene/globe-scene.ts`   |
+| 9   | The page and its scroll                 | The scroll driver             | `src/story/scroll-driver.ts` |
+| 10  | The page and its tests                  | The probe                     | `src/main.ts`                |
 
 ## 1. The raw folder
 
@@ -30,7 +33,7 @@ All four CelesTrak files end their lines with a carriage return and a line feed.
 
 ## 2. The snapshot
 
-`python -m pipeline build` writes exactly these seven files into `data/snapshot/`: `elements.csv`, `drawn.csv`, `catalogue.csv`, `history.csv`, `meta.json`, `accounting.json` and `answers.json`. The site reads them from `data/<name>` beside the page. Rules for all of them: UTF-8 without a byte order mark, a single line feed as the line ending, one final newline, written through `pipeline/files.py`; no time of building anywhere, so the same raw files give the same bytes.
+`python -m pipeline build` writes exactly these eight files into `data/snapshot/`: `elements.csv`, `elements.columns.txt`, `drawn.csv`, `catalogue.csv`, `history.csv`, `meta.json`, `accounting.json` and `answers.json`. The site reads them from `data/<name>` beside the page. Rules for all of them: UTF-8 without a byte order mark, a single line feed as the line ending, one final newline, written through `pipeline/files.py`; no time of building anywhere, so the same raw files give the same bytes.
 
 ### 2.1 `elements.csv`
 
@@ -44,7 +47,9 @@ The orbit element sets of the objects the site draws.
 
 Because the format is the publisher's own, the site reads the snapshot and a live refresh with one parser. The tests of `src/orbit` that need real objects read this file, so the orbit code is tested on what the page loads.
 
-The first picture needs this file and `drawn.csv` only.
+`elements.columns.txt` holds the same rows once more, written column by column. Its first line is the seventeen column names with commas between them; each of the seventeen lines after it is one column: the field of every row, in the order of `elements.csv`, with the ASCII unit separator (U+001F) between them. Every field is the same text as in `elements.csv`, so that file is rebuilt from this one exactly; a test in the pipeline and one in the site hold that. It exists because it is smaller once a server has compressed it. `elements.csv` is the canonical file: the one to read, the one the questions and the tests use, and the form a live refresh arrives in.
+
+The first picture needs `elements.columns.txt` only. `drawn.csv` follows it, for the classes of the points.
 
 ### 2.2 `catalogue.csv`
 
@@ -114,7 +119,7 @@ One file per question in `pipeline/sql/questions/`, a single `SELECT` over the t
 
 `OrbitRequest` and `OrbitResponse` in `src/orbit/protocol.ts`. The points behind the types:
 
-- The page sends the element-set CSV text; the worker parses it. The page never builds an orbit record.
+- The page sends the element-set CSV text (`load`), or the text of `elements.columns.txt` (`loadColumns`), from which the worker rebuilds the CSV text and reads it with the same reader. Either is answered with `loaded`. The page never builds an orbit record.
 - Every array in a response is indexed like `noradIds` of the last `loaded` message and is transferred, not copied.
 - Positions are Earth-fixed (the frame that turns with the Earth), in kilometres, origin at the Earth's centre, z through the north pole, x through latitude 0 longitude 0. The orbit model's own frame does not leave the worker.
 - An object that cannot be placed is marked, not dropped: `placed` is `0` and its angles are `NaN`. The page counts such objects and says so.
@@ -160,3 +165,75 @@ Each measured or verified claim has a file in `evidence/<topic>/`, written by a 
 | `clean-copy`     | `report.json`                                                         | `node tools/clean-copy-check.mjs`                                                     |
 | `repository`     | `wording-check.md`, `wording-check.json`                              | `node tools/wording-check.mjs --words <list>`                                         |
 | `downloads`      | `npm-packages.json`, `python-packages.json`                           | `node tools/record-npm-downloads.mjs`, `python tools/pin_python_tools.py`             |
+| `downloads`      | `fonts.json`                                                          | `node tools/record-fonts.mjs`                                                         |
+| `first-paint`    | `report.md`, `report.json`                                            | `node tools/measure-first-paint.mjs`, after `npm run build`                           |
+
+## 8. The picture
+
+`GlobeScene` in `src/scene/globe-scene.ts` is what the page drives; it is the only file that uses the drawing library. The values of the look (colours, sizes, the camera's views, timings) are named constants in `src/scene/constants.ts`.
+
+The scene frame: one unit is one equatorial radius of the Earth; the Earth does not turn; Earth-fixed kilometres (x, y, z) become scene (x, z, -y) / radius, so the north pole is +Y. Object positions stay in Earth-fixed kilometres all the way into the vertex shader, exactly as the worker wrote them.
+
+What exists, and is used by the first screen:
+
+| Member                                           | Contract                                                                                                                                                                                                                                     |
+| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `setObjectCount(count)`                          | Once, when the worker has answered `loaded`. Allocates the per-object arrays; they are never allocated again                                                                                                                                 |
+| `setFrame(frame)`                                | The arrays of a worker's `frame` answer. Copied into the allocated arrays; `above` and `placed` become one state per point (`POINT_STATE` in `attributes.ts`): dust, lit, or not drawn. Between two answers a point moves along its velocity |
+| `setClasses(codes)`                              | One class code per object, the place of its class in `OBJECT_CLASSES`. May arrive after the first frame                                                                                                                                      |
+| `setTrails(buffers, ends, headTimeMs)`           | Line pieces packed by `packTrails`: real past positions of the objects above the observer                                                                                                                                                    |
+| `setObserver(observer, ringAngleDeg)`            | The observer's mark and the horizon ring                                                                                                                                                                                                     |
+| `setEarthImages(day, night)`, `setSun(vector)`   | The Earth's two pictures (may be given again, larger) and the Earth-fixed direction of the Sun, which sets the line between day and night                                                                                                    |
+| `setLook({ ring, trails, atmosphereIntensity })` | The parts that fade with scroll, each as a share of its own strength                                                                                                                                                                         |
+| `resize(width, height, pixelRatio)`              | CSS pixels and canvas pixels for each. The page calls it when the window changes, never per frame                                                                                                                                            |
+| `render(pose, nowMs)`                            | One picture: the camera at a `CameraPose`, the objects moved on to `nowMs`                                                                                                                                                                   |
+
+Beside it, without the drawing library and tested without a canvas:
+
+| Need                                          | Where                 | Contract                                                                                                                                                                                                                                  |
+| --------------------------------------------- | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A camera pose                                 | `camera-pose.ts`      | `CameraPose`: position, target and up in the scene frame, field of view in degrees, and the picture's shift right and down as shares of its size. `windowPose` and `abovePose` make the two families of view                              |
+| Poses blended by a scroll value               | `blendPoses(a, b, t)` | `t` from 0 to 1. The camera goes round the Earth: direction blended, distance blended on a logarithmic scale; the rest in a straight line. The page blends as many poses as it has stretches of scroll                                    |
+| The opening move                              | `openingHeightFactor` | From `OPENING.startFactor` to 1 over `OPENING.seconds`; 1 at once with reduced motion                                                                                                                                                     |
+| Projecting a place or an object to the screen | `projection.ts`       | `projectorFor(pose, width, height)` then `projectPoint(projector, x, y, z, out)`: CSS pixels, and `visible` false when outside the picture, behind the camera or behind the Earth. An object's place is `sceneFromEcefKm` of its position |
+| Packing                                       | `attributes.ts`       | `packStates`, `TrailHistory`, `packTrails`: pure functions over typed arrays that write into arrays the caller keeps                                                                                                                      |
+
+What later parts need, and where it will go. None of this is built; the shapes are fixed here so that building them changes no existing member:
+
+| Need                                                  | Shape                                                                                                                                                                                                                                                                                                                                             |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Recolouring by a per-object attribute and one uniform | `setColouring(name, codes: Uint8Array, palette: PointStyle[])` adds one unsigned-byte attribute per colouring and a palette indexed by it; `setColourMix(name, amount)` sets one uniform from 0 to 1 that blends from the present colours to that colouring. The state attribute keeps its meaning, so "above" can be combined with any colouring |
+| Fading trails and ring                                | Exists: `setLook`                                                                                                                                                                                                                                                                                                                                 |
+| Emphasising a set of objects                          | `setEmphasis(indices: Iterable<number> \| null, style: PointStyle, dimOthers: number)`: one unsigned-byte attribute, 1 for the objects named; the others' opacity is multiplied by `dimOthers`                                                                                                                                                    |
+| Picking the nearest object to a screen point          | A pure function beside `projectPoint`: `nearestObject(projector, positionsEcefKm, placed, x, y, withinPx)` returns an index or -1, preferring an object in front of the Earth. It reads the same arrays `setFrame` was given, on the page's side                                                                                                  |
+| A drag-orbit camera                                   | Not in the scene: a function from a pose and a drag in pixels to a pose, in `camera-pose.ts`. The scene only ever receives a pose                                                                                                                                                                                                                 |
+| A still-picture mode                                  | `GlobeScene` is an interface. A second implementation that shows prepared images for named poses and ignores frames takes its place where WebGL is missing; `createGlobeScene` throws there and the page chooses                                                                                                                                  |
+
+## 9. The scroll driver
+
+`ScrollDriver` in `src/story/scroll-driver.ts`. The page is a scrolling document with the picture pinned behind it.
+
+- The page gives the driver its stretches of scroll in pixels (`setSegments`), measured when the window changes size.
+- One passive scroll listener notes the position. Nothing else happens in it.
+- The page calls `step(dtS, reducedMotion)` once in its animation frame. It returns true when a value changed; the page does its scroll-dependent work only then.
+- `value(name)` gives a stretch's progress from 0 to 1, raw and eased. With reduced motion the picture does not glide after the scroll, and a stretch's value is a cut from 0 to 1 at `REDUCED_MOTION_CUT`.
+- No layout is read per frame by the driver or by the page's frame.
+
+The first screen has one stretch, `travel`: 85 percent of the window's height from the top. Later parts add theirs to the same list.
+
+Not built yet, and needed once there is more than one stretch: when the window changes size, the reader's place must be kept as a stretch and a share of it, and the page scrolled back to that share. Today a window that grows while scrolled leaves the reader part-way through the stretch.
+
+## 10. What the page tells a test
+
+With `?probe` in its address the page puts `__constellationProbe` on the window: the interface `Probe` in `src/main.ts`. It is for the end-to-end tests and the measuring scripts in `tools/`. Without `?probe` the object does not exist. Class names on the root element mark the states of the first screen and are part of this contract, because the style sheet, the tests and the measuring script read them:
+
+| Class         | Set when                                                                                                                                                                |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `has-stage`   | The canvas is drawing and is shown, with the pinned labels. Never set without WebGL                                                                                     |
+| `has-picture` | The Earth is drawn from its pictures. Not set when those pictures did not arrive, even though the canvas is shown                                                       |
+| `labels-in`   | The pinned labels have ended their first fade; from then on the ring's label follows the scroll with no delay                                                           |
+| `is-live`     | The worker's first answer is drawn and the sentence has its number                                                                                                      |
+| `no-picture`  | WebGL is missing. The small line says so and no label is shown                                                                                                          |
+| `no-objects`  | The element sets or the orbit worker did not arrive before a first answer. The sentence stands without a number, the small line says so, and the ring's label is hidden |
+
+A failure after the first answer (the classes, the large pictures, the trails, a later answer) sets no class: the page keeps what it has, and the failure is written to the console and to `problems` in the probe.

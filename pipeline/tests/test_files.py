@@ -56,3 +56,32 @@ def test_written_file_holds_exactly_the_bytes_and_hashes_the_same(tmp_path):
         files.sha256_bytes(b"abc")
         == "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
     )
+
+
+def test_columns_hold_the_names_then_one_line_for_each_column():
+    data = files.columns_bytes(("id", "name"), [(1, "ALPHA"), (2, "BETA, GAMMA"), (3, 'SAY "HI"')])
+    assert data == b'id,name\n1\x1f2\x1f3\nALPHA\x1fBETA, GAMMA\x1fSAY "HI"\n'
+    assert b"\r" not in data
+
+
+def test_columns_write_an_empty_value_as_the_csv_does():
+    rows = [(1, None), (2, "x")]
+    assert files.csv_bytes(("a", "b"), rows) == b"a,b\n1,\n2,x\n"
+    assert files.columns_bytes(("a", "b"), rows) == b"a,b\n1\x1f2\n\x1fx\n"
+
+
+def test_columns_of_no_rows_are_the_names_and_empty_lines():
+    assert files.columns_bytes(("a", "b"), []) == b"a,b\n\n\n"
+
+
+def test_columns_refuse_what_could_not_be_read_back():
+    with pytest.raises(ValueError):
+        files.columns_bytes(("a", "b"), [(1,)])
+    with pytest.raises(TypeError):
+        files.columns_bytes(("a",), [(0.1,)])
+    with pytest.raises(ValueError):
+        files.columns_bytes(("a",), [("one\ntwo",)])
+    with pytest.raises(ValueError):
+        files.columns_bytes(("a",), [("one\x1ftwo",)])
+    with pytest.raises(ValueError):
+        files.columns_bytes(("a,b",), [("one",)])

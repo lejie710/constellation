@@ -41,6 +41,15 @@
     },
     {
       "bytes": 4350154,
+      "data_snapshot_sha256": "f5e8309ea091e22d12e735c686f6f96897cdc11a68662fddeb1271e134f38005",
+      "file": "elements.columns.txt",
+      "identical_to_data_snapshot": true,
+      "run_1_sha256": "f5e8309ea091e22d12e735c686f6f96897cdc11a68662fddeb1271e134f38005",
+      "run_2_sha256": "f5e8309ea091e22d12e735c686f6f96897cdc11a68662fddeb1271e134f38005",
+      "runs_identical": true
+    },
+    {
+      "bytes": 4350154,
       "data_snapshot_sha256": "f2b6fa3a150b7dda0c51139cd2608da14e4dbdb4de8ae374615b9d4fba958e39",
       "file": "elements.csv",
       "identical_to_data_snapshot": true,
@@ -58,18 +67,18 @@
       "runs_identical": true
     },
     {
-      "bytes": 3139,
-      "data_snapshot_sha256": "0f82e60ba72b20f41c0cb3fb3d533d443c4dabadbb357fd053f0e844deb2cb47",
+      "bytes": 3304,
+      "data_snapshot_sha256": "c448c8ad13dfae8d97bcadd1feb49978ce2094388110644e597d4ff9529e54db",
       "file": "meta.json",
       "identical_to_data_snapshot": true,
-      "run_1_sha256": "0f82e60ba72b20f41c0cb3fb3d533d443c4dabadbb357fd053f0e844deb2cb47",
-      "run_2_sha256": "0f82e60ba72b20f41c0cb3fb3d533d443c4dabadbb357fd053f0e844deb2cb47",
+      "run_1_sha256": "c448c8ad13dfae8d97bcadd1feb49978ce2094388110644e597d4ff9529e54db",
+      "run_2_sha256": "c448c8ad13dfae8d97bcadd1feb49978ce2094388110644e597d4ff9529e54db",
       "runs_identical": true
     }
   ],
-  "files_compared": 7,
+  "files_compared": 8,
   "measure": "Two runs on the same raw files give output files with identical SHA-256 hashes, with no difference allowed.",
-  "measured_utc": "2026-12-02T18:02:32Z",
+  "measured_utc": "2026-12-02T18:57:03Z",
   "not_shown_here": "A second operating system and another SQLite version: this run compares two runs on one machine in one working folder. The same command run in a clean copy of the repository is recorded in evidence/clean-copy/report.json.",
   "python": "3.12.10",
   "result": "pass",

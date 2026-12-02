@@ -42,6 +42,7 @@ describe('the snapshot contract', () => {
 
   it('gives each table the columns its file has, in order', () => {
     expect(headerOf(SNAPSHOT_FILES.elements)).toEqual([...ELEMENT_SET_COLUMNS]);
+    expect(headerOf(SNAPSHOT_FILES.elementColumns)).toEqual([...ELEMENT_SET_COLUMNS]);
     expect(headerOf(SNAPSHOT_FILES.catalogue)).toEqual([...CATALOGUE_COLUMNS]);
     expect(headerOf(SNAPSHOT_FILES.drawn)).toEqual([...DRAWN_COLUMNS]);
     expect(headerOf(SNAPSHOT_FILES.history)).toEqual([...HISTORY_COLUMNS]);

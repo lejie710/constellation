@@ -193,3 +193,16 @@ export function formatCountdown(remainingMs: number): string {
     ? `${String(hours)}:${two(minutes)}:${two(rest)}`
     : `${two(minutes)}:${two(rest)}`;
 }
+
+/**
+ * A count rounded to the nearest thousand and printed like any other count:
+ * 29,401 becomes "29,000". The page's public description says "About 29,000
+ * objects"; the build writes the figure from the snapshot with this function,
+ * so the description cannot fall behind the data.
+ */
+export function roundedThousands(count: number): string {
+  if (!Number.isSafeInteger(count) || count < 0) {
+    throw new RangeError(`A count must be a whole number of zero or more, got ${String(count)}`);
+  }
+  return formatCount(Math.round(count / 1000) * 1000);
+}

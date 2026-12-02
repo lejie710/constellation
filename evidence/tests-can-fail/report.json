@@ -1,11 +1,11 @@
 {
   "command": "node tools/prove-tests-fail.mjs",
   "what": "For each rule: one edit that breaks it, the test command run and required to fail, the file put back byte for byte. Then each command run once more on the restored files and required to pass.",
-  "run_utc": "2026-12-02T17:59:56Z",
+  "run_utc": "2026-12-02T21:30:16Z",
   "platform": "win32-x64",
   "node": "v24.22.0",
-  "rules": 58,
-  "proved": 58,
+  "rules": 75,
+  "proved": 75,
   "after_restoring_every_file": [
     {
       "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE",
@@ -13,10 +13,6 @@
     },
     {
       "command": "npm run test",
-      "exit_status": 0
-    },
-    {
-      "command": "npm run test:e2e",
       "exit_status": 0
     },
     {
@@ -29,6 +25,10 @@
     },
     {
       "command": "npx vitest run --config vitest.verify.config.ts verification/station",
+      "exit_status": 0
+    },
+    {
+      "command": "npm run test:e2e",
       "exit_status": 0
     }
   ],
@@ -106,26 +106,11 @@
       "replace": "(\\d{3})+$)/g, '.'",
       "command": "npm run test",
       "exit_status_while_broken": 1,
-      "tests_failing_while_broken": 1,
+      "tests_failing_while_broken": 3,
       "first_failing_tests": [
-        "groups digits in threes with commas"
-      ],
-      "source_restored_byte_for_byte": true,
-      "proved": true
-    },
-    {
-      "id": "page-runs-its-script",
-      "part": "site",
-      "rule": "The built page runs its script and shows the sentence the tested code produced.",
-      "file": "src/main.ts",
-      "find": "status.dataset['ready'] = 'true';",
-      "replace": "status.dataset['ready'] = 'false';",
-      "command": "npm run test:e2e",
-      "exit_status_while_broken": 1,
-      "tests_failing_while_broken": 2,
-      "first_failing_tests": [
-        "1) tests\\e2e\\toolchain.spec.ts:3:1 › the built page loads, runs its script and asks the question",
-        "2) tests\\e2e\\toolchain.spec.ts:19:1 › the page asks for nothing outside its own address"
+        "groups digits in threes with commas",
+        "gives the number when half or fewer are outside",
+        "rounds a count to the nearest thousand for the public description"
       ],
       "source_restored_byte_for_byte": true,
       "proved": true
@@ -524,9 +509,10 @@
       "what_the_break_does": "Adds 240 seconds of sidereal time: every Earth-fixed position turns by one degree.",
       "command": "npx vitest run src/core src/orbit",
       "exit_status_while_broken": 1,
-      "tests_failing_while_broken": 3,
+      "tests_failing_while_broken": 4,
       "first_failing_tests": [
         "agrees with a worked example from the literature",
+        "is over the Greenwich meridian at noon UTC, give or take the equation of time",
         "is the angle the orbit library computes, to within the precision of a Julian date",
         "turns the model's frame into the Earth-fixed frame as the library's own conversion does"
       ],
@@ -590,9 +576,9 @@
         "turns the position backwards by sidereal time: the Earth has turned forwards under it",
         "keeps the distance from the centre",
         "gives no velocity to a point that turns with the Earth",
-        "finds a pass whose ends are where the rule changes, second by second",
-        "is the first pass: the station is not above at any second before it",
-        "puts the highest point at the highest second of the pass"
+        "puts the space station where a low orbit of its inclination can be",
+        "turns the model's frame into the Earth-fixed frame as the library's own conversion does",
+        "keeps the distance from the centre and changes the speed by the turning of the Earth only"
       ],
       "source_restored_byte_for_byte": true,
       "proved": true
@@ -1016,6 +1002,307 @@
       "tests_failing_while_broken": 1,
       "first_failing_tests": [
         "does not take the time on disk of a saved file whose request is recorded"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    },
+    {
+      "id": "sentence-states-the-workers-count",
+      "part": "site",
+      "rule": "The number in the first sentence is the orbit worker’s own count of the objects above the observer.",
+      "file": "src/main.ts",
+      "find": "elCount.textContent = formatCount(frame.aboveCount);",
+      "replace": "elCount.textContent = formatCount(frame.placedCount);",
+      "command": "npm run test:e2e",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 2,
+      "first_failing_tests": [
+        "1) tests\\e2e\\first-screen.spec.ts:152:1 › the orbit worker runs in the browser and the sentence states its own count",
+        "2) tests\\e2e\\first-screen.spec.ts:375:1 › the number in the sentence is what the orbit logic gives outside the page, at the same instant"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    },
+    {
+      "id": "point-state-from-the-workers-marks",
+      "part": "site",
+      "rule": "A point is lit when the worker marked the object as above the observer, and only then.",
+      "file": "src/scene/attributes.ts",
+      "find": ": above[i] === 1",
+      "replace": ": above[i] === 0",
+      "command": "npm run test",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 1,
+      "first_failing_tests": [
+        "is hidden when not placed, lit when above, dust otherwise"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    },
+    {
+      "id": "trails-for-objects-above-only",
+      "part": "site",
+      "rule": "Trails are drawn for the objects above the observer and for no others.",
+      "file": "src/scene/attributes.ts",
+      "find": "if (head.above[i] !== 1) continue;",
+      "replace": "if (head.above[i] === 1) continue;",
+      "command": "npm run test",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 3,
+      "first_failing_tests": [
+        "draws one piece between neighbouring instants and one up to the object, for objects above only",
+        "gives only the end at the object its velocity, so the past does not move",
+        "leaves out a piece with an end that was not placed"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    },
+    {
+      "id": "no-opening-move-with-reduced-motion",
+      "part": "site",
+      "rule": "With reduced motion the camera does not move in: it stands at the designed height at once.",
+      "file": "src/scene/camera-pose.ts",
+      "find": "if (reducedMotion) return 1;",
+      "replace": "if (reducedMotion) return OPENING.startFactor;",
+      "command": "npm run test",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 1,
+      "first_failing_tests": [
+        "does not happen with reduced motion"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    },
+    {
+      "id": "scroll-does-not-glide-with-reduced-motion",
+      "part": "site",
+      "rule": "With reduced motion the picture does not glide after the scroll: it is where the scroll is.",
+      "file": "src/story/scroll-driver.ts",
+      "find": "if (reducedMotion) return targetPx;",
+      "replace": "if (!reducedMotion) return targetPx;",
+      "command": "npm run test",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 4,
+      "first_failing_tests": [
+        "closes part of the distance each frame and never overshoots",
+        "does not follow with reduced motion: it is the scroll position",
+        "follows a scroll over several frames and arrives",
+        "cuts at once with reduced motion"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    },
+    {
+      "id": "labels-land-where-the-canvas-draws",
+      "part": "site",
+      "rule": "A label pinned to the picture is placed with the same projection the canvas is drawn with.",
+      "file": "src/scene/projection.ts",
+      "find": "m[11] = -1;",
+      "replace": "m[11] = -0.9;",
+      "command": "npm run test",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 5,
+      "first_failing_tests": [
+        "puts what the camera looks at in the middle of the picture",
+        "puts a place to the right on the right and a place above higher up",
+        "gives the same pixel at 1440 by 900",
+        "gives the same pixel at 1280 by 720",
+        "gives the same pixel at 430 by 932"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    },
+    {
+      "id": "small-line-says-most-above-half",
+      "part": "site",
+      "rule": "The small line says \"most\" only when more than half of the lit points are outside the picture.",
+      "file": "src/core/stop-one-words.ts",
+      "find": "window.outside > MOST_SHARE * window.above",
+      "replace": "window.outside >= MOST_SHARE * window.above",
+      "command": "npm run test",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 1,
+      "first_failing_tests": [
+        "gives the number when half or fewer are outside"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    },
+    {
+      "id": "description-count-is-rounded",
+      "part": "site",
+      "rule": "The count in the public description is the number of drawn objects rounded to the nearest thousand.",
+      "file": "src/core/phrases.ts",
+      "find": "return formatCount(Math.round(count / 1000) * 1000);",
+      "replace": "return formatCount(Math.floor(count / 1000) * 1000);",
+      "command": "npm run test",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 1,
+      "first_failing_tests": [
+        "rounds a count to the nearest thousand for the public description"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    },
+    {
+      "id": "classes-matched-by-catalogue-number",
+      "part": "site",
+      "rule": "What an object is reaches the picture by its catalogue number, never by its position in a file.",
+      "file": "src/data/drawn-csv.ts",
+      "find": "const row = rowOf.get(objectIds[i] ?? 0);",
+      "replace": "const row = i < drawn.noradIds.length ? i : undefined;",
+      "command": "npm run test",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 2,
+      "first_failing_tests": [
+        "goes by catalogue number, not by position",
+        "counts an object the file has no row for, and gives it the fallback"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    },
+    {
+      "id": "element-columns-rebuild-the-csv",
+      "part": "site",
+      "rule": "The element sets written column by column are read back as exactly the text of elements.csv.",
+      "file": "src/orbit/element-columns.ts",
+      "find": "field.includes(',') || field.includes('\"')",
+      "replace": "field.includes('\"')",
+      "command": "npm run test",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 1,
+      "first_failing_tests": [
+        "quote a field with a comma or a quote the way the CSV does"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    },
+    {
+      "id": "element-columns-in-column-order",
+      "part": "pipeline",
+      "rule": "The column-by-column output holds the columns in the order of its first line.",
+      "file": "pipeline/files.py",
+      "find": "for at in range(width))",
+      "replace": "for at in reversed(range(width)))",
+      "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 1,
+      "first_failing_tests": [
+        "FAILED pipeline/tests/test_files.py::test_columns_hold_the_names_then_one_line_for_each_column"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    },
+    {
+      "id": "drawn-row-has-four-fields",
+      "part": "site",
+      "rule": "A row of drawn.csv with three fields is refused, never read with its year taken for its operator.",
+      "file": "src/data/drawn-csv.ts",
+      "find": "last <= second) {",
+      "replace": "last < second) {",
+      "command": "npm run test",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 1,
+      "first_failing_tests": [
+        "refuses a row of three fields, which would otherwise lose its operator"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    },
+    {
+      "id": "failed-worker-refuses-requests",
+      "part": "site",
+      "rule": "After the orbit worker has failed every request is refused at once, so the page never waits for an answer that cannot come.",
+      "file": "src/data/orbit-client.ts",
+      "find": "if (this.#failed !== null) return Promise.reject(this.#failed);",
+      "replace": "",
+      "command": "npm run test",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 1,
+      "first_failing_tests": [
+        "refuses every request after the worker has failed, so none waits for ever"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    },
+    {
+      "id": "trail-history-knows-a-gap",
+      "part": "site",
+      "rule": "A pause longer than a trail can bridge is recognised, so old places are never joined to new ones.",
+      "file": "src/scene/attributes.ts",
+      "find": "timeMs > last.timeMs + 2 * this.#stepMs",
+      "replace": "timeMs < 0",
+      "command": "npm run test",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 1,
+      "first_failing_tests": [
+        "knows when an instant no longer follows from what it keeps, and starts again"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    },
+    {
+      "id": "columns-empty-value-as-csv",
+      "part": "pipeline",
+      "rule": "The column-by-column output writes an empty value as the CSV does: as nothing.",
+      "file": "pipeline/files.py",
+      "find": "\"\" if row[at] is None else str(row[at])",
+      "replace": "str(row[at])",
+      "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 1,
+      "first_failing_tests": [
+        "FAILED pipeline/tests/test_files.py::test_columns_write_an_empty_value_as_the_csv_does"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    },
+    {
+      "id": "sentence-shows-the-newest-answer",
+      "part": "site",
+      "rule": "The number in the sentence is the count of the newest answer, held against the orbit logic run outside the page at the same instant.",
+      "file": "src/main.ts",
+      "find": "elCount.textContent = formatCount(frame.aboveCount);",
+      "replace": "elCount.textContent = formatCount(probe.frames === 0 ? frame.aboveCount : probe.aboveCount);",
+      "command": "npm run test:e2e",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 1,
+      "first_failing_tests": [
+        "1) tests\\e2e\\first-screen.spec.ts:375:1 › the number in the sentence is what the orbit logic gives outside the page, at the same instant"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    },
+    {
+      "id": "no-objects-state-is-shown",
+      "part": "site",
+      "rule": "When the objects cannot be computed the sentence stands without a number and the page says so.",
+      "file": "src/main.ts",
+      "find": "elRule.textContent = noObjectsLine();",
+      "replace": "",
+      "command": "npm run test:e2e",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 3,
+      "first_failing_tests": [
+        "1) tests\\e2e\\first-screen.spec.ts:441:3 › when something does not arrive › the element sets: the sentence stands without a number and the page says why",
+        "2) tests\\e2e\\first-screen.spec.ts:462:3 › when something does not arrive › the element sets, answered with an error: the same state",
+        "3) tests\\e2e\\first-screen.spec.ts:471:3 › when something does not arrive › the orbit worker’s script: the page does not wait for ever"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    },
+    {
+      "id": "cue-fades-with-scroll",
+      "part": "site",
+      "rule": "The cue at the foot of the first screen is gone once the reader has scrolled.",
+      "file": "src/main.ts",
+      "find": "elCue.style.opacity = String(Math.round(cue * 100) / 100);",
+      "replace": "",
+      "command": "npm run test:e2e",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 1,
+      "first_failing_tests": [
+        "1) tests\\e2e\\first-screen.spec.ts:422:1 › the cue fades as soon as the reader scrolls, and is back at the top"
       ],
       "source_restored_byte_for_byte": true,
       "proved": true

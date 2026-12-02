@@ -3,13 +3,87 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Constellation</title>
+    <meta name="theme-color" content="#010207" />
+    <meta name="color-scheme" content="dark" />
+    <!-- The number in the description is written by the build from the snapshot (vite.config.ts). -->
+    <title>Constellation | What Is Over Penang Right Now</title>
+    <meta
+      name="description"
+      content="About %OBJECTS_ROUNDED% objects in orbit, where each one is this second, seen from Penang."
+    />
+    <meta property="og:title" content="Constellation | What Is Over Penang Right Now" />
+    <meta
+      property="og:description"
+      content="About %OBJECTS_ROUNDED% objects in orbit, where each one is this second, seen from Penang."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Constellation" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <!-- The two typefaces of the first screen are asked for before the style sheet is read. -->
+    <link
+      rel="preload"
+      href="/fonts/newsreader-latin-400-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/sofia-sans-latin-300-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="/src/styles/fonts.css" />
+    <link rel="stylesheet" href="/src/styles/page.css" />
   </head>
   <body>
-    <main>
-      <h1>What is over Penang right now?</h1>
-      <p id="status">This page needs JavaScript.</p>
+    <!-- The name, top left: drawn as paths, so it is there before any typeface or script. -->
+    <header class="chrome">
+      <a class="chrome__name" href="#now" aria-label="Constellation, back to the top">
+        <!--WORDMARK-->
+      </a>
+    </header>
+
+    <!-- The picture, pinned behind the page for its whole length. Its labels repeat nothing a reader needs. -->
+    <div class="stage" id="stage" aria-hidden="true">
+      <canvas class="stage__picture" id="picture"></canvas>
+      <div class="stage__shade"></div>
+      <p class="pin pin--place" id="pin-place">
+        <span>Penang</span><time class="pin__clock" id="clock"></time>
+      </p>
+      <p class="pin pin--ring" id="pin-ring">
+        <span id="ring-rule"></span><span id="ring-height"></span>
+      </p>
+    </div>
+
+    <main class="story">
+      <!-- Stop 1: now, over Penang. -->
+      <section class="stop stop--now" id="now" aria-labelledby="s1">
+        <div class="words">
+          <h1 class="sentence" id="s1">
+            Right now, <span class="num num--above" id="count" aria-busy="true"></span> objects are
+            above Penang.
+          </h1>
+          <p class="small" id="rule"></p>
+          <noscript>
+            <p class="small">
+              The number and the picture are computed in your browser, so this page needs
+              JavaScript.
+            </p>
+          </noscript>
+        </div>
+        <p class="cue" id="cue">
+          <span class="cue__line" aria-hidden="true"></span>Below: whose they are
+        </p>
+      </section>
+      <!-- The stretch of scroll in which the picture leaves the first screen. -->
+      <div class="travel" aria-hidden="true"></div>
     </main>
+
+    <!-- Where the data is from, and its date. -->
+    <p class="credit" id="credit"></p>
+
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

@@ -1,0 +1,170 @@
+/**
+ * The shader programs of the picture. Each is a pair: where a vertex goes,
+ * and what colour a pixel gets.
+ *
+ * Object positions reach the shaders in Earth-fixed kilometres, exactly as
+ * the orbit worker wrote them; the vertex shaders turn them into the scene
+ * frame (x, z, -y, in Earth radii). Between two answers of the worker a
+ * point moves along its own velocity for `uDt` seconds.
+ */
+
+/** The Earth: the day picture where the Sun is up, the city lights where it is not. */
+export const EARTH_VERTEX = /* glsl */ `
+varying vec2 vUv;
+varying vec3 vNormal;
+varying vec3 vWorld;
+void main() {
+  vUv = uv;
+  vNormal = normalize(position);
+  vec4 world = modelMatrix * vec4(position, 1.0);
+  vWorld = world.xyz;
+  gl_Position = projectionMatrix * viewMatrix * world;
+}`;
+
+export const EARTH_FRAGMENT = /* glsl */ `
+uniform sampler2D uDay;
+uniform sampler2D uNight;
+uniform vec3 uSun;
+uniform float uDayBrightness;
+uniform float uNightBrightness;
+uniform float uSaturation;
+uniform float uLimb;
+uniform float uLimbPower;
+uniform float uDuskFrom;
+uniform float uDuskTo;
+varying vec2 vUv;
+varying vec3 vNormal;
+varying vec3 vWorld;
+vec3 saturate(vec3 c, float s) {
+  float grey = dot(c, vec3(0.2126, 0.7152, 0.0722));
+  return mix(vec3(grey), c, s);
+}
+void main() {
+  vec3 normal = normalize(vNormal);
+  float day = smoothstep(uDuskFrom, uDuskTo, dot(normal, uSun));
+  vec3 lit = saturate(texture2D(uDay, vUv).rgb, uSaturation) * uDayBrightness;
+  vec3 dark = saturate(texture2D(uNight, vUv).rgb, uSaturation) * uNightBrightness;
+  vec3 colour = mix(dark, lit, day);
+  float facing = max(dot(normal, normalize(cameraPosition - vWorld)), 0.0);
+  colour *= mix(1.0, pow(facing, uLimbPower), uLimb);
+  gl_FragColor = vec4(colour, 1.0);
+  #include <colorspace_fragment>
+}`;
+
+/** The air: drawn on the inside of a slightly larger sphere, brightest at the Earth's edge. */
+export const ATMOSPHERE_VERTEX = /* glsl */ `
+varying vec3 vNormal;
+varying vec3 vWorld;
+void main() {
+  vNormal = normalize(position);
+  vec4 world = modelMatrix * vec4(position, 1.0);
+  vWorld = world.xyz;
+  gl_Position = projectionMatrix * viewMatrix * world;
+}`;
+
+export const ATMOSPHERE_FRAGMENT = /* glsl */ `
+uniform vec3 uColour;
+uniform float uIntensity;
+uniform float uPower;
+uniform float uEdge;
+varying vec3 vNormal;
+varying vec3 vWorld;
+void main() {
+  vec3 view = normalize(cameraPosition - vWorld);
+  // 0 at the outer edge of the shell, 1 where the shell meets the Earth's edge.
+  float rim = clamp(dot(-normalize(vNormal), view) / uEdge, 0.0, 1.0);
+  float alpha = clamp(pow(rim, uPower) * uIntensity, 0.0, 1.0);
+  gl_FragColor = vec4(uColour, alpha);
+  #include <colorspace_fragment>
+}`;
+
+/**
+ * Every object, in one draw call. `aState` is 0 for dust, 1 for an object
+ * above the observer, 2 for an object that is not drawn; `aClass` chooses
+ * the tone of the dust.
+ */
+export const POINT_VERTEX = /* glsl */ `
+attribute vec3 aVelocity;
+attribute float aClass;
+attribute float aState;
+uniform float uDt;
+uniform float uScale;
+uniform float uPixelRatio;
+uniform vec4 uRestColour[6];
+uniform float uRestSize[6];
+uniform vec4 uAboveColour;
+uniform float uAboveSize;
+varying vec4 vColour;
+void main() {
+  vec3 ecef = (position + aVelocity * uDt) * uScale;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(ecef.x, ecef.z, -ecef.y, 1.0);
+  int kind = int(aClass + 0.5);
+  vec4 colour = uRestColour[kind];
+  float size = uRestSize[kind];
+  if (aState > 0.5 && aState < 1.5) {
+    colour = uAboveColour;
+    size = uAboveSize;
+  }
+  gl_PointSize = max(size * uPixelRatio, 0.0);
+  if (aState > 1.5 || colour.a <= 0.0 || size <= 0.0) {
+    gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+    gl_PointSize = 0.0;
+  }
+  vColour = colour;
+}`;
+
+export const POINT_FRAGMENT = /* glsl */ `
+uniform float uGlow;
+varying vec4 vColour;
+void main() {
+  float d = length(gl_PointCoord - 0.5) * 2.0;
+  float disc = smoothstep(1.0, 0.72, d);
+  float glow = exp(-d * d * 3.2) * smoothstep(1.0, 0.7, d) + 0.6 * smoothstep(0.45, 0.1, d);
+  float alpha = mix(disc, min(glow, 1.0), uGlow) * vColour.a;
+  gl_FragColor = vec4(vColour.rgb, alpha);
+  #include <colorspace_fragment>
+}`;
+
+/** Trails: line pieces through real past positions, fading towards the oldest end. */
+export const TRAIL_VERTEX = /* glsl */ `
+attribute vec3 aVelocity;
+attribute float aAge;
+uniform float uDt;
+uniform float uScale;
+uniform vec4 uColour;
+uniform float uOpacity;
+varying vec4 vColour;
+void main() {
+  vec3 ecef = (position + aVelocity * uDt) * uScale;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(ecef.x, ecef.z, -ecef.y, 1.0);
+  float fade = 1.0 - aAge;
+  vColour = vec4(uColour.rgb, uColour.a * uOpacity * fade * fade);
+}`;
+
+export const TRAIL_FRAGMENT = /* glsl */ `
+varying vec4 vColour;
+void main() {
+  gl_FragColor = vColour;
+  #include <colorspace_fragment>
+}`;
+
+/** The observer's mark: a ring with a dot at its centre, the same size at any distance. */
+export const MARKER_VERTEX = /* glsl */ `
+uniform float uSize;
+uniform float uPixelRatio;
+void main() {
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  gl_PointSize = uSize * uPixelRatio;
+}`;
+
+export const MARKER_FRAGMENT = /* glsl */ `
+uniform vec3 uColour;
+void main() {
+  float d = length(gl_PointCoord - 0.5) * 2.0;
+  float ring = smoothstep(0.10, 0.04, abs(d - 0.48));
+  float centre = smoothstep(0.20, 0.12, d);
+  float alpha = max(ring, centre);
+  if (alpha <= 0.003) discard;
+  gl_FragColor = vec4(uColour, alpha);
+  #include <colorspace_fragment>
+}`;

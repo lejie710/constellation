@@ -4,9 +4,9 @@ Written by `node tools/prove-tests-fail.mjs` from `tools/rule-breaks.json`. Not 
 
 For each rule: one edit that breaks it, the test command run and required to fail, the file put back byte for byte. Then each command run once more on the restored files and required to pass.
 
-- Run: 2026-12-02T17:59:56Z
+- Run: 2026-12-02T21:30:16Z
 - System: win32-x64, Node v24.22.0
-- Rules broken: 58. Tests failed, and passed again after restoring, for 58 of them.
+- Rules broken: 75. Tests failed, and passed again after restoring, for 75 of them.
 - Result: **pass**
 
 ## After restoring every file
@@ -15,10 +15,10 @@ For each rule: one edit that breaks it, the test command run and required to fai
 | --- | --- |
 | `node tools/py.mjs -m pytest pipeline/tests -q -x -rfE` | 0 |
 | `npm run test` | 0 |
-| `npm run test:e2e` | 0 |
 | `npx vitest run src/core src/orbit` | 0 |
 | `npx vitest run --config vitest.verify.config.ts verification/sgp4` | 0 |
 | `npx vitest run --config vitest.verify.config.ts verification/station` | 0 |
+| `npm run test:e2e` | 0 |
 
 ## The data pipeline
 
@@ -52,19 +52,36 @@ For each rule: one edit that breaks it, the test command run and required to fai
 | The question largest_debris_cloud names the object with the most pieces still in orbit. (`question-largest-debris-cloud-is-the-largest`) | `pipeline/sql/questions/largest_debris_cloud.sql` | `ORDER BY pieces_in_orbit DESC,` became `ORDER BY pieces_in_orbit ASC,` | 1 | yes |
 | The question oldest_in_orbit counts a year only once its anniversary has been reached. (`question-oldest-in-orbit-counts-full-years`) | `pipeline/sql/questions/oldest_in_orbit.sql` | `THEN 1 ELSE 0 END` became `THEN 0 ELSE 0 END` | 1 | yes |
 | The catalogue's last day is the later of its last launch date and its last decay date. (`question-this-year-ends-on-the-last-day`) | `pipeline/sql/questions/this_year_up_and_down.sql` | `WHEN max(decay_date) > max(launch_date) THEN max(decay_date)` became `WHEN max(decay_date) < max(launch_date) THEN max(decay_date)` | 1 | yes |
+| The column-by-column output holds the columns in the order of its first line. (`element-columns-in-column-order`) | `pipeline/files.py` | `for at in range(width))` became `for at in reversed(range(width)))` | 1 | yes |
+| The column-by-column output writes an empty value as the CSV does: as nothing. (`columns-empty-value-as-csv`) | `pipeline/files.py` | `"" if row[at] is None else str(row[at])` became `str(row[at])` | 1 | yes |
 
 ## The page
 
 | Rule | File | The edit | Tests failing while broken | Proved |
 | --- | --- | --- | --- | --- |
-| A count is printed as a whole number with commas between groups of three digits. (`count-wording`) | `src/core/phrases.ts` | `(\d{3})+$)/g, ','` became `(\d{3})+$)/g, '.'` | 1 | yes |
-| The built page runs its script and shows the sentence the tested code produced. (`page-runs-its-script`) | `src/main.ts` | `status.dataset['ready'] = 'true';` became `status.dataset['ready'] = 'false';` | 2 | yes |
+| A count is printed as a whole number with commas between groups of three digits. (`count-wording`) | `src/core/phrases.ts` | `(\d{3})+$)/g, ','` became `(\d{3})+$)/g, '.'` | 3 | yes |
+| The number in the first sentence is the orbit worker’s own count of the objects above the observer. (`sentence-states-the-workers-count`) | `src/main.ts` | `elCount.textContent = formatCount(frame.aboveCount);` became `elCount.textContent = formatCount(frame.placedCount);` | 2 | yes |
+| A point is lit when the worker marked the object as above the observer, and only then. (`point-state-from-the-workers-marks`) | `src/scene/attributes.ts` | `: above[i] === 1` became `: above[i] === 0` | 1 | yes |
+| Trails are drawn for the objects above the observer and for no others. (`trails-for-objects-above-only`) | `src/scene/attributes.ts` | `if (head.above[i] !== 1) continue;` became `if (head.above[i] === 1) continue;` | 3 | yes |
+| With reduced motion the camera does not move in: it stands at the designed height at once. (`no-opening-move-with-reduced-motion`) | `src/scene/camera-pose.ts` | `if (reducedMotion) return 1;` became `if (reducedMotion) return OPENING.startFactor;` | 1 | yes |
+| With reduced motion the picture does not glide after the scroll: it is where the scroll is. (`scroll-does-not-glide-with-reduced-motion`) | `src/story/scroll-driver.ts` | `if (reducedMotion) return targetPx;` became `if (!reducedMotion) return targetPx;` | 4 | yes |
+| A label pinned to the picture is placed with the same projection the canvas is drawn with. (`labels-land-where-the-canvas-draws`) | `src/scene/projection.ts` | `m[11] = -1;` became `m[11] = -0.9;` | 5 | yes |
+| The small line says "most" only when more than half of the lit points are outside the picture. (`small-line-says-most-above-half`) | `src/core/stop-one-words.ts` | `window.outside > MOST_SHARE * window.above` became `window.outside >= MOST_SHARE * window.above` | 1 | yes |
+| The count in the public description is the number of drawn objects rounded to the nearest thousand. (`description-count-is-rounded`) | `src/core/phrases.ts` | `return formatCount(Math.round(count / 1000) * 1000);` became `return formatCount(Math.floor(count / 1000) * 1000);` | 1 | yes |
+| What an object is reaches the picture by its catalogue number, never by its position in a file. (`classes-matched-by-catalogue-number`) | `src/data/drawn-csv.ts` | `const row = rowOf.get(objectIds[i] ?? 0);` became `const row = i < drawn.noradIds.length ? i : undefined;` | 2 | yes |
+| The element sets written column by column are read back as exactly the text of elements.csv. (`element-columns-rebuild-the-csv`) | `src/orbit/element-columns.ts` | `field.includes(',') || field.includes('"')` became `field.includes('"')` | 1 | yes |
+| A row of drawn.csv with three fields is refused, never read with its year taken for its operator. (`drawn-row-has-four-fields`) | `src/data/drawn-csv.ts` | `last <= second) {` became `last < second) {` | 1 | yes |
+| After the orbit worker has failed every request is refused at once, so the page never waits for an answer that cannot come. (`failed-worker-refuses-requests`) | `src/data/orbit-client.ts` | `if (this.#failed !== null) return Promise.reject(this.#failed);` became `` | 1 | yes |
+| A pause longer than a trail can bridge is recognised, so old places are never joined to new ones. (`trail-history-knows-a-gap`) | `src/scene/attributes.ts` | `timeMs > last.timeMs + 2 * this.#stepMs` became `timeMs < 0` | 1 | yes |
+| The number in the sentence is the count of the newest answer, held against the orbit logic run outside the page at the same instant. (`sentence-shows-the-newest-answer`) | `src/main.ts` | `elCount.textContent = formatCount(frame.aboveCount);` became `elCount.textContent = formatCount(probe.frames === 0 ? frame.aboveCount : probe.aboveCount);` | 1 | yes |
+| When the objects cannot be computed the sentence stands without a number and the page says so. (`no-objects-state-is-shown`) | `src/main.ts` | `elRule.textContent = noObjectsLine();` became `` | 3 | yes |
+| The cue at the foot of the first screen is gone once the reader has scrolled. (`cue-fades-with-scroll`) | `src/main.ts` | `elCue.style.opacity = String(Math.round(cue * 100) / 100);` became `` | 1 | yes |
 
 ## The orbit code
 
 | Rule | File | The edit | Tests failing while broken | Proved |
 | --- | --- | --- | --- | --- |
-| The frame is turned by Greenwich sidereal time as the orbit model defines it. (`sidereal-time`) | `src/core/time.ts` | `67_310.548_41 +` became `67_550.548_41 +` | 3 | yes |
+| The frame is turned by Greenwich sidereal time as the orbit model defines it. (`sidereal-time`) | `src/core/time.ts` | `67_310.548_41 +` became `67_550.548_41 +` | 4 | yes |
 | The model's time argument is minutes from the element set's epoch. (`time-unit`) | `src/orbit/propagate.ts` | `(timeMs - record.epochMs) / MS_PER_MINUTE` became `(timeMs - record.epochMs) / 1000` | 35 | yes |
 | Records are built in the operation mode the published cases were produced in. (`operation-mode`) | `src/orbit/record.ts` | `export const OPERATION_MODE = 'a';` became `export const OPERATION_MODE = 'i';` | 4 | yes |
 | Going from the model's frame to the Earth-fixed frame turns positions backwards by sidereal time. (`frame-rotation-direction`) | `src/core/frames.ts` | `const y = -positionTemeKm.x * sinGmst + positionTemeKm.y * cosGmst;` became `const y = positionTemeKm.x * sinGmst + positionTemeKm.y * cosGmst;` | 18 | yes |

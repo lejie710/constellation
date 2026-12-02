@@ -45,15 +45,6 @@
     "command": "npm run test"
   },
   {
-    "id": "page-runs-its-script",
-    "part": "site",
-    "rule": "The built page runs its script and shows the sentence the tested code produced.",
-    "file": "src/main.ts",
-    "find": "status.dataset['ready'] = 'true';",
-    "replace": "status.dataset['ready'] = 'false';",
-    "command": "npm run test:e2e"
-  },
-  {
     "id": "raw-record-agrees-with-saved-headers",
     "part": "pipeline",
     "rule": "The status recorded for a download is the status its saved response headers show.",
@@ -530,5 +521,167 @@
     "find": "if (!recordedDates.has(saved.runDate)) times.push(saved.modifiedMs);",
     "replace": "times.push(saved.modifiedMs);",
     "command": "npx vitest run --config vitest.verify.config.ts verification/station"
+  },
+  {
+    "id": "sentence-states-the-workers-count",
+    "part": "site",
+    "rule": "The number in the first sentence is the orbit worker’s own count of the objects above the observer.",
+    "file": "src/main.ts",
+    "find": "elCount.textContent = formatCount(frame.aboveCount);",
+    "replace": "elCount.textContent = formatCount(frame.placedCount);",
+    "command": "npm run test:e2e"
+  },
+  {
+    "id": "point-state-from-the-workers-marks",
+    "part": "site",
+    "rule": "A point is lit when the worker marked the object as above the observer, and only then.",
+    "file": "src/scene/attributes.ts",
+    "find": ": above[i] === 1",
+    "replace": ": above[i] === 0",
+    "command": "npm run test"
+  },
+  {
+    "id": "trails-for-objects-above-only",
+    "part": "site",
+    "rule": "Trails are drawn for the objects above the observer and for no others.",
+    "file": "src/scene/attributes.ts",
+    "find": "if (head.above[i] !== 1) continue;",
+    "replace": "if (head.above[i] === 1) continue;",
+    "command": "npm run test"
+  },
+  {
+    "id": "no-opening-move-with-reduced-motion",
+    "part": "site",
+    "rule": "With reduced motion the camera does not move in: it stands at the designed height at once.",
+    "file": "src/scene/camera-pose.ts",
+    "find": "if (reducedMotion) return 1;",
+    "replace": "if (reducedMotion) return OPENING.startFactor;",
+    "command": "npm run test"
+  },
+  {
+    "id": "scroll-does-not-glide-with-reduced-motion",
+    "part": "site",
+    "rule": "With reduced motion the picture does not glide after the scroll: it is where the scroll is.",
+    "file": "src/story/scroll-driver.ts",
+    "find": "if (reducedMotion) return targetPx;",
+    "replace": "if (!reducedMotion) return targetPx;",
+    "command": "npm run test"
+  },
+  {
+    "id": "labels-land-where-the-canvas-draws",
+    "part": "site",
+    "rule": "A label pinned to the picture is placed with the same projection the canvas is drawn with.",
+    "file": "src/scene/projection.ts",
+    "find": "m[11] = -1;",
+    "replace": "m[11] = -0.9;",
+    "command": "npm run test"
+  },
+  {
+    "id": "small-line-says-most-above-half",
+    "part": "site",
+    "rule": "The small line says \"most\" only when more than half of the lit points are outside the picture.",
+    "file": "src/core/stop-one-words.ts",
+    "find": "window.outside > MOST_SHARE * window.above",
+    "replace": "window.outside >= MOST_SHARE * window.above",
+    "command": "npm run test"
+  },
+  {
+    "id": "description-count-is-rounded",
+    "part": "site",
+    "rule": "The count in the public description is the number of drawn objects rounded to the nearest thousand.",
+    "file": "src/core/phrases.ts",
+    "find": "return formatCount(Math.round(count / 1000) * 1000);",
+    "replace": "return formatCount(Math.floor(count / 1000) * 1000);",
+    "command": "npm run test"
+  },
+  {
+    "id": "classes-matched-by-catalogue-number",
+    "part": "site",
+    "rule": "What an object is reaches the picture by its catalogue number, never by its position in a file.",
+    "file": "src/data/drawn-csv.ts",
+    "find": "const row = rowOf.get(objectIds[i] ?? 0);",
+    "replace": "const row = i < drawn.noradIds.length ? i : undefined;",
+    "command": "npm run test"
+  },
+  {
+    "id": "element-columns-rebuild-the-csv",
+    "part": "site",
+    "rule": "The element sets written column by column are read back as exactly the text of elements.csv.",
+    "file": "src/orbit/element-columns.ts",
+    "find": "field.includes(',') || field.includes('\"')",
+    "replace": "field.includes('\"')",
+    "command": "npm run test"
+  },
+  {
+    "id": "element-columns-in-column-order",
+    "part": "pipeline",
+    "rule": "The column-by-column output holds the columns in the order of its first line.",
+    "file": "pipeline/files.py",
+    "find": "for at in range(width))",
+    "replace": "for at in reversed(range(width)))",
+    "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE"
+  },
+  {
+    "id": "drawn-row-has-four-fields",
+    "part": "site",
+    "rule": "A row of drawn.csv with three fields is refused, never read with its year taken for its operator.",
+    "file": "src/data/drawn-csv.ts",
+    "find": "last <= second) {",
+    "replace": "last < second) {",
+    "command": "npm run test"
+  },
+  {
+    "id": "failed-worker-refuses-requests",
+    "part": "site",
+    "rule": "After the orbit worker has failed every request is refused at once, so the page never waits for an answer that cannot come.",
+    "file": "src/data/orbit-client.ts",
+    "find": "if (this.#failed !== null) return Promise.reject(this.#failed);",
+    "replace": "",
+    "command": "npm run test"
+  },
+  {
+    "id": "trail-history-knows-a-gap",
+    "part": "site",
+    "rule": "A pause longer than a trail can bridge is recognised, so old places are never joined to new ones.",
+    "file": "src/scene/attributes.ts",
+    "find": "timeMs > last.timeMs + 2 * this.#stepMs",
+    "replace": "timeMs < 0",
+    "command": "npm run test"
+  },
+  {
+    "id": "columns-empty-value-as-csv",
+    "part": "pipeline",
+    "rule": "The column-by-column output writes an empty value as the CSV does: as nothing.",
+    "file": "pipeline/files.py",
+    "find": "\"\" if row[at] is None else str(row[at])",
+    "replace": "str(row[at])",
+    "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE"
+  },
+  {
+    "id": "sentence-shows-the-newest-answer",
+    "part": "site",
+    "rule": "The number in the sentence is the count of the newest answer, held against the orbit logic run outside the page at the same instant.",
+    "file": "src/main.ts",
+    "find": "elCount.textContent = formatCount(frame.aboveCount);",
+    "replace": "elCount.textContent = formatCount(probe.frames === 0 ? frame.aboveCount : probe.aboveCount);",
+    "command": "npm run test:e2e"
+  },
+  {
+    "id": "no-objects-state-is-shown",
+    "part": "site",
+    "rule": "When the objects cannot be computed the sentence stands without a number and the page says so.",
+    "file": "src/main.ts",
+    "find": "elRule.textContent = noObjectsLine();",
+    "replace": "",
+    "command": "npm run test:e2e"
+  },
+  {
+    "id": "cue-fades-with-scroll",
+    "part": "site",
+    "rule": "The cue at the foot of the first screen is gone once the reader has scrolled.",
+    "file": "src/main.ts",
+    "find": "elCue.style.opacity = String(Math.round(cue * 100) / 100);",
+    "replace": "",
+    "command": "npm run test:e2e"
   }
 ]

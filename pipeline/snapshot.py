@@ -75,6 +75,8 @@ CATALOGUE_HEADER = (
     "launch_year",
 )
 DRAWN_HEADER = ("norad_cat_id", "object_class", "operator", "launch_year")
+# The element sets written column by column: the rows of elements.csv, in the same order.
+ELEMENT_COLUMNS_FILE = "elements.columns.txt"
 HISTORY_HEADER = (
     "year",
     "through_date",
@@ -311,6 +313,11 @@ def build(root: Path, data_root: Path | None = None) -> Build:
             ["no payload or rocket body in the catalogue was in Earth orbit at the end of any year"],
         )
     result.snapshot["elements.csv"] = files.csv_bytes(staging.ELEMENT_COLUMNS, element_rows)
+    # The same rows once more, column by column: what the first picture loads, because it
+    # arrives sooner. elements.csv stays the file to read and to check against.
+    result.snapshot[ELEMENT_COLUMNS_FILE] = files.columns_bytes(
+        staging.ELEMENT_COLUMNS, element_rows
+    )
     result.snapshot["catalogue.csv"] = files.csv_bytes(CATALOGUE_HEADER, catalogue_rows)
     result.snapshot["drawn.csv"] = files.csv_bytes(DRAWN_HEADER, drawn_rows)
     result.snapshot["history.csv"] = files.csv_bytes(HISTORY_HEADER, history_rows)
@@ -410,6 +417,7 @@ def build(root: Path, data_root: Path | None = None) -> Build:
 
     row_counts = {
         "elements.csv": rows_kept,
+        ELEMENT_COLUMNS_FILE: rows_kept,
         "catalogue.csv": len(catalogue_rows),
         "drawn.csv": len(drawn_rows),
         "history.csv": len(history_rows),

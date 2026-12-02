@@ -28,7 +28,7 @@
 // are counted and named by folder in the evidence.
 import { execSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -70,6 +70,10 @@ const NOT_SEARCHED = [
   { path: 'data/raw/nasa/', why: "the publisher's imagery" },
   { path: 'data/raw/naturalearth/', why: "the publisher's map data" },
   { path: 'data/snapshot/elements.csv', why: "lines of the publisher's files, unchanged" },
+  {
+    path: 'data/snapshot/elements.columns.txt',
+    why: "the same lines of the publisher's files, column by column",
+  },
   { path: 'data/snapshot/catalogue.csv', why: "the publisher's catalogue with derived columns" },
   { path: 'verification/sgp4/reference/SGP4-VER.TLE', why: 'published test data' },
   { path: 'verification/sgp4/reference/tforverf.out', why: 'published test data' },
@@ -140,7 +144,9 @@ const files = execSync('git ls-files --cached --others --exclude-standard', {
   maxBuffer: 1 << 26,
 })
   .split('\n')
-  .filter((name) => name !== '');
+  // A file removed from the folder and not yet from git's index is still listed: it is not a
+  // file git would hold after the next commit, and there is nothing of it to search.
+  .filter((name) => name !== '' && existsSync(join(root, name)));
 
 const notSearched = new Map(NOT_SEARCHED.map((entry) => [entry.path, 0]));
 const binary = [];

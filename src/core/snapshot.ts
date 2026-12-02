@@ -15,6 +15,12 @@ export const SNAPSHOT_SCHEMA_VERSION = 1;
 export const SNAPSHOT_FILES = {
   /** Orbit element sets of the objects that are drawn. Same columns as the published CSV. */
   elements: 'elements.csv',
+  /**
+   * The rows of `elements.csv` once more, written column by column: the same
+   * fields, smaller once a server has compressed them. The first picture
+   * loads this file; `elements.csv` stays the one to read and to check against.
+   */
+  elementColumns: 'elements.columns.txt',
   /** What each drawn object is: one row per row of `elements.csv`, in the same order. */
   drawn: 'drawn.csv',
   /** One row for every object ever catalogued, with the pipeline's derived columns. */
@@ -28,6 +34,13 @@ export const SNAPSHOT_FILES = {
   /** The answer of each catalogue question as the pipeline computed it. */
   answers: 'answers.json',
 } as const;
+
+/**
+ * What stands between two fields of one column in `elements.columns.txt`:
+ * the ASCII unit separator. The file's first line is the column names with
+ * commas between them; each following line is one column.
+ */
+export const ELEMENT_COLUMNS_SEPARATOR = '\u001f';
 
 /** Columns of `catalogue.csv`, in order. The first eleven are copied from the source unchanged. */
 export const CATALOGUE_COLUMNS = [

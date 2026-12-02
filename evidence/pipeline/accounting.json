@@ -201,6 +201,11 @@
       "rows": 29401,
       "sha256": "197311991cd1f78d19944d758083e2d2759a2b46142f3cf7500879fff6f78f1d"
     },
+    "elements.columns.txt": {
+      "bytes": 4350154,
+      "rows": 29401,
+      "sha256": "f5e8309ea091e22d12e735c686f6f96897cdc11a68662fddeb1271e134f38005"
+    },
     "elements.csv": {
       "bytes": 4350154,
       "rows": 29401,

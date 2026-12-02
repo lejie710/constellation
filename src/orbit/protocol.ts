@@ -81,6 +81,12 @@ export type PassSearchResult =
 export type OrbitRequest =
   /** Replace the element sets with the rows of an element-set CSV text. */
   | { readonly type: 'load'; readonly elementsCsv: string }
+  /**
+   * The same, from the element sets written column by column
+   * (`elements.columns.txt`): the worker rebuilds the CSV text and reads it
+   * with the same reader. The answer is a `loaded` message.
+   */
+  | { readonly type: 'loadColumns'; readonly elementColumns: string }
   /** Change the place the sky is observed from. */
   | { readonly type: 'observer'; readonly observer: Observer }
   /** Compute every object for this instant. */

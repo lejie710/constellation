@@ -10,6 +10,8 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: true,
   retries: 0,
+  // A page computes every object before its first picture; a test may wait for several seconds of it.
+  timeout: 90_000,
   reporter: 'list',
   use: {
     baseURL: `http://127.0.0.1:${PORT}/`,

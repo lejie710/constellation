@@ -1,0 +1,354 @@
+/* The page: one pinned picture, and screens of words that scroll over it.
+
+   Palette: space #010207, ink #f4eee3, quiet ink #a9b4c4. Amber #ffb24d means one thing only:
+   an object above the observer. Everything else in the picture is cold blue dust.
+
+   The text rule: a screen is one serif sentence and at most one short small line, plus labels
+   pinned to the picture. */
+
+:root {
+  /* colour */
+  --space: #010207;
+  --ink: #f4eee3;
+  --quiet: #a9b4c4;
+  --hair: rgba(169, 180, 196, 0.26);
+  --warm: #ffb24d;
+  --shadow-text: 0 0 14px rgba(1, 2, 7, 0.95);
+
+  /* space */
+  --edge: clamp(28px, 4.4vw, 84px); /* left and right margin of every screen */
+  --top: clamp(30px, 6.2vh, 76px); /* where every screen's sentence starts */
+  --foot: clamp(22px, 3.6vh, 40px); /* bottom margin of every screen */
+  --col: min(44vw, 880px); /* the column the sentences are set in */
+
+  /* type */
+  --size-sentence: calc(clamp(34px, 4.1vw, 76px) * var(--serif-fit));
+  --size-small: clamp(13px, 1.02vw, 17px); /* the one small line of a screen */
+  --size-key: clamp(12px, 0.9vw, 15px); /* the credit */
+  --size-pin: clamp(11px, 0.82vw, 14px); /* labels pinned to the picture */
+  --name-size: clamp(17px, 1.3vw, 24px); /* the name, top left */
+  --name-base: calc(var(--top) * 0.56); /* its baseline, from the top of the window */
+
+  /* scroll lengths */
+  --screen: 100vh; /* the height of one screen */
+  --travel: 85vh; /* the picture leaves the first screen: under one window, so one press of Space completes it */
+}
+
+html {
+  background: var(--space);
+  scrollbar-width: thin;
+  scrollbar-color: #232c3c var(--space);
+}
+body {
+  margin: 0;
+  background: var(--space);
+  color: var(--ink);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* ---------------------------------------------------------------- the name */
+
+.chrome {
+  position: fixed;
+  z-index: 6;
+  inset: 0 0 auto 0;
+  height: 0;
+  pointer-events: none;
+}
+.chrome__name {
+  position: absolute;
+  left: var(--edge);
+  top: calc(var(--name-base) - 0.88 * var(--name-size));
+  display: block;
+  padding: 8px 10px 8px 0;
+  margin: -8px 0;
+  font-size: var(--name-size);
+  line-height: 0;
+  color: rgba(244, 238, 227, 0.8);
+  pointer-events: auto;
+  text-decoration: none;
+  filter: drop-shadow(0 0 5px rgba(1, 2, 7, 0.9));
+  transition: color 160ms;
+}
+.chrome__name svg {
+  display: block;
+  height: 0.9em;
+  width: auto;
+}
+.chrome__name:focus-visible {
+  outline: 1px solid var(--ink);
+  outline-offset: 2px;
+  color: var(--ink);
+}
+@media (hover: hover) and (pointer: fine) {
+  .chrome__name:hover {
+    color: var(--ink);
+  }
+}
+
+/* ---------------------------------------------------------------- the pinned picture */
+
+.stage {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  z-index: 0;
+  background: var(--space);
+}
+.stage__picture {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* The Earth comes up out of the dark once it is drawn: quickly, because the first-paint
+     measure counts the Earth from the moment it is fully shown. */
+  opacity: 0;
+  transition: opacity 450ms ease-out;
+}
+.has-stage .stage__picture {
+  opacity: 1;
+}
+/* Fixed darkening for the credit's corner and the bottom edge. */
+.stage__shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 30% 20% at 94% 100%, rgba(1, 2, 7, 0.72), rgba(1, 2, 7, 0) 78%),
+    linear-gradient(to top, rgba(1, 2, 7, 0.5), rgba(1, 2, 7, 0) 20%);
+}
+
+/* Labels pinned to the picture by the script (transform and opacity only). */
+.pin {
+  position: absolute;
+  left: 0;
+  top: 0;
+  margin: 0;
+  font-size: var(--size-pin);
+  line-height: 1.3;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+  text-shadow:
+    0 0 6px #010207,
+    0 0 14px #010207,
+    0 0 22px #010207;
+  opacity: 0;
+  transition: opacity 1200ms ease-out;
+  will-change: transform;
+}
+.has-stage .pin {
+  opacity: var(--show, 1);
+}
+.has-stage .pin.is-off {
+  opacity: 0;
+}
+/* Once the labels have faded in with the picture, the ring's label follows the scroll exactly. */
+.labels-in .pin--ring {
+  transition: none;
+}
+/* Without objects there is nothing for the ring's label to explain. */
+.no-objects .pin.pin--ring {
+  opacity: 0;
+}
+.pin--ring span {
+  display: block;
+}
+.pin--place {
+  margin-top: -0.65em;
+  font-weight: 600;
+  color: #fff3dc;
+}
+/* The observer's own time beside the name, where the page says "right now". */
+.pin__clock {
+  margin-left: 0.85em;
+  font-weight: 400;
+  color: rgba(255, 243, 220, 0.82);
+  font-variant-numeric: tabular-nums;
+  opacity: 0;
+  transition: opacity 600ms ease-out;
+}
+.pin--place.has-clock .pin__clock {
+  opacity: 1;
+}
+.pin--ring {
+  width: 30ch;
+  margin: -1.3em 0 0 -30ch;
+  text-align: right;
+  font-weight: 400;
+  color: rgba(255, 178, 77, 0.92);
+}
+
+/* ---------------------------------------------------------------- the page */
+
+.story {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
+.stop {
+  position: relative;
+  height: var(--screen);
+  min-height: 560px;
+}
+.travel {
+  height: var(--travel);
+}
+
+/* A soft darkening behind the words only, so type holds over glowing points. */
+.stop--now::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 52% 46% at 14% 20%, rgba(1, 2, 7, 0.8), rgba(1, 2, 7, 0) 74%);
+}
+
+.words {
+  position: absolute;
+  left: var(--edge);
+  top: var(--top);
+  width: var(--col);
+}
+
+.sentence {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: var(--size-sentence);
+  line-height: 1.06;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+  text-shadow: 0 0 28px rgba(1, 2, 7, 0.9);
+}
+/* A coloured word in a sentence wears the colour of the points it names: it is the legend.
+   Equal-width digits, so a number that ticks does not move the words after it. */
+.num {
+  white-space: nowrap;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.num--above {
+  color: var(--warm);
+}
+/* Until the number is known its place is held open at the width of four digits and a comma,
+   with a quiet amber line where the figures will stand. Nothing moves when the number arrives. */
+.num--above:empty {
+  display: inline-block;
+  width: 2.44em;
+  height: 0.62em;
+  border-bottom: 0.045em solid rgba(255, 178, 77, 0.55);
+  animation: waiting 1.8s ease-in-out infinite alternate;
+}
+/* The objects could not be computed: the sentence closes up and stands without a number. */
+.no-objects .num--above:empty {
+  display: none;
+}
+@keyframes waiting {
+  from {
+    border-bottom-color: rgba(255, 178, 77, 0.25);
+  }
+  to {
+    border-bottom-color: rgba(255, 178, 77, 0.7);
+  }
+}
+
+/* The one small line of a screen. */
+.small {
+  margin: clamp(16px, 2.4vh, 26px) 0 0;
+  max-width: 46ch;
+  font-size: var(--size-small);
+  font-weight: 300;
+  line-height: 1.5;
+  letter-spacing: 0.012em;
+  color: var(--quiet);
+  text-shadow: var(--shadow-text);
+  text-wrap: balance;
+}
+.small:empty {
+  display: none;
+}
+
+/* ---- the cue: the page continues below ---- */
+.cue {
+  position: absolute;
+  left: var(--edge);
+  bottom: var(--foot);
+  margin: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  font-size: clamp(13px, 0.98vw, 16px);
+  font-weight: 300;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  color: var(--quiet);
+  text-shadow: var(--shadow-text);
+}
+.cue__line {
+  position: relative;
+  display: block;
+  width: 1px;
+  height: clamp(34px, 5.5vh, 56px);
+  background: rgba(169, 180, 196, 0.28);
+  overflow: hidden;
+}
+.cue__line::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 45%;
+  background: var(--ink);
+  animation: fall 2.8s cubic-bezier(0.6, 0, 0.3, 1) infinite;
+}
+@keyframes fall {
+  0% {
+    transform: translateY(-100%);
+  }
+  70%,
+  100% {
+    transform: translateY(230%);
+  }
+}
+
+/* ---------------------------------------------------------------- the credit: fixed, like a film credit */
+.credit {
+  position: fixed;
+  z-index: 2;
+  right: var(--edge);
+  bottom: var(--foot);
+  margin: 0;
+  max-width: 40ch;
+  text-align: right;
+  font-size: var(--size-key);
+  font-weight: 300;
+  letter-spacing: 0.015em;
+  line-height: 1.5;
+  color: var(--quiet);
+  text-shadow: var(--shadow-text);
+  pointer-events: none;
+}
+
+/* ---------------------------------------------------------------- reduced motion
+   Nothing travels and nothing pulses: the camera does not move in (the script), the labels and
+   the picture appear at once, the cue's line stands still. */
+@media (prefers-reduced-motion: reduce) {
+  .stage__picture,
+  .pin,
+  .pin__clock,
+  .chrome__name {
+    transition: none;
+  }
+  .cue__line::after,
+  .num--above:empty {
+    animation: none;
+  }
+  .cue__line::after {
+    transform: translateY(60%);
+  }
+}

@@ -175,7 +175,7 @@ The tests that need real objects read `data/snapshot/elements.csv`, the file the
 - The accuracy of positions against the real objects is not measured here. Section 1 quotes the literature; `docs/station.md` is this project's one measurement, for one object.
 - The published cases verify the model in its own frame. The frame conversion rests on the unit tests named in section 5.3 alone: a worked example of the literature for sidereal time, and agreement with the library's own conversion.
 - Polar motion and UT1 minus UTC are left out (section 3). The value of UT1 minus UTC on any day was not looked up; the figure given is its bound.
-- The worker entry file (`propagate.worker.ts`) has not run in a browser: it is a few lines and its logic (`session.ts`) is tested in Node. No page loads it yet.
+- The worker entry file (`propagate.worker.ts`) runs in Chrome, where the page's first screen loads it and an end-to-end test compares the page's number with the worker's own count (`tests/e2e/first-screen.spec.ts`). It has not run in another browser. Its logic (`session.ts`) is tested in Node.
 - Speed was not measured. The frame-rate measures belong to the page and are taken there.
 - The verification ran on one system (see the evidence file for which). The model's arithmetic uses the language's own maths functions, which may differ in the last bit between engines; the differences seen are far inside the tolerance (the evidence file has them).
 - An object that manoeuvres, or decays, after its epoch is shown where its last element set puts it until a newer one arrives.

@@ -1,0 +1,68 @@
+{
+  "command": "node tools/record-fonts.mjs",
+  "what": "Latin subsets in WOFF2 form, one file per weight the page uses",
+  "not_recorded": "The address and the time of the download were not written down when the files were fetched. The upstream project of each family is named in its copyright line.",
+  "families": [
+    {
+      "family": "Newsreader",
+      "licence": "SIL Open Font Licence 1.1",
+      "copyright": "Copyright 2020 The Newsreader Project Authors (http://github.com/productiontype/Newsreader) Newsreader-Italic[opsz,wght].ttf: Copyright 2020 The Newsreader Project Authors (http://github.com/productiontype/Newsreader)",
+      "licence_file": {
+        "path": "public/fonts/LICENSE-Newsreader.txt",
+        "bytes": 4520,
+        "sha256": "26028ec4e13b650065fa525a09532176f8a668b76ff849ea01c564a7480f91e7"
+      },
+      "files": [
+        {
+          "path": "public/fonts/newsreader-latin-400-normal.woff2",
+          "bytes": 22480,
+          "sha256": "e66067814f1c672d33a457e4f4d102c818b481420e2234cf685ebdbf2f443904"
+        }
+      ]
+    },
+    {
+      "family": "Sofia Sans",
+      "licence": "SIL Open Font Licence 1.1",
+      "copyright": "Copyright 2019 The Sofia Sans Project Authors (https://github.com/lettersoup/Sofia-Sans) SofiaSans-Italic[wght].ttf: Copyright 2019 The Sofia Sans Project Authors (https://github.com/lettersoup/Sofia-Sans)",
+      "licence_file": {
+        "path": "public/fonts/LICENSE-SofiaSans.txt",
+        "bytes": 4508,
+        "sha256": "062921eb9bbe83c9a28723b6a4b642da6f4b5c1b9789bd28fbe0c2c249b11365"
+      },
+      "files": [
+        {
+          "path": "public/fonts/sofia-sans-latin-300-normal.woff2",
+          "bytes": 15704,
+          "sha256": "f19410d8561bc902d6badad1ae0aaf65771b50532b3f600e90d7b07752e5e796"
+        },
+        {
+          "path": "public/fonts/sofia-sans-latin-400-normal.woff2",
+          "bytes": 14944,
+          "sha256": "530c2b2550749d670a2f0cff1250452abdcd0c32659edb13a4645fdd81ab6fc2"
+        },
+        {
+          "path": "public/fonts/sofia-sans-latin-600-normal.woff2",
+          "bytes": 16068,
+          "sha256": "205a358fc68ef9223241c9b799b3e4736302f6f44789063ba6f587c987185ae6"
+        }
+      ]
+    },
+    {
+      "family": "Cascadia Mono",
+      "licence": "SIL Open Font Licence 1.1",
+      "copyright": "Google Inc.",
+      "licence_file": {
+        "path": "public/fonts/LICENSE-CascadiaMono.txt",
+        "bytes": 4314,
+        "sha256": "18aabf190848725e2576eefb5c29ba06aac1029d02132252a7f312eac2e50cf3"
+      },
+      "files": [
+        {
+          "path": "public/fonts/cascadia-mono-latin-400-normal.woff2",
+          "bytes": 16824,
+          "sha256": "6a40b3d39a01e8973ef3d953a6e1f2959956a5c6c2a5bbd6c654380f39aadffb"
+        }
+      ]
+    }
+  ]
+}

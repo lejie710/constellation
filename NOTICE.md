@@ -30,11 +30,22 @@ The versions are those pinned in `package.json`; `verification/sgp4/library.veri
 
 The orbit model is SGP4 as described in: Vallado, Crawford, Hujsak and Kelso, "Revisiting Spacetrack Report #3", AIAA 2006-6753.
 
+## Typefaces shipped with the site
+
+In `public/fonts/`, as Latin subsets in WOFF2 form, one file per weight the page uses, each family with its licence text beside it. The size and SHA-256 of every file are in `evidence/downloads/fonts.json`, written by `node tools/record-fonts.mjs`. The address and time of their download were not recorded; the record says so.
+
+| Family        | Files                                                 | Licence                                               | Copyright                                                                                                                                                                                                                                                                      |
+| ------------- | ----------------------------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Newsreader    | `newsreader-latin-400-normal.woff2`                   | SIL Open Font Licence 1.1, `LICENSE-Newsreader.txt`   | Copyright 2020 The Newsreader Project Authors (github.com/productiontype/Newsreader)                                                                                                                                                                                           |
+| Sofia Sans    | `sofia-sans-latin-300-normal.woff2`, `-400-`, `-600-` | SIL Open Font Licence 1.1, `LICENSE-SofiaSans.txt`    | Copyright 2019 The Sofia Sans Project Authors (github.com/lettersoup/Sofia-Sans)                                                                                                                                                                                               |
+| Cascadia Mono | `cascadia-mono-latin-400-normal.woff2`                | SIL Open Font Licence 1.1, `LICENSE-CascadiaMono.txt` | Not confirmed. The licence text shipped with this file opens with a line that does not name the typeface's authors. The upstream project is github.com/microsoft/cascadia-code; its copyright line is to be put here, and its own licence text beside the file, before release |
+
+The drawing of the name in `src/assets/wordmark.svg` is made of outlines of Newsreader's letters and is used under the same licence.
+
 ## To be listed when added
 
 Nothing below is in the repository yet. Each is added to the tables above, with its licence file, in the same change that adds it.
 
-- Fonts shipped with the site.
 - The database engine that runs in the browser.
 
 ## Software used to build and test, not shipped
@@ -63,4 +74,6 @@ The address, time, size and SHA-256 of the download are in `verification/sgp4/re
 
 ## Data derived from the sources above and shipped with the site
 
-The files in `data/snapshot/` are made by `python -m pipeline build` from the CelesTrak element sets and catalogue listed above and from nothing else. `elements.csv` holds lines of the downloaded element-set files unchanged; `catalogue.csv`, `drawn.csv` and `history.csv` hold catalogue columns and values derived from them by the rules in `pipeline/sql/rules/`. They are used on the same terms and with the same credit as the CelesTrak data above. How they are made is in `docs/data.md`; what went in and what came out is in `evidence/pipeline/accounting.md`.
+The files in `data/snapshot/` are made by `python -m pipeline build` from the CelesTrak element sets and catalogue listed above and from nothing else. `elements.csv` holds lines of the downloaded element-set files unchanged; `catalogue.csv`, `drawn.csv` and `history.csv` hold catalogue columns and values derived from them by the rules in `pipeline/sql/rules/`. `elements.columns.txt` holds the fields of `elements.csv` once more in another order. They are used on the same terms and with the same credit as the CelesTrak data above. How they are made is in `docs/data.md`; what went in and what came out is in `evidence/pipeline/accounting.md`.
+
+The four pictures of the Earth in `public/earth/` are the two NASA Earth Observatory images listed above, scaled down to 4096 and to 1024 pixels wide by `node tools/prepare-earth-textures.mjs` and changed in no other way. `public/earth/textures.json` names each source and each output with its size and SHA-256 and the browser that did the scaling. They are used on the same terms and with the same credit: NASA Earth Observatory.
