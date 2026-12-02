@@ -1,0 +1,159 @@
+{
+  "schema_version": 1,
+  "publishers": {
+    "CelesTrak": {
+      "terms": "No licence is stated on the publisher's pages for the element sets or the catalogue. The element sets are republished from data issued through Space-Track.org; the catalogue is the publisher's own compilation, and its terms are not stated either. Both are used with credit: CelesTrak, from data published through Space-Track.org. That this use is allowed is this project's reading of those pages, not a permission the publisher has stated. The publisher asks for one download per data update per network address; each file below was requested once."
+    },
+    "NASA Earth Observatory": {
+      "terms": "Published by NASA for public use, with credit to NASA Earth Observatory. The NASA name and insignia are not used and no endorsement is implied."
+    },
+    "Natural Earth": {
+      "terms": "Public domain. Taken from Natural Earth's own repository, which publishes the GeoJSON form of its files."
+    }
+  },
+  "files": [
+    {
+      "path": "celestrak/gp_active.csv",
+      "publisher": "CelesTrak",
+      "url": "https://celestrak.org/NORAD/elements/gp.php?GROUP=active&FORMAT=csv",
+      "retrieved_utc": "2026-12-01T01:56:06Z",
+      "http_status": 200,
+      "bytes": 2531343,
+      "response_headers": "celestrak/gp_active.headers.txt",
+      "what": "Orbit element sets of the group the publisher calls active"
+    },
+    {
+      "path": "celestrak/gp_name_deb.csv",
+      "publisher": "CelesTrak",
+      "url": "https://celestrak.org/NORAD/elements/gp.php?NAME=DEB&FORMAT=csv",
+      "retrieved_utc": "2026-12-01T01:40:33Z",
+      "http_status": 200,
+      "bytes": 1536892,
+      "response_headers": "celestrak/gp_name_deb.headers.txt",
+      "what": "Orbit element sets of every object whose name contains DEB",
+      "note": "A search by name, not a list of debris. What each object is comes from the catalogue, never from its name. The server named the file `DEB.csv`."
+    },
+    {
+      "path": "celestrak/gp_name_rb.csv",
+      "publisher": "CelesTrak",
+      "url": "https://celestrak.org/NORAD/elements/gp.php?NAME=R%2FB&FORMAT=csv",
+      "retrieved_utc": "2026-12-01T01:40:21Z",
+      "http_status": 200,
+      "bytes": 317174,
+      "response_headers": "celestrak/gp_name_rb.headers.txt",
+      "what": "Orbit element sets of every object whose name contains R/B",
+      "note": "A search by name, not a list of rocket bodies. What each object is comes from the catalogue, never from its name. The server named the file `R/B.csv`."
+    },
+    {
+      "path": "celestrak/satcat.csv",
+      "publisher": "CelesTrak",
+      "url": "https://celestrak.org/pub/satcat.csv",
+      "retrieved_utc": "2026-12-01T01:39:17Z",
+      "http_status": 200,
+      "bytes": 6812699,
+      "response_headers": "celestrak/satcat.headers.txt",
+      "what": "The satellite catalogue: one row for every object catalogued since 1957",
+      "note": "The response header gives the file's own date: Last-Modified Mon, 30 Nov 2026 19:13:37 GMT."
+    },
+    {
+      "path": "celestrak/pages/satcat-format.html",
+      "publisher": "CelesTrak",
+      "url": "https://celestrak.org/satcat/satcat-format.php",
+      "retrieved_utc": "2026-12-01T01:38:25Z",
+      "http_status": 200,
+      "bytes": 19010,
+      "response_headers": "celestrak/pages/satcat-format.headers.txt",
+      "what": "Documentation of the catalogue's columns and of four of its code lists"
+    },
+    {
+      "path": "celestrak/pages/sources.html",
+      "publisher": "CelesTrak",
+      "url": "https://celestrak.org/satcat/sources.php",
+      "retrieved_utc": "2026-12-01T01:38:28Z",
+      "http_status": 200,
+      "bytes": 16617,
+      "response_headers": "celestrak/pages/sources.headers.txt",
+      "what": "Documentation of the owner codes"
+    },
+    {
+      "path": "celestrak/pages/status.html",
+      "publisher": "CelesTrak",
+      "url": "https://celestrak.org/satcat/status.php",
+      "retrieved_utc": "2026-12-01T01:38:27Z",
+      "http_status": 200,
+      "bytes": 8370,
+      "response_headers": "celestrak/pages/status.headers.txt",
+      "what": "Documentation of the operational status codes"
+    },
+    {
+      "path": "nasa/world.topo.bathy.200412.3x5400x2700.jpg",
+      "publisher": "NASA Earth Observatory",
+      "url": "https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-topography-bathymetry/december/world.topo.bathy.200412.3x5400x2700.jpg",
+      "retrieved_utc": "2026-12-01T01:59:36Z",
+      "http_status": 200,
+      "bytes": 2566770,
+      "what": "Blue Marble Next Generation with topography and bathymetry, December 2004, 5400 by 2700 pixels",
+      "note": "The link was read from https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-topography-bathymetry/. The response headers were not saved."
+    },
+    {
+      "path": "nasa/BlackMarble_2016_3km.jpg",
+      "publisher": "NASA Earth Observatory",
+      "url": "https://assets.science.nasa.gov/content/dam/science/esd/eo/images/imagerecords/144000/144898/BlackMarble_2016_3km.jpg",
+      "retrieved_utc": "2026-12-01T01:59:38Z",
+      "http_status": 200,
+      "bytes": 8106233,
+      "what": "Earth at Night (Black Marble) 2016 colour map at 3 km a pixel, 13500 by 6750 pixels",
+      "note": "The link was read from https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/. The response headers were not saved."
+    },
+    {
+      "path": "naturalearth/ne_110m_coastline.geojson",
+      "publisher": "Natural Earth",
+      "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_coastline.geojson",
+      "retrieved_utc": "2026-12-01T01:59:39Z",
+      "http_status": 200,
+      "bytes": 139907,
+      "what": "Coastlines at 1:110 million",
+      "note": "The response headers were not saved."
+    },
+    {
+      "path": "naturalearth/ne_50m_coastline.geojson",
+      "publisher": "Natural Earth",
+      "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_coastline.geojson",
+      "retrieved_utc": "2026-12-01T01:59:40Z",
+      "http_status": 200,
+      "bytes": 1640858,
+      "what": "Coastlines at 1:50 million",
+      "note": "The response headers were not saved."
+    },
+    {
+      "path": "naturalearth/ne_50m_populated_places_simple.geojson",
+      "publisher": "Natural Earth",
+      "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_populated_places_simple.geojson",
+      "retrieved_utc": "2026-12-01T08:56:55Z",
+      "http_status": 200,
+      "bytes": 850767,
+      "response_headers": "naturalearth/ne_50m_populated_places_simple.headers.txt",
+      "what": "Cities and towns at 1:50 million, with population"
+    },
+    {
+      "path": "naturalearth/ne_50m_admin_0_countries.geojson",
+      "publisher": "Natural Earth",
+      "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_countries.geojson",
+      "retrieved_utc": "2026-12-02T08:48:35Z",
+      "http_status": 200,
+      "bytes": 3083490,
+      "response_headers": "naturalearth/ne_50m_admin_0_countries.headers.txt",
+      "what": "Country outlines at 1:50 million"
+    },
+    {
+      "path": "naturalearth/ne_50m_geography_marine_polys.geojson",
+      "publisher": "Natural Earth",
+      "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_geography_marine_polys.geojson",
+      "retrieved_utc": "2026-12-02T08:48:37Z",
+      "http_status": 200,
+      "bytes": 1163418,
+      "response_headers": "naturalearth/ne_50m_geography_marine_polys.headers.txt",
+      "what": "Outlines of oceans, seas, bays and straits at 1:50 million"
+    }
+  ]
+}

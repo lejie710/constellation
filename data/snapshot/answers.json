@@ -1,0 +1,158 @@
+{
+  "answers": [
+    {
+      "columns": [
+        "debris",
+        "rocket_bodies",
+        "not_working",
+        "junk",
+        "in_earth_orbit"
+      ],
+      "id": "junk_share",
+      "rows": [
+        [
+          12539,
+          2307,
+          1479,
+          16325,
+          35293
+        ]
+      ],
+      "sql_sha256": "65cc3799d5180a39d193cdbe11e94e93bc4bfffd60e286b27253661087dbb229"
+    },
+    {
+      "columns": [
+        "object_name",
+        "launch_date",
+        "pieces_in_orbit",
+        "all_debris_in_orbit"
+      ],
+      "id": "largest_debris_cloud",
+      "rows": [
+        [
+          "FENGYUN 1C DEB",
+          "1999-05-10",
+          2310,
+          12539
+        ]
+      ],
+      "sql_sha256": "a751d7a3d61136e2e6788fb158aef18588e7f68b5bbdc1e68570f98e622cab0c"
+    },
+    {
+      "columns": [
+        "object_class",
+        "in_earth_orbit",
+        "drawn"
+      ],
+      "id": "objects_by_kind",
+      "rows": [
+        [
+          "payload_working",
+          17482,
+          16913
+        ],
+        [
+          "debris",
+          12539,
+          10305
+        ],
+        [
+          "rocket_body",
+          2307,
+          2170
+        ],
+        [
+          "payload_not_working",
+          1479,
+          5
+        ],
+        [
+          "payload_status_not_recorded",
+          1478,
+          8
+        ],
+        [
+          "unknown",
+          8,
+          0
+        ]
+      ],
+      "sql_sha256": "df8e9a2fe2095abec4b3a908144f486c5895791bfff4d058f3a924807541ca43"
+    },
+    {
+      "columns": [
+        "object_name",
+        "norad_cat_id",
+        "object_class",
+        "launch_date",
+        "full_years_up",
+        "counted_to"
+      ],
+      "id": "oldest_in_orbit",
+      "rows": [
+        [
+          "VANGUARD 1",
+          5,
+          "payload_status_not_recorded",
+          "1958-03-17",
+          68,
+          "2026-11-30"
+        ]
+      ],
+      "sql_sha256": "58a4f78221e49767642b1ef5000501d191679605bebf3519b3d51a2cd8c6dd76"
+    },
+    {
+      "columns": [
+        "starlink_drawn",
+        "working_drawn",
+        "starlink_catalogued",
+        "working_catalogued"
+      ],
+      "id": "starlink_share",
+      "rows": [
+        [
+          11181,
+          16913,
+          11181,
+          17482
+        ]
+      ],
+      "sql_sha256": "9fcc951cf57a092823881dd0534d5f57f7d9c8c78f56f293b08c5d3f781b619c"
+    },
+    {
+      "columns": [
+        "year",
+        "went_up",
+        "came_down",
+        "counted_to"
+      ],
+      "id": "this_year_up_and_down",
+      "rows": [
+        [
+          2026,
+          4089,
+          1260,
+          "2026-11-30"
+        ]
+      ],
+      "sql_sha256": "5e57af9301c443f696375493cfa2e3ea0373a2b114795e06c6e908e68ff2e942"
+    },
+    {
+      "columns": [
+        "since_year",
+        "launched_since",
+        "working_drawn"
+      ],
+      "id": "working_launched_since",
+      "rows": [
+        [
+          2024,
+          10318,
+          16913
+        ]
+      ],
+      "sql_sha256": "fff1c94f07f80b61dbb6ba8851f6aee3c3b8344264bfc9c323f231935405ef75"
+    }
+  ],
+  "schema_version": 1
+}

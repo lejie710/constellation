@@ -1,0 +1,106 @@
+{
+  "catalogue_dates": {
+    "first_launch": "1957-10-04",
+    "last_decay": "2026-11-30",
+    "last_launch": "2026-11-29"
+  },
+  "catalogue_last_modified_utc": "2026-11-30T19:13:37Z",
+  "catalogue_retrieved_utc": "2026-12-01T01:39:17Z",
+  "counts": {
+    "catalogued": 71478,
+    "drawn": 29401,
+    "drawn_by_class": {
+      "debris": 10305,
+      "payload_not_working": 5,
+      "payload_status_not_recorded": 8,
+      "payload_working": 16913,
+      "rocket_body": 2170,
+      "unknown": 0
+    },
+    "in_earth_orbit": 35293,
+    "in_earth_orbit_by_class": {
+      "debris": 12539,
+      "payload_not_working": 1479,
+      "payload_status_not_recorded": 1478,
+      "payload_working": 17482,
+      "rocket_body": 2307,
+      "unknown": 8
+    },
+    "not_drawn_by_class": {
+      "debris": 2234,
+      "payload_not_working": 1474,
+      "payload_status_not_recorded": 1470,
+      "payload_working": 569,
+      "rocket_body": 137,
+      "unknown": 8
+    }
+  },
+  "element_epochs": {
+    "after_retrieval": 8,
+    "median": "2026-11-30T11:40:52Z",
+    "newest": "2026-12-04T07:21:14Z",
+    "oldest": "2026-11-01T01:49:48Z"
+  },
+  "elements_first_retrieved_utc": "2026-12-01T01:40:21Z",
+  "elements_retrieved_utc": "2026-12-01T01:56:06Z",
+  "inputs": [
+    {
+      "bytes": 2531343,
+      "path": "data/raw/celestrak/gp_active.csv",
+      "retrieved_utc": "2026-12-01T01:56:06Z",
+      "sha256": "d91108091f02686be20609657590601b0f788c8929a0d736f6d9b633f05fe361"
+    },
+    {
+      "bytes": 1536892,
+      "path": "data/raw/celestrak/gp_name_deb.csv",
+      "retrieved_utc": "2026-12-01T01:40:33Z",
+      "sha256": "6a6e99c815d6d0d9b27cc44624d37c1053b139fa5ecc9aac70aa5cd9ddf832cb"
+    },
+    {
+      "bytes": 317174,
+      "path": "data/raw/celestrak/gp_name_rb.csv",
+      "retrieved_utc": "2026-12-01T01:40:21Z",
+      "sha256": "906313978a3428bd517c7d147c28b7cfaefaa4d77432b879f1e4604a2a9765ff"
+    },
+    {
+      "bytes": 6812699,
+      "last_modified_utc": "2026-11-30T19:13:37Z",
+      "path": "data/raw/celestrak/satcat.csv",
+      "retrieved_utc": "2026-12-01T01:39:17Z",
+      "sha256": "1494b40da6a82e11254cf65a94182e7d879a8b5aa7a7ab9a677e667302374858"
+    }
+  ],
+  "outputs": {
+    "accounting.json": {
+      "bytes": 3307,
+      "rows": 8,
+      "sha256": "9625d62096dec16f37c1d26e513d8dd60238d6c370bf10cd1068fc72888d29ac"
+    },
+    "answers.json": {
+      "bytes": 3105,
+      "rows": 7,
+      "sha256": "8d02545eac4efb4d0e7481e9ac1df084fa70895ee6a1880e74c547e69e9391ed"
+    },
+    "catalogue.csv": {
+      "bytes": 5922160,
+      "rows": 71478,
+      "sha256": "b064a4f08b4e93335e01704c45b93bb466bd8e2eb4ca5bf4ffcaaa4b18e6556d"
+    },
+    "drawn.csv": {
+      "bytes": 811124,
+      "rows": 29401,
+      "sha256": "197311991cd1f78d19944d758083e2d2759a2b46142f3cf7500879fff6f78f1d"
+    },
+    "elements.csv": {
+      "bytes": 4350154,
+      "rows": 29401,
+      "sha256": "f2b6fa3a150b7dda0c51139cd2608da14e4dbdb4de8ae374615b9d4fba958e39"
+    },
+    "history.csv": {
+      "bytes": 2380,
+      "rows": 70,
+      "sha256": "09b048059b9554222a8b822a9bf445383303776e6112a9fc633b5e23d1b2c85d"
+    }
+  },
+  "schema_version": 1
+}

@@ -1,0 +1,430 @@
+{
+  "command": "python -m pipeline build",
+  "counts": {
+    "catalogued": 71478,
+    "drawn": 29401,
+    "drawn_by_class": {
+      "debris": 10305,
+      "payload_not_working": 5,
+      "payload_status_not_recorded": 8,
+      "payload_working": 16913,
+      "rocket_body": 2170,
+      "unknown": 0
+    },
+    "in_earth_orbit": 35293,
+    "in_earth_orbit_by_class": {
+      "debris": 12539,
+      "payload_not_working": 1479,
+      "payload_status_not_recorded": 1478,
+      "payload_working": 17482,
+      "rocket_body": 2307,
+      "unknown": 8
+    },
+    "not_drawn_by_class": {
+      "debris": 2234,
+      "payload_not_working": 1474,
+      "payload_status_not_recorded": 1470,
+      "payload_working": 569,
+      "rocket_body": 137,
+      "unknown": 8
+    }
+  },
+  "derived_rules": [
+    {
+      "id": "history_in_orbit_at_year_end",
+      "rule": "An object was in Earth orbit at the end of a year when it was launched on or before that year's last day and either is in Earth orbit today, or decayed after that day with the orbit centre EA; the catalogue's last year ends on the last date in the file.",
+      "sql_file": "pipeline/sql/rules/history_in_orbit_at_year_end.sql"
+    },
+    {
+      "id": "in_earth_orbit",
+      "rule": "An object is in Earth orbit when the catalogue gives it no decay date, the orbit centre EA (Earth) and the orbit type ORB (in orbit).",
+      "sql_file": "pipeline/sql/rules/in_earth_orbit.sql"
+    },
+    {
+      "id": "object_class",
+      "rule": "An object in Earth orbit is exactly one of six kinds: a payload is working when its status is one of + P B S X in either case, not working when it is -, and of unrecorded status when it is empty; R/B is a rocket body, DEB is debris, UNK is unknown.",
+      "sql_file": "pipeline/sql/rules/object_class.sql"
+    },
+    {
+      "id": "operator",
+      "rule": "An object is counted for an operator when its catalogue name begins with that operator's prefix, in capitals as the catalogue writes it; the only prefix in use is STARLINK.",
+      "sql_file": "pipeline/sql/rules/operator.sql"
+    }
+  ],
+  "element_sets": {
+    "catalogue": {
+      "path": "data/raw/celestrak/satcat.csv",
+      "rows_kept": 71478,
+      "rows_read": 71478,
+      "unaccounted": 0
+    },
+    "inputs": [
+      {
+        "path": "data/raw/celestrak/gp_active.csv",
+        "rows_read": 16927
+      },
+      {
+        "path": "data/raw/celestrak/gp_name_deb.csv",
+        "rows_read": 10306
+      },
+      {
+        "path": "data/raw/celestrak/gp_name_rb.csv",
+        "rows_read": 2204
+      }
+    ],
+    "rows_kept": 29401,
+    "rows_read": 29437,
+    "rules": [
+      {
+        "effect": "dropped",
+        "id": "unreadable",
+        "rows": 0,
+        "rule": "An element set is unreadable when its row does not have seventeen fields, its catalogue number is not a whole number, its epoch is not a real date and time written as YYYY-MM-DDTHH:MM:SS.ffffff, one of its nine orbital fields is not written as a number, or its ephemeris type, element set number or revolution number is not a whole number.",
+        "sql_file": "pipeline/sql/rules/unreadable.sql"
+      },
+      {
+        "effect": "merged",
+        "id": "duplicate",
+        "rows": 22,
+        "rule": "Where one catalogue number has more than one element set, the newest epoch is kept; between equal epochs the first file in reading order (the active group, then the debris search, then the rocket-body search) and then the earlier row is kept, and every other copy is merged into it.",
+        "sql_file": "pipeline/sql/rules/duplicate.sql"
+      },
+      {
+        "effect": "dropped",
+        "id": "not_in_catalogue",
+        "rows": 0,
+        "rule": "An element set whose catalogue number has no row in the catalogue is dropped, because what the object is can only come from the catalogue.",
+        "sql_file": "pipeline/sql/rules/not_in_catalogue.sql"
+      },
+      {
+        "effect": "dropped",
+        "id": "decayed",
+        "rows": 0,
+        "rule": "An element set of an object the catalogue records as decayed is dropped.",
+        "sql_file": "pipeline/sql/rules/decayed.sql"
+      },
+      {
+        "effect": "dropped",
+        "id": "docked",
+        "rows": 14,
+        "rule": "An element set of an object the catalogue records as docked to another object is dropped, because a docked object has no orbit of its own to draw.",
+        "sql_file": "pipeline/sql/rules/docked.sql"
+      },
+      {
+        "effect": "dropped",
+        "id": "not_in_earth_orbit",
+        "rows": 0,
+        "rule": "An element set of an object that has not decayed, is not docked and still fails the Earth-orbit rule (another centre or another orbit type) is dropped.",
+        "sql_file": "pipeline/sql/rules/not_in_earth_orbit.sql"
+      },
+      {
+        "effect": "reclassified",
+        "id": "name_suggests_other_type",
+        "rows": 16,
+        "rule": "A kept object whose name contains R/B or DEB, the words the two name searches ask for, but whose catalogue type is not that one, takes its kind from the catalogue and is listed as reclassified.",
+        "sql_file": "pipeline/sql/rules/name_suggests_other_type.sql"
+      },
+      {
+        "effect": "noted",
+        "id": "active_group_not_working",
+        "rows": 0,
+        "rule": "A kept object that arrived in the publisher's active group but is not a working payload in the catalogue keeps the catalogue's kind and is listed.",
+        "sql_file": "pipeline/sql/rules/active_group_not_working.sql"
+      }
+    ],
+    "schema_version": 1,
+    "unaccounted": 0
+  },
+  "history_first_and_last": [
+    [
+      1957,
+      "1957-12-31",
+      2,
+      0,
+      2,
+      1
+    ],
+    [
+      2026,
+      "2026-11-30",
+      20439,
+      2307,
+      3847,
+      130
+    ]
+  ],
+  "inputs": [
+    {
+      "bytes": 2531343,
+      "path": "data/raw/celestrak/gp_active.csv",
+      "retrieved_utc": "2026-12-01T01:56:06Z",
+      "sha256": "d91108091f02686be20609657590601b0f788c8929a0d736f6d9b633f05fe361"
+    },
+    {
+      "bytes": 1536892,
+      "path": "data/raw/celestrak/gp_name_deb.csv",
+      "retrieved_utc": "2026-12-01T01:40:33Z",
+      "sha256": "6a6e99c815d6d0d9b27cc44624d37c1053b139fa5ecc9aac70aa5cd9ddf832cb"
+    },
+    {
+      "bytes": 317174,
+      "path": "data/raw/celestrak/gp_name_rb.csv",
+      "retrieved_utc": "2026-12-01T01:40:21Z",
+      "sha256": "906313978a3428bd517c7d147c28b7cfaefaa4d77432b879f1e4604a2a9765ff"
+    },
+    {
+      "bytes": 6812699,
+      "last_modified_utc": "2026-11-30T19:13:37Z",
+      "path": "data/raw/celestrak/satcat.csv",
+      "retrieved_utc": "2026-12-01T01:39:17Z",
+      "sha256": "1494b40da6a82e11254cf65a94182e7d879a8b5aa7a7ab9a677e667302374858"
+    }
+  ],
+  "outputs": {
+    "accounting.json": {
+      "bytes": 3307,
+      "rows": 8,
+      "sha256": "9625d62096dec16f37c1d26e513d8dd60238d6c370bf10cd1068fc72888d29ac"
+    },
+    "answers.json": {
+      "bytes": 3105,
+      "rows": 7,
+      "sha256": "8d02545eac4efb4d0e7481e9ac1df084fa70895ee6a1880e74c547e69e9391ed"
+    },
+    "catalogue.csv": {
+      "bytes": 5922160,
+      "rows": 71478,
+      "sha256": "b064a4f08b4e93335e01704c45b93bb466bd8e2eb4ca5bf4ffcaaa4b18e6556d"
+    },
+    "drawn.csv": {
+      "bytes": 811124,
+      "rows": 29401,
+      "sha256": "197311991cd1f78d19944d758083e2d2759a2b46142f3cf7500879fff6f78f1d"
+    },
+    "elements.csv": {
+      "bytes": 4350154,
+      "rows": 29401,
+      "sha256": "f2b6fa3a150b7dda0c51139cd2608da14e4dbdb4de8ae374615b9d4fba958e39"
+    },
+    "history.csv": {
+      "bytes": 2380,
+      "rows": 70,
+      "sha256": "09b048059b9554222a8b822a9bf445383303776e6112a9fc633b5e23d1b2c85d"
+    }
+  },
+  "reports": {
+    "catalogue_by_class": {
+      "columns": [
+        "object_class",
+        "in_earth_orbit",
+        "drawn",
+        "not_drawn",
+        "not_drawn_flagged_no_elements"
+      ],
+      "rows": [
+        [
+          "payload_working",
+          17482,
+          16913,
+          569,
+          545
+        ],
+        [
+          "payload_not_working",
+          1479,
+          5,
+          1474,
+          25
+        ],
+        [
+          "payload_status_not_recorded",
+          1478,
+          8,
+          1470,
+          41
+        ],
+        [
+          "rocket_body",
+          2307,
+          2170,
+          137,
+          65
+        ],
+        [
+          "debris",
+          12539,
+          10305,
+          2234,
+          211
+        ],
+        [
+          "unknown",
+          8,
+          0,
+          8,
+          0
+        ]
+      ],
+      "sql_file": "pipeline/sql/reports/catalogue_by_class.sql"
+    },
+    "catalogue_outside_earth_orbit": {
+      "columns": [
+        "reason",
+        "catalogue_rows"
+      ],
+      "rows": [
+        [
+          "decayed",
+          35866
+        ],
+        [
+          "orbit centre SU, orbit type ORB",
+          204
+        ],
+        [
+          "orbit centre MO, orbit type ORB",
+          37
+        ],
+        [
+          "orbit centre EM, orbit type ORB",
+          23
+        ],
+        [
+          "orbit centre MA, orbit type ORB",
+          17
+        ],
+        [
+          "docked to another object",
+          14
+        ],
+        [
+          "orbit centre EL1, orbit type ORB",
+          6
+        ],
+        [
+          "orbit centre VE, orbit type ORB",
+          6
+        ],
+        [
+          "orbit centre EL2, orbit type ORB",
+          5
+        ],
+        [
+          "orbit centre SS, orbit type ORB",
+          5
+        ],
+        [
+          "orbit centre JU, orbit type ORB",
+          1
+        ],
+        [
+          "orbit centre ME, orbit type ORB",
+          1
+        ]
+      ],
+      "sql_file": "pipeline/sql/reports/catalogue_outside_earth_orbit.sql"
+    },
+    "duplicate_ties": {
+      "columns": [
+        "kept_from",
+        "merged_from",
+        "copies_merged",
+        "equal_epochs",
+        "older_epochs",
+        "differing_in_other_fields"
+      ],
+      "rows": [
+        [
+          "data/raw/celestrak/gp_active.csv",
+          "data/raw/celestrak/gp_name_rb.csv",
+          3,
+          3,
+          0,
+          0
+        ],
+        [
+          "data/raw/celestrak/gp_name_deb.csv",
+          "data/raw/celestrak/gp_name_rb.csv",
+          19,
+          19,
+          0,
+          0
+        ]
+      ],
+      "sql_file": "pipeline/sql/reports/duplicate_ties.sql"
+    },
+    "operator_starlink": {
+      "columns": [
+        "working",
+        "working_starlink",
+        "working_drawn",
+        "working_starlink_drawn",
+        "working_owner_us",
+        "starlink_in_earth_orbit_any_kind"
+      ],
+      "rows": [
+        [
+          17482,
+          11181,
+          16913,
+          11181,
+          13186,
+          11182
+        ]
+      ],
+      "sql_file": "pipeline/sql/reports/operator_starlink.sql"
+    },
+    "rejects_by_rule_and_file": {
+      "columns": [
+        "rule_id",
+        "source_file",
+        "element_rows"
+      ],
+      "rows": [
+        [
+          "docked",
+          "data/raw/celestrak/gp_active.csv",
+          14
+        ],
+        [
+          "duplicate",
+          "data/raw/celestrak/gp_name_rb.csv",
+          22
+        ]
+      ],
+      "sql_file": "pipeline/sql/reports/rejects_by_rule_and_file.sql"
+    },
+    "working_lower_case_rows": {
+      "columns": [
+        "norad_cat_id",
+        "object_name",
+        "object_id",
+        "ops_status_code"
+      ],
+      "rows": [
+        [
+          55786,
+          "STARLINK-5823",
+          "2023-028AX",
+          "p"
+        ]
+      ],
+      "sql_file": "pipeline/sql/reports/working_lower_case_rows.sql"
+    },
+    "working_status_and_case": {
+      "columns": [
+        "working_under_the_rule",
+        "working_if_case_mattered",
+        "lower_case_status"
+      ],
+      "rows": [
+        [
+          17482,
+          17481,
+          1
+        ]
+      ],
+      "sql_file": "pipeline/sql/reports/working_status_and_case.sql"
+    }
+  }
+}

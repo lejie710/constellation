@@ -1,0 +1,18 @@
+code,meaning
+AS,Asteroid
+CO,Comet
+EA,Earth
+ELx,"Earth Lagrange (EL1 = Earth L1, EL2 = Earth L2)"
+EM,Earth-Moon Barycenter
+JU,Jupiter
+MA,Mars
+ME,Mercury
+MO,Moon (Earth)
+NE,Neptune
+PL,Pluto
+SA,Saturn
+SS,Solar System Escape
+SU,Sun
+UR,Uranus
+VE,Venus
+,NORAD_CAT_ID for docked objects
