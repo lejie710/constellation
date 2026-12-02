@@ -1,0 +1,10 @@
+dist/
+build/
+node_modules/
+.venv/
+test-results/
+playwright-report/
+package-lock.json
+# Kept byte for byte: downloaded files, pipeline output, evidence written by scripts.
+data/
+evidence/

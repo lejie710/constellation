@@ -1,0 +1,313 @@
+# Decisions
+
+Each decision: the context, the choice, the alternatives weighed, and the consequences including what it costs. A decision is not rewritten; a later one replaces it and says so.
+
+## 1. A static site with no server
+
+**Context.** The page must keep working with no upkeep: no account, no bill, no scheduled job. It must open from one link with nothing to install.
+
+**Choice.** A static site. Positions are computed in the visitor's browser from orbit data shipped with the page.
+
+**Alternatives.** A small server that computes positions or proxies the publisher's data: simpler browser code and one place to cache, but a running cost and something to keep alive. A scheduled job that refreshes the data: fresher snapshots, but it is upkeep and it needs credentials.
+
+**Consequences.** Nothing can break after release except the browser and the publisher's address. The cost: the shipped snapshot ages, so positions drift as weeks pass; the page therefore shows the date of its data and tries one live refresh. All computing happens on the visitor's device, so a weak phone has to be planned for.
+
+## 2. TypeScript, strict, built with Vite, no interface framework
+
+**Context.** The page is one canvas and a small amount of text and controls around it. Its weight and its first paint are declared measures.
+
+**Choice.** TypeScript with `strict` and `noUncheckedIndexedAccess`; Vite to build; the page's elements are made and updated with the browser's own interfaces.
+
+**Alternatives.** React, Vue or Svelte: a familiar structure for state and controls, and components others can read at once. Plain JavaScript: nothing to compile.
+
+**Consequences.** Less code is shipped and nothing stands between a frame and the canvas. Types catch unit and index mistakes in the arithmetic, which is where this project is most likely to be wrong. The cost: updating the text when state changes is written by hand, with no framework to keep it consistent, and a reader who expects components has to learn this code's own small structure. If the controls grow well beyond the dashboard, this decision should be looked at again.
+
+## 3. TypeScript 6.0, not the newest major version
+
+**Context.** The newest TypeScript release is a major version whose compiler no longer offers the programming interface that the type-aware lint rules use. The lint tool accepts versions below 6.1.
+
+**Choice.** `typescript` 6.0.3.
+
+**Alternatives.** The newest compiler without type-aware linting: faster type checks, but no check for unhandled promises, which matter in the worker and loading code. The newest compiler with a second, older copy for linting: two compilers that can disagree.
+
+**Consequences.** One compiler does both jobs. The cost: slower type checks than the newest compiler, and an upgrade to make once the lint tool supports it.
+
+## 4. The pipeline is Python with the standard library only, and its logic is SQL
+
+**Context.** The catalogue work (joining orbit data to the catalogue, classifying, counting) is the part of the project a reader should be able to open and check. Its output must be byte-identical for the same input.
+
+**Choice.** Python 3.12 using only `csv`, `sqlite3`, `hashlib`, `json` and `argparse` at run time. Python loads the raw files into SQLite and writes results out; every join, class and count is a `.sql` file in `pipeline/sql/`. pytest is the only added package and is a test tool.
+
+**Alternatives.** pandas or DuckDB in Python: shorter code and faster, but a dependency whose versions can change the output, and logic hidden in method chains. Doing the work in TypeScript: one language, but no SQL to read and no second implementation to compare the browser's answers with.
+
+**Consequences.** Nothing to install to run the pipeline, and no dependency that can change a number. A reader sees the rules as SQL. The cost: two languages in one repository, and loading CSV into SQLite by hand is more code than a data-frame library would need. SQLite's version differs between machines; the SQL must stay within what all of them accept, and results must be compared on both systems before the output is called repeatable.
+
+## 5. Raw files are committed unchanged, with a record that is checked
+
+**Context.** Every number starts from a downloaded file. The publisher of the orbit data allows one download per data update, so the files cannot simply be fetched again by whoever wants to check.
+
+**Choice.** The downloaded files are committed under `data/raw/` exactly as received. `sources.json` holds what cannot be computed (address, time, status, reported size); `SHA256SUMS` and `PROVENANCE.md` are written by a command; a check that is part of every full run fails on any difference.
+
+**Alternatives.** Download at build time: a smaller repository, but builds that cannot be repeated and that break the publisher's rule. Git LFS for the large files: a smaller clone, but a second service to depend on.
+
+**Consequences.** A fresh clone can rebuild and check everything with no network. The cost: about 28 MB in the repository, most of it two images and the catalogue, and it stays in the history. The data is a snapshot of one moment and says so.
+
+## 6. Line endings are fixed by the repository, and data is exempt
+
+**Context.** Byte-identical output is a declared measure. On Windows, git may convert line endings on checkout, which would change a file's SHA-256 between systems.
+
+**Choice.** `.gitattributes` stores and checks out all text with LF, and marks `data/raw/**`, `data/codes/**`, `data/snapshot/**` and `evidence/**` as `-text` so git never converts them. Pipeline output is written in binary mode through one module that always writes LF.
+
+**Alternatives.** Rely on each contributor's git settings: no file to maintain, and it fails silently on the first machine set differently. Mark everything as binary: safe, but text files lose readable diffs.
+
+**Consequences.** A recorded SHA-256 is true in every clone. The cost: raw CSV files keep the publisher's CRLF endings and show as such in some tools, and nobody may let an editor "fix" them.
+
+## 7. The snapshot ships as CSV and JSON, in the publisher's own element format
+
+**Context.** The site needs orbit elements for the objects it draws and the catalogue for its questions. It also reads newer elements from the publisher when it can. The database engine in the browser is not chosen yet.
+
+**Choice.** `elements.csv` uses the publisher's CSV columns with every field copied as text; `catalogue.csv` carries the catalogue columns the page uses plus the derived ones; three small JSON files carry dates, accounting and expected answers.
+
+**Alternatives.** A compact binary or column-array JSON file: smaller and faster to parse, but a second format beside the live one and number formatting that has to be made repeatable. A ready-made SQLite database file: nothing to load in the browser, but its bytes depend on the SQLite version that wrote it, and it ties the site to one engine.
+
+**Consequences.** One parser reads both the snapshot and a live refresh. No number is printed twice, so there is nothing to round differently. Either database engine can load the files. The cost: CSV is larger than a packed format and has to be parsed and inserted in the browser on every visit; that time counts against the first-paint measure and has to be measured, and this decision is replaced if it does not fit.
+
+## 8. One interface for the browser's database, engine chosen later by measurement
+
+**Context.** Two engines can run SQL in the browser. They differ in download size, start-up time and SQL dialect, and none of that has been measured here.
+
+**Choice.** `src/db/catalogue-db.ts` defines the interface. Nothing outside `src/db/` imports an engine. The question SQL is restricted to what SQLite accepts without extensions.
+
+**Alternatives.** Choose now from published figures: one fewer open item, but a choice made on someone else's data and machine.
+
+**Consequences.** The choice can be made on figures from this page and changed later without touching the page. The cost: an extra layer, and the questions cannot use an engine's stronger features.
+
+## 9. Orbit computing runs in a worker, and the page receives Earth-fixed positions
+
+**Context.** About thirty thousand objects are recomputed every second. Doing that on the page's main thread would stall scrolling and drawing.
+
+**Choice.** `src/orbit` runs in a Web Worker. The page sends the element text, an observer and an instant; the worker returns typed arrays of Earth-fixed positions in kilometres, elevation and range, transferred without copying.
+
+**Alternatives.** Compute on the main thread in slices: no messaging, but every slice competes with drawing. Compute on the graphics card: fastest, but the orbit model would have to be rewritten and could no longer be checked against its published cases through the same code.
+
+**Consequences.** Drawing never waits for arithmetic, and the verified code path is the one that runs. The cost: a message protocol to keep in step (`src/orbit/protocol.ts`), a result that is always one message old, and positions in single precision for drawing (a few metres at geostationary distance), so anything stated as a number is computed in the worker in double precision.
+
+## 10. `src/core` is pure and compiled without page types
+
+**Context.** The same time, frame and geometry code must run on the page, in the worker and in the tests and verification runs, and be the only statement of each rule.
+
+**Choice.** `src/core` imports nothing outside itself. A second type-check compiles `src/core` and `src/orbit` with worker types only, and a lint rule rejects imports of the drawing library or of the parts built on top.
+
+**Alternatives.** A convention without checks: nothing to configure, and the first accidental `document` in a shared function breaks the worker at run time.
+
+**Consequences.** A mistake of this kind fails `npm run check` instead of the page. The cost: two type-check passes, and shared code that needs a browser feature has to take it as a parameter.
+
+## 11. End-to-end tests use the Chrome already installed
+
+**Context.** The development machine must not download browsers, and the hosted runners already carry Chrome.
+
+**Choice.** Playwright with `channel: 'chrome'`, against the built site served on `127.0.0.1`.
+
+**Alternatives.** Playwright's own browsers: the same browser version everywhere, at the price of a large download on every machine.
+
+**Consequences.** No browser download. The cost: the Chrome version is whatever the machine has, so a run records which version it used when a measurement depends on it, and other browsers are not covered by these tests.
+
+## 12. Python tools are pinned with hashes; one launcher runs Python on every system
+
+**Context.** The same commands must work on Windows and on a Linux runner, and a test tool must be the same archive everywhere.
+
+**Choice.** `requirements-dev.txt` lists every package with its version and SHA-256 and is installed with `--require-hashes` into `.venv`. `tools/py.mjs` finds that environment's Python on either system, so the npm scripts are the same everywhere.
+
+**Alternatives.** A range of versions: fewer updates to make, and a different test runner on different days. A shell script per system: no Node needed to run Python, and two files to keep alike.
+
+**Consequences.** One line runs the pipeline or its tests anywhere. The cost: the pin was resolved on Windows and includes one package that only Windows needs, which Linux installs without using; the list must be made again by `tools/pin_python_tools.py` whenever a tool is updated.
+
+## 13. The space station comparison: its own tool, its own frame conversion, and strict readings of the measure
+
+**Context.** The declared measure compares the station's computed position against NASA's published trajectory on three different days. The trajectory is in the J2000 inertial frame; the orbit model's output is in its own frame (TEME). The measure's wording leaves open what a day is and which state vectors are samples. The element-set publisher blocks addresses that ask too often.
+
+**Choice.** A tool in TypeScript under `verification/station/`, run directly by Node (`node verification/station/run.ts`), so that it imports the site's own functions (`buildRecord`, `propagateTeme`, the CSV reader) with no second language and no build step. The frame conversion is written here, in the verification folder, as the IAU-76/FK5 reduction with the full 106-term nutation series, its table generated from a saved reference source and its result held to a published worked example. A day is one run, named by its UTC date, and counts only with a trajectory file no earlier counted day used. Every state vector that meets the conditions is a sample. The tool makes one request per publisher per run, never retries, refuses a second request to the element-set publisher within 2 hours, and keeps both raw files so that any day can be computed again. A header comment line it does not recognise holds the day until a person has read it.
+
+**Alternatives.** Python: comfortable for numerical work, but the positions must come from the site's code, so every run would cross into Node and back. Comparing in the Earth-fixed frame: it would reuse the site's own rotation, but needs the Earth's exact rotation angle and pole position for the trajectory side, which is a larger and less certain conversion than the one avoided. A shortened nutation series: a few lines instead of a table, at the price of an error that would have to be bounded separately. Choosing 30 spread samples out of those available: fewer rows, and a choice someone could question. Counting a day by the date of its samples: two runs on one trajectory file could then pass as two days.
+
+**Consequences.** The comparison uses the same code path as the site up to the orbit model's output and not beyond: the Earth-fixed step is not covered by it. The frame conversion lives outside `src/` because the site does not need it; if the site ever does, it moves to `src/core` and the comparison imports it. The cost of the strict readings: a day can only be taken within about a day of NASA replacing its file, which happens about three times a week, so most days give no samples and collecting three days takes a week or more of looking. The tests of this part are named `*.verify.ts` and run with `npm run verify`, without network. The saved runs and one reference file add under a megabyte per day to the repository.
+
+## 14. Orbit records are built in operation mode `a`
+
+**Context.** The published orbit model has two operation modes. The published verification output was produced in mode `a`, which follows the code the element sets are made with as far as that is publicly understood. The orbit library defaults to mode `i`, and its reader of two-line element sets is fixed to it.
+
+**Choice.** `OPERATION_MODE = 'a'` in `src/orbit/record.ts`, passed to the library's reader of the CSV fields. The site never uses the library's two-line reader.
+
+**Alternatives.** Mode `i`: the library's default and smoother for some deep-space orbits, but one published case then differs from its reference by hundreds of metres (`evidence/orbit-model/cases.md`, second and third columns), so the declared measure could not be met and the model would differ from the one the element sets are fitted to.
+
+**Consequences.** The site's path meets the published cases at the size of their last printed digit. The cost: the site does not run the library's default, so a reader comparing with other software built on the same library must set the mode to see the same numbers.
+
+## 15. Sidereal time and the model's time argument are computed in `src/core`, from milliseconds
+
+**Context.** The library computes the time since an epoch, and sidereal time, through Julian dates. A Julian date near the present holds an instant to about 40 microseconds, which is about 0.3 m along a low orbit: a third of the approved tolerance spent on bookkeeping. And `src/core` may not import the library.
+
+**Choice.** The epoch is read from its text to the microsecond (`parseUtcTimestamp`), the model's time argument is a difference of milliseconds (`minutesSinceEpoch`), and Greenwich sidereal time is computed in `src/core/time.ts` with the same 1982 expression the library uses, from centuries since J2000.0 that never pass through a Julian date.
+
+**Alternatives.** Call the library's own date path and sidereal time: less code, but the loss above, and the frame rule would live in a dependency instead of in one tested function.
+
+**Consequences.** One statement of each rule, with a test that it agrees with the library to the precision the library's own path has. The cost: the sidereal-time expression exists twice, here and inside the library, held together by that test.
+
+## 16. The worker contract gains fields, a pass request and a fourth failure
+
+**Context.** Decision 9 fixed the first form of the messages before the orbit code existed. Writing it showed what was missing: the page states how many objects are above, needs height for its bands, velocity and compass direction for a picked object, and the next pass of the station.
+
+**Choice.** In `src/orbit/protocol.ts`, all additions and nothing renamed or removed: the `frame` response also carries `velocitiesEcefKmS`, `azimuthDeg`, `altitudeKm`, `above`, `failure`, `placedCount`, `aboveCount` and `futureEpochCount`; the `loaded` response also carries `malformedLines`; a `pass` request and response are added; the failure `duplicate` is added (two rows with one catalogue number: the first is used, the second listed); a `path` of `steps` intervals holds `steps + 1` positions; an `observer` request has no response unless the place is not on the Earth, which gives an `error`.
+
+**Alternatives.** Let the page derive `above` and the counts from the single-precision arrays: fewer bytes per message, but the horizon rule would then be applied twice, once in each precision, and could disagree at the edge.
+
+**Consequences.** The rule is applied once, in double precision, in the worker. The cost: 22 bytes more per object per update (velocity 12, compass direction 4, height 4, the two marks 1 each) on top of the 21 of the first form, and `docs/interfaces.md`, section 4, must be brought in line with the type file.
+
+## 17. The published verification cases live beside their harness, with their own record
+
+**Context.** The cases come from an archive that also holds source code and compiled programs, which are not to be copied. The raw-data record (`data/raw/sources.json`) requires every file it lists to be present in `data/raw`, and the archive is not kept.
+
+**Choice.** The two files needed are kept unchanged in `verification/sgp4/reference/` with `source.json`, which records the address, time, size and SHA-256 of the archive and the size and SHA-256 of each file. The harness refuses a file whose SHA-256 is neither the recorded one nor the one of the same content with line feeds as line endings, and the evidence says which form it found.
+
+**Alternatives.** Keep them under `data/raw`: byte-exact by the repository's rules, but the raw folder is the pipeline's input and its record could not name the archive they came from.
+
+**Consequences.** The harness, its reference and its provenance are in one folder. The cost: the two files have carriage returns, and the repository's rule for text outside `data/` and `evidence/` turns them into line feeds on commit, which is why the second SHA-256 is accepted. Marking `verification/sgp4/reference/**` as `-text` in `.gitattributes` would keep the bytes as downloaded.
+
+## 18. A miss against a declared measure is pinned, not hidden
+
+**Context.** One published case cannot be compared at its single listed time, because the reference file carries a stale line there (`docs/orbit.md`, section 5.5). The tolerance was approved before measuring and is not to be changed afterwards.
+
+**Choice.** The case stays in the run and counts as a miss in the evidence. `verification/sgp4/published-cases.verify.ts` names it in a list of known misses and asserts its exact shape, so `npm run verify` passes with the miss recorded and fails if any other case misses or if this one changes.
+
+**Alternatives.** Drop the case, or read the measure so that it passes: either would make the total look better and neither is what the measure says. Let the verification run fail: honest, but then the whole check could never pass and a new fault would hide behind the old one.
+
+**Consequences.** The published total is "all but one", with the cause in writing and a script that shows it. The cost: a list of known misses exists, and it must stay short and argued.
+
+## 19. The snapshot gains two files and one column, and `meta.json` is its manifest
+
+**Context.** The page colours and counts its points by kind, operator and launch year before the catalogue is loaded, and its year dial needs a yearly series. Decision 7 named five files, none of which holds either without loading the whole catalogue.
+
+**Choice.** `drawn.csv` (catalogue number, kind, operator, launch year; one row per row of `elements.csv`, in the same order) and `history.csv` (payloads and rocket bodies in Earth orbit at each year's end, and launched in each year). `catalogue.csv` gains a last column, `launch_year`. `meta.json` lists the SHA-256, size and row count of every other snapshot file and so is the manifest; no separate manifest file exists.
+
+**Alternatives.** Let the page read kind and launch year from `catalogue.csv`: no new file, but the first picture would wait for the largest file of the snapshot. Put the kind into `elements.csv` as an eighteenth column: one file, but it would no longer be the publisher's format, and a live refresh would not have the column. Compute the history in the browser with a question: no file, but the dial would wait for the database.
+
+**Consequences.** The first picture needs `elements.csv` and `drawn.csv` only. The cost: the same facts are in two files (`drawn.csv` repeats four columns of `catalogue.csv`), kept equal by a test and by a check that stops the build; and the list of snapshot files in `docs/interfaces.md`, section 2, and in `src/core/snapshot.ts` must gain the two names and the column, which this decision records and those files do not yet show.
+
+## 20. The drawn objects stay in the publisher's CSV, after measuring three formats
+
+**Context.** Decision 7 chose CSV before anything was measured and said it would be replaced if it did not fit. `node pipeline/measure/object-formats.mjs` built the same objects three ways (the shipped CSV files, one JSON document of column arrays, one binary file of typed arrays), checked that all three decode to bit-identical numbers, and measured size and parse time. The figures are in `evidence/pipeline/object-format.md`.
+
+**Choice.** The CSV files stay.
+
+**Alternatives.** The JSON document: about a quarter smaller under gzip and several times faster to parse, but its numbers are printed again by the program that writes it, and it is a second format beside the one a live refresh returns. The binary file: by far the fastest to parse and no smaller once compressed, because 64-bit floats compress badly; it cannot be read by eye and fixes a byte order.
+
+**Consequences.** One parser serves the snapshot and a live refresh, and every shipped line is a line of a downloaded file, which a test asserts. The cost is measured, not assumed: under gzip the two CSV files take longer to arrive than the JSON document would, and at the connection speed of the declared first-paint measure that difference is close to two seconds of a ten-second allowance; with brotli it is about one second. Parsing costs more too, off the main thread. If the first-paint measure is missed when it is measured, the JSON document is the measured replacement, and it changes the worker's `load` message as well as the snapshot.
+
+## 21. A rule is one SQL view, and rows are removed in a fixed order
+
+**Context.** Every dropped or reclassified row must be counted under the one rule that caused it, and each rule must be stated once.
+
+**Choice.** Each rule is a file in `pipeline/sql/rules/` that creates one view and carries its own sentence and effect in two header lines, which the accounting prints. The rules that remove rows are applied in a fixed order (unreadable, duplicate, not in the catalogue, decayed, docked, not in Earth orbit), each reading only the rows the earlier ones let through. A check requires every row read to be kept or removed exactly once, and the build stops unless rows read equal rows kept plus rows removed.
+
+**Alternatives.** One query with a long `CASE`: fewer files, but the order of the branches would be the only statement of precedence and no rule could be read or tested alone. Tagging each row with every rule it breaks: more information, but a row could then be counted twice and the balance would no longer be a plain sum.
+
+**Consequences.** A reader opens one short file per rule, and a rule with no rows in the current files still has a file, a test and a line in the accounting. The cost: a row that breaks two rules is reported under the first only (a duplicate copy of a docked object counts as a duplicate), and the order is part of the meaning of every count.
+
+## 22. The questions are answered over a database rebuilt from the shipped bytes
+
+**Context.** The page's answer to a question must equal the pipeline's. The pipeline's working tables hold more than the page will ever load, and typed differently.
+
+**Choice.** After writing `catalogue.csv` and `elements.csv` the pipeline creates an empty database from `pipeline/sql/schema.sql`, loads those bytes into it, and runs `pipeline/sql/questions/` there. A question may return whole numbers and text only; a fraction stops the build.
+
+**Alternatives.** Run the questions on the working database: no second load, but an answer could then depend on a column or a type the browser never sees. Allow fractions: richer answers, but two engines print the same fraction differently, and the comparison with the page would need a tolerance.
+
+**Consequences.** An answer in `answers.json` depends on nothing but the two shipped files and the question's text, whose SHA-256 is recorded beside it. The cost: a share or an average is returned as its two whole numbers and put into words by the page; and the browser's tables must have the shape of `schema.sql`, with empty text where the catalogue has no value, which the database part has to follow.
+
+## 23. One list of rule breaks and one runner for the whole repository
+
+**Context.** The tests that guard a rule are shown to fail by breaking the rule once. The pipeline, the orbit code and the station comparison each had a list of such breaks and a runner of their own, beside the first list in `tools/`, writing four evidence files in three forms.
+
+**Choice.** `tools/rule-breaks.json` is the one list: each entry names its part, the rule, the file, the edit and the test command that must notice. `node tools/prove-tests-fail.mjs` runs all of it and writes `evidence/tests-can-fail/report.md` and `report.json`; `--part <name>` runs one part and writes nothing. The three other lists, their runners, the pipeline's `prove-rules` command and their evidence files are removed.
+
+**Alternatives.** Keep a runner per part: each could be run alone in seconds, but a reader had to find four lists to see which rules are guarded, and the reports could not be compared.
+
+**Consequences.** One place answers "which rules have a test that was seen to fail". The cost: the full run takes about a quarter of an hour, most of it the pipeline's tests run once per rule, and while it runs source files are broken for a few seconds each, so nothing else may run in the repository. The captured names of failing tests carry no timings, so two runs differ only in their date.
+
+## 24. An element set is readable only in one exact form, and a catalogue date must exist
+
+**Context.** The rule `unreadable` said a field must be written as a number and the epoch must be a date and time, but tested only which characters a field contains: `.`, `1.2.3` and `--` passed as numbers, and `2026-13-45T99:99:99` followed by any text passed as an epoch. The rule `duplicate` compares epochs as text, which is right only if every epoch has one form. The catalogue check accepted any ten characters shaped like a date.
+
+**Choice.** The shape of a number is stated once, in `pipeline/sql/rules/unreadable.sql`: an optional sign, digits with at most one decimal point and at least one digit, optionally an exponent with at least one digit. The epoch must be `YYYY-MM-DDTHH:MM:SS.ffffff` with a date that exists and a time of day that exists. The ephemeris type, the element set number and the revolution number must be whole numbers, as the tables the questions read declare them. A row with several faults is counted once, under the first. A catalogue launch or decay date must exist in the calendar, and a build with no year to count stops with a message instead of an error of the program.
+
+**Alternatives.** Leave the rule loose and narrow its sentence: honest, but the accounting would then count as readable a row the orbit code refuses. Accept several epoch forms and compare instants: more forgiving, but SQL would need to parse time, and the publisher writes one form.
+
+**Consequences.** The count the accounting prints beside the sentence is what the sentence says. The cost: a publisher's change of form, even a harmless one such as fewer digits of fraction, makes every row unreadable and stops the page's data from being refreshed until the rule is changed on purpose. The site's own reader, used for a live refresh, is more lenient and is not this rule.
+
+## 25. The figures of a download are checked by a second count, not pinned by hand
+
+**Context.** The figures of the first download were typed into a reference file and compared with the build. The file named a script that had counted them and was not in the repository, it covered a dozen figures out of hundreds, and a data refresh needed someone to count again by unstated means.
+
+**Choice.** `pipeline/tests/recount.py` counts everything a second time from the raw CSV files in plain Python: no SQLite, no SQL file, no function of the pipeline. `pipeline/tests/test_recount.py` requires the build to equal it in every row of every table, every rejected and reclassified row, the counts by kind and all the answers, for whatever raw files are present and for hand-made rows that touch every rule. The reference file is removed.
+
+**Alternatives.** Keep pinned figures and add more of them: no second statement of the rules, but each refresh would again depend on a count nobody can repeat. Compare with the publisher's own totals: independent, but the publisher counts objects around other bodies as in orbit and does not publish the other figures.
+
+**Consequences.** After a refresh nothing is edited: the test either passes or names the table that differs. The cost: the rules exist a second time, in Python, as a check; a rule that both statements get wrong the same way is not found, and a change of a rule is made in two places. Each question also has a hand-made catalogue with a known answer, so its SQL is tested without the second count.
+
+## 26. The tests that need real objects read the snapshot
+
+**Context.** The orbit code's tests, the precondition test of the orbit library and the saved pair of the station comparison read one raw file, the group the publisher calls active. The page loads the snapshot, which also holds debris and rocket bodies and is sorted and de-duplicated.
+
+**Choice.** They read `data/snapshot/elements.csv`. `tests/unit/snapshot-contract.test.ts` holds the site's description of the snapshot (`src/core/snapshot.ts`) to the files the pipeline wrote: the file names, the columns of each table, the fields of the manifest.
+
+**Alternatives.** Keep the raw file: the orbit tests would not depend on the pipeline having run, but they would exercise half of what the page draws and a parser path (carriage returns) the page does not meet from the snapshot.
+
+**Consequences.** A change of the snapshot that the orbit code cannot read, or that the contract does not describe, fails a test. The cost: the unit tests need the snapshot to be present and current, so the pipeline is part of what must work before they can; one test that assumed working satellites only (more above from the equator than from a pole) was replaced by one that holds for every kind of object.
+
+## 27. The drawn objects stay in the publisher's CSV, with the cost stated (restates decision 20)
+
+**Context.** Decision 20 kept CSV after measuring three formats and gave as the reason against the smaller one that its numbers are printed again. That is true of that candidate only. Three more were measured that copy every field as the publisher wrote it: ten of the seventeen columns as CSV, the same ten written one column after another, and all seventeen written one column after another. The figures are in `evidence/pipeline/object-format.md`.
+
+**Choice.** The CSV files stay, for two reasons that are not about size: the contract fixes the format a live refresh returns, so one reader serves both, and every shipped line is a line of a downloaded file. This decision replaces the reasoning of decision 20, not its choice.
+
+**Alternatives.** All seventeen columns written column by column: the same text, nothing lost, smaller under compression than the shipped form, and a second reader beside the one for a live refresh. Ten columns: smaller again, but the `elements` table the questions may read would lose seven columns, which is a change of the question contract. The JSON document and the binary file of decision 20.
+
+**Consequences.** The measured cost is accepted knowingly: of the six candidates the shipped form takes longest to arrive under gzip, and at the connection speed of the declared first-paint measure its transfer alone uses most of the time allowed for the points to move. That measure is at risk on a host that serves gzip only, and less so with brotli. It has not been measured; when it is, a miss is reported as a miss, and the column-by-column form of all seventeen columns is the measured replacement that keeps the publisher's text. Adopting it changes the snapshot contract and the worker's `load` message and is not done without a decision of its own.
+
+## 28. The contract pages now describe the snapshot and the worker as they are (completes decisions 16 and 19)
+
+**Context.** Decision 19 added two snapshot files and a column, and decision 16 added fields and a request to the worker's messages; both recorded that `docs/interfaces.md` and `src/core/snapshot.ts` did not yet show the additions.
+
+**Choice.** `docs/interfaces.md` sections 2 to 4 and 7 and `src/core/snapshot.ts` are brought in line: seven files, `drawn.csv` and `history.csv` with their columns, `launch_year`, the manifest's fields including the count of epochs later than the download, the worker's additions, and every evidence topic with its command.
+
+**Alternatives.** None considered: a contract page that is behind its code is a fault.
+
+**Consequences.** The additions were all appended, so the schema version stays 1. `meta.element_epochs.newest` is documented as not being the date of the data, because some element sets are issued ahead of time; the page shows the download time.
+
+## 29. A run of the station comparison is decided apart from the network, and three days do not share their hours (adds to decision 13)
+
+**Context.** The rules of a run that matter most are about requests: which address, how often, and when nobody is asked. They lived in the command-line script, where no test could reach them, and the address itself was pinned by nothing. Two counted days could cover almost the same hours if the trajectory file was issued twice within a day. A person could remove samples from any day by naming a manoeuvre time.
+
+**Choice.** `verification/station/take-day.ts` holds the decisions of a run and takes the clock, the requests and the files as arguments; `run.verify.ts` gives it made-up ones and counts the requests. The trajectory file must carry no key the comparison does not know and header times that can be read, before the second publisher is asked. A day does not count when the span of its samples overlaps the span of an earlier counted day. A manoeuvre time from a person is accepted only with the unrecognised header line it was read from, and both are recorded. The guard reads the time on disk of a saved file only for a run whose request is not in the record.
+
+**Alternatives.** Test the script by running it against a local server: closer to the real thing, but a server on a work machine for a test is more than the rule needs. Count days by the UTC date of their samples: simpler to say, but two runs either side of midnight would still share most of their hours.
+
+**Consequences.** Removing the guard, the one-run rule, or the order of the two requests fails a test, and so does a change of the address to the supplemental element sets. The cost: the reading of a real failed response (a refusal, a timeout) is still untested, and a day's evidence file changed shape (`person_inputs.manoeuvres`), so a day recorded earlier is computed again from its saved files.
+
+## 30. Wording that must stay out is searched for with a list kept outside the repository
+
+**Context.** `conventions.md` says what must not be written here: who or what produced the work, an employer or client, another repository of the project, how the work was organised, a machine's paths. A search needs the words, and a list of them inside the repository would itself be what it forbids.
+
+**Choice.** `tools/wording-check.mjs` describes the categories and takes the words from a list given on the command line and kept elsewhere. It writes `evidence/repository/wording-check.md`: the categories, the number of patterns in each, the SHA-256 of the list, the files searched and not searched, and each match as a file and a line, never as a word.
+
+**Alternatives.** Keep the list in the repository in a disguised form: one command for anyone, but disguise is not absence. Search by hand before publishing: nothing to maintain, and nothing to show.
+
+**Consequences.** The evidence can be kept and read without carrying what was searched for. The cost: the check cannot run for someone who has not the list, so it is not part of `npm run check`; the evidence proves only that a list with that SHA-256 found nothing, and a word that is not in the list is not found. Files that are a publisher's own are not searched, and the evidence names them.
+
+## 31. A recorded download time is the server's, where its headers were saved
+
+**Context.** `data/raw/sources.json` is entered by hand. For two files the time entered was the requesting machine's clock, one second before the `Date` line of the saved response headers.
+
+**Choice.** Where the response headers of a file are saved, `retrieved_utc` is the server's `Date` line and `http_status` the status of its first line, and `python -m pipeline raw --check` fails when the record says otherwise. The two entries were corrected by one second each.
+
+**Alternatives.** Allow a few seconds of difference: no entry to correct, and a rule nobody can state exactly.
+
+**Consequences.** A typed time or status can no longer disagree with the saved response. The cost: for a file whose headers were not saved the entry is still taken on trust, and the evidence says which files those are by listing no headers file for them.

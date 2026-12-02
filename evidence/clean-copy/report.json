@@ -1,0 +1,151 @@
+{
+  "command": "node tools/clean-copy-check.mjs",
+  "run_utc": "2026-12-02T18:10:05.804Z",
+  "platform": "win32-x64",
+  "copied": {
+    "files": 247,
+    "bytes": 42011987,
+    "without": [
+      "node_modules",
+      ".venv",
+      "dist",
+      "build",
+      ".git"
+    ],
+    "lockfile_sha256": "86c8a3dfa3c2535a8db18fcac5acbfbef3af7666ac99f36e5c3d13d36c57e325"
+  },
+  "limit": "Files were copied from the working folder, not checked out by git; the line-ending rules of .gitattributes were not exercised.",
+  "passed": true,
+  "versions": {
+    "node": "v24.22.0",
+    "npm": "11.19.1",
+    "python": "Python 3.12.10",
+    "pytest": "pytest 9.2.0",
+    "playwright": "1.65.2",
+    "typescript": "6.0.3",
+    "vite": "8.4.1",
+    "vitest": "5.1.2",
+    "eslint": "10.16.0",
+    "prettier": "3.10.1",
+    "three": "0.187.0",
+    "satellite.js": "7.2.0"
+  },
+  "repeatability_in_the_copy": {
+    "command": "python -m pipeline repeat",
+    "result": "pass",
+    "system": "Windows 11, x86-64",
+    "python": "3.12.10",
+    "sqlite": "3.49.1",
+    "files_compared": 7,
+    "differences_between_runs": 0,
+    "differences_from_data_snapshot_of_the_copy": 0,
+    "files": [
+      {
+        "file": "accounting.json",
+        "sha256_built_in_the_copy": "9625d62096dec16f37c1d26e513d8dd60238d6c370bf10cd1068fc72888d29ac",
+        "same_in_the_second_run": true,
+        "same_as_data_snapshot_of_this_repository": true
+      },
+      {
+        "file": "answers.json",
+        "sha256_built_in_the_copy": "8d02545eac4efb4d0e7481e9ac1df084fa70895ee6a1880e74c547e69e9391ed",
+        "same_in_the_second_run": true,
+        "same_as_data_snapshot_of_this_repository": true
+      },
+      {
+        "file": "catalogue.csv",
+        "sha256_built_in_the_copy": "b064a4f08b4e93335e01704c45b93bb466bd8e2eb4ca5bf4ffcaaa4b18e6556d",
+        "same_in_the_second_run": true,
+        "same_as_data_snapshot_of_this_repository": true
+      },
+      {
+        "file": "drawn.csv",
+        "sha256_built_in_the_copy": "197311991cd1f78d19944d758083e2d2759a2b46142f3cf7500879fff6f78f1d",
+        "same_in_the_second_run": true,
+        "same_as_data_snapshot_of_this_repository": true
+      },
+      {
+        "file": "elements.csv",
+        "sha256_built_in_the_copy": "f2b6fa3a150b7dda0c51139cd2608da14e4dbdb4de8ae374615b9d4fba958e39",
+        "same_in_the_second_run": true,
+        "same_as_data_snapshot_of_this_repository": true
+      },
+      {
+        "file": "history.csv",
+        "sha256_built_in_the_copy": "09b048059b9554222a8b822a9bf445383303776e6112a9fc633b5e23d1b2c85d",
+        "same_in_the_second_run": true,
+        "same_as_data_snapshot_of_this_repository": true
+      },
+      {
+        "file": "meta.json",
+        "sha256_built_in_the_copy": "0f82e60ba72b20f41c0cb3fb3d533d443c4dabadbb357fd053f0e844deb2cb47",
+        "same_in_the_second_run": true,
+        "same_as_data_snapshot_of_this_repository": true
+      }
+    ]
+  },
+  "results": [
+    {
+      "command": "npm ci",
+      "exit_status": 0,
+      "seconds": 20.6,
+      "last_lines": [
+        "added 144 packages, and audited 145 packages in 19s",
+        "41 packages are looking for funding",
+        "  run `npm fund` for details",
+        "found 0 vulnerabilities"
+      ]
+    },
+    {
+      "command": "npm run setup:python",
+      "exit_status": 0,
+      "seconds": 27.9,
+      "last_lines": [
+        "Collecting iniconfig==2.3.1 (from -r requirements-dev.txt (line 4))",
+        "  Using cached iniconfig-2.3.1-py3-none-any.whl (7.6 kB)",
+        "Collecting packaging==26.4 (from -r requirements-dev.txt (line 5))",
+        "  Using cached packaging-26.4-py3-none-any.whl (140 kB)",
+        "Collecting pluggy==1.7.0 (from -r requirements-dev.txt (line 6))",
+        "  Using cached pluggy-1.7.0-py3-none-any.whl (27 kB)",
+        "Collecting pygments==2.21.0 (from -r requirements-dev.txt (line 7))",
+        "  Using cached pygments-2.21.0-py3-none-any.whl (1.3 MB)",
+        "Collecting pytest==9.2.0 (from -r requirements-dev.txt (line 8))",
+        "  Using cached pytest-9.2.0-py3-none-any.whl (411 kB)",
+        "Installing collected packages: pygments, pluggy, packaging, iniconfig, colorama, pytest",
+        "Successfully installed colorama-0.4.6 iniconfig-2.3.1 packaging-26.4 pluggy-1.7.0 pygments-2.21.0 pytest-9.2.0"
+      ]
+    },
+    {
+      "command": "npm run pipeline:repeat",
+      "exit_status": 0,
+      "seconds": 31.9,
+      "last_lines": [
+        "> constellation@0.0.0 pipeline:repeat",
+        "> node tools/py.mjs -m pipeline repeat",
+        "ok    raw inputs match their record",
+        "wrote evidence/pipeline/repeatability.md",
+        "wrote evidence/pipeline/repeatability.json",
+        "ok    two builds give byte-identical output, equal to data/snapshot"
+      ]
+    },
+    {
+      "command": "npm run check",
+      "exit_status": 0,
+      "seconds": 126.3,
+      "last_lines": [
+        "vite v8.4.1 building client environment for production...",
+        "transforming...",
+        "✓ 5 modules transformed.",
+        "rendering chunks...",
+        "computing gzip size...",
+        "dist/index.html                0.43 kB │ gzip: 0.29 kB",
+        "dist/assets/index-BZwwLaQi.js  1.04 kB │ gzip: 0.62 kB │ map: 9.20 kB",
+        "✓ built in 89ms",
+        "Running 2 tests using 2 workers",
+        "  ok 1 tests\\e2e\\toolchain.spec.ts:19:1 › the page asks for nothing outside its own address (2.4s)",
+        "  ok 2 tests\\e2e\\toolchain.spec.ts:3:1 › the built page loads, runs its script and asks the question (2.4s)",
+        "  2 passed (11.0s)"
+      ]
+    }
+  ]
+}

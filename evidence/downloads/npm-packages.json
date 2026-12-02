@@ -1,0 +1,1634 @@
+{
+  "command": "node tools/record-npm-downloads.mjs",
+  "registry": "https://registry.npmjs.org/",
+  "node": "v24.22.0",
+  "platform": "win32-x64",
+  "lockfile_sha256": "86c8a3dfa3c2535a8db18fcac5acbfbef3af7666ac99f36e5c3d13d36c57e325",
+  "packages_in_lockfile": 170,
+  "packages_downloaded_here": 144,
+  "bytes_downloaded_here": 39283059,
+  "packages": [
+    {
+      "name": "@cacheable/memory",
+      "version": "2.2.0",
+      "url": "https://registry.npmjs.org/@cacheable/memory/-/memory-2.2.0.tgz",
+      "integrity": "sha512-CTLKqLItRCEixEAewD3/j9DB3/o96gpTPD4eJ1v+DGOlxZRZncRQkGYqqnAGCscYd6RNeXfGeiuCphsPtqyIfQ==",
+      "downloaded": true,
+      "bytes": 25442,
+      "sha256": "9dffad84622ba74be37dcec88ba7537cc9d168551e349588757add056f5289b9",
+      "cached_utc": "2026-12-02T14:58:30.686Z"
+    },
+    {
+      "name": "@cacheable/utils",
+      "version": "2.5.0",
+      "url": "https://registry.npmjs.org/@cacheable/utils/-/utils-2.5.0.tgz",
+      "integrity": "sha512-buipgOVDkkPXNR5+xBpDw7Zk2n1EvU7qBJCNUcL7rhQ//kfpOXPAvQ511Os0vpLYJ1pZnvudNytkQt2hst3wqA==",
+      "downloaded": true,
+      "bytes": 53414,
+      "sha256": "243841e7a895205b7984be00bfd162aab703423d878a4837367e617033689a02",
+      "cached_utc": "2026-12-02T14:58:30.694Z"
+    },
+    {
+      "name": "@dimforge/rapier3d-compat",
+      "version": "0.12.0",
+      "url": "https://registry.npmjs.org/@dimforge/rapier3d-compat/-/rapier3d-compat-0.12.0.tgz",
+      "integrity": "sha512-uekIGetywIgopfD97oDL5PfeezkFpNhwlzlaEYNOA0N6ghdsOvh/HYjSMek5Q2O1PYvRSDFcqFVJl4r4ZBwOow==",
+      "downloaded": true,
+      "bytes": 2348060,
+      "sha256": "8559163a335c12388b02e61a25d588ff5b98da45f9336c59664dc919af086b26",
+      "cached_utc": "2026-12-02T14:58:34.661Z"
+    },
+    {
+      "name": "@eslint-community/eslint-utils",
+      "version": "4.10.1",
+      "url": "https://registry.npmjs.org/@eslint-community/eslint-utils/-/eslint-utils-4.10.1.tgz",
+      "integrity": "sha512-cuadcxVFE8sDK6iWJbs8Sn0av2Nrh2QSGQhVlBW9AaAHqHwjWsZHT8LJ4hFGPh7ASBV2deFdM7H/DPjulmh8rg==",
+      "downloaded": true,
+      "bytes": 80357,
+      "sha256": "23bf153cb8d21f3a21e79cbf2654a2b9bfec73d6ce1c5827b53f810d0590e1fc",
+      "cached_utc": "2026-12-02T14:58:32.546Z"
+    },
+    {
+      "name": "@eslint-community/regexpp",
+      "version": "4.12.4",
+      "url": "https://registry.npmjs.org/@eslint-community/regexpp/-/regexpp-4.12.4.tgz",
+      "integrity": "sha512-1qH3WeISXHFS8P3QI0lntHlMrlfTh1OarxlRbPNDEkSCqoyXC3apBE7MDyRKOL8HpuW48aQtff30wvEFww/4ww==",
+      "downloaded": true,
+      "bytes": 73799,
+      "sha256": "dc4c88a2580ba2437299c89fc874718f2781185b819c2442fbb91167556b0633",
+      "cached_utc": "2026-12-02T14:58:32.515Z"
+    },
+    {
+      "name": "@eslint/config-array",
+      "version": "0.23.7",
+      "url": "https://registry.npmjs.org/@eslint/config-array/-/config-array-0.23.7.tgz",
+      "integrity": "sha512-Ix1tmZjA7/OmE7ROAfORe83hVnqlDzLpZVHFjHQt5mvLm1U03qMexpaxKqFIL362QV32SoPaZqmKQr3tdqFY2w==",
+      "downloaded": true,
+      "bytes": 83922,
+      "sha256": "246df1ed685ca8a8bee504ed6ba9b1871756e48b7a96f33a07aca616b6a94172",
+      "cached_utc": "2026-12-02T14:58:32.380Z"
+    },
+    {
+      "name": "@eslint/config-helpers",
+      "version": "0.7.0",
+      "url": "https://registry.npmjs.org/@eslint/config-helpers/-/config-helpers-0.7.0.tgz",
+      "integrity": "sha512-DObd/KKUsU+FaFv4PLxSRenpXfQWmPXXP3pPZ6/K1PCrMu2vQpMDMuQe/BqYeoLcz8ro0bVDF1RxOJgfVEdhUw==",
+      "downloaded": true,
+      "bytes": 14401,
+      "sha256": "a4186192e9463523090de29e3e5256f6963ccdd126216219c56a17b6ca9f17ca",
+      "cached_utc": "2026-12-02T14:58:32.042Z"
+    },
+    {
+      "name": "@eslint/core",
+      "version": "1.2.1",
+      "url": "https://registry.npmjs.org/@eslint/core/-/core-1.2.1.tgz",
+      "integrity": "sha512-MwcE1P+AZ4C6DWlpin/OmOA54mmIZ/+xZuJiQd4SyB29oAJjN30UW9wkKNptW2ctp4cEsvhlLY/CsQ1uoHDloQ==",
+      "downloaded": true,
+      "bytes": 22326,
+      "sha256": "77278a566a21ac718a07dbdd54a6138946ec19436359247edf446cbe99f20fe6",
+      "cached_utc": "2026-12-02T14:58:32.023Z"
+    },
+    {
+      "name": "@eslint/js",
+      "version": "10.0.1",
+      "url": "https://registry.npmjs.org/@eslint/js/-/js-10.0.1.tgz",
+      "integrity": "sha512-zeR9k5pd4gxjZ0abRoIaxdc7I3nDktoXZk2qOv9gCNWx3mVwEn32VRhyLaRsDiJjTs0xq/T8mfPtyuXu7GWBcA==",
+      "downloaded": true,
+      "bytes": 4193,
+      "sha256": "8ecd352ee99b1c8291bee007f43d58356ae5057782de9635563aec2e604dcee2",
+      "cached_utc": "2026-12-02T14:58:32.529Z"
+    },
+    {
+      "name": "@eslint/object-schema",
+      "version": "3.0.5",
+      "url": "https://registry.npmjs.org/@eslint/object-schema/-/object-schema-3.0.5.tgz",
+      "integrity": "sha512-vqTaUEgxzm+YDSdElad6PiRoX4t8VGDjCtt05zn4nU810UIx/uNEV7/lZJ6KwFThKZOzOxzXy48da+No7HZaMw==",
+      "downloaded": true,
+      "bytes": 12709,
+      "sha256": "2dc9c1afb534793f6beba1c23b27e5a84a5a0677ae9b300b2b46b8a99a3725d9",
+      "cached_utc": "2026-12-02T14:58:31.454Z"
+    },
+    {
+      "name": "@eslint/plugin-kit",
+      "version": "0.7.3",
+      "url": "https://registry.npmjs.org/@eslint/plugin-kit/-/plugin-kit-0.7.3.tgz",
+      "integrity": "sha512-IkO+/KEUvwbVpiURZg+P7zF74z5Jxe0UgJxVni+RtoHQ6IZieXaO02kmadomap/q+l6bc/jdPGGqTjhuZnuz1Q==",
+      "downloaded": true,
+      "bytes": 24453,
+      "sha256": "8bd10d0644bb4e2c62424eb4e213888121affbc644339912f2869858f079a2b5",
+      "cached_utc": "2026-12-02T14:58:32.126Z"
+    },
+    {
+      "name": "@humanfs/core",
+      "version": "0.19.2",
+      "url": "https://registry.npmjs.org/@humanfs/core/-/core-0.19.2.tgz",
+      "integrity": "sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==",
+      "downloaded": true,
+      "bytes": 14260,
+      "sha256": "4d87476af7eb8e64fb45afebe22f09babd734122a430e64d40cee064ab8caeae",
+      "cached_utc": "2026-12-02T14:58:31.397Z"
+    },
+    {
+      "name": "@humanfs/node",
+      "version": "0.16.8",
+      "url": "https://registry.npmjs.org/@humanfs/node/-/node-0.16.8.tgz",
+      "integrity": "sha512-gE1eQNZ3R++kTzFUpdGlpmy8kDZD/MLyHqDwqjkVQI0JMdI1D51sy1H958PNXYkM2rAac7e5/CnIKZrHtPh3BQ==",
+      "downloaded": true,
+      "bytes": 9398,
+      "sha256": "b7beb7c13d7cb80d5cf559973e89e24898414cc5ac2fb699341682e22540c6b6",
+      "cached_utc": "2026-12-02T14:58:32.068Z"
+    },
+    {
+      "name": "@humanfs/types",
+      "version": "0.15.0",
+      "url": "https://registry.npmjs.org/@humanfs/types/-/types-0.15.0.tgz",
+      "integrity": "sha512-ZZ1w0aoQkwuUuC7Yf+7sdeaNfqQiiLcSRbfI08oAxqLtpXQr9AIVX7Ay7HLDuiLYAaFPu8oBYNq/QIi9URHJ3Q==",
+      "downloaded": true,
+      "bytes": 3866,
+      "sha256": "3c2942da7ba321f6ba27255a5faceee76eae502403129d8aa50d2dc8400a94d5",
+      "cached_utc": "2026-12-02T14:58:31.398Z"
+    },
+    {
+      "name": "@humanwhocodes/module-importer",
+      "version": "1.0.1",
+      "url": "https://registry.npmjs.org/@humanwhocodes/module-importer/-/module-importer-1.0.1.tgz",
+      "integrity": "sha512-bxveV4V8v5Yb4ncFTT3rPSgZBOpCkjfK0y4oVVVJwIuDVBRMDXrPyXRL988i5ap9m9bnyEEjWfm5WkBmtffLfA==",
+      "downloaded": true,
+      "bytes": 7090,
+      "sha256": "6916df30c976c50fb67af9d9693728b1d93e501f8fb4a46731b4ca3a0d1d0f1a",
+      "cached_utc": "2026-12-02T14:58:31.927Z"
+    },
+    {
+      "name": "@humanwhocodes/retry",
+      "version": "0.4.3",
+      "url": "https://registry.npmjs.org/@humanwhocodes/retry/-/retry-0.4.3.tgz",
+      "integrity": "sha512-bV0Tgo9K4hfPCek+aMAn81RppFKv2ySDQeMoSZuvTASywNTnVJCArCZE2FWqpvIatKu7VMRLWlR1EazvVhDyhQ==",
+      "downloaded": true,
+      "bytes": 11398,
+      "sha256": "7774adde8013a91e5502d550f071ab61b1077ce5cc3c4933fb853bba55a02280",
+      "cached_utc": "2026-12-02T14:58:31.936Z"
+    },
+    {
+      "name": "@isaacs/nonrecursive-glob-match",
+      "version": "1.1.0",
+      "url": "https://registry.npmjs.org/@isaacs/nonrecursive-glob-match/-/nonrecursive-glob-match-1.1.0.tgz",
+      "integrity": "sha512-GPm/Dbvk5RLmhRnxXIa7nTpK0xtl4E0wj0MslsuNiJ1FIROU+2+9lgUC/dgF7Ey4QCWhfEsgxilMRMCdHPfDfw==",
+      "downloaded": true,
+      "bytes": 106359,
+      "sha256": "d8eab172188bcaa83b950160fcd7c0b9dc68f44f7c470660e5d7f4c8a437d658",
+      "cached_utc": "2026-12-02T14:58:31.335Z"
+    },
+    {
+      "name": "@jridgewell/resolve-uri",
+      "version": "3.1.3",
+      "url": "https://registry.npmjs.org/@jridgewell/resolve-uri/-/resolve-uri-3.1.3.tgz",
+      "integrity": "sha512-lhTtjtoEArWBjismtfS761S9Hlyn+nIZqOZVYoZ1Xn82PMNMVnk+jj/NhC4fAXGTs7ydONcJiR5vyQBTMDu27g==",
+      "downloaded": true,
+      "bytes": 9689,
+      "sha256": "09e2fd7a6d33bac00b0f2d8a40701c941fcc25c968be108568650f6a06b8fb22",
+      "cached_utc": "2026-12-02T14:58:29.616Z"
+    },
+    {
+      "name": "@jridgewell/sourcemap-codec",
+      "version": "1.6.0",
+      "url": "https://registry.npmjs.org/@jridgewell/sourcemap-codec/-/sourcemap-codec-1.6.0.tgz",
+      "integrity": "sha512-T7jf+5zgsZHwNJ4lvQ7/aezbyk0nNX+zJVWpmHA7VYsEx7a7qr5Rg5IbtJFqkgze5Y2sruq1RUY8Q837Od7iFw==",
+      "downloaded": true,
+      "bytes": 18401,
+      "sha256": "f30a35f6af8c347d01b8ff2f8662272f7d986cf21b916704d86c249a90b97e25",
+      "cached_utc": "2026-11-16T14:38:43.415Z"
+    },
+    {
+      "name": "@jridgewell/trace-mapping",
+      "version": "0.3.31",
+      "url": "https://registry.npmjs.org/@jridgewell/trace-mapping/-/trace-mapping-0.3.31.tgz",
+      "integrity": "sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==",
+      "downloaded": true,
+      "bytes": 30747,
+      "sha256": "c64c71a119630d5abe8246889edf334b2ca9ddad094e20d623332956b1453ccf",
+      "cached_utc": "2026-11-16T14:38:43.436Z"
+    },
+    {
+      "name": "@keyv/bigmap",
+      "version": "1.3.1",
+      "url": "https://registry.npmjs.org/@keyv/bigmap/-/bigmap-1.3.1.tgz",
+      "integrity": "sha512-WbzE9sdmQtKy8vrNPa9BRnwZh5UF4s1KTmSK0KUVLo3eff5BlQNNWDnFOouNpKfPKDnms9xynJjsMYjMaT/aFQ==",
+      "downloaded": true,
+      "bytes": 9505,
+      "sha256": "054607db65aa02c4f2d82d81a9a5c4d0d00386e2af77135893ea067a834ffb79",
+      "cached_utc": "2026-12-02T14:58:30.637Z"
+    },
+    {
+      "name": "@keyv/serialize",
+      "version": "1.1.1",
+      "url": "https://registry.npmjs.org/@keyv/serialize/-/serialize-1.1.1.tgz",
+      "integrity": "sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA==",
+      "downloaded": true,
+      "bytes": 2937,
+      "sha256": "5730adf7d1edef7c84a7ce658c3a2915386529b4d795523265c30a2e94f91366",
+      "cached_utc": "2026-12-02T14:58:30.599Z"
+    },
+    {
+      "name": "@oxc-project/types",
+      "version": "0.160.0",
+      "url": "https://registry.npmjs.org/@oxc-project/types/-/types-0.160.0.tgz",
+      "integrity": "sha512-gw4k9syEmnckbOgw2A2FU1TBDdX9hfwV9jEn/uio65pguPzwWiXQS3OIJDMEhv9m06tj9XiEe6RoD0YA+LgreA==",
+      "downloaded": true,
+      "bytes": 7643,
+      "sha256": "03ef8a911a980f1d88b55d553b147c082bb09f93bf2b39712fa306f7429885e4",
+      "cached_utc": "2026-12-02T14:58:29.635Z"
+    },
+    {
+      "name": "@playwright/test",
+      "version": "1.65.2",
+      "url": "https://registry.npmjs.org/@playwright/test/-/test-1.65.2.tgz",
+      "integrity": "sha512-YCNiTHPXCL7V3SOXfjAW27WcmwhqtInvsSbz8by1nRKZ7n6/GGgZfXtEx2ALLs+yUpiMptPFCT9V4HskTVw8Tg==",
+      "downloaded": true,
+      "bytes": 8742,
+      "sha256": "ac6c4d7fa702674381342732a239b681c03eac546bf6913be0aa08bd5501ec09",
+      "cached_utc": "2026-12-02T14:58:32.523Z"
+    },
+    {
+      "name": "@rolldown/binding-android-arm-eabi",
+      "version": "1.3.4",
+      "url": "https://registry.npmjs.org/@rolldown/binding-android-arm-eabi/-/binding-android-arm-eabi-1.3.4.tgz",
+      "integrity": "sha512-xCW8CkL/ualx/SbYqeG9iK87lJCZGDQ0soE+kaORJ0Bd+pHALyE4qK7BStmEAyYWLEzZ3/biSIpA6/7GDFvzIg==",
+      "downloaded": false
+    },
+    {
+      "name": "@rolldown/binding-android-arm64",
+      "version": "1.3.4",
+      "url": "https://registry.npmjs.org/@rolldown/binding-android-arm64/-/binding-android-arm64-1.3.4.tgz",
+      "integrity": "sha512-5lifIO+b/prcM9sx/bkPN4w6UEToEfQ3gjhx0+0neuL+dkYskI792CfAq03T51jc8JFcaYXs2hi3l8RjiH/VWQ==",
+      "downloaded": false
+    },
+    {
+      "name": "@rolldown/binding-darwin-arm64",
+      "version": "1.3.4",
+      "url": "https://registry.npmjs.org/@rolldown/binding-darwin-arm64/-/binding-darwin-arm64-1.3.4.tgz",
+      "integrity": "sha512-RCgxTI4AJQxhVF//BI3ImQOsXTHrF4Eg+f99jBy8WoETA2kSEGFxpnrVmW0leQq/2aBR4R5AC6csmy3rc66e3Q==",
+      "downloaded": false
+    },
+    {
+      "name": "@rolldown/binding-darwin-x64",
+      "version": "1.3.4",
+      "url": "https://registry.npmjs.org/@rolldown/binding-darwin-x64/-/binding-darwin-x64-1.3.4.tgz",
+      "integrity": "sha512-zNPJVVPUaDEj+L0lImoK3rFv2b+Z5gNijI6DWu/fcD3/1TfmRXKb9ZyxbSN+2AhlctqjbNzUvCsMa+EBhnEM4Q==",
+      "downloaded": false
+    },
+    {
+      "name": "@rolldown/binding-freebsd-x64",
+      "version": "1.3.4",
+      "url": "https://registry.npmjs.org/@rolldown/binding-freebsd-x64/-/binding-freebsd-x64-1.3.4.tgz",
+      "integrity": "sha512-upP6g7ZIRy5by1RDQ/EphHIdJ5xK0eUD7sUgfZFWJ49s4XdbYsIvIlAPtrFpayR70Hhf9J22lb4Pm8/9FhrZmg==",
+      "downloaded": false
+    },
+    {
+      "name": "@rolldown/binding-linux-arm-gnueabihf",
+      "version": "1.3.4",
+      "url": "https://registry.npmjs.org/@rolldown/binding-linux-arm-gnueabihf/-/binding-linux-arm-gnueabihf-1.3.4.tgz",
+      "integrity": "sha512-SAX5C5+poMLCxu8dkPF6h5yst40rkzs+9Y3cbPn2OFSydmHjAEprrGi64zGgnYyPIVZfdGUFqJ2fJbfbnHI+mA==",
+      "downloaded": false
+    },
+    {
+      "name": "@rolldown/binding-linux-arm64-gnu",
+      "version": "1.3.4",
+      "url": "https://registry.npmjs.org/@rolldown/binding-linux-arm64-gnu/-/binding-linux-arm64-gnu-1.3.4.tgz",
+      "integrity": "sha512-nwHqdlRZS6GWBef3dG5/pMY6RNTBBUjj7s0Da+m6xsFpe7jx6IC46SLZcCu8f46JOfCovZmwnrz51EzGE+7Fyw==",
+      "downloaded": false
+    },
+    {
+      "name": "@rolldown/binding-linux-arm64-musl",
+      "version": "1.3.4",
+      "url": "https://registry.npmjs.org/@rolldown/binding-linux-arm64-musl/-/binding-linux-arm64-musl-1.3.4.tgz",
+      "integrity": "sha512-Gr78X2ur/AgLCkmZgHffk/FerIX8S5zb/eII4bCcvJo0ANzeXhTShahdNbpnY6bpiszIAgIfiuKS9ziziWsamw==",
+      "downloaded": false
+    },
+    {
+      "name": "@rolldown/binding-linux-ppc64-gnu",
+      "version": "1.3.4",
+      "url": "https://registry.npmjs.org/@rolldown/binding-linux-ppc64-gnu/-/binding-linux-ppc64-gnu-1.3.4.tgz",
+      "integrity": "sha512-o9Wcn8nWrsQasaBRYM4d//FwhlBsTJYWkPVlhlt6FwzpwEoovY4IopRZjk5Fq3+ntRuSDORJjF/nA8sFeF2q6w==",
+      "downloaded": false
+    },
+    {
+      "name": "@rolldown/binding-linux-s390x-gnu",
+      "version": "1.3.4",
+      "url": "https://registry.npmjs.org/@rolldown/binding-linux-s390x-gnu/-/binding-linux-s390x-gnu-1.3.4.tgz",
+      "integrity": "sha512-UDWu4jkVcx2kiBKm3Ec//4lVCbeTWj8gmJ9SyLWCdLWtTlyq7fQVeVV/14nXvRtSLErvJ2+yA/Ux5taS31Y17Q==",
+      "downloaded": false
+    },
+    {
+      "name": "@rolldown/binding-linux-x64-gnu",
+      "version": "1.3.4",
+      "url": "https://registry.npmjs.org/@rolldown/binding-linux-x64-gnu/-/binding-linux-x64-gnu-1.3.4.tgz",
+      "integrity": "sha512-W9mGtTa0w4fWh8RLMNPyaEhhcuqUfO07Q4I1bBc4PDMNg7gQSw0yPQNQ3D0qwbkXwxbyL4YrIzc8n6k1vuFExQ==",
+      "downloaded": false
+    },
+    {
+      "name": "@rolldown/binding-linux-x64-musl",
+      "version": "1.3.4",
+      "url": "https://registry.npmjs.org/@rolldown/binding-linux-x64-musl/-/binding-linux-x64-musl-1.3.4.tgz",
+      "integrity": "sha512-8B+ofyQZ7/aCmkqnyMonPr5zKLqMVNczhRGFNtdIuItiwNn8iQWJawMq2E58r7bxD1XEbtRRsULY/eCWwZQ01Q==",
+      "downloaded": false
+    },
+    {
+      "name": "@rolldown/binding-openharmony-arm64",
+      "version": "1.3.4",
+      "url": "https://registry.npmjs.org/@rolldown/binding-openharmony-arm64/-/binding-openharmony-arm64-1.3.4.tgz",
+      "integrity": "sha512-TlD0FSZaC7o2B4NCe9V5N11ugTnhzTM9ksj4sgRLvrKosDzjEkvlsTX3ehkw4ZlPv8AADimZZTvJGEa16pfXug==",
+      "downloaded": false
+    },
+    {
+      "name": "@rolldown/binding-wasm32-wasi",
+      "version": "1.3.4",
+      "url": "https://registry.npmjs.org/@rolldown/binding-wasm32-wasi/-/binding-wasm32-wasi-1.3.4.tgz",
+      "integrity": "sha512-jwO8P3o53ygo7b5061B7BeaJ1BGv3BKZ6jroFdw/01qWry7Z+qNBlDvulzbTle5s/A0Fc1FRgsTxrke9DvsSbA==",
+      "downloaded": false
+    },
+    {
+      "name": "@rolldown/binding-win32-arm64-msvc",
+      "version": "1.3.4",
+      "url": "https://registry.npmjs.org/@rolldown/binding-win32-arm64-msvc/-/binding-win32-arm64-msvc-1.3.4.tgz",
+      "integrity": "sha512-8adGMrNtrdzi2WD1ozhYapER59gD8Q/DV6SCKJlyG2HqULPdeQUBvMa33lTsiEYwIqTZUaIU2MmvPp5f1wbtXA==",
+      "downloaded": false
+    },
+    {
+      "name": "@rolldown/binding-win32-x64-msvc",
+      "version": "1.3.4",
+      "url": "https://registry.npmjs.org/@rolldown/binding-win32-x64-msvc/-/binding-win32-x64-msvc-1.3.4.tgz",
+      "integrity": "sha512-rIMjtESdXJCIoOiUTroQ1Y1rjVDZkuUVRUxs3APX2vNv175D7TDWvzdELiIhzGq9cUNUFat+co+PTmPHPqSREg==",
+      "downloaded": true,
+      "bytes": 9537070,
+      "sha256": "73a9b076d834a4b18122b02f8769f095753aa2b7740717ca191c7db75be52ca3",
+      "cached_utc": "2026-12-02T14:58:34.418Z"
+    },
+    {
+      "name": "@rolldown/pluginutils",
+      "version": "1.1.1",
+      "url": "https://registry.npmjs.org/@rolldown/pluginutils/-/pluginutils-1.1.1.tgz",
+      "integrity": "sha512-glFIJDvLNDtJhT9qrMFWLPbvS+skxgt4L0K8Ei2YtnhPysAJnsI7nyxSJxKj4ADeKX0OLjC4ntRkwpLOoS3rwA==",
+      "downloaded": true,
+      "bytes": 6884,
+      "sha256": "0c610c7c5465637d8a95c4c1f8472269ee9e0d2d8db18dcb1cc427d33af7e40d",
+      "cached_utc": "2026-12-02T14:58:29.636Z"
+    },
+    {
+      "name": "@tweenjs/tween.js",
+      "version": "23.1.3",
+      "url": "https://registry.npmjs.org/@tweenjs/tween.js/-/tween.js-23.1.3.tgz",
+      "integrity": "sha512-vJmvvwFxYuGnF2axRtPYocag6Clbb5YS7kLL+SO/TeVFzHqDIWrNKYtcsPMibjDx9O+bu+psAy9NKfWklassUA==",
+      "downloaded": true,
+      "bytes": 29052,
+      "sha256": "e92ea848c92bd29239efd2689a018c0ef531391ce0041a1787a964314fd4eb8a",
+      "cached_utc": "2026-12-02T14:58:32.152Z"
+    },
+    {
+      "name": "@types/chai",
+      "version": "5.2.3",
+      "url": "https://registry.npmjs.org/@types/chai/-/chai-5.2.3.tgz",
+      "integrity": "sha512-Mw558oeA9fFbv65/y4mHtXDs9bPnFMZAL/jxdPFUpOHHIXX91mcgEHbS5Lahr+pwZFR8A7GQleRWeI6cGFC2UA==",
+      "downloaded": true,
+      "bytes": 9924,
+      "sha256": "5f0c52e34238e17d2d9a2d6e9b85530765afae645f265e0e14263ebeecdd7f94",
+      "cached_utc": "2026-11-16T14:38:43.366Z"
+    },
+    {
+      "name": "@types/deep-eql",
+      "version": "4.0.2",
+      "url": "https://registry.npmjs.org/@types/deep-eql/-/deep-eql-4.0.2.tgz",
+      "integrity": "sha512-c9h9dVVMigMPc4bwTvC5dxqtqJZwQPePsWjPlpSOnojbor6pGqdk541lfA7AqFQr5pB1BRdq0juY9db81BwyFw==",
+      "downloaded": true,
+      "bytes": 2014,
+      "sha256": "b63d185ff2cd2223bd6962b12b10342df4c5a4c25fd20017d2d9f335c35f3607",
+      "cached_utc": "2026-11-16T14:38:43.138Z"
+    },
+    {
+      "name": "@types/esrecurse",
+      "version": "4.3.1",
+      "url": "https://registry.npmjs.org/@types/esrecurse/-/esrecurse-4.3.1.tgz",
+      "integrity": "sha512-xJBAbDifo5hpffDBuHl0Y8ywswbiAp/Wi7Y/GtAgSlZyIABppyurxVueOPE8LUQOxdlgi6Zqce7uoEpqNTeiUw==",
+      "downloaded": true,
+      "bytes": 2028,
+      "sha256": "cc338c6515fd66a157e553423d0b3d887d06763479fbc6c7fd9db64dc75aa1bf",
+      "cached_utc": "2026-12-02T14:58:30.867Z"
+    },
+    {
+      "name": "@types/estree",
+      "version": "1.0.11",
+      "url": "https://registry.npmjs.org/@types/estree/-/estree-1.0.11.tgz",
+      "integrity": "sha512-YBdNe5JcjYR0sPhJW1QIeRCmI11YhYvaRuGCs9+WCeTTb+Yhb2BE2XMe5/wAqF10FK5g3+q1PDhQABfT7aX0gg==",
+      "downloaded": true,
+      "bytes": 5988,
+      "sha256": "7a36d18f2a13dec9bf6b2f51ddfdefc9f7e11478a9d651f08149277f74b76850",
+      "cached_utc": "2026-12-02T14:58:31.882Z"
+    },
+    {
+      "name": "@types/json-schema",
+      "version": "7.0.15",
+      "url": "https://registry.npmjs.org/@types/json-schema/-/json-schema-7.0.15.tgz",
+      "integrity": "sha512-5+fP8P8MFNC+AyZCDxrB2pkZFPGzqQWUzpSeuuVLvm8VMcorNYavBqoFcxK8bQz4Qsbn4oUEEem4wDLfcysGHA==",
+      "downloaded": true,
+      "bytes": 6145,
+      "sha256": "12dcb1dcff7099bff0663fc220551ba53fcf23c136a22375e323bb6626d95724",
+      "cached_utc": "2026-12-02T14:58:31.393Z"
+    },
+    {
+      "name": "@types/node",
+      "version": "24.19.4",
+      "url": "https://registry.npmjs.org/@types/node/-/node-24.19.4.tgz",
+      "integrity": "sha512-s04odlR3ksJrLu7QLi+pddkWLD0RmSbcP9KuWn2/ozQKAp/YgwBC/6x9kJj8yAzZnGPfxePm7zm7nysVPCRagw==",
+      "downloaded": true,
+      "bytes": 475096,
+      "sha256": "8690bfe81dcd0dd4c62284edd4ab0526be15dae1d6654a7d652c5ccaf2288a27",
+      "cached_utc": "2026-12-02T14:58:34.056Z"
+    },
+    {
+      "name": "@types/stats.js",
+      "version": "0.17.4",
+      "url": "https://registry.npmjs.org/@types/stats.js/-/stats.js-0.17.4.tgz",
+      "integrity": "sha512-jIBvWWShCvlBqBNIZt0KAshWpvSjhkwkEu4ZUcASoAvhmrgAUI2t1dXrjSL4xXVLB4FznPrIsX3nKXFl/Dt4vA==",
+      "downloaded": true,
+      "bytes": 1913,
+      "sha256": "34719404e92bb0efd1f021ab175feaca2bba41ba5b3d4eefca7fa76351f46ec8",
+      "cached_utc": "2026-12-02T14:58:32.080Z"
+    },
+    {
+      "name": "@types/three",
+      "version": "0.187.0",
+      "url": "https://registry.npmjs.org/@types/three/-/three-0.187.0.tgz",
+      "integrity": "sha512-v+vKNarUtk4n2QRZ4+CN5ygMM0ARUjXjIQl0R/unMUfmStFeVqGbgqarbrpoGTXRZoulSH16ePrVJVxPJEbMUA==",
+      "downloaded": true,
+      "bytes": 380837,
+      "sha256": "1abfeed692dcb6651ed4c52e1fb9e9cc9192a2deb33319673a6e011c7627f7c9",
+      "cached_utc": "2026-12-02T14:58:39.482Z"
+    },
+    {
+      "name": "@types/webxr",
+      "version": "0.5.24",
+      "url": "https://registry.npmjs.org/@types/webxr/-/webxr-0.5.24.tgz",
+      "integrity": "sha512-h8fgEd/DpoS9CBrjEQXR+dIDraopAEfu4wYVNY2tEPwk60stPWhvZMf4Foo5FakuQ7HFZoa8WceaWFervK2Ovg==",
+      "downloaded": true,
+      "bytes": 11239,
+      "sha256": "3c846cf2797369ab971b6c89c9eb3089efb967261536c0f9bf31d6c250c9487a",
+      "cached_utc": "2026-12-02T14:58:32.083Z"
+    },
+    {
+      "name": "@typescript-eslint/eslint-plugin",
+      "version": "8.74.0",
+      "url": "https://registry.npmjs.org/@typescript-eslint/eslint-plugin/-/eslint-plugin-8.74.0.tgz",
+      "integrity": "sha512-z3KXk1+Vm+d82ZRplOoC89ho4Rf1da5ju6sx8//92GnN532U62DGPjECXkkVqtYzIv0zoJlpO39SX2Z9tk6LVw==",
+      "downloaded": true,
+      "bytes": 356149,
+      "sha256": "d27683049b99b8a1154e92b5887d7fea721744b3fcde24ea39a18d9a2e02141f",
+      "cached_utc": "2026-12-02T14:58:35.452Z"
+    },
+    {
+      "name": "@typescript-eslint/parser",
+      "version": "8.74.0",
+      "url": "https://registry.npmjs.org/@typescript-eslint/parser/-/parser-8.74.0.tgz",
+      "integrity": "sha512-ecr8AYdig7avVkxaHdQvxHnIJ/mOyliO4Gv/uWF8q69vBew/z3sexqBwHUZX5Vql+Ns0w4sH6gBLkICGbOvJkA==",
+      "downloaded": true,
+      "bytes": 5381,
+      "sha256": "997f0941372438f664dd76cbc91b5fe1eb305673694589b919dbc2c5007745a8",
+      "cached_utc": "2026-12-02T14:58:30.014Z"
+    },
+    {
+      "name": "@typescript-eslint/project-service",
+      "version": "8.74.0",
+      "url": "https://registry.npmjs.org/@typescript-eslint/project-service/-/project-service-8.74.0.tgz",
+      "integrity": "sha512-z/mymuE+JlEeSFIv3Mo70EvgG1Zz74Hl0IDfExfXutARAP834bt+MppTD7mVAwmZO0GdxdOAi0jbTam749eH6g==",
+      "downloaded": true,
+      "bytes": 5651,
+      "sha256": "8e362783dbe28b393e179e99bba8a22bbbd6f35e4f6e2c34d8647dd96a0fbe8a",
+      "cached_utc": "2026-12-02T14:58:29.845Z"
+    },
+    {
+      "name": "@typescript-eslint/scope-manager",
+      "version": "8.74.0",
+      "url": "https://registry.npmjs.org/@typescript-eslint/scope-manager/-/scope-manager-8.74.0.tgz",
+      "integrity": "sha512-kpOdpu4CpWN5U38ox3f727DwWRBtUAVhyUJtqTBYe5gf2wYoxac7PgKP14txrxN7ICVtcjlLdzjqfRgpSnDKvQ==",
+      "downloaded": true,
+      "bytes": 67446,
+      "sha256": "6efc053e72148d67fbe54c709b4c2620f4b2a9859ae735c4abf03f6244540893",
+      "cached_utc": "2026-12-02T14:58:33.782Z"
+    },
+    {
+      "name": "@typescript-eslint/tsconfig-utils",
+      "version": "8.74.0",
+      "url": "https://registry.npmjs.org/@typescript-eslint/tsconfig-utils/-/tsconfig-utils-8.74.0.tgz",
+      "integrity": "sha512-p07wAuaS6BjCYgOSXKJi4YhvTnAf7fiG37e9THcpnYaQEt2QiTTYZWKwUFNgeRiywiMudazhzgddAirZ0GgHtQ==",
+      "downloaded": true,
+      "bytes": 3684,
+      "sha256": "2ebd1fffbacfc1f9b7b709a756e18a164f7d27b1b6a1c0e562b5d1faa0f5bf8b",
+      "cached_utc": "2026-12-02T14:58:29.822Z"
+    },
+    {
+      "name": "@typescript-eslint/type-utils",
+      "version": "8.74.0",
+      "url": "https://registry.npmjs.org/@typescript-eslint/type-utils/-/type-utils-8.74.0.tgz",
+      "integrity": "sha512-CV3Y3la8l3F9ANfxcfpgSSiQgJTe4IeLEoZV4O/gcW86Ugp8X6SKiQ0vm+QegXaRIbbDMokZZSF3A1CgiU/kPw==",
+      "downloaded": true,
+      "bytes": 19852,
+      "sha256": "f979ec3ce2e6e955c5ce770b0d1b488a98039f548956fe3419083d11fd1ad7fd",
+      "cached_utc": "2026-12-02T14:58:29.843Z"
+    },
+    {
+      "name": "@typescript-eslint/types",
+      "version": "8.74.0",
+      "url": "https://registry.npmjs.org/@typescript-eslint/types/-/types-8.74.0.tgz",
+      "integrity": "sha512-MpnMrJCVNpP1iVL8NiHkQZgQqIMBH5ewDGUPBh1pqQXwFtMFjsl1M03QcYPXmv6stCKEiF0PN7CGbU1ZbXFzEA==",
+      "downloaded": true,
+      "bytes": 20839,
+      "sha256": "be1fbf3f21b349266992c6ef06f294b7cd8fd1e3771fe80e81ae1c9dc1f3c5dc",
+      "cached_utc": "2026-12-02T14:58:29.844Z"
+    },
+    {
+      "name": "@typescript-eslint/typescript-estree",
+      "version": "8.74.0",
+      "url": "https://registry.npmjs.org/@typescript-eslint/typescript-estree/-/typescript-estree-8.74.0.tgz",
+      "integrity": "sha512-wL348k6l92DNG+kPP5rVpKwNBoz7a3xRZy3TPKc1uymQttd7u7gcMv3eENmcuh4CjC4mO3FTM0DYstFXMyDLuw==",
+      "downloaded": true,
+      "bytes": 102438,
+      "sha256": "12aeb0d8df952f4ac0b459257fd04a20b3b9e76134b298754e0d7c14f04af228",
+      "cached_utc": "2026-12-02T14:58:31.125Z"
+    },
+    {
+      "name": "@typescript-eslint/utils",
+      "version": "8.74.0",
+      "url": "https://registry.npmjs.org/@typescript-eslint/utils/-/utils-8.74.0.tgz",
+      "integrity": "sha512-IpWXPxXXomzxyTcvjhZJexgdvtTR1TooLAPpuxzaGqQ8BHll1lf4Ysp/BTE/l0U5TJ+x1j7B4bEM8pLRrvY+XA==",
+      "downloaded": true,
+      "bytes": 44689,
+      "sha256": "9671f2f56c3d4b673de59603cb3c94caaba5be25828f50580a22b740037a318e",
+      "cached_utc": "2026-12-02T14:58:29.840Z"
+    },
+    {
+      "name": "@typescript-eslint/visitor-keys",
+      "version": "8.74.0",
+      "url": "https://registry.npmjs.org/@typescript-eslint/visitor-keys/-/visitor-keys-8.74.0.tgz",
+      "integrity": "sha512-XSZmOtMUbWCBIM+2BK134FyMFxmll1mW2mPLk/PSwYQYzGIPMgJAqL929U4qXVizLv7Xq5b7r41/o7Ombuwk0g==",
+      "downloaded": true,
+      "bytes": 4309,
+      "sha256": "f2b11dc9b402bb4b0f99cdbdf16e095a4b07ed274c758517c8f7d473eb11cec1",
+      "cached_utc": "2026-12-02T14:58:29.804Z"
+    },
+    {
+      "name": "@vitest/mocker",
+      "version": "5.1.2",
+      "url": "https://registry.npmjs.org/@vitest/mocker/-/mocker-5.1.2.tgz",
+      "integrity": "sha512-UGc97wUIy0Ji2+9GxzHEJiOhiwkaukgE7VYcUNnjpX3sWnwQ8XogmNXX4WyOukxYgKb8Nh2XFa7KId0ZjpmVhQ==",
+      "downloaded": true,
+      "bytes": 62407,
+      "sha256": "b46ec3fe41c2f22524d744b600d6797de43960e75a616d6622c0610423db877c",
+      "cached_utc": "2026-12-02T14:58:30.143Z"
+    },
+    {
+      "name": "@vitest/spy",
+      "version": "5.1.2",
+      "url": "https://registry.npmjs.org/@vitest/spy/-/spy-5.1.2.tgz",
+      "integrity": "sha512-PQl0/3+p9GaY71+MHywN6oyHfLhVDD5kcbm7oNRldA2F0ExMU3S8RQdnpteJ9gFAdK5P6KCgE6LqCpUgy57KzA==",
+      "downloaded": true,
+      "bytes": 11076,
+      "sha256": "154797224957b95bd55abc98b62db4b21342292e22600a5b758d4514f0cb0ea9",
+      "cached_utc": "2026-12-02T14:58:29.637Z"
+    },
+    {
+      "name": "acorn",
+      "version": "8.19.0",
+      "url": "https://registry.npmjs.org/acorn/-/acorn-8.19.0.tgz",
+      "integrity": "sha512-oJlA3XiRm7Cyk6qFD2Jn8ak9B7jSy0qy00ADO3+8dpT0LSjFihQYv4C02LFCSYJV3Q37xYwwRy5m+IpIiUzqWw==",
+      "downloaded": true,
+      "bytes": 134282,
+      "sha256": "c6fad21ffa1f2ba20338bf1dde1de911c2093c1aaf7b3af17c477661bd3bfaaf",
+      "cached_utc": "2026-12-02T14:58:31.122Z"
+    },
+    {
+      "name": "acorn-jsx",
+      "version": "5.3.2",
+      "url": "https://registry.npmjs.org/acorn-jsx/-/acorn-jsx-5.3.2.tgz",
+      "integrity": "sha512-rq9s+JNhf0IChjtDXxllJ7g41oZk5SlXtp0LHwyA5cejwn7vKmKp4pPri6YEePv2PU65sAsegbXtIinmDFDXgQ==",
+      "downloaded": true,
+      "bytes": 7635,
+      "sha256": "d967b05e40c5396a56d70e0d3150477b969cb6cc1058d68bc2b95ab0159158cc",
+      "cached_utc": "2026-12-02T14:58:30.838Z"
+    },
+    {
+      "name": "ajv",
+      "version": "6.15.0",
+      "url": "https://registry.npmjs.org/ajv/-/ajv-6.15.0.tgz",
+      "integrity": "sha512-fgFx7Hfoq60ytK2c7DhnF8jIvzYgOMxfugjLOSMHjLIPgenqa7S7oaagATUq99mV6IYvN2tRmC0wnTYX6iPbMw==",
+      "downloaded": true,
+      "bytes": 202724,
+      "sha256": "f52192ad895dee468f1d1d5bf8972f7114e2459ff126632a1963e7bd2a38ed0a",
+      "cached_utc": "2026-12-02T14:58:33.821Z"
+    },
+    {
+      "name": "assertion-error",
+      "version": "2.0.1",
+      "url": "https://registry.npmjs.org/assertion-error/-/assertion-error-2.0.1.tgz",
+      "integrity": "sha512-Izi8RQcffqCeNVgFigKli1ssklIbpHnCYc6AknXGYoB6grJqyeby7jv12JUQgmTAnIDnbck1uxksT4dzN3PWBA==",
+      "downloaded": true,
+      "bytes": 2472,
+      "sha256": "73f4a5b3c9b38e4f3123188d4d85a7933ee5fe2f77f8ff04e8867b0938c20f56",
+      "cached_utc": "2026-11-16T14:38:42.699Z"
+    },
+    {
+      "name": "balanced-match",
+      "version": "4.0.4",
+      "url": "https://registry.npmjs.org/balanced-match/-/balanced-match-4.0.4.tgz",
+      "integrity": "sha512-BLrgEcRTwX2o6gGxGOCNyMvGSp35YofuYzw9h1IMTRmKqttAZZVU67bdb9Pr2vUHA8+j3i2tJfjO6C6+4myGTA==",
+      "downloaded": true,
+      "bytes": 4199,
+      "sha256": "9025508d9125eee531bbc49ce3ae560183975ad595f058c378bd56af4152fb16",
+      "cached_utc": "2026-12-02T14:58:30.074Z"
+    },
+    {
+      "name": "brace-expansion",
+      "version": "5.1.2",
+      "url": "https://registry.npmjs.org/brace-expansion/-/brace-expansion-5.1.2.tgz",
+      "integrity": "sha512-ELhY3JEerIBbhgW+rh0/8glkZAaMqn1x3BAvp3yTULSEGozMK/5PT6WTdBgsdvJqwwmv7MAQNOydfYbvK1Vgfw==",
+      "downloaded": true,
+      "bytes": 32734,
+      "sha256": "ff92146deceaa4210d1a01f5a50438b99c218fb01eaf66950d81b237d75390b4",
+      "cached_utc": "2026-12-02T14:58:30.221Z"
+    },
+    {
+      "name": "cacheable",
+      "version": "2.5.0",
+      "url": "https://registry.npmjs.org/cacheable/-/cacheable-2.5.0.tgz",
+      "integrity": "sha512-60cyAOytib/OzBw1JNSoSV/boK1AtHryDIjvVBk7XbN4ugfkM3+Sry7fEjNgPMGgOjuaZPAp8ruZ0Cxafwyq9g==",
+      "downloaded": true,
+      "bytes": 50255,
+      "sha256": "69a2c0e6d81c1a38c601bf34bf0935998823043a219a01401455d23e29377bab",
+      "cached_utc": "2026-12-02T14:58:30.848Z"
+    },
+    {
+      "name": "chai",
+      "version": "6.3.0",
+      "url": "https://registry.npmjs.org/chai/-/chai-6.3.0.tgz",
+      "integrity": "sha512-XWAtwJ6OHO+tj0EKCs0Y2UamnyOxseZWltU4x2U2wh8g4AigdjwvtUjvLP2tqkA/avxHEtzxNaqGq/YGNwckKg==",
+      "downloaded": true,
+      "bytes": 30712,
+      "sha256": "ef5457b2ab9e011093f47f104fecc94e5b36ce729fdba6fbc8b0ce316c2e8f60",
+      "cached_utc": "2026-11-16T14:38:43.140Z"
+    },
+    {
+      "name": "cross-spawn",
+      "version": "7.1.2",
+      "url": "https://registry.npmjs.org/cross-spawn/-/cross-spawn-7.1.2.tgz",
+      "integrity": "sha512-8BPK2r+sKWC8sDinRwLwrFMq2lXTBBwzYYEB9LiCznfMurOi4FOvQflq3XOLGG+HPdMSVpe+k/s96+AtDEOgPg==",
+      "downloaded": true,
+      "bytes": 8790,
+      "sha256": "0410553aef3843250cad63603c4d808217ac1ed9f16381879b8617696f64c101",
+      "cached_utc": "2026-12-02T14:58:31.905Z"
+    },
+    {
+      "name": "debug",
+      "version": "4.4.3",
+      "url": "https://registry.npmjs.org/debug/-/debug-4.4.3.tgz",
+      "integrity": "sha512-RGwwWnwQvkVfavKVt22FGLw+xYSdzARwm0ru6DhTVA3umU5hZc28V3kO4stgYryrTlLpuvgI9GiijltAjNbcqA==",
+      "downloaded": true,
+      "bytes": 13449,
+      "sha256": "89c1ac9c946ee8905a875837114528e97eeae35e03be3190584b2216af43e4a7",
+      "cached_utc": "2026-12-02T14:58:31.742Z"
+    },
+    {
+      "name": "deep-is",
+      "version": "0.1.4",
+      "url": "https://registry.npmjs.org/deep-is/-/deep-is-0.1.4.tgz",
+      "integrity": "sha512-oIPzksmTg4/MriiaYGO+okXDT7ztn/w3Eptv/+gSIdMdKsJo0u4CfYNFJPy+4SKMuCqGw2wxnA+URMg3t8a/bQ==",
+      "downloaded": true,
+      "bytes": 3400,
+      "sha256": "0c03aa83c6bf68e7c2cc2c5b5a2d732c1879e7711b08011b0bc48df10d10bf3c",
+      "cached_utc": "2026-12-02T14:58:30.077Z"
+    },
+    {
+      "name": "detect-libc",
+      "version": "2.1.2",
+      "url": "https://registry.npmjs.org/detect-libc/-/detect-libc-2.1.2.tgz",
+      "integrity": "sha512-Btj2BOOO83o3WyH59e8MgXsxEQVcarkUOpEYrubB0urwnN10yQ364rsiByU11nZlqWYZm05i/of7io4mzihBtQ==",
+      "downloaded": true,
+      "bytes": 7776,
+      "sha256": "270dec0fc06cff86481da8af2dd8f18dee6b602790b14ef0e1c2c18d7da39427",
+      "cached_utc": "2026-11-16T14:38:42.848Z"
+    },
+    {
+      "name": "es-module-lexer",
+      "version": "2.3.2",
+      "url": "https://registry.npmjs.org/es-module-lexer/-/es-module-lexer-2.3.2.tgz",
+      "integrity": "sha512-poHGpORABojJJucnV9KbOavETW8lBVnphkW77ER5/BQ5Fz7oXSoCNek7IH3vR5nRjdsEz926ibFYX8KtLQmdyw==",
+      "downloaded": true,
+      "bytes": 59919,
+      "sha256": "99b4da5f3bd7cc4483f3d892ee9037b10a1da26ac5bec374038cf0bd4a52e1a7",
+      "cached_utc": "2026-11-16T14:38:42.568Z"
+    },
+    {
+      "name": "escape-string-regexp",
+      "version": "4.0.0",
+      "url": "https://registry.npmjs.org/escape-string-regexp/-/escape-string-regexp-4.0.0.tgz",
+      "integrity": "sha512-TtpcNJ3XAzx3Gq8sWRzJaVajRs0uVxA2YAkdb1jm2YkPz4G6egUFAyA3n5vtEIZefPk5Wa4UXbKuS5fKkJWdgA==",
+      "downloaded": true,
+      "bytes": 2017,
+      "sha256": "4b44a14da6987a3c0585c2ff16b3800425732ff35cad710c65e72d7f8e33b11b",
+      "cached_utc": "2026-12-02T14:58:31.883Z"
+    },
+    {
+      "name": "eslint",
+      "version": "10.16.0",
+      "url": "https://registry.npmjs.org/eslint/-/eslint-10.16.0.tgz",
+      "integrity": "sha512-Xu3PRLG/wCaZWZ20gkExUcNqL2mWWsXTR+Lln3Sof4Y9WuA678fH9hrlQ8B6UNwbTnsKdDdBYOd2jxtycXVTGQ==",
+      "downloaded": true,
+      "bytes": 633726,
+      "sha256": "dd276c6ce30dce8c2a2ab63db48f814baa2f492e85e7b124d9976d7bb023b751",
+      "cached_utc": "2026-12-02T14:58:36.836Z"
+    },
+    {
+      "name": "eslint-scope",
+      "version": "9.1.2",
+      "url": "https://registry.npmjs.org/eslint-scope/-/eslint-scope-9.1.2.tgz",
+      "integrity": "sha512-xS90H51cKw0jltxmvmHy2Iai1LIqrfbw57b79w/J7MfvDfkIkFZ+kj6zC3BjtUwh150HsSSdxXZcsuv72miDFQ==",
+      "downloaded": true,
+      "bytes": 36931,
+      "sha256": "16b004c4e056634c6b96c44821d453c268359d781a5db3652bddb191b3195dc3",
+      "cached_utc": "2026-12-02T14:58:31.791Z"
+    },
+    {
+      "name": "eslint-visitor-keys",
+      "version": "3.4.3",
+      "url": "https://registry.npmjs.org/eslint-visitor-keys/-/eslint-visitor-keys-3.4.3.tgz",
+      "integrity": "sha512-wpc+LXeiyiisxPlEkUzU6svyS1frIO3Mgxj1fdy7Pm8Ygzguax2N3Fa/D/ag1WqbOprdI+uY6wMUl8/a2G+iag==",
+      "downloaded": true,
+      "bytes": 8109,
+      "sha256": "30ce592c610e46e141ffc5653545d33f24089e57316c1057e5a68d106841aaea",
+      "cached_utc": "2026-12-02T14:58:32.732Z"
+    },
+    {
+      "name": "eslint-visitor-keys",
+      "version": "5.0.1",
+      "url": "https://registry.npmjs.org/eslint-visitor-keys/-/eslint-visitor-keys-5.0.1.tgz",
+      "integrity": "sha512-tD40eHxA35h0PEIZNeIjkHoDR4YjjJp34biM0mDvplBe//mB+IHCqHDGV7pxF+7MklTvighcCPPZC7ynWyjdTA==",
+      "downloaded": true,
+      "bytes": 8751,
+      "sha256": "cc0945290fe3cc73aa7f04b03cdc0704ca7ac8d805ff19f43fa3f9e5e0b6728d",
+      "cached_utc": "2026-12-02T14:58:31.742Z"
+    },
+    {
+      "name": "espree",
+      "version": "11.2.0",
+      "url": "https://registry.npmjs.org/espree/-/espree-11.2.0.tgz",
+      "integrity": "sha512-7p3DrVEIopW1B1avAGLuCSh1jubc01H2JHc8B4qqGblmg5gI9yumBgACjWo4JlIc04ufug4xJ3SQI8HkS/Rgzw==",
+      "downloaded": true,
+      "bytes": 24865,
+      "sha256": "149c997f9e5e274feff3217785f0947507dd65d273a5274ea7ff620598bf91fd",
+      "cached_utc": "2026-12-02T14:58:31.881Z"
+    },
+    {
+      "name": "esquery",
+      "version": "1.7.0",
+      "url": "https://registry.npmjs.org/esquery/-/esquery-1.7.0.tgz",
+      "integrity": "sha512-Ap6G0WQwcU/LHsvLwON1fAQX9Zp0A2Y6Y/cJBl9r/JbW90Zyg4/zbG6zzKa2OTALELarYHmKu0GhpM5EO+7T0g==",
+      "downloaded": true,
+      "bytes": 166185,
+      "sha256": "19136a1e7ef183bc0f9757197de4a9539a380b70b930d1673ab2eb4097ba7aa5",
+      "cached_utc": "2026-12-02T14:58:32.599Z"
+    },
+    {
+      "name": "esrecurse",
+      "version": "4.3.0",
+      "url": "https://registry.npmjs.org/esrecurse/-/esrecurse-4.3.0.tgz",
+      "integrity": "sha512-KmfKL3b6G+RXvP8N1vr3Tq1kL/oCFgn2NYXEtqP8/L3pKapUA4G8cFVaoF3SU323CD4XypR/ffioHmkti6/Tag==",
+      "downloaded": true,
+      "bytes": 4053,
+      "sha256": "3ecf9370d7296b47b570c88a11f70b35bb965af8d536536b259eb55f9b793b61",
+      "cached_utc": "2026-12-02T14:58:30.860Z"
+    },
+    {
+      "name": "estraverse",
+      "version": "5.3.0",
+      "url": "https://registry.npmjs.org/estraverse/-/estraverse-5.3.0.tgz",
+      "integrity": "sha512-MMdARuVEQziNTeJD8DgMqmhwR11BRQ/cBP+pLtYdSTnf3MIO8fFeiINEbX36ZdNlfU/7A9f3gUw49B3oQsvwBA==",
+      "downloaded": true,
+      "bytes": 8052,
+      "sha256": "3e8d45da5b8085a4a8d51368ffead5b551a502c286978962a05d5c8e0d72fda6",
+      "cached_utc": "2026-12-02T14:58:30.864Z"
+    },
+    {
+      "name": "estree-walker",
+      "version": "3.0.3",
+      "url": "https://registry.npmjs.org/estree-walker/-/estree-walker-3.0.3.tgz",
+      "integrity": "sha512-7RUKfXgSMMkzt6ZuXmqapOurLGPPfgj6l9uRZ7lRGolvk0y2yocc35LdcxKC5PQZdn2DMqioAQ2NoWcrTKmm6g==",
+      "downloaded": true,
+      "bytes": 3965,
+      "sha256": "bbbdfdc16cd9ef099e474f55a4aa344103c01853727136a76ee165fa9d1c72b3",
+      "cached_utc": "2026-11-16T14:38:42.681Z"
+    },
+    {
+      "name": "esutils",
+      "version": "2.0.3",
+      "url": "https://registry.npmjs.org/esutils/-/esutils-2.0.3.tgz",
+      "integrity": "sha512-kVscqXk4OCp68SZ0dkgEKVi6/8ij300KBWTJq32P/dYeWTSwK41WyTxalN1eRmA5Z9UU/LX9D7FWSmV9SAYx6g==",
+      "downloaded": true,
+      "bytes": 9542,
+      "sha256": "c5adbd730a495a3c635bbae9ee5f693b95c7e13b395f7036efab8232c5f0640f",
+      "cached_utc": "2026-12-02T14:58:31.641Z"
+    },
+    {
+      "name": "expect-type",
+      "version": "1.4.0",
+      "url": "https://registry.npmjs.org/expect-type/-/expect-type-1.4.0.tgz",
+      "integrity": "sha512-KfYbmpRm0VbLjEvVa9yGwCi9GI34xvi7A/HXYWQO65CSD2u3MczUJSuwXKFIxlGsgBQizV9q5J9NHj4VG0n+pA==",
+      "downloaded": true,
+      "bytes": 31799,
+      "sha256": "c44b3fea7bcae8a4ce328b457da171e8debf553cbeb6a049817975b8e050e3a1",
+      "cached_utc": "2026-11-16T14:38:43.170Z"
+    },
+    {
+      "name": "fast-deep-equal",
+      "version": "3.1.3",
+      "url": "https://registry.npmjs.org/fast-deep-equal/-/fast-deep-equal-3.1.3.tgz",
+      "integrity": "sha512-f3qQ9oQy9j2AhBe/H9VC91wLmKBCCU/gDOnKNAYG5hswO7BLKj09Hc5HYNz9cGI++xlpDCIgDaitVs03ATR84Q==",
+      "downloaded": true,
+      "bytes": 3656,
+      "sha256": "b019a0980f27638dc3f85836b0e478f188e00d7a6e5852c0819fa86f56e47b8f",
+      "cached_utc": "2026-12-02T14:58:31.646Z"
+    },
+    {
+      "name": "fast-json-stable-stringify",
+      "version": "2.1.0",
+      "url": "https://registry.npmjs.org/fast-json-stable-stringify/-/fast-json-stable-stringify-2.1.0.tgz",
+      "integrity": "sha512-lhd/wF+Lk98HZoTCtlVraHtfh5XYijIjalXck7saUtuanSDyLMxnHhSXEDJqHxD7msR8D0uCmqlkwjCV8xvwHw==",
+      "downloaded": true,
+      "bytes": 6318,
+      "sha256": "1e2df822c43e0a2b448e5df79bf8e6d3e085c86e30456cd383a2f96215fd1687",
+      "cached_utc": "2026-12-02T14:58:31.395Z"
+    },
+    {
+      "name": "fast-levenshtein",
+      "version": "2.0.6",
+      "url": "https://registry.npmjs.org/fast-levenshtein/-/fast-levenshtein-2.0.6.tgz",
+      "integrity": "sha512-DCXu6Ifhqcks7TZKY3Hxp3y6qphY5SJZmrWMDrKcERSOXWQdMhU9Ig/PYrzyw/ul9jOIyh0N4M0tbC5hodg8dw==",
+      "downloaded": true,
+      "bytes": 3699,
+      "sha256": "bb4b50306b8b0f048475efddae11810e245937dca8ae85498ab4a171697bbf3c",
+      "cached_utc": "2026-12-02T14:58:30.005Z"
+    },
+    {
+      "name": "fdir",
+      "version": "6.5.0",
+      "url": "https://registry.npmjs.org/fdir/-/fdir-6.5.0.tgz",
+      "integrity": "sha512-tIbYtZbucOs0BRGqPJkshJUYdL+SDH7dVM8gjy+ERp3WAUjLEFJE+02kanyHtwjWOnwrKYBiwAmM0p4kLJAnXg==",
+      "downloaded": true,
+      "bytes": 9742,
+      "sha256": "241ddcd9f31e2a1fca405326017dbb8333ce174198e887f0f96387c29f0d365e",
+      "cached_utc": "2026-11-16T14:38:42.847Z"
+    },
+    {
+      "name": "fflate",
+      "version": "0.8.3",
+      "url": "https://registry.npmjs.org/fflate/-/fflate-0.8.3.tgz",
+      "integrity": "sha512-tbZNuJrLwGUp3zshBtdy4W+ORxZuIh8a5ilyIEQDC5rY1f3U20JMry0Ll3WBzU58EZKsEuJFXhb5gwv8CsPvgA==",
+      "downloaded": true,
+      "bytes": 173034,
+      "sha256": "38c2cd824402407b43153c782274aec2ea83ea688e4aa0b743c5f2c305857d92",
+      "cached_utc": "2026-12-02T14:58:33.351Z"
+    },
+    {
+      "name": "file-entry-cache",
+      "version": "11.1.5",
+      "url": "https://registry.npmjs.org/file-entry-cache/-/file-entry-cache-11.1.5.tgz",
+      "integrity": "sha512-+PFTHITI08JIGhnNpGNI8T8inUpgZfk3GNEqfT9R2zZV2iFXg3CvqzSl/uEhs7TSGujYRELEANyDvS8Fj7+S7Q==",
+      "downloaded": true,
+      "bytes": 20125,
+      "sha256": "941235c20a7060285e2d85777a03864d194b2f4bbe54b9730c8b026a62e2ace9",
+      "cached_utc": "2026-12-02T14:58:31.741Z"
+    },
+    {
+      "name": "find-up",
+      "version": "5.0.0",
+      "url": "https://registry.npmjs.org/find-up/-/find-up-5.0.0.tgz",
+      "integrity": "sha512-78/PXT1wlLLDgTzDs7sjq9hzz0vXD+zn+7wypEe4fXQxCmdmqfGsEPQxmiCSQI3ajFV91bVSsvNtrJRiW6nGng==",
+      "downloaded": true,
+      "bytes": 3806,
+      "sha256": "f4a64efb583769c09638d81963fd3f7aa883b632f9992a256de3fbe962ca75b4",
+      "cached_utc": "2026-12-02T14:58:31.638Z"
+    },
+    {
+      "name": "flat-cache",
+      "version": "6.1.23",
+      "url": "https://registry.npmjs.org/flat-cache/-/flat-cache-6.1.23.tgz",
+      "integrity": "sha512-f++BY9pTk+983xK1FLzlLpmM0i0z+jHmx3QESGkURMXujQZz1k5wzwX6hjnQ8goaD0B+sYnDK1yZ6MTyZfUaqA==",
+      "downloaded": true,
+      "bytes": 12500,
+      "sha256": "e1abb7dc35422099057cc42348a136336f4ca5ab88b118404d16d39122f77105",
+      "cached_utc": "2026-12-02T14:58:30.852Z"
+    },
+    {
+      "name": "flatted",
+      "version": "3.5.1",
+      "url": "https://registry.npmjs.org/flatted/-/flatted-3.5.1.tgz",
+      "integrity": "sha512-qzp88St5qssOkS6hnWEvsFqE6SGoQtamMc6ghNo2s2idGn3rvHl/mdmLKQr5egZeVcqHfVCXtPoY+DP0flzPTg==",
+      "downloaded": true,
+      "bytes": 19301,
+      "sha256": "8c00febba5290db58c51b6b3b06aa5f83dcaf440c524dcdbdf50ebb7b354e809",
+      "cached_utc": "2026-12-02T14:58:30.676Z"
+    },
+    {
+      "name": "fsevents",
+      "version": "2.3.3",
+      "url": "https://registry.npmjs.org/fsevents/-/fsevents-2.3.3.tgz",
+      "integrity": "sha512-5xoDfX+fL7faATnagmWPpbFtwh/R77WmMMqqHGS65C3vvB0YHrgF+B1YmZ3441tMj5n63k0212XNoJwzlhffQw==",
+      "downloaded": false
+    },
+    {
+      "name": "glob-parent",
+      "version": "6.0.2",
+      "url": "https://registry.npmjs.org/glob-parent/-/glob-parent-6.0.2.tgz",
+      "integrity": "sha512-XxwI8EOhVQgWp6iDL+3b0r86f4d6AX6zSU55HfB4ydCEuXLXc5FcYeOu+nnGftS4TEju/11rt4KJPTMgbfmv4A==",
+      "downloaded": true,
+      "bytes": 3449,
+      "sha256": "345bb942f3be1fe234cab09ddc1df2c443cb2e84aaf5743c1862cf2b4e8d5066",
+      "cached_utc": "2026-12-02T14:58:31.690Z"
+    },
+    {
+      "name": "hashery",
+      "version": "1.5.1",
+      "url": "https://registry.npmjs.org/hashery/-/hashery-1.5.1.tgz",
+      "integrity": "sha512-iZyKG96/JwPz1N55vj2Ie2vXbhu440zfUfJvSwEqEbeLluk7NnapfGqa7LH0mOsnDxTF85Mx8/dyR6HfqcbmbQ==",
+      "downloaded": true,
+      "bytes": 67625,
+      "sha256": "9a174c770b98d20b26e16a6563b37f79d53d3bcef6dadcf08507dd4993158d0f",
+      "cached_utc": "2026-12-02T14:58:31.067Z"
+    },
+    {
+      "name": "hookified",
+      "version": "1.15.1",
+      "url": "https://registry.npmjs.org/hookified/-/hookified-1.15.1.tgz",
+      "integrity": "sha512-MvG/clsADq1GPM2KGo2nyfaWVyn9naPiXrqIe4jYjXNZQt238kWyOGrsyc/DmRAQ+Re6yeo6yX/yoNCG5KAEVg==",
+      "downloaded": true,
+      "bytes": 32237,
+      "sha256": "7f96a9aa7ee1230008083deecaf2b512f9d2b9b8c08efe1a3252fccd09edca70",
+      "cached_utc": "2026-12-02T14:58:30.625Z"
+    },
+    {
+      "name": "hookified",
+      "version": "2.2.0",
+      "url": "https://registry.npmjs.org/hookified/-/hookified-2.2.0.tgz",
+      "integrity": "sha512-p/LgFzRN5FeoD3DLS6bkUapeye6E4SI6yJs6KetENd18S+FBthqYq2amJUWpt5z0EQwwHemidjY5OqJGEKm5uA==",
+      "downloaded": true,
+      "bytes": 59568,
+      "sha256": "01aa4e32fec989b18ab2b7a6b593ec968efdd4db287d7fef94813678bc2b1564",
+      "cached_utc": "2026-12-02T14:58:33.566Z"
+    },
+    {
+      "name": "ignore",
+      "version": "5.3.2",
+      "url": "https://registry.npmjs.org/ignore/-/ignore-5.3.2.tgz",
+      "integrity": "sha512-hsBTNUqQTDwkWtcdYI2i06Y/nUBEsNEDJKjWdigLvegy8kDuJAS8uRlpkkcQpyEXL0Z/pjDy5HBmMjRCJ2gq+g==",
+      "downloaded": true,
+      "bytes": 15266,
+      "sha256": "8e9652205f5fca36dec78e11650ed998e639f5744600e1dbfc024cd627eed8bd",
+      "cached_utc": "2026-12-02T14:58:31.883Z"
+    },
+    {
+      "name": "ignore",
+      "version": "7.0.17",
+      "url": "https://registry.npmjs.org/ignore/-/ignore-7.0.17.tgz",
+      "integrity": "sha512-0c3zcBRlWmcKhcIQWckzkYncJRv5HHB8O32wO/FcWL8DDXWDJgiEF6SX9ThbTv5h/eZ+xJK+VvDjjQ+cQJhp3Q==",
+      "downloaded": true,
+      "bytes": 43971,
+      "sha256": "de1d9a97c51d2479e857eab798a4fcaa1927b4e80d0df15c6b63811d8ac9cce5",
+      "cached_utc": "2026-12-02T14:58:32.620Z"
+    },
+    {
+      "name": "imurmurhash",
+      "version": "0.1.4",
+      "url": "https://registry.npmjs.org/imurmurhash/-/imurmurhash-0.1.4.tgz",
+      "integrity": "sha512-JmXMZ6wuvDmLiHEml9ykzqO6lwFbof0GG4IkcGaENdCRDDmMVnny7s5HsIgHCbaq0w2MyPhDqkhTUgS2LU2PHA==",
+      "downloaded": true,
+      "bytes": 4312,
+      "sha256": "ac23a031966a7371d192e35c7852ab31c772b7d4e468ddd886ad3c014372cb60",
+      "cached_utc": "2026-12-02T14:58:31.395Z"
+    },
+    {
+      "name": "is-extglob",
+      "version": "2.1.1",
+      "url": "https://registry.npmjs.org/is-extglob/-/is-extglob-2.1.1.tgz",
+      "integrity": "sha512-SbKbANkN603Vi4jEZv49LeVJMn4yGwsbzZworEoyEiutsN3nJYdbO36zfhGJ6QEDpOZIFkDtnq5JRxmvl3jsoQ==",
+      "downloaded": true,
+      "bytes": 2663,
+      "sha256": "8c5d4286146ad62fc1096981700ce1c22a167708926fca01f9ca74f9bb50bc19",
+      "cached_utc": "2026-12-02T14:58:30.599Z"
+    },
+    {
+      "name": "is-glob",
+      "version": "4.0.3",
+      "url": "https://registry.npmjs.org/is-glob/-/is-glob-4.0.3.tgz",
+      "integrity": "sha512-xelSayHH36ZgE7ZWhli7pW34hNbNl8Ojv5KVmkJD4hBdD3th8Tfk9vYasLM+mXWOZhFkgZfxhLSnrwRr4elSSg==",
+      "downloaded": true,
+      "bytes": 4255,
+      "sha256": "3fe453fb193bb58f6f0505dfb1151230935380b5b55e1f9864261c2aafc1bec6",
+      "cached_utc": "2026-12-02T14:58:31.465Z"
+    },
+    {
+      "name": "isexe",
+      "version": "2.0.0",
+      "url": "https://registry.npmjs.org/isexe/-/isexe-2.0.0.tgz",
+      "integrity": "sha512-RHxMLp9lnKHGHRng9QFhRCMbYAcVpn69smSGcq3f36xjgVVWThj4qqLbTLlq7Ssj8B+fIQ1EuCEGI2lKsyQeIw==",
+      "downloaded": true,
+      "bytes": 3756,
+      "sha256": "47cfe872e088e28c53b736fef305324b57cc1cfc9f72a9b0f769f92731cb8359",
+      "cached_utc": "2026-12-02T14:58:29.634Z"
+    },
+    {
+      "name": "json-schema-traverse",
+      "version": "0.4.1",
+      "url": "https://registry.npmjs.org/json-schema-traverse/-/json-schema-traverse-0.4.1.tgz",
+      "integrity": "sha512-xbbCH5dCYU5T8LcEhhuh7HJ88HXuW3qsI3Y0zOZFKfZEHcpWiHU/Jxzk629Brsab/mMiHQti9wMP+845RPe3Vg==",
+      "downloaded": true,
+      "bytes": 5141,
+      "sha256": "f735add93641842e13096c8b3239f54e9b0b10e8ffd8a377400f4d61eabec065",
+      "cached_utc": "2026-12-02T14:58:31.386Z"
+    },
+    {
+      "name": "json-stable-stringify-without-jsonify",
+      "version": "1.0.1",
+      "url": "https://registry.npmjs.org/json-stable-stringify-without-jsonify/-/json-stable-stringify-without-jsonify-1.0.1.tgz",
+      "integrity": "sha512-Bdboy+l7tA3OGW6FjyFHWkP5LuByj1Tk33Ljyq0axyzdk9//JSi2u3fP1QSmd1KNwq6VOKYGlAu87CisVir6Pw==",
+      "downloaded": true,
+      "bytes": 4621,
+      "sha256": "5dbd60ac858b8eb9fb8219cd0dbe89cb866405749cbac90c2f8bc18acc77aeea",
+      "cached_utc": "2026-12-02T14:58:31.406Z"
+    },
+    {
+      "name": "keyv",
+      "version": "5.6.0",
+      "url": "https://registry.npmjs.org/keyv/-/keyv-5.6.0.tgz",
+      "integrity": "sha512-CYDD3SOtsHtyXeEORYRx2qBtpDJFjRTGXUtmNEMGyzYOKj1TE3tycdlho7kA1Ufx9OYWZzg52QFBGALTirzDSw==",
+      "downloaded": true,
+      "bytes": 25027,
+      "sha256": "db982b7c83daadc135266141d1cb542443f26d42c72f25ee2d45644fc631e7e0",
+      "cached_utc": "2026-12-02T14:58:30.638Z"
+    },
+    {
+      "name": "levn",
+      "version": "0.4.1",
+      "url": "https://registry.npmjs.org/levn/-/levn-0.4.1.tgz",
+      "integrity": "sha512-+bT2uH4E5LGE7h/n3evcS/sQlJXCpIp6ym8OWJ5eV6+67Dsql/LaaT7qJBAt2rzfoa/5QBGBhxDix1dMt2kQKQ==",
+      "downloaded": true,
+      "bytes": 7465,
+      "sha256": "1f4457d4df0f93521899c0fdee0263de0f243ecb90ea6bc6d744fadd132067d1",
+      "cached_utc": "2026-12-02T14:58:31.394Z"
+    },
+    {
+      "name": "lightningcss",
+      "version": "1.33.0",
+      "url": "https://registry.npmjs.org/lightningcss/-/lightningcss-1.33.0.tgz",
+      "integrity": "sha512-WkUDrojuJs0xkgGf2udWxa3yGBRxPtxUkB79i6aCZLRgc7PM8fZe9TosfPDcvEpQZbuFASnHYmRLBLUbmLOIIA==",
+      "downloaded": true,
+      "bytes": 87655,
+      "sha256": "d492f4278bb7234ceaa3c2638ef944e108ea17a23db7c6a2367c14fa725598cf",
+      "cached_utc": "2026-11-16T14:38:42.949Z"
+    },
+    {
+      "name": "lightningcss-android-arm64",
+      "version": "1.33.0",
+      "url": "https://registry.npmjs.org/lightningcss-android-arm64/-/lightningcss-android-arm64-1.33.0.tgz",
+      "integrity": "sha512-gEpRTalKdosp4Bb8qWtc2iOgE5SeIHlpS1up9bFq2wAyYhl1UdTObYiHe98zEM9SQvSoqQZ1IQD0JNpg3Ml5pg==",
+      "downloaded": false
+    },
+    {
+      "name": "lightningcss-darwin-arm64",
+      "version": "1.33.0",
+      "url": "https://registry.npmjs.org/lightningcss-darwin-arm64/-/lightningcss-darwin-arm64-1.33.0.tgz",
+      "integrity": "sha512-Sciaz8eenNTKn9b3t7+xr0ipTp9YxKQY4npwQ3mrRuL0BAVHBLyZxofhaKBAVtzmtRZ/zTyo0/to4B1uWG/Djg==",
+      "downloaded": false
+    },
+    {
+      "name": "lightningcss-darwin-x64",
+      "version": "1.33.0",
+      "url": "https://registry.npmjs.org/lightningcss-darwin-x64/-/lightningcss-darwin-x64-1.33.0.tgz",
+      "integrity": "sha512-Z5UPAxzrjlWNNyGy6i65cJzzvgJ5D3T6wMvs+gWpY9d7qRhANrxqAp6LhxIgZhWEw18RfJTGcRxjuLIBr+m8XQ==",
+      "downloaded": false
+    },
+    {
+      "name": "lightningcss-freebsd-x64",
+      "version": "1.33.0",
+      "url": "https://registry.npmjs.org/lightningcss-freebsd-x64/-/lightningcss-freebsd-x64-1.33.0.tgz",
+      "integrity": "sha512-QQM/Ti/hQajJwCY+RiWuCZ9sdtI/XQk7nDK5vC8kkdwixezOlDgvDx7+RT+QjK6FcFT4MpsuoBnHIo/O3StRRg==",
+      "downloaded": false
+    },
+    {
+      "name": "lightningcss-linux-arm-gnueabihf",
+      "version": "1.33.0",
+      "url": "https://registry.npmjs.org/lightningcss-linux-arm-gnueabihf/-/lightningcss-linux-arm-gnueabihf-1.33.0.tgz",
+      "integrity": "sha512-N7FVBe6iS24MlM6R/4RBTxGhQheZGs7tiQ9U32UtF75NzP5Q7xWPRqLBCKxlRQRk3rY1jCIPLzx7WzOhuUIRLQ==",
+      "downloaded": false
+    },
+    {
+      "name": "lightningcss-linux-arm64-gnu",
+      "version": "1.33.0",
+      "url": "https://registry.npmjs.org/lightningcss-linux-arm64-gnu/-/lightningcss-linux-arm64-gnu-1.33.0.tgz",
+      "integrity": "sha512-j2v/itmy4HlNxlc6voKXYgBqNi0Ng2LShg4z7GufpEgs05P+2suBVyi9I6YHq5uoVFx9ETin3eCEhLVyXGQnKg==",
+      "downloaded": false
+    },
+    {
+      "name": "lightningcss-linux-arm64-musl",
+      "version": "1.33.0",
+      "url": "https://registry.npmjs.org/lightningcss-linux-arm64-musl/-/lightningcss-linux-arm64-musl-1.33.0.tgz",
+      "integrity": "sha512-yiO5ROMuYQgXbC60yjZU5CYSFZGKXL0HFATXt9mHJn1+zW55oCtMI9NfcVhYLMFDL7gV7oBPon/EmMMGg2OvtQ==",
+      "downloaded": false
+    },
+    {
+      "name": "lightningcss-linux-x64-gnu",
+      "version": "1.33.0",
+      "url": "https://registry.npmjs.org/lightningcss-linux-x64-gnu/-/lightningcss-linux-x64-gnu-1.33.0.tgz",
+      "integrity": "sha512-ar+Ju7LmcN0Jo4FpL4hpFybwNG9/3A/Br5KW2n2jyODg3MEZXaDYADdemoNS+BDNfMgKvylJLj4S5tyRActuAg==",
+      "downloaded": false
+    },
+    {
+      "name": "lightningcss-linux-x64-musl",
+      "version": "1.33.0",
+      "url": "https://registry.npmjs.org/lightningcss-linux-x64-musl/-/lightningcss-linux-x64-musl-1.33.0.tgz",
+      "integrity": "sha512-RYiYbkokw0trfKqqzfF55lginwEPrD3OJDfTuJzFs1MK6iFnDenaz1fqLLtX4ITG3OktJQXOeTaw1awrBAlZPw==",
+      "downloaded": false
+    },
+    {
+      "name": "lightningcss-win32-arm64-msvc",
+      "version": "1.33.0",
+      "url": "https://registry.npmjs.org/lightningcss-win32-arm64-msvc/-/lightningcss-win32-arm64-msvc-1.33.0.tgz",
+      "integrity": "sha512-1K+MPfLSFVpphzpdbfkhlWk6wBrTObBzS2T6db10PNOZgR9GoVsAWzwNyuhUYYbTp23j+4RrncfujZ4uAzXvwA==",
+      "downloaded": false
+    },
+    {
+      "name": "lightningcss-win32-x64-msvc",
+      "version": "1.33.0",
+      "url": "https://registry.npmjs.org/lightningcss-win32-x64-msvc/-/lightningcss-win32-x64-msvc-1.33.0.tgz",
+      "integrity": "sha512-OlEICDx/Xl0FqSp4bry8zFnCvGpig3Gl4gCquvYwHuqJKEC1+n9NgDniFvqHGmMv1ZkqDJrDqKKSykTDX+ehuA==",
+      "downloaded": true,
+      "bytes": 3706526,
+      "sha256": "feb506faf3bdf4139826f521777c71b53c355f8eb6bcdd3220e16c5e131f1197",
+      "cached_utc": "2026-11-16T14:38:50.552Z"
+    },
+    {
+      "name": "locate-path",
+      "version": "6.0.0",
+      "url": "https://registry.npmjs.org/locate-path/-/locate-path-6.0.0.tgz",
+      "integrity": "sha512-iPZK6eYjbxRu3uB4/WZ3EsEIMJFMqAoopl3R+zuq0UjcAm/MO6KCweDgPfP3elTztoKP3KtnVHxTn2NHBSDVUw==",
+      "downloaded": true,
+      "bytes": 2954,
+      "sha256": "71d20b2743581b997191a760edc54df51dcea7c53b12c613cabc360f636d832a",
+      "cached_utc": "2026-12-02T14:58:30.679Z"
+    },
+    {
+      "name": "magic-string",
+      "version": "1.4.5",
+      "url": "https://registry.npmjs.org/magic-string/-/magic-string-1.4.5.tgz",
+      "integrity": "sha512-oLLC2+YvQUfAa+vxoufE/yc1icb87M9iXIRqAoR/2EhE/8cb3SF/+Gi0c2By1B+5Vz2e2vQtUvHiu1+63Znh+w==",
+      "downloaded": true,
+      "bytes": 25636,
+      "sha256": "2e945a13692fa8ad6bbfa159874fe4f7a12d7e04b7e5c0df5fd29c97fe7022e0",
+      "cached_utc": "2026-11-16T14:38:42.898Z"
+    },
+    {
+      "name": "meshoptimizer",
+      "version": "1.1.1",
+      "url": "https://registry.npmjs.org/meshoptimizer/-/meshoptimizer-1.1.1.tgz",
+      "integrity": "sha512-oRFNWJRDA/WTrVj7NWvqa5HqE1t9MYDj2VaWirQCzCCrAd2GHrqR/sQezCxiWATPNlKTcRaPRHPJwIRoPBAp5g==",
+      "downloaded": true,
+      "bytes": 72797,
+      "sha256": "c23bef9ef57613c8a4e85d446c738154e52cac38e1a017dfb6ed33cfffa43593",
+      "cached_utc": "2026-12-02T14:58:32.471Z"
+    },
+    {
+      "name": "minimatch",
+      "version": "11.0.10",
+      "url": "https://registry.npmjs.org/minimatch/-/minimatch-11.0.10.tgz",
+      "integrity": "sha512-L3/cjhQ5E6lft0VCp/2mO3Ic74RnutKy3rz7iGwp/6w1hKcO262g2rbfacFyw6eBig5OdI0nu5PpuA0/WQs9Tw==",
+      "downloaded": true,
+      "bytes": 123772,
+      "sha256": "d40cebf4cdc8685dc7d4dad80e9da37e37d40a182d23232a9468062a46304258",
+      "cached_utc": "2026-12-02T14:58:32.408Z"
+    },
+    {
+      "name": "ms",
+      "version": "2.1.3",
+      "url": "https://registry.npmjs.org/ms/-/ms-2.1.3.tgz",
+      "integrity": "sha512-6FlzubTLZG3J2a/NVCAleEhjzq5oxgHyaCU9yYXvcLsvoVaHJq/s5xXI6/XXP6tz7R9xAOtHnSO/tXtF3WRTlA==",
+      "downloaded": true,
+      "bytes": 2967,
+      "sha256": "f6616e15e530ed552f9daa2d3ce71963947c6bc7c98c9b64fd3e673fd02622c6",
+      "cached_utc": "2026-12-02T14:58:30.866Z"
+    },
+    {
+      "name": "nanoid",
+      "version": "3.3.20",
+      "url": "https://registry.npmjs.org/nanoid/-/nanoid-3.3.20.tgz",
+      "integrity": "sha512-uKdg2G3GNCKQn9byYOpxbGqrT2fGO5KRt5J/8b3pok8rT6qxGWF6hxMyJiEYtAf+FVyYuD9hRaDqX5uPFYJ4ZQ==",
+      "downloaded": true,
+      "bytes": 5721,
+      "sha256": "5ae134779aa22c2c04b691d361bc1f3c004c354e81c7ee166ea1c6e848eedc4f",
+      "cached_utc": "2026-11-16T14:38:42.572Z"
+    },
+    {
+      "name": "napi-windows-process-start-time",
+      "version": "0.1.0",
+      "url": "https://registry.npmjs.org/napi-windows-process-start-time/-/napi-windows-process-start-time-0.1.0.tgz",
+      "integrity": "sha512-zHxhzKsIFu3elch3eFw69WEUGc79DFhbc3nD/WEOzWL/pFFLZRW13EHnuO0c+0YjncE5uCaS9ICHxOBXkb6vPw==",
+      "downloaded": true,
+      "bytes": 4790,
+      "sha256": "490f38df1e0897cd3f415681393bd598d4b66ffd03cb2e95ead23c6df73f782f",
+      "cached_utc": "2026-12-02T14:58:29.616Z"
+    },
+    {
+      "name": "natural-compare",
+      "version": "1.4.0",
+      "url": "https://registry.npmjs.org/natural-compare/-/natural-compare-1.4.0.tgz",
+      "integrity": "sha512-OWND8ei3VtNC9h7V60qff3SVobHr996CTwgxubgyQYEpg290h9J0buyECNNJexkFm5sOajh5G116RYA1c8ZMSw==",
+      "downloaded": true,
+      "bytes": 2510,
+      "sha256": "5e5569ecd12064f73632a8c18a45b1d1de4a27b699a671864801f1c35ee779ee",
+      "cached_utc": "2026-12-02T14:58:31.393Z"
+    },
+    {
+      "name": "obug",
+      "version": "3.0.0",
+      "url": "https://registry.npmjs.org/obug/-/obug-3.0.0.tgz",
+      "integrity": "sha512-5vvB5+W7ePv+p3uqxi+RcW1XAzLW0/hxt3/4X4Lc4qHudzOhmBiBwOY6DRob4WnanAEGvNcLjF+KNOufrUoEQw==",
+      "downloaded": true,
+      "bytes": 9311,
+      "sha256": "ecfec0c0318c048b6abde3c42f3a1c3fc35b3f69392a4b262b848aab76ff3d11",
+      "cached_utc": "2026-11-16T14:38:41.883Z"
+    },
+    {
+      "name": "optionator",
+      "version": "0.9.4",
+      "url": "https://registry.npmjs.org/optionator/-/optionator-0.9.4.tgz",
+      "integrity": "sha512-6IpQ7mKUxRcZNLIObR0hz7lxsapSSIYNZJwXPGeF0mTVqGKFIXj1DQcMoT22S3ROcLyY/rz0PWaWZ9ayWmad9g==",
+      "downloaded": true,
+      "bytes": 14017,
+      "sha256": "a772bbe141b4af2c1e65f7530353cd6e978f0349067ea3dc2b0aac2428c2826b",
+      "cached_utc": "2026-12-02T14:58:31.395Z"
+    },
+    {
+      "name": "p-limit",
+      "version": "3.1.0",
+      "url": "https://registry.npmjs.org/p-limit/-/p-limit-3.1.0.tgz",
+      "integrity": "sha512-TYOanM3wGwNGsZN2cVTYPArw454xnXj5qmWF1bEoAc4+cU/ol7GVh7odevjp1FNHduHc3KZMcFduxU5Xc6uJRQ==",
+      "downloaded": true,
+      "bytes": 3265,
+      "sha256": "36e6519736cafaa158dc1bca8137683f5bf1bc1c476d40519028b3f3a96bc9e0",
+      "cached_utc": "2026-12-02T14:58:30.077Z"
+    },
+    {
+      "name": "p-locate",
+      "version": "5.0.0",
+      "url": "https://registry.npmjs.org/p-locate/-/p-locate-5.0.0.tgz",
+      "integrity": "sha512-LaNjtRWUBY++zB5nE/NwcaoMylSPk+S+ZHNB1TzdbMJMny6dynpAGt7X/tl/QYq3TIeE6nxHppbo2LGymrG5Pw==",
+      "downloaded": true,
+      "bytes": 3151,
+      "sha256": "2ec11480a90965a753b141be5432d24f4ca98860b844fd1b10cab0a1023423fc",
+      "cached_utc": "2026-12-02T14:58:30.085Z"
+    },
+    {
+      "name": "path-exists",
+      "version": "4.0.0",
+      "url": "https://registry.npmjs.org/path-exists/-/path-exists-4.0.0.tgz",
+      "integrity": "sha512-ak9Qy5Q7jYb2Wwcey5Fpvg2KoAc/ZIhLSLOSBmRmygPsGwkVVt0fZa0qrtMz+m6tJTAHfZQ8FnmB4MG4LWy7/w==",
+      "downloaded": true,
+      "bytes": 2073,
+      "sha256": "dbb535c9302ce9b3f777ece3ff055cc8d88890a1e1deddc045340aef76fb775c",
+      "cached_utc": "2026-12-02T14:58:30.679Z"
+    },
+    {
+      "name": "path-key",
+      "version": "3.1.1",
+      "url": "https://registry.npmjs.org/path-key/-/path-key-3.1.1.tgz",
+      "integrity": "sha512-ojmeN0qd+y0jszEtoY48r0Peq5dwMEkIlCOu6Q5f41lfkswXuKtYrhgoTpLnyIcHm24Uhqx+5Tqm2InSwLhE6Q==",
+      "downloaded": true,
+      "bytes": 2258,
+      "sha256": "4b8999acb914830edcd3c5b8fec632b32c6bc759ac3edc86336f5a9e08ba7b92",
+      "cached_utc": "2026-12-02T14:58:30.867Z"
+    },
+    {
+      "name": "picocolors",
+      "version": "1.1.1",
+      "url": "https://registry.npmjs.org/picocolors/-/picocolors-1.1.1.tgz",
+      "integrity": "sha512-xceH2snhtb5M9liqDsmEw56le376mTZkEX/jEb/RxNFyegNul7eNslCXP9FDj/Lcu0X8KEyMceP2ntpaHrDEVA==",
+      "downloaded": true,
+      "bytes": 2625,
+      "sha256": "d3aedb2807967b7eb37fd11b03b7e3701e725af79c650d0812ff7213f8f882d9",
+      "cached_utc": "2026-11-16T14:38:41.867Z"
+    },
+    {
+      "name": "picomatch",
+      "version": "4.0.7",
+      "url": "https://registry.npmjs.org/picomatch/-/picomatch-4.0.7.tgz",
+      "integrity": "sha512-qcJu88Q2IWqJsDD529JKMdwGm/dvInW4HvQnRwiH9JtihJvzGOscDtHE3x1pBKeUOTysQ8kVmLnJ2kJu7yhcGA==",
+      "downloaded": true,
+      "bytes": 24326,
+      "sha256": "697b463be3cdbd9ffc8f4194fd5019a69ddf95875fb703d78b2b115cc9e740a8",
+      "cached_utc": "2026-11-16T14:38:41.855Z"
+    },
+    {
+      "name": "playwright",
+      "version": "1.65.2",
+      "url": "https://registry.npmjs.org/playwright/-/playwright-1.65.2.tgz",
+      "integrity": "sha512-Bfg9lfUnqknFzjWrvz2GMckl656TWYwDHiR+T8MQK1V+Sp1D+ODuxpcsnMQ31BYH+LBiKs6kXRMInesqO8F41w==",
+      "downloaded": true,
+      "bytes": 909830,
+      "sha256": "260eead18a57d0cfb65a2373b0cfd36a0f1ae2bdf40edbfd18c7d3db215cfe98",
+      "cached_utc": "2026-12-02T14:58:34.429Z"
+    },
+    {
+      "name": "playwright-core",
+      "version": "1.65.2",
+      "url": "https://registry.npmjs.org/playwright-core/-/playwright-core-1.65.2.tgz",
+      "integrity": "sha512-aHu9F46Mx5ha9iiB+VLZMUUtex3PBw4am9MHptc0IXaJhz++6YXsH96eEyThwCwMkIUiB8TdZcwXqnb3xKDzmA==",
+      "downloaded": true,
+      "bytes": 3232971,
+      "sha256": "7430e43aaff66666975cef27e2268c670d79ad35da50215e654d9cb7be53643e",
+      "cached_utc": "2026-12-02T14:58:34.806Z"
+    },
+    {
+      "name": "postcss",
+      "version": "8.5.34",
+      "url": "https://registry.npmjs.org/postcss/-/postcss-8.5.34.tgz",
+      "integrity": "sha512-P1Qzj0XXZjMda74C7qiVnBG90UKNbyNUAOeQRBW8X63RsIMV57gevRqjnkELdwtZ/S2/uQFksJhmwuN8xShLPw==",
+      "downloaded": true,
+      "bytes": 53240,
+      "sha256": "524cdd605965ab2d602c9b1bc9387a2747b84a6f7ca6bb7dd6462e86168aada8",
+      "cached_utc": "2026-12-02T14:58:30.014Z"
+    },
+    {
+      "name": "prelude-ls",
+      "version": "1.2.1",
+      "url": "https://registry.npmjs.org/prelude-ls/-/prelude-ls-1.2.1.tgz",
+      "integrity": "sha512-vkcDPrRZo1QZLbn5RLGPpg/WmIQ65qoWWhcGKf/b5eplkkarX0m9z8ppCat4mlOqUsWpyNuYgO3VRyrYHSzX5g==",
+      "downloaded": true,
+      "bytes": 9408,
+      "sha256": "14e8fc397f1f852ffda5bed29d012605add8866feff1790b388ad8f7abb8d291",
+      "cached_utc": "2026-12-02T14:58:30.470Z"
+    },
+    {
+      "name": "prettier",
+      "version": "3.10.1",
+      "url": "https://registry.npmjs.org/prettier/-/prettier-3.10.1.tgz",
+      "integrity": "sha512-70vp3ZUYoPlFbF9uiTdXHUUCGEIp7d4+6p+8DYbkm2jP7x/3i/paXVF6dopSI3zd/CEitrZN1rc4i85xWmmXlg==",
+      "downloaded": true,
+      "bytes": 3304604,
+      "sha256": "8625d008f4f0d7d513509ecc269b4b2a551a6f1ea3a57ac880e13e84a434213c",
+      "cached_utc": "2026-11-16T14:38:56.106Z"
+    },
+    {
+      "name": "punycode",
+      "version": "2.3.1",
+      "url": "https://registry.npmjs.org/punycode/-/punycode-2.3.1.tgz",
+      "integrity": "sha512-vYt7UD1U9Wg6138shLtLOvdAu+8DsC/ilFtEVHcH+wydcSpNE20AfSOduf6MkRFahL5FY7X1oU7nKVZFtfq8Fg==",
+      "downloaded": true,
+      "bytes": 7603,
+      "sha256": "e4ce59f9fbac44349abab87279ab658f6b4614916bec5e088ae3be9323e193bb",
+      "cached_utc": "2026-12-02T14:58:29.634Z"
+    },
+    {
+      "name": "qified",
+      "version": "0.10.1",
+      "url": "https://registry.npmjs.org/qified/-/qified-0.10.1.tgz",
+      "integrity": "sha512-+Owyggi9IxT1ePKGafcI87ubSmxol6smwJ+RAHDQlx9+9cPwFWDiKFFCPuWhr9ignlGpZ9vDQLw67N4dcTVFEA==",
+      "downloaded": true,
+      "bytes": 21247,
+      "sha256": "5acca41a42576ff888cf16cbcf505efbe3b0d4f55232edf3a931298a4b5ca662",
+      "cached_utc": "2026-12-02T14:58:30.596Z"
+    },
+    {
+      "name": "rolldown",
+      "version": "1.3.4",
+      "url": "https://registry.npmjs.org/rolldown/-/rolldown-1.3.4.tgz",
+      "integrity": "sha512-p2rq4bfBmF0M6yaR8+A89fbkBQynZI2fxUW4G07eq9kpctAkpo7q5BZ4X4Mo4XZ7HHROu33cX9PeopUFN6u+2Q==",
+      "downloaded": true,
+      "bytes": 236948,
+      "sha256": "8a601b6666973a0f9aa643a1bae8bcdb01e5d780a49e3db7154ec048bda7599c",
+      "cached_utc": "2026-12-02T14:58:31.213Z"
+    },
+    {
+      "name": "satellite.js",
+      "version": "7.2.0",
+      "url": "https://registry.npmjs.org/satellite.js/-/satellite.js-7.2.0.tgz",
+      "integrity": "sha512-O0GqxEU3SZ6ez1JPYyptPboZMZ6xK1xGEOm+OjUHgi1CuqDEVr+SRQXlbT2eApeoQ7HLh7yFiXR4S8M/+tpVaQ==",
+      "downloaded": true,
+      "bytes": 167131,
+      "sha256": "eebc66f7d16609a9cd67552facb67fa919cb471adbc6823001348195e912a6d2",
+      "cached_utc": "2026-12-01T01:55:21.477Z"
+    },
+    {
+      "name": "semver",
+      "version": "7.8.6",
+      "url": "https://registry.npmjs.org/semver/-/semver-7.8.6.tgz",
+      "integrity": "sha512-9lpSSU4Mly3mrtruwLs1eLK6+gzbzqeBFwRNjIjE+9LuDpWdYctrQlQ3ej1Ilgi7gknpsTRnPoLP8DpCHqHIJw==",
+      "downloaded": true,
+      "bytes": 33566,
+      "sha256": "c6584c324e8b1e5d0403c6c16ee2b25dd61567c13f0449a58820350c21cd71bf",
+      "cached_utc": "2026-12-02T14:58:29.689Z"
+    },
+    {
+      "name": "shebang-command",
+      "version": "2.0.0",
+      "url": "https://registry.npmjs.org/shebang-command/-/shebang-command-2.0.0.tgz",
+      "integrity": "sha512-kHxr2zZpYtdmrN1qDjrrX/Z1rR1kG8Dx+gkpK1G4eXmvXswmcE1hTWBWYUzlraYw1/yZp6YuDY77YtvbN0dmDA==",
+      "downloaded": true,
+      "bytes": 1506,
+      "sha256": "9acba5bd18a51e9cdf5898380e4df63f803e1844def64ae1a46f88cff86d556e",
+      "cached_utc": "2026-12-02T14:58:30.867Z"
+    },
+    {
+      "name": "shebang-regex",
+      "version": "3.0.0",
+      "url": "https://registry.npmjs.org/shebang-regex/-/shebang-regex-3.0.0.tgz",
+      "integrity": "sha512-7++dFhtcx3353uBaq8DDR4NuxBetBzC7ZQOhmTQInHEd6bSrXdiEyzCvG07Z44UYdLShWUyXt5M/yhz8ekcb1A==",
+      "downloaded": true,
+      "bytes": 1503,
+      "sha256": "fedbabaa6db26c6be0183f82777dfa852d59a62f8885de93bd32ebc28758958f",
+      "cached_utc": "2026-12-02T14:58:29.807Z"
+    },
+    {
+      "name": "source-map-js",
+      "version": "1.3.0",
+      "url": "https://registry.npmjs.org/source-map-js/-/source-map-js-1.3.0.tgz",
+      "integrity": "sha512-pdUVfIWcK0kCgK831ibqkZDcL7I9zljjOu0TQFnA+fiQ6y1CYqYB7RkTOHHO45FGMg5P/Mvk/+4ToQ7gAYAL5Q==",
+      "downloaded": true,
+      "bytes": 42223,
+      "sha256": "93b42c8ee33df072842141fa9218dbf264646db91290fba0cec6b4401aeee08d",
+      "cached_utc": "2026-12-02T14:58:29.643Z"
+    },
+    {
+      "name": "std-env",
+      "version": "4.3.0",
+      "url": "https://registry.npmjs.org/std-env/-/std-env-4.3.0.tgz",
+      "integrity": "sha512-OtU/EgQ1kIm5KwqQpBC6ZEMXrZRui11w8zgfTWp8cdO9B8OaPsbA8bTHO2P+HNo1VlUTGMVBwPhydu6poeXiag==",
+      "downloaded": true,
+      "bytes": 6608,
+      "sha256": "472694210ae3770970a33826b283db03ecec5a0fcf3f6df76eccb48695459bf5",
+      "cached_utc": "2026-11-16T14:38:41.776Z"
+    },
+    {
+      "name": "three",
+      "version": "0.187.0",
+      "url": "https://registry.npmjs.org/three/-/three-0.187.0.tgz",
+      "integrity": "sha512-Qiu7R+Cmh8CstZsY1uJOSWnVlfo7ZtNLV7mF8Jltk3LB3AtDu9cRZlcnRKkAk8Y4z6KKw35z7Y7Urd7jWY8etA==",
+      "downloaded": true,
+      "bytes": 4795351,
+      "sha256": "ff540832ded0cfe919764d24a3d88f3e2a05f23303f876423e4f893841e90728",
+      "cached_utc": "2026-12-01T01:55:31.811Z"
+    },
+    {
+      "name": "tinybench",
+      "version": "6.2.5",
+      "url": "https://registry.npmjs.org/tinybench/-/tinybench-6.2.5.tgz",
+      "integrity": "sha512-b/8GRMdnY4cqkfCLyaFpTGIv1qwfi3oT0mWaepwT++6Z/ZrYehNfZZ2JDKVLKGhNoEkS3IIB1ELtCT0XS5DtOA==",
+      "downloaded": true,
+      "bytes": 27951,
+      "sha256": "7518f10135cc2cbb40848ce9f6ee1820ae3169b3be4ae37720cf8ae54c1c6469",
+      "cached_utc": "2026-12-02T14:58:29.641Z"
+    },
+    {
+      "name": "tinyexec",
+      "version": "1.4.0",
+      "url": "https://registry.npmjs.org/tinyexec/-/tinyexec-1.4.0.tgz",
+      "integrity": "sha512-PV6lIcJQh57aFeJDwx16JNHmgFRh5xguzallrDW1qe8nAghYgr5MKz2K5k7wEyV/ygZhdnIAP8+HZSarHPBCsg==",
+      "downloaded": true,
+      "bytes": 9483,
+      "sha256": "1b9d677c1666a569a55dc970b82661281c11b0a81cd2db953908d5003a4df93b",
+      "cached_utc": "2026-12-02T14:58:29.636Z"
+    },
+    {
+      "name": "tinyglobby",
+      "version": "0.2.17",
+      "url": "https://registry.npmjs.org/tinyglobby/-/tinyglobby-0.2.17.tgz",
+      "integrity": "sha512-wXR/dYpcqKmfWpEdZjiKJOwCNFndD0DMnrW/cYjVGttEkBfVgcLFHoNrlj47mjOVic9yyNu65alsgF4NQyTa2g==",
+      "downloaded": true,
+      "bytes": 7873,
+      "sha256": "afb4afae9175f8b873ac13e1d21cea0997a0bcb40c3598613a834490058cb562",
+      "cached_utc": "2026-11-16T14:38:41.703Z"
+    },
+    {
+      "name": "ts-api-utils",
+      "version": "2.5.0",
+      "url": "https://registry.npmjs.org/ts-api-utils/-/ts-api-utils-2.5.0.tgz",
+      "integrity": "sha512-OJ/ibxhPlqrMM0UiNHJ/0CKQkoKF243/AEmplt3qpRgkW8VG7IfOS41h7V8TjITqdByHzrjcS/2si+y4lIh8NA==",
+      "downloaded": true,
+      "bytes": 51162,
+      "sha256": "9fd0819602af4103a593d6def4a09a26446ec4c644246a511dc1cb3513d87994",
+      "cached_utc": "2026-12-02T14:58:29.858Z"
+    },
+    {
+      "name": "type-check",
+      "version": "0.4.0",
+      "url": "https://registry.npmjs.org/type-check/-/type-check-0.4.0.tgz",
+      "integrity": "sha512-XleUoc9uwGXqjWwXaUTZAmzMcFZ5858QA2vvx1Ur5xIcixXIP+8LnFDgRplU30us6teqdlskFfu+ae4K79Ooew==",
+      "downloaded": true,
+      "bytes": 6779,
+      "sha256": "8035d10cc48e2692358ac06cbadfa795279aaf6b3c04f29bd322f6df09513f8e",
+      "cached_utc": "2026-12-02T14:58:30.218Z"
+    },
+    {
+      "name": "typescript",
+      "version": "6.0.3",
+      "url": "https://registry.npmjs.org/typescript/-/typescript-6.0.3.tgz",
+      "integrity": "sha512-y2TvuxSZPDyQakkFRPZHKFm+KKVqIisdg9/CZwm9ftvKXLP8NRWj38/ODjNbr43SsoXqNuAisEf1GdCxqWcdBw==",
+      "downloaded": true,
+      "bytes": 4515854,
+      "sha256": "33cd0ee1beaa8c9e9d15a9da836c62ddea4c34a42d7c2d349dbc80d94165d22a",
+      "cached_utc": "2026-12-02T14:58:36.112Z"
+    },
+    {
+      "name": "typescript-eslint",
+      "version": "8.74.0",
+      "url": "https://registry.npmjs.org/typescript-eslint/-/typescript-eslint-8.74.0.tgz",
+      "integrity": "sha512-OsWQlsedt1ZpZXfZZMNK3m4SoQONFFcy4h/uRznsCeRfVuEic3gh4KGUs2pJJ5o0Jj0Jr7keUHQGN1Ns9aDw7Q==",
+      "downloaded": true,
+      "bytes": 9386,
+      "sha256": "1225c332c466696daf2fea4623525bcc63310f079bd7ef10785d67e78048f674",
+      "cached_utc": "2026-12-02T14:58:32.406Z"
+    },
+    {
+      "name": "undici-types",
+      "version": "7.24.6",
+      "url": "https://registry.npmjs.org/undici-types/-/undici-types-7.24.6.tgz",
+      "integrity": "sha512-WRNW+sJgj5OBN4/0JpHFqtqzhpbnV0GuB+OozA9gCL7a993SmU+1JBZCzLNxYsbMfIeDL+lTsphD5jN5N+n0zg==",
+      "downloaded": true,
+      "bytes": 28510,
+      "sha256": "2abf595a86b87dd22951218848ec4ad89c018db0e656716dc04b8b2f9290a0f4",
+      "cached_utc": "2026-12-02T14:58:32.308Z"
+    },
+    {
+      "name": "uri-js",
+      "version": "4.4.1",
+      "url": "https://registry.npmjs.org/uri-js/-/uri-js-4.4.1.tgz",
+      "integrity": "sha512-7rKUyy33Q1yc98pQ1DAmLtwX109F7TIfWlW1Ydo8Wl1ii1SeHieeh0HHfPeL2fMXK6z0s8ecKs9frCuLJvndBg==",
+      "downloaded": true,
+      "bytes": 132003,
+      "sha256": "5612de52afe83da73e66b519e83aa56aa81151c844b90bcf8e045df5ecec8d2d",
+      "cached_utc": "2026-12-02T14:58:31.575Z"
+    },
+    {
+      "name": "vite",
+      "version": "8.4.1",
+      "url": "https://registry.npmjs.org/vite/-/vite-8.4.1.tgz",
+      "integrity": "sha512-2bl8n3+GkKBKQQR8CZC+t+3NvjWCBNh9S0Dbfu7hr7+Jjeg71jcZk7uKF6mo8GZXjIws+Nl6jhvAfHUO320VuQ==",
+      "downloaded": true,
+      "bytes": 640683,
+      "sha256": "1a7ff4fa1510ecd20b79749ec72566ff2f3e2f83c2c139235f6861ab139be430",
+      "cached_utc": "2026-12-02T14:58:33.554Z"
+    },
+    {
+      "name": "vitest",
+      "version": "5.1.2",
+      "url": "https://registry.npmjs.org/vitest/-/vitest-5.1.2.tgz",
+      "integrity": "sha512-VIa2wXV208WraXUbzH+dQUrGcFpPuaiRA8HlhXS8R6/sy9cynw6OMqGj8fmAlH1hot7huTCtWUE14+FdXU3eLw==",
+      "downloaded": true,
+      "bytes": 734789,
+      "sha256": "21246a7d0ab49662b155a18908f844fd7e69c88c010a839c2b777737e479123c",
+      "cached_utc": "2026-12-02T14:58:34.265Z"
+    },
+    {
+      "name": "which",
+      "version": "2.0.2",
+      "url": "https://registry.npmjs.org/which/-/which-2.0.2.tgz",
+      "integrity": "sha512-BLI3Tl1TW3Pvl70l3yq3Y64i+awpwXqsGBYWkkqMtnbXgrMD+yj7rhW0kuEDxzJaYXGjEW5ogapKNMEKNMjibA==",
+      "downloaded": true,
+      "bytes": 4496,
+      "sha256": "a13adf5fddeb769655edce551e81fbb11904b9c9be76d95e41da8c4c499d4edc",
+      "cached_utc": "2026-12-02T14:58:30.865Z"
+    },
+    {
+      "name": "why-is-node-running",
+      "version": "3.2.1",
+      "url": "https://registry.npmjs.org/why-is-node-running/-/why-is-node-running-3.2.1.tgz",
+      "integrity": "sha512-Tb2FUhB4vUsGQlfSquQLYkApkuPAFQXGFzxWKHHumVz2dK+X1RUm/HnID4+TfIGYJ1kTcwOaCk/buYCEJr6YjQ==",
+      "downloaded": true,
+      "bytes": 3722,
+      "sha256": "825a38a4cfa575b28b587c7669d4ad184c3582b58eabf5374804f5dbc354fdd2",
+      "cached_utc": "2026-11-16T14:38:41.760Z"
+    },
+    {
+      "name": "word-wrap",
+      "version": "1.2.5",
+      "url": "https://registry.npmjs.org/word-wrap/-/word-wrap-1.2.5.tgz",
+      "integrity": "sha512-BN22B5eaMMI9UMtjrGd5g5eCYPpCPDUy0FJXbYsaT5zYxjFOckS53SQDE3pWkVoWpHXVb3BrYcEN4Twa55B5cA==",
+      "downloaded": true,
+      "bytes": 4409,
+      "sha256": "d0d7cc3b19863faa09d3822d1386b6b62ccc4551f7190ffaa25c792bbaf59dec",
+      "cached_utc": "2026-12-02T14:58:30.005Z"
+    },
+    {
+      "name": "yocto-queue",
+      "version": "0.1.0",
+      "url": "https://registry.npmjs.org/yocto-queue/-/yocto-queue-0.1.0.tgz",
+      "integrity": "sha512-rVksvsnNCdJ/ohGc6xgPwyN8eheCxsiLM8mxuE/t/mOVqJewPuO1miLpTHQiRgTKCLexL4MeAFVagts7HmNZ2Q==",
+      "downloaded": true,
+      "bytes": 2765,
+      "sha256": "c772bceca58f20f0ea08ac6121ba385f55db715cd3c2c46b2b38d06d3c6129f1",
+      "cached_utc": "2026-12-02T14:58:30.217Z"
+    }
+  ]
+}

@@ -1,11 +1,22 @@
+# Dependencies and environments
 node_modules/
+.venv/
+
+# Build and test output
 dist/
-.vite/
+build/
+test-results/
+playwright-report/
+.pytest_cache/
+.pytest-tmp/
+__pycache__/
+*.pyc
+
+# Local files
+.env
+.env.*
 *.log
 .DS_Store
 Thumbs.db
-.env
-.env.*
-coverage/
-playwright-report/
-test-results/
+.vscode/
+.idea/

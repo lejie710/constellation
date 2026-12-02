@@ -1,0 +1,1024 @@
+{
+  "command": "node tools/prove-tests-fail.mjs",
+  "what": "For each rule: one edit that breaks it, the test command run and required to fail, the file put back byte for byte. Then each command run once more on the restored files and required to pass.",
+  "run_utc": "2026-12-02T17:59:56Z",
+  "platform": "win32-x64",
+  "node": "v24.22.0",
+  "rules": 58,
+  "proved": 58,
+  "after_restoring_every_file": [
+    {
+      "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE",
+      "exit_status": 0
+    },
+    {
+      "command": "npm run test",
+      "exit_status": 0
+    },
+    {
+      "command": "npm run test:e2e",
+      "exit_status": 0
+    },
+    {
+      "command": "npx vitest run src/core src/orbit",
+      "exit_status": 0
+    },
+    {
+      "command": "npx vitest run --config vitest.verify.config.ts verification/sgp4",
+      "exit_status": 0
+    },
+    {
+      "command": "npx vitest run --config vitest.verify.config.ts verification/station",
+      "exit_status": 0
+    }
+  ],
+  "results": [
+    {
+      "id": "output-line-ending",
+      "part": "pipeline",
+      "rule": "Pipeline output uses a single line feed as its line ending on every system.",
+      "file": "pipeline/files.py",
+      "find": "LINE_END = \"\\n\"",
+      "replace": "LINE_END = \"\\r\\n\"",
+      "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 1,
+      "first_failing_tests": [
+        "FAILED pipeline/tests/test_codes.py::test_this_repository_holds_the_tables_its_pages_give"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    },
+    {
+      "id": "output-json-key-order",
+      "part": "pipeline",
+      "rule": "JSON output has its keys sorted, so the same value always gives the same bytes.",
+      "file": "pipeline/files.py",
+      "find": "sort_keys=True",
+      "replace": "sort_keys=False",
+      "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 1,
+      "first_failing_tests": [
+        "FAILED pipeline/tests/test_files.py::test_json_sorts_keys_and_ends_with_one_newline"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    },
+    {
+      "id": "raw-file-unchanged",
+      "part": "pipeline",
+      "rule": "A raw input whose bytes differ from the recorded SHA-256 stops the pipeline.",
+      "file": "pipeline/rawfiles.py",
+      "find": "elif files.sha256_file(raw / name) != recorded[name]:",
+      "replace": "elif False:",
+      "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 1,
+      "first_failing_tests": [
+        "FAILED pipeline/tests/test_rawfiles.py::test_one_changed_byte_of_the_same_length_is_noticed"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    },
+    {
+      "id": "code-table-from-page",
+      "part": "pipeline",
+      "rule": "A code meaning comes from the visible part of the saved page; what is commented out is not published.",
+      "file": "pipeline/codes.py",
+      "find": "return re.sub(r\"(?s)<!--.*?-->\", \"\", page)",
+      "replace": "return page",
+      "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 1,
+      "first_failing_tests": [
+        "FAILED pipeline/tests/test_codes.py::test_two_column_rows_keep_visible_text_and_skip_comments"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    },
+    {
+      "id": "count-wording",
+      "part": "site",
+      "rule": "A count is printed as a whole number with commas between groups of three digits.",
+      "file": "src/core/phrases.ts",
+      "find": "(\\d{3})+$)/g, ','",
+      "replace": "(\\d{3})+$)/g, '.'",
+      "command": "npm run test",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 1,
+      "first_failing_tests": [
+        "groups digits in threes with commas"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    },
+    {
+      "id": "page-runs-its-script",
+      "part": "site",
+      "rule": "The built page runs its script and shows the sentence the tested code produced.",
+      "file": "src/main.ts",
+      "find": "status.dataset['ready'] = 'true';",
+      "replace": "status.dataset['ready'] = 'false';",
+      "command": "npm run test:e2e",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 2,
+      "first_failing_tests": [
+        "1) tests\\e2e\\toolchain.spec.ts:3:1 › the built page loads, runs its script and asks the question",
+        "2) tests\\e2e\\toolchain.spec.ts:19:1 › the page asks for nothing outside its own address"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    },
+    {
+      "id": "raw-record-agrees-with-saved-headers",
+      "part": "pipeline",
+      "rule": "The status recorded for a download is the status its saved response headers show.",
+      "file": "pipeline/rawfiles.py",
+      "find": "if status != entry[\"http_status\"]:",
+      "replace": "if False:",
+      "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 1,
+      "first_failing_tests": [
+        "FAILED pipeline/tests/test_rawfiles.py::test_a_recorded_status_or_time_the_saved_headers_do_not_show_is_noticed"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    },
+    {
+      "id": "working-status-any-case",
+      "part": "pipeline",
+      "rule": "A payload's status is compared without regard to case, so a status written as a lower-case letter still counts.",
+      "file": "pipeline/sql/rules/object_class.sql",
+      "find": "upper(c.OPS_STATUS_CODE) IN",
+      "replace": "c.OPS_STATUS_CODE IN",
+      "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 1,
+      "first_failing_tests": [
+        "ERROR pipeline/tests/test_questions.py::test_the_questions_and_the_history_end_on_the_same_day"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    },
+    {
+      "id": "working-status-set",
+      "part": "pipeline",
+      "rule": "A payload is working when its status is one of + P B S X.",
+      "file": "pipeline/sql/rules/object_class.sql",
+      "find": "('+', 'P', 'B', 'S', 'X')",
+      "replace": "('+', 'P', 'B', 'S')",
+      "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 1,
+      "first_failing_tests": [
+        "ERROR pipeline/tests/test_questions.py::test_the_questions_and_the_history_end_on_the_same_day"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    },
+    {
+      "id": "earth-orbit-needs-orbit-type",
+      "part": "pipeline",
+      "rule": "An object is in Earth orbit only when its orbit type is ORB; a docked object is not.",
+      "file": "pipeline/sql/rules/in_earth_orbit.sql",
+      "find": "DECAY_DATE = '' AND ORBIT_CENTER = 'EA' AND ORBIT_TYPE = 'ORB' AS in_earth_orbit",
+      "replace": "DECAY_DATE = '' AND ORBIT_CENTER = 'EA' AS in_earth_orbit",
+      "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 1,
+      "first_failing_tests": [
+        "FAILED pipeline/tests/test_snapshot_rules.py::test_only_no_decay_date_with_centre_ea_and_type_orb_is_in_earth_orbit"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    },
+    {
+      "id": "earth-orbit-needs-no-decay-date",
+      "part": "pipeline",
+      "rule": "An object with a decay date is not in Earth orbit, whatever its centre and orbit type say.",
+      "file": "pipeline/sql/rules/in_earth_orbit.sql",
+      "find": "DECAY_DATE = '' AND ORBIT_CENTER = 'EA' AND ORBIT_TYPE = 'ORB' AS in_earth_orbit",
+      "replace": "ORBIT_CENTER = 'EA' AND ORBIT_TYPE = 'ORB' AS in_earth_orbit",
+      "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 1,
+      "first_failing_tests": [
+        "FAILED pipeline/tests/test_questions.py::test_objects_by_kind_counts_what_is_in_earth_orbit_and_what_is_drawn"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    },
+    {
+      "id": "duplicate-newest-epoch-wins",
+      "part": "pipeline",
+      "rule": "Of two element sets for one object, the one with the newest epoch is kept.",
+      "file": "pipeline/sql/rules/duplicate.sql",
+      "find": "ORDER BY r.EPOCH DESC,",
+      "replace": "ORDER BY r.EPOCH ASC,",
+      "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 1,
+      "first_failing_tests": [
+        "FAILED pipeline/tests/test_recount.py::test_hand_made_rows_that_touch_every_rule_recount_the_same"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    },
+    {
+      "id": "duplicate-tie-first-file-wins",
+      "part": "pipeline",
+      "rule": "Between two element sets with equal epochs, the one from the first file in reading order is kept.",
+      "file": "pipeline/sql/rules/duplicate.sql",
+      "find": "r.file_order ASC, r.row_number ASC",
+      "replace": "r.file_order DESC, r.row_number ASC",
+      "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 1,
+      "first_failing_tests": [
+        "FAILED pipeline/tests/test_recount.py::test_the_real_files_recounted_without_the_pipeline_give_every_table_and_answer"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    },
+    {
+      "id": "operator-by-name-prefix",
+      "part": "pipeline",
+      "rule": "An object counts for Starlink only when its name begins with STARLINK.",
+      "file": "pipeline/sql/rules/operator.sql",
+      "find": "substr(OBJECT_NAME, 1, 8) = 'STARLINK'",
+      "replace": "instr(OBJECT_NAME, 'STARLINK') > 0",
+      "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 1,
+      "first_failing_tests": [
+        "FAILED pipeline/tests/test_snapshot_rules.py::test_the_operator_is_starlink_only_for_names_that_begin_with_it_in_capitals"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    },
+    {
+      "id": "history-decayed-in-the-year-is-not-in-orbit-at-its-end",
+      "part": "pipeline",
+      "rule": "An object that decayed on or before a year's last day was not in Earth orbit at the end of that year.",
+      "file": "pipeline/sql/rules/history_in_orbit_at_year_end.sql",
+      "find": "c.decay_date > y.through_date",
+      "replace": "c.decay_date >= y.through_date",
+      "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 1,
+      "first_failing_tests": [
+        "FAILED pipeline/tests/test_recount.py::test_the_real_files_recounted_without_the_pipeline_give_every_table_and_answer"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    },
+    {
+      "id": "unreadable-number-has-one-decimal-point",
+      "part": "pipeline",
+      "rule": "An orbital field with two decimal points is not written as a number, and the element set is unreadable.",
+      "file": "pipeline/sql/rules/unreadable.sql",
+      "find": "AND digits NOT GLOB '*.*.*'",
+      "replace": "AND 1",
+      "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 1,
+      "first_failing_tests": [
+        "FAILED pipeline/tests/test_recount.py::test_the_recount_and_the_pipeline_refuse_the_same_text_as_a_number[1.2.3]"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    },
+    {
+      "id": "unreadable-number-needs-a-digit",
+      "part": "pipeline",
+      "rule": "An orbital field without a digit is not written as a number.",
+      "file": "pipeline/sql/rules/unreadable.sql",
+      "find": "digits GLOB '*[0-9]*'",
+      "replace": "1",
+      "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 1,
+      "first_failing_tests": [
+        "FAILED pipeline/tests/test_recount.py::test_the_recount_and_the_pipeline_refuse_the_same_text_as_a_number[.]"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    },
+    {
+      "id": "unreadable-exponent-needs-digits",
+      "part": "pipeline",
+      "rule": "An orbital field whose exponent has no digit is not written as a number.",
+      "file": "pipeline/sql/rules/unreadable.sql",
+      "find": "(exponent_digits <> '' AND exponent_digits NOT GLOB '*[^0-9]*')",
+      "replace": "1",
+      "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 1,
+      "first_failing_tests": [
+        "FAILED pipeline/tests/test_recount.py::test_the_recount_and_the_pipeline_refuse_the_same_text_as_a_number[1e]"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    },
+    {
+      "id": "unreadable-epoch-is-a-real-date",
+      "part": "pipeline",
+      "rule": "An epoch whose date does not exist in the calendar is not a date and time.",
+      "file": "pipeline/sql/rules/unreadable.sql",
+      "find": "AND date(substr(EPOCH, 1, 10)) IS substr(EPOCH, 1, 10)",
+      "replace": "AND 1",
+      "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 1,
+      "first_failing_tests": [
+        "FAILED pipeline/tests/test_recount.py::test_hand_made_rows_that_touch_every_rule_recount_the_same"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    },
+    {
+      "id": "unreadable-epoch-has-one-form",
+      "part": "pipeline",
+      "rule": "An epoch is readable in one form only, with six digits of fraction, so that comparing epochs as text compares instants.",
+      "file": "pipeline/sql/rules/unreadable.sql",
+      "find": ":[0-5][0-9].[0-9][0-9][0-9][0-9][0-9][0-9]'",
+      "replace": ":[0-5][0-9]*'",
+      "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 1,
+      "first_failing_tests": [
+        "FAILED pipeline/tests/test_snapshot_rules.py::test_text_that_only_looks_like_a_number_or_a_date_is_unreadable[fields13-the"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    },
+    {
+      "id": "unreadable-whole-number-fields",
+      "part": "pipeline",
+      "rule": "An element set whose ephemeris type, element set number or revolution number is not a whole number is unreadable.",
+      "file": "pipeline/sql/rules/unreadable.sql",
+      "find": "WHERE value = '' OR value GLOB '*[^0-9]*';",
+      "replace": "WHERE 0;",
+      "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 1,
+      "first_failing_tests": [
+        "FAILED pipeline/tests/test_snapshot_rules.py::test_text_that_only_looks_like_a_number_or_a_date_is_unreadable[fields9-EPHEMERIS_TYPE"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    },
+    {
+      "id": "catalogue-decay-date-is-a-date-or-empty",
+      "part": "pipeline",
+      "rule": "A catalogue row whose decay date is neither empty nor a date stops the build.",
+      "file": "pipeline/sql/checks/inputs/catalogue_rows_are_well_formed.sql",
+      "find": "  AND DECAY_DATE <> ''",
+      "replace": "  AND 0",
+      "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 1,
+      "first_failing_tests": [
+        "FAILED pipeline/tests/test_snapshot_rules.py::test_a_catalogue_row_that_cannot_be_read_stops_the_build_and_is_named[row8-the"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    },
+    {
+      "id": "catalogue-dates-exist-in-the-calendar",
+      "part": "pipeline",
+      "rule": "A catalogue row whose launch date does not exist in the calendar stops the build.",
+      "file": "pipeline/sql/checks/inputs/catalogue_rows_are_well_formed.sql",
+      "find": "OR date(LAUNCH_DATE) IS NOT LAUNCH_DATE",
+      "replace": "OR 0",
+      "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 1,
+      "first_failing_tests": [
+        "FAILED pipeline/tests/test_snapshot_rules.py::test_a_catalogue_row_that_cannot_be_read_stops_the_build_and_is_named[row5-the"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    },
+    {
+      "id": "question-objects-by-kind-counts-the-drawn",
+      "part": "pipeline",
+      "rule": "The question objects_by_kind counts as drawn only the objects that have an element set.",
+      "file": "pipeline/sql/questions/objects_by_kind.sql",
+      "find": "sum(has_elements) AS drawn",
+      "replace": "count(*) AS drawn",
+      "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 1,
+      "first_failing_tests": [
+        "FAILED pipeline/tests/test_questions.py::test_objects_by_kind_counts_what_is_in_earth_orbit_and_what_is_drawn"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    },
+    {
+      "id": "question-starlink-share-of-the-drawn",
+      "part": "pipeline",
+      "rule": "The question starlink_share counts as drawn only the Starlink satellites that have an element set.",
+      "file": "pipeline/sql/questions/starlink_share.sql",
+      "find": "WHEN has_elements = 1 AND operator = 'Starlink'",
+      "replace": "WHEN operator = 'Starlink'",
+      "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 1,
+      "first_failing_tests": [
+        "FAILED pipeline/tests/test_questions.py::test_starlink_share_counts_working_satellites_drawn_and_catalogued"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    },
+    {
+      "id": "question-working-launched-since-is-half",
+      "part": "pipeline",
+      "rule": "The question working_launched_since names the latest year from which at least half were launched.",
+      "file": "pipeline/sql/questions/working_launched_since.sql",
+      "find": "launched_since * 2 >= working_drawn",
+      "replace": "launched_since * 3 >= working_drawn",
+      "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 1,
+      "first_failing_tests": [
+        "FAILED pipeline/tests/test_questions.py::test_working_launched_since_is_the_latest_year_that_reaches_exactly_half"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    },
+    {
+      "id": "question-junk-share-leaves-out-no-status",
+      "part": "pipeline",
+      "rule": "The question junk_share does not count a payload with no status recorded as junk.",
+      "file": "pipeline/sql/questions/junk_share.sql",
+      "find": "IN ('debris', 'rocket_body', 'payload_not_working')",
+      "replace": "IN ('debris', 'rocket_body', 'payload_not_working', 'payload_status_not_recorded')",
+      "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 1,
+      "first_failing_tests": [
+        "FAILED pipeline/tests/test_questions.py::test_junk_share_leaves_out_payloads_with_no_status_recorded"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    },
+    {
+      "id": "question-largest-debris-cloud-is-the-largest",
+      "part": "pipeline",
+      "rule": "The question largest_debris_cloud names the object with the most pieces still in orbit.",
+      "file": "pipeline/sql/questions/largest_debris_cloud.sql",
+      "find": "ORDER BY pieces_in_orbit DESC,",
+      "replace": "ORDER BY pieces_in_orbit ASC,",
+      "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 1,
+      "first_failing_tests": [
+        "FAILED pipeline/tests/test_questions.py::test_largest_debris_cloud_takes_the_most_pieces_and_then_the_first_name"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    },
+    {
+      "id": "question-oldest-in-orbit-counts-full-years",
+      "part": "pipeline",
+      "rule": "The question oldest_in_orbit counts a year only once its anniversary has been reached.",
+      "file": "pipeline/sql/questions/oldest_in_orbit.sql",
+      "find": "THEN 1 ELSE 0 END",
+      "replace": "THEN 0 ELSE 0 END",
+      "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 1,
+      "first_failing_tests": [
+        "FAILED pipeline/tests/test_questions.py::test_oldest_in_orbit_counts_full_years_to_the_last_day_in_the_catalogue[2026-03-16-2026-03-10-2026-03-16-67]"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    },
+    {
+      "id": "question-this-year-ends-on-the-last-day",
+      "part": "pipeline",
+      "rule": "The catalogue's last day is the later of its last launch date and its last decay date.",
+      "file": "pipeline/sql/questions/this_year_up_and_down.sql",
+      "find": "WHEN max(decay_date) > max(launch_date) THEN max(decay_date)",
+      "replace": "WHEN max(decay_date) < max(launch_date) THEN max(decay_date)",
+      "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 1,
+      "first_failing_tests": [
+        "FAILED pipeline/tests/test_questions.py::test_this_year_up_and_down_counts_the_last_year_to_the_last_day"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    },
+    {
+      "id": "sidereal-time",
+      "part": "orbit",
+      "rule": "The frame is turned by Greenwich sidereal time as the orbit model defines it.",
+      "file": "src/core/time.ts",
+      "find": "67_310.548_41 +",
+      "replace": "67_550.548_41 +",
+      "what_the_break_does": "Adds 240 seconds of sidereal time: every Earth-fixed position turns by one degree.",
+      "command": "npx vitest run src/core src/orbit",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 3,
+      "first_failing_tests": [
+        "agrees with a worked example from the literature",
+        "is the angle the orbit library computes, to within the precision of a Julian date",
+        "turns the model's frame into the Earth-fixed frame as the library's own conversion does"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    },
+    {
+      "id": "time-unit",
+      "part": "orbit",
+      "rule": "The model's time argument is minutes from the element set's epoch.",
+      "file": "src/orbit/propagate.ts",
+      "find": "(timeMs - record.epochMs) / MS_PER_MINUTE",
+      "replace": "(timeMs - record.epochMs) / 1000",
+      "what_the_break_does": "Passes seconds where the model wants minutes.",
+      "command": "npx vitest run --config vitest.verify.config.ts verification/sgp4",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 35,
+      "first_failing_tests": [
+        "case 1, object 5: every listed time is within the tolerance",
+        "case 2, object 4632: every listed time is within the tolerance",
+        "case 3, object 6251: every listed time is within the tolerance",
+        "case 4, object 8195: every listed time is within the tolerance",
+        "case 5, object 9880: every listed time is within the tolerance",
+        "case 6, object 9998: every listed time is within the tolerance"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    },
+    {
+      "id": "operation-mode",
+      "part": "orbit",
+      "rule": "Records are built in the operation mode the published cases were produced in.",
+      "file": "src/orbit/record.ts",
+      "find": "export const OPERATION_MODE = 'a';",
+      "replace": "export const OPERATION_MODE = 'i';",
+      "what_the_break_does": "Builds every record in the other operation mode.",
+      "command": "npx vitest run --config vitest.verify.config.ts verification/sgp4",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 4,
+      "first_failing_tests": [
+        "case 16, object 23599: every listed time is within the tolerance",
+        "misses exactly the known cases",
+        "has the totals and the verdicts the code gives now",
+        "has the largest differences the code gives now, to within one percent"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    },
+    {
+      "id": "frame-rotation-direction",
+      "part": "orbit",
+      "rule": "Going from the model's frame to the Earth-fixed frame turns positions backwards by sidereal time.",
+      "file": "src/core/frames.ts",
+      "find": "const y = -positionTemeKm.x * sinGmst + positionTemeKm.y * cosGmst;",
+      "replace": "const y = positionTemeKm.x * sinGmst + positionTemeKm.y * cosGmst;",
+      "what_the_break_does": "Drops one minus sign of the rotation.",
+      "command": "npx vitest run src/core src/orbit",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 18,
+      "first_failing_tests": [
+        "turns the position backwards by sidereal time: the Earth has turned forwards under it",
+        "keeps the distance from the centre",
+        "gives no velocity to a point that turns with the Earth",
+        "finds a pass whose ends are where the rule changes, second by second",
+        "is the first pass: the station is not above at any second before it",
+        "puts the highest point at the highest second of the pass"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    },
+    {
+      "id": "horizon-rule-strict",
+      "part": "orbit",
+      "rule": "An object is above the horizon when its elevation is greater than ten degrees, not when it equals ten degrees.",
+      "file": "src/core/observer-geometry.ts",
+      "find": "return elevationDeg > minElevationDeg;",
+      "replace": "return elevationDeg >= minElevationDeg;",
+      "what_the_break_does": "Counts an object at exactly ten degrees as above.",
+      "command": "npx vitest run src/core src/orbit",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 11,
+      "first_failing_tests": [
+        "is true only for an elevation greater than ten degrees",
+        "is a rise when the object goes from not above to above",
+        "is a set when the object goes from above to not above",
+        "is nothing when the object stays on one side of the rule",
+        "finds the rise and the set to the second",
+        "finds a rise in the last part of a horizon that is not a whole number of coarse steps"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    },
+    {
+      "id": "fraction-reach",
+      "part": "orbit",
+      "rule": "A share is named by a simple fraction only when it is within three percentage points of it.",
+      "file": "src/core/phrases.ts",
+      "find": "export const FRACTION_REACH = { numerator: 3, denominator: 100 } as const;",
+      "replace": "export const FRACTION_REACH = { numerator: 4, denominator: 100 } as const;",
+      "what_the_break_does": "Widens the reach to four points, so 46 percent would be called nearly half.",
+      "command": "npx vitest run src/core src/orbit",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 4,
+      "first_failing_tests": [
+        "prints a percentage when no simple fraction is within three points",
+        "still names the fraction at exactly three points away, and not just beyond",
+        "has a second wording for a part of a whole",
+        "is the phrase without the word that joins it to what follows"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    },
+    {
+      "id": "azimuth-from-north",
+      "part": "orbit",
+      "rule": "Azimuth is measured clockwise from north.",
+      "file": "src/core/observer-geometry.ts",
+      "find": "north: { x: -sinLat * cosLon, y: -sinLat * sinLon, z: cosLat },",
+      "replace": "north: { x: sinLat * cosLon, y: sinLat * sinLon, z: -cosLat },",
+      "what_the_break_does": "Turns the frame's north vector to the south: every azimuth is mirrored, 37 degrees becomes 143.",
+      "command": "npx vitest run src/core src/orbit",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 8,
+      "first_failing_tests": [
+        "sees a place one degree further north at azimuth 0, south at 180",
+        "keeps north, east, south and west in that order in the southern and western hemispheres",
+        "agrees on elevation, azimuth and range from the default observer",
+        "agrees on elevation, azimuth and range from the default place, 5 km up",
+        "agrees on elevation, azimuth and range from a southern place",
+        "agrees on elevation, azimuth and range from a western place, 2 km up"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    },
+    {
+      "id": "observer-height",
+      "part": "orbit",
+      "rule": "An observer's height above the ellipsoid is part of where the observer is.",
+      "file": "src/core/observer-geometry.ts",
+      "find": "positionEcefKm: geodeticToEcef(observer.latitudeDeg, observer.longitudeDeg, observer.heightKm),",
+      "replace": "positionEcefKm: geodeticToEcef(observer.latitudeDeg, observer.longitudeDeg, 0),",
+      "what_the_break_does": "Puts every observer on the ellipsoid, whatever height was given.",
+      "command": "npx vitest run src/core src/orbit",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 3,
+      "first_failing_tests": [
+        "measures from the height of the observer, not from the ellipsoid",
+        "agrees on elevation, azimuth and range from the default place, 5 km up",
+        "agrees on elevation, azimuth and range from a western place, 2 km up"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    },
+    {
+      "id": "pass-search-ends-at-its-horizon",
+      "part": "orbit",
+      "rule": "A pass is looked for up to the end of the search horizon and not beyond it.",
+      "file": "src/orbit/passes.ts",
+      "find": "const nextMs = Math.min(t + step, end);",
+      "replace": "const nextMs = t + step;",
+      "what_the_break_does": "Lets the last coarse step run past the end of the search.",
+      "command": "npx vitest run src/core src/orbit",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 1,
+      "first_failing_tests": [
+        "says none within the horizon when the rise is one second after its end"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    },
+    {
+      "id": "pass-search-finds-a-set-in-its-last-stretch",
+      "part": "orbit",
+      "rule": "A set in the last part of the search horizon, shorter than one coarse step, is found.",
+      "file": "src/orbit/passes.ts",
+      "find": "for (let t = from; t < end; t += step) {",
+      "replace": "for (let t = from; t + step <= end; t += step) {",
+      "what_the_break_does": "Stops looking for the set one whole coarse step before the end, as the search once did.",
+      "command": "npx vitest run src/core src/orbit",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 1,
+      "first_failing_tests": [
+        "finds a set in the last part of such a horizon"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    },
+    {
+      "id": "station-frame-conversion-applied",
+      "part": "station",
+      "rule": "The computed position is brought from the orbit model frame into the trajectory file frame before the two are compared.",
+      "file": "verification/station/compare.ts",
+      "find": "fault === 'skip_frame_conversion' ? temeKm : temeToJ2000(temeKm, sample.timeMs);",
+      "replace": "temeKm;",
+      "command": "npx vitest run --config vitest.verify.config.ts verification/station",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 4,
+      "first_failing_tests": [
+        "agrees within the tolerance at every one of its 83 samples",
+        "puts every sample beyond the tolerance, along the track, when the clock is two seconds late",
+        "says plainly that the measure is not complete after one day",
+        "names a day that gave no result and does not count it"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    },
+    {
+      "id": "station-frame-conversion-direction",
+      "part": "station",
+      "rule": "The equinox angle is taken out of the orbit model frame, not put in twice.",
+      "file": "verification/station/frames.ts",
+      "find": "rot3(-equinoxOffsetRad(t, equinox))",
+      "replace": "rot3(equinoxOffsetRad(t, equinox))",
+      "command": "npx vitest run --config vitest.verify.config.ts verification/station",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 2,
+      "first_failing_tests": [
+        "reproduces the published worked example to a millimetre and a tenth of a millimetre a second",
+        "differs by centimetres, not more, when only the first term of the equinox angle is used"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    },
+    {
+      "id": "station-tolerance",
+      "part": "station",
+      "rule": "Every sample must be within 10 km.",
+      "file": "verification/station/measure.ts",
+      "find": "export const TOLERANCE_KM = 10;",
+      "replace": "export const TOLERANCE_KM = 100;",
+      "command": "npx vitest run --config vitest.verify.config.ts verification/station",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 4,
+      "first_failing_tests": [
+        "puts every sample beyond the tolerance when the frame conversion is left out",
+        "puts every sample beyond the tolerance, along the track, when the clock is two seconds late",
+        "is a miss when one sample of ninety is beyond 10 km",
+        "does not hide a miss while the days are still being collected"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    },
+    {
+      "id": "station-sample-window",
+      "part": "station",
+      "rule": "A sample lies within 12 hours of the element set epoch and of the trajectory file creation time.",
+      "file": "verification/station/measure.ts",
+      "find": "export const WINDOW_HOURS = 12;",
+      "replace": "export const WINDOW_HOURS = 24;",
+      "command": "npx vitest run --config vitest.verify.config.ts verification/station",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 4,
+      "first_failing_tests": [
+        "keeps exactly the state vectors within 12 hours of the epoch and of the creation time",
+        "keeps nothing later than the earliest listed manoeuvre",
+        "finds no sample when the file was created long before the element set",
+        "leaves out state vectors outside the span the file declares usable"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    },
+    {
+      "id": "station-samples-per-day",
+      "part": "station",
+      "rule": "A day with fewer than 30 samples does not count.",
+      "file": "verification/station/measure.ts",
+      "find": "export const MIN_SAMPLES_PER_DAY = 30;",
+      "replace": "export const MIN_SAMPLES_PER_DAY = 29;",
+      "command": "npx vitest run --config vitest.verify.config.ts verification/station",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 1,
+      "first_failing_tests": [
+        "does not count a day with 29 samples, a held day, or a day that reuses a trajectory file"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    },
+    {
+      "id": "station-no-sample-after-a-manoeuvre",
+      "part": "station",
+      "rule": "No sample is later than a manoeuvre the trajectory file lists.",
+      "file": "verification/station/selection.ts",
+      "find": ": nearBoth.filter((state) => state.timeMs <= earliestManoeuvreMs);",
+      "replace": ": nearBoth;",
+      "command": "npx vitest run --config vitest.verify.config.ts verification/station",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 2,
+      "first_failing_tests": [
+        "keeps nothing later than the earliest listed manoeuvre",
+        "holds a day whose header carries a line nobody has read, until a person accepts it"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    },
+    {
+      "id": "station-unread-comment-holds-the-day",
+      "part": "station",
+      "rule": "A header comment line the tool does not recognise keeps the day from counting until a person has read it.",
+      "file": "verification/station/day.ts",
+      "find": "if (comments.unrecognised.length > 0 && !person.acceptComments) {",
+      "replace": "if (comments.unrecognised.length > 1000 && !person.acceptComments) {",
+      "command": "npx vitest run --config vitest.verify.config.ts verification/station",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 1,
+      "first_failing_tests": [
+        "holds a day whose header carries a line nobody has read, until a person accepts it"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    },
+    {
+      "id": "station-publisher-guard",
+      "part": "station",
+      "rule": "The element-set publisher is not asked twice within 2 hours.",
+      "file": "verification/station/fetch.ts",
+      "find": "export const ELEMENT_SET_MIN_INTERVAL_HOURS = 2;",
+      "replace": "export const ELEMENT_SET_MIN_INTERVAL_HOURS = 0;",
+      "command": "npx vitest run --config vitest.verify.config.ts verification/station",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 2,
+      "first_failing_tests": [
+        "asks nobody when the element-set publisher was asked less than two hours ago",
+        "refuses a request less than two hours after the last one, and allows it at two hours"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    },
+    {
+      "id": "station-unknown-key-stops-the-run",
+      "part": "station",
+      "rule": "A key in the trajectory file that the comparison does not know is reported, and the run stops.",
+      "file": "verification/station/oem.ts",
+      "find": "if (!KNOWN_STATION_KEYS[block].includes(key)) {",
+      "replace": "if (key === '') {",
+      "command": "npx vitest run --config vitest.verify.config.ts verification/station",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 2,
+      "first_failing_tests": [
+        "does not ask the element-set publisher when the trajectory file carries a key the comparison does not know",
+        "reports a key it does not know, in the header or in the metadata"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    },
+    {
+      "id": "station-header-times-are-read-before-the-second-request",
+      "part": "station",
+      "rule": "A header time of the trajectory file that cannot be read is reported before the second publisher is asked.",
+      "file": "verification/station/oem.ts",
+      "find": "      parseUtc(found);\n",
+      "replace": "      void found;\n",
+      "command": "npx vitest run --config vitest.verify.config.ts verification/station",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 2,
+      "first_failing_tests": [
+        "reports a header time it cannot read, so the run stops before the second request",
+        "does not ask the element-set publisher when the trajectory file has a creation date that cannot be read"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    },
+    {
+      "id": "station-standard-element-set-address",
+      "part": "station",
+      "rule": "The element set compared is the standard one for the station, never the supplemental one made from the trajectory itself.",
+      "file": "verification/station/fetch.ts",
+      "find": "/NORAD/elements/gp.php?CATNR=25544&FORMAT=csv",
+      "replace": "/NORAD/elements/supplemental/sup-gp.php?CATNR=25544&FORMAT=csv",
+      "command": "npx vitest run --config vitest.verify.config.ts verification/station",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 2,
+      "first_failing_tests": [
+        "asks for the standard element set of the station, as one object, as CSV",
+        "never asks for the supplemental element sets, which are made from the trajectory itself"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    },
+    {
+      "id": "station-guard-is-consulted-before-any-request",
+      "part": "station",
+      "rule": "A run makes no request when the element-set publisher was asked less than 2 hours ago.",
+      "file": "verification/station/take-day.ts",
+      "find": "if (!guard.allowed) {",
+      "replace": "if (!guard.allowed && taking.nowMs < 0) {",
+      "command": "npx vitest run --config vitest.verify.config.ts verification/station",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 1,
+      "first_failing_tests": [
+        "asks nobody when the element-set publisher was asked less than two hours ago"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    },
+    {
+      "id": "station-one-run-per-utc-date",
+      "part": "station",
+      "rule": "A second run on one UTC date makes no request.",
+      "file": "verification/station/take-day.ts",
+      "find": "if (taking.runExists(date)) {",
+      "replace": "if (taking.runExists(date) && taking.nowMs < 0) {",
+      "command": "npx vitest run --config vitest.verify.config.ts verification/station",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 1,
+      "first_failing_tests": [
+        "asks nobody when a run for this UTC date already exists"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    },
+    {
+      "id": "station-second-publisher-not-asked-after-a-failed-request",
+      "part": "station",
+      "rule": "When the trajectory request fails, the element-set publisher is not asked.",
+      "file": "verification/station/take-day.ts",
+      "find": "if (!trajectory.ok) {",
+      "replace": "if (!trajectory.ok && taking.nowMs < 0) {",
+      "command": "npx vitest run --config vitest.verify.config.ts verification/station",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 1,
+      "first_failing_tests": [
+        "does not ask the element-set publisher when the trajectory request fails"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    },
+    {
+      "id": "station-second-publisher-not-asked-for-an-unexpected-file",
+      "part": "station",
+      "rule": "When the trajectory file is not what the comparison was written for, the element-set publisher is not asked.",
+      "file": "verification/station/take-day.ts",
+      "find": "if (problem !== null) {",
+      "replace": "if (problem !== null && taking.nowMs < 0) {",
+      "command": "npx vitest run --config vitest.verify.config.ts verification/station",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 4,
+      "first_failing_tests": [
+        "does not ask the element-set publisher when the trajectory file is in another frame",
+        "does not ask the element-set publisher when the trajectory file carries a key the comparison does not know",
+        "does not ask the element-set publisher when the trajectory file has a creation date that cannot be read",
+        "does not ask the element-set publisher when the trajectory file cannot be read at all"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    },
+    {
+      "id": "station-days-do-not-share-their-hours",
+      "part": "station",
+      "rule": "A day whose samples cover hours an earlier counted day covered does not count.",
+      "file": "verification/station/measure.ts",
+      "find": "if (sharing !== undefined) {",
+      "replace": "if (sharing !== undefined && usedSpans.length < 0) {",
+      "command": "npx vitest run --config vitest.verify.config.ts verification/station",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 1,
+      "first_failing_tests": [
+        "does not count a day whose samples cover hours an earlier counted day covered"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    },
+    {
+      "id": "station-manoeuvre-time-needs-its-line",
+      "part": "station",
+      "rule": "A manoeuvre time supplied by a person is accepted only with the unrecognised header line it was read from.",
+      "file": "verification/station/day.ts",
+      "find": "if (!Number.isInteger(manoeuvre.fromUnrecognisedLine) || line === undefined) {",
+      "replace": "if (!Number.isInteger(manoeuvre.fromUnrecognisedLine)) {",
+      "command": "npx vitest run --config vitest.verify.config.ts verification/station",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 1,
+      "first_failing_tests": [
+        "takes a manoeuvre time from a person only with the unrecognised line it was read from"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    },
+    {
+      "id": "station-guard-does-not-read-a-copied-file-time",
+      "part": "station",
+      "rule": "The time on disk of a saved element-set file is used by the guard only when its request is not in the record.",
+      "file": "verification/station/fetch.ts",
+      "find": "if (!recordedDates.has(saved.runDate)) times.push(saved.modifiedMs);",
+      "replace": "times.push(saved.modifiedMs);",
+      "command": "npx vitest run --config vitest.verify.config.ts verification/station",
+      "exit_status_while_broken": 1,
+      "tests_failing_while_broken": 1,
+      "first_failing_tests": [
+        "does not take the time on disk of a saved file whose request is recorded"
+      ],
+      "source_restored_byte_for_byte": true,
+      "proved": true
+    }
+  ]
+}

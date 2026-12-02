@@ -1,0 +1,24 @@
+# Text written in this repository is stored and checked out with LF on every
+# system, whatever a contributor's git settings are.
+* text=auto eol=lf
+
+# Downloaded files and pipeline output are never converted. Their recorded
+# SHA-256 values are values of the exact bytes, so git must hand back the same
+# bytes on Windows and on Linux.
+data/raw/** -text
+data/codes/** -text
+data/snapshot/** -text
+evidence/** -text
+
+# The published verification cases of the orbit model, kept as downloaded.
+verification/sgp4/reference/SGP4-VER.TLE -text
+verification/sgp4/reference/tforverf.out -text
+
+# Binary formats
+*.jpg binary
+*.jpeg binary
+*.png binary
+*.webp binary
+*.woff2 binary
+*.wasm binary
+*.ico binary
