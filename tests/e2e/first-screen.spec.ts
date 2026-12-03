@@ -542,9 +542,11 @@ test.describe('when something does not arrive', () => {
     await expect(root).not.toHaveClass(/has-picture/);
     await expect(root).not.toHaveClass(/has-stage/);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(LIVE_SENTENCE);
+    // Still pictures of the globe stand in, and the small line says what they are and when they were made.
     await expect(page.locator('#rule')).toHaveText(
-      'Each is more than 10° above the horizon. This browser cannot draw the picture.',
+      /^A still picture, made \d{1,2} [A-Z][a-z]+ \d{4} at \d\d:\d\d, Penang time\. The numbers are computed now\.$/,
     );
+    await expect(root).toHaveAttribute('data-render', 'still');
     await expect(page.locator('#pin-place')).toHaveCSS('opacity', '0');
     await expect(page.locator('#pin-ring')).toHaveCSS('opacity', '0');
     expect((await probe(page)).picture).toBe(false);

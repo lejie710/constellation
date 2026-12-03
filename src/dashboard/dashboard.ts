@@ -27,17 +27,14 @@ import {
   keysHint,
   LOCATION_WORDS,
   MORE_BELOW,
+  MORE_BELOW_NOTES,
   nearestIndex,
   nearestParts,
   observerLabel,
   OVERHEAD_HEADING,
   overheadLabel,
-  pathLine,
-  pathStays,
-  pickedParts,
   SEE_THE_STORY,
   SHORTCUTS,
-  pickedIdentity,
   SHORTCUTS_LEAD,
   skyDomePoint,
   STATION_NORAD_ID,
@@ -49,20 +46,18 @@ import {
   type StationPass,
   type Where,
 } from '../core/dashboard-words.ts';
-import { ecefToGeodetic, geodeticToEcef } from '../core/geodesy.ts';
+import { LEVELS, PHONE_QUERY } from '../core/device-level.ts';
+import { ecefToGeodetic } from '../core/geodesy.ts';
 import { DEFAULT_OBSERVER, isValidObserver, MIN_ELEVATION_DEG } from '../core/observer-geometry.ts';
 import { formatCount } from '../core/phrases.ts';
-import { placeAt, readPlaceGrid, type PlaceGrid } from '../core/places.ts';
-import type { PlaceGridFile } from '../core/snapshot.ts';
 import { formatClock, PENANG_UTC_OFFSET_HOURS } from '../core/stop-one-words.ts';
 import { crossingsBetween, Ticker, TICKER_MAX_STEP_MS, type Crossing } from '../core/ticker.ts';
-import { MS_PER_MINUTE } from '../core/time.ts';
-import { OBJECT_CLASSES, type Observer } from '../core/types.ts';
+import type { Observer } from '../core/types.ts';
 import { elementFacts } from '../data/element-facts.ts';
 import type { FrameResponse, OrbitClient } from '../data/orbit-client.ts';
 import { snapshotUrl } from '../data/snapshot-loader.ts';
 import { type CameraPose } from '../scene/camera-pose.ts';
-import { SCENE_UNIT_KM } from '../scene/constants.ts';
+import { SCENE_UNIT_KM, STOP_ONE_VIEW, STOP_ONE_VIEW_PORTRAIT } from '../scene/constants.ts';
 import {
   coasted,
   dashboardPose,
@@ -73,26 +68,24 @@ import {
   glided,
   HOME_VIEW,
   isAway,
-  RELEASE_SMOOTHING_RATE,
   releasedFollow,
   turned,
   type TurnRate,
   type ViewState,
 } from '../scene/dashboard-view.ts';
-import { isClick, DRAG_STARTS_PX, nearestObject, pickRadiusPx } from '../scene/picking.ts';
 import {
-  hiddenByEarth,
-  projectPoint,
-  type Projector,
-  type ScreenPoint,
-} from '../scene/projection.ts';
+  labelOffset,
+  labelSide,
+  type LabelBox,
+  type LabelPoint,
+  type LabelSide,
+} from '../scene/label-side.ts';
+import { SENTENCE_AT_TOP, sentencePlace, type SentencePlace } from '../scene/picking.ts';
+import type { Projector } from '../scene/projection.ts';
+import { mountPictureTouch, placeLookup } from '../touch/picture-touch.ts';
 
 // ---- the settled values of the dashboard's own drawing
 
-/** The picked object's line: its colour, its width in CSS pixels, how faint its far end is, and its pieces. */
-const PATH_LINE = { colour: '255, 231, 189', widthPx: 1.5, tail: 0.2, steps: 288 } as const;
-/** The picked object's own point, drawn over the dust: colour and diameter in CSS pixels. */
-const PICKED_POINT = { colour: '#fff6e2', sizePx: 9.5 } as const;
 /**
  * The nearest object, and the station while it is above the rule, are drawn larger and paler
  * over their own points: diameter in CSS pixels, the pale core and the halo round it.
@@ -104,26 +97,41 @@ const MARKED_POINT = {
 } as const;
 /** While an object is picked every other point steps back to this share of its strength. */
 const DIM_OTHERS = 0.6;
-/** The picked object's distance and place are written again this often, in milliseconds. */
-const FACTS_EVERY_MS = 250;
-/** "Clear" ignores a press this soon after the pick: the tap that picked must not also clear. */
-const CLEAR_GUARD_MS = 400;
+/** What is picture outright: the stage behind the words, and the keyboard's outline over it. */
+const PICTURE = '#stage, .w-keys';
 /** What in the dashboard is never picture: its controls, its own small pictures and the strip. */
 const NOT_PICTURE = 'button, a, canvas, input, .w-kinds__strip';
-/** The ground a line of words keeps round itself, in pixels: a press there is on the words. */
-const WORDS_GROUND = { sidePx: 3, upDownPx: 5 } as const;
-/** The keyboard steps through the objects in rows of this many CSS pixels, left to right, top to bottom. */
-const STEP_ROW_PX = 56;
-/** The order of the steps is kept while the keys are in use, and made again after this long without one. */
-const STEP_ORDER_KEPT_MS = 20_000;
 /** The sky dome: how often it is drawn, its margin, and the sizes of its marks, in CSS pixels. */
 const DOME = {
-  everyMs: 100,
   everyReducedMs: 1000,
   padPx: 13,
   flashMs: 2600,
   nearestRingPx: 4.5,
   stationRingPx: 3,
+} as const;
+/**
+ * The phone layout: a pinned first screen, then the notes scrolling up over the picture.
+ * The first screen's words give way over `wordsGoShare` of the window's height as the notes
+ * come up; the page's credit steps out while the notes cross the bottom edge, from
+ * `creditFromPx` above it until their end is `creditToPx` above it; and a shortcut pressed
+ * among the notes brings the picture back, `backPx` short of where the notes begin.
+ */
+const PHONE = {
+  wordsGoShare: 0.42,
+  wordsSteps: 50,
+  creditFromPx: 30,
+  creditToPx: 70,
+  backPx: 2,
+  /** A note counts as under the name's row from this far below the name, in CSS pixels. */
+  nameClearPx: 14,
+  /** The notes' place in the page is read again this often, in milliseconds. */
+  measureEveryMs: 500,
+  /** Whether a picked object is under its own sentence is looked at this often, in milliseconds. */
+  sentenceEveryMs: 200,
+  /** The leader's line begins this far off the screen, so only the ring at its end is seen. */
+  noLeaderPx: 1e6,
+  /** No shift of the picture in a tall frame: the window is aimed for it. */
+  shift: { x: 0, y: 0 },
 } as const;
 /** The leader stops this far short of the object, at the ring round it, in CSS pixels. */
 const LEADER_RING_PX = 9;
@@ -146,6 +154,8 @@ export interface DashboardHost {
   readonly reducedMotion: MediaQueryList;
   /** True when the page was opened on the dashboard, with the story skipped. */
   readonly direct: boolean;
+  /** False where still pictures stand in for the moving one: nothing in them can be picked or followed. */
+  readonly hasPicture: boolean;
   /**
    * Changes the place the sky is observed from, everywhere: the worker, the
    * picture, the first screen's sentence. `label` is what the mark on the
@@ -202,6 +212,16 @@ export interface DashboardProbe {
   indexOf(noradId: number): number;
   placesLoaded: boolean;
   citiesLoaded: boolean;
+  /**
+   * The place's label as it was last placed: its side, its mark, its size, and the centre of the
+   * nearest object's ring where that was counted. Null before the label was first placed here.
+   */
+  placeLabel: {
+    side: LabelSide;
+    mark: LabelPoint;
+    box: LabelBox;
+    ring: LabelPoint | null;
+  } | null;
 }
 
 /** The dashboard, as the page drives it. */
@@ -220,7 +240,15 @@ export interface Dashboard {
   reached(): void;
   /** The right edge of the notes in the left margin, in CSS pixels: the ring's label keeps clear of it. */
   readonly notesEndPx: number;
+  /**
+   * Where the place's label stands this frame, as offsets from its mark in CSS pixels: on the
+   * right, or below or above when the nearest object's ring would land on it. `marked` is false
+   * where the nearest object is not marked on the picture; the label is then on the right.
+   */
+  placeLabel(mark: LabelPoint, box: LabelBox, marked: boolean): LabelPoint;
   resize(width: number, height: number): void;
+  /** How often the small sky dome is drawn, in milliseconds: the level of the picture decides. */
+  setDomeMs(everyMs: number): void;
 }
 
 const element = <K extends keyof HTMLElementTagNameMap>(
@@ -260,12 +288,6 @@ export function mountDashboard(host: DashboardHost): Dashboard {
   leaderRing.setAttribute('r', String(LEADER_RING_PX));
   leader.append(leaderLine, leaderRing);
 
-  const overlay = element('canvas', 'w-path');
-  overlay.setAttribute('aria-hidden', 'true');
-  const overlayContext = overlay.getContext('2d');
-  const ring = element('i', 'w-ring');
-  ring.append(element('b', ''));
-  const hoverRing = element('i', 'w-hover');
   const pinStation = element('p', 'w-pin w-pin--station', 'the space station');
   pinStation.setAttribute('aria-hidden', 'true');
 
@@ -350,7 +372,8 @@ export function mountDashboard(host: DashboardHost): Dashboard {
   const tickerSection = element('section', 'w-ticker');
   tickerSection.setAttribute('aria-label', `Objects crossing ${String(MIN_ELEVATION_DEG)} degrees`);
   const tickerList = element('ol', 'w-ticker__list');
-  tickerSection.append(element('p', 'w-read', DOME_CAPTION), tickerList);
+  const domeCaption = element('p', 'w-read w-domenote', DOME_CAPTION);
+  tickerSection.append(domeCaption, tickerList);
   const kinds = element('section', 'w-kinds');
   kinds.setAttribute('aria-label', 'What the objects overhead are');
   const kindStrip = element('div', 'w-kinds__strip');
@@ -364,9 +387,16 @@ export function mountDashboard(host: DashboardHost): Dashboard {
   moreLine.setAttribute('aria-hidden', 'true');
   more.append(moreLine);
 
-  // Said once, when an object is picked; the sentence on screen changes by the second.
-  const live = element('p', 'w-live');
-  live.setAttribute('aria-live', 'polite');
+  // On a phone the same elements stand in two parts: a pinned first screen with the sentence,
+  // the picture and the ticker, then the other notes, which scroll up over the picture.
+  const first = element('div', 'w-first');
+  const rest = element('div', 'w-rest');
+  const domeRow = element('div', 'w-domerow');
+  const moreNotes = element('p', 'w-more w-more--notes', MORE_BELOW_NOTES);
+  const moreNotesLine = element('span', 'w-more__line');
+  moreNotesLine.setAttribute('aria-hidden', 'true');
+  moreNotes.append(moreNotesLine);
+
   const back = element('button', 'w-back');
   back.type = 'button';
   back.hidden = true;
@@ -375,19 +405,193 @@ export function mountDashboard(host: DashboardHost): Dashboard {
   const backWords = element('span', '');
   back.append(backMark, backWords);
 
-  container.append(
-    leader,
-    overlay,
-    hoverRing,
-    ring,
-    pinStation,
-    left,
+  // ---- the picture under the pointer and the picked object: the unit every touched screen shares
+  const problem = (what: string, error: unknown): void => {
+    host.problem(what, error);
+  };
+  const places = placeLookup(problem);
+  const touch = mountPictureTouch({
+    container,
+    picture: PICTURE,
+    notPicture: NOT_PICTURE,
     keys,
-    foot,
-    more,
-    live,
-    back,
-  );
+    words: { box: pickBox, line: pickLine, path: pickPath, clear: clearButton },
+    orbit,
+    objectIds,
+    names,
+    periodMinutes,
+    classCodes: host.classCodes,
+    launchYears: host.launchYears,
+    places,
+    reducedMotion: host.reducedMotion,
+    observer: () => observer,
+    where: () => where,
+    escapeFirst: false,
+    focusPictureAfterClear: false,
+    pressed: () => {
+      coast = null;
+    },
+    dragBegan: () => {
+      if (view.follow === null) return;
+      view = releasedFollow(view, observer.latitudeDeg, observer.longitudeDeg);
+      touch.unfollow();
+      for (const button of shortcutButtons.values()) button.setAttribute('aria-pressed', 'false');
+    },
+    dragged: (dxPx, dyPx) => {
+      if (shownPose === null) return { latitudeDeg: 0, longitudeDeg: 0 };
+      const turn = dragTurn(
+        dxPx,
+        dyPx,
+        degreesPerPixel(shownPose, height),
+        observer.latitudeDeg + view.turnedLatitudeDeg,
+      );
+      view = turned(view, turn.latitudeDeg, turn.longitudeDeg, observer.latitudeDeg);
+      return turn;
+    },
+    dragEnded: (rate) => {
+      if (rate !== null) coast = rate;
+    },
+    picked: (now, wasFollowing) => {
+      host.setDim(DIM_OTHERS);
+      for (const [noradId, button] of shortcutButtons) {
+        button.setAttribute(
+          'aria-pressed',
+          String(now.follow && now.shortcut?.noradId === noradId),
+        );
+      }
+      if (now.follow) coast = null;
+      else if (wasFollowing) {
+        view = releasedFollow(view, observer.latitudeDeg, observer.longitudeDeg);
+      }
+    },
+    cleared: (wasFollowing, home) => {
+      probe.picked = null;
+      host.setDim(1);
+      for (const button of shortcutButtons.values()) button.setAttribute('aria-pressed', 'false');
+      if (wasFollowing) {
+        view = home ? HOME_VIEW : releasedFollow(view, observer.latitudeDeg, observer.longitudeDeg);
+        // What a test reads is true at once, not from the next frame on.
+        probe.view = view;
+      }
+    },
+    underlay: (context) => {
+      if (settling) return;
+      drawMarked(context, nearest);
+      if (stationAbove) drawMarked(context, stationIndex);
+    },
+    problem,
+  });
+  const { overlay, ring, hoverRing, live } = touch;
+  const { positionOf, screenOf } = touch;
+
+  const phoneLayout = window.matchMedia(PHONE_QUERY);
+  let phone: boolean | null = null;
+  /** Puts every element where the layout in force has it. The elements are the same ones on both. */
+  const arrange = (): void => {
+    if (phone === phoneLayout.matches) return;
+    phone = phoneLayout.matches;
+    container.classList.toggle('is-phone', phone);
+    if (phone) {
+      first.append(
+        leader,
+        overlay,
+        hoverRing,
+        ring,
+        pinStation,
+        keys,
+        sentence,
+        pickBox,
+        tickerSection,
+        moreNotes,
+      );
+      domeRow.append(domeFigure, domeCaption);
+      // The control comes before the line it adds, so it does not move away from the finger that pressed it.
+      rest.append(noteNearest, noteStation, go, domeRow, kinds, loc, elBoth, more);
+      container.append(first, rest, live, back);
+      left.remove();
+      foot.remove();
+    } else {
+      head.append(sentence, elBoth, loc);
+      notes.append(noteNearest, noteStation);
+      left.append(head, go, notes, pickBox);
+      tickerSection.prepend(domeCaption);
+      foot.append(domeFigure, tickerSection, kinds);
+      container.append(
+        leader,
+        overlay,
+        hoverRing,
+        ring,
+        pinStation,
+        left,
+        keys,
+        foot,
+        more,
+        live,
+        back,
+      );
+      first.remove();
+      rest.remove();
+      domeRow.remove();
+      moreNotes.remove();
+      first.style.removeProperty('--words');
+      document.documentElement.classList.remove('notes-up', 'notes-under');
+      container.classList.remove('pick-low');
+    }
+  };
+  arrange();
+  /**
+   * On a phone: where the notes' block begins and ends in the page, where its first note
+   * begins, the bottom of the name's row with its clearance, and what was last said of them.
+   */
+  let restTopPx = 0;
+  let notesEndPagePx = 0;
+  let firstNotePagePx = 0;
+  let nameRowPx = 0;
+  let wordsShown = -1;
+  let notesUp = false;
+  let notesUnder = false;
+  let notesAtMs = -Infinity;
+  const nameRow = document.getElementById('wordmark');
+  /** On a phone: where the picked object's sentence stands, for which object, and when it was last looked at. */
+  let sentenceAt: SentencePlace = SENTENCE_AT_TOP;
+  let sentenceFor = -1;
+  let sentenceAtMs = -Infinity;
+  const sentenceToTop = (): void => {
+    if (sentenceAt.low) container.classList.remove('pick-low');
+    sentenceAt = SENTENCE_AT_TOP;
+    sentenceAtMs = -Infinity;
+  };
+  /**
+   * On a phone the picked object's sentence lies over the top of the picture: if the object's
+   * ring is under it, the sentence goes to the bottom, and back when the object has left.
+   */
+  const keepSentenceClear = (tickMs: number, ringAt: { x: number; y: number } | null): void => {
+    const index = touch.pickedIndex;
+    if (index !== sentenceFor) {
+      sentenceFor = index;
+      sentenceToTop();
+    }
+    if (index < 0 || ringAt === null || pickBox.hidden) return;
+    if (tickMs - sentenceAtMs < PHONE.sentenceEveryMs) return;
+    sentenceAtMs = tickMs;
+    const base = first.getBoundingClientRect();
+    const box = pickBox.getBoundingClientRect();
+    if (box.height <= 0) return;
+    const next = sentencePlace(sentenceAt, ringAt.y, {
+      top: box.top - base.top,
+      bottom: box.bottom - base.top,
+    });
+    if (next.low !== sentenceAt.low) container.classList.toggle('pick-low', next.low);
+    sentenceAt = next;
+  };
+  const measureNotes = (): void => {
+    restTopPx = rest.getBoundingClientRect().top + window.scrollY;
+    // The notes end at their last line, not at the room kept under them.
+    notesEndPagePx = more.getBoundingClientRect().bottom + window.scrollY;
+    firstNotePagePx = noteNearest.getBoundingClientRect().top + window.scrollY;
+    nameRowPx = nameRow === null ? 0 : nameRow.getBoundingClientRect().bottom + PHONE.nameClearPx;
+  };
+  let domeEveryMs: number = LEVELS.full.domeMs;
 
   // ---- state
   let where: Where = 'home';
@@ -412,42 +616,7 @@ export function mountDashboard(host: DashboardHost): Dashboard {
   const ticker = new Ticker();
   const flashes: { azimuthDeg: number; type: string; atMs: number }[] = [];
   let cities: City[] | null = null;
-  let grid: PlaceGrid | null = null;
-  /** `loading` until the grid has arrived or failed: a picked object's sentence waits for it. */
-  let gridState: 'idle' | 'loading' | 'done' = 'idle';
   let city: NearestCity | null = null;
-  let picked: {
-    index: number;
-    shortcut: Shortcut | null;
-    following: boolean;
-    path: Float32Array | null;
-    pathStartMs: number;
-    stays: boolean;
-    atMs: number;
-    said: boolean;
-  } | null = null;
-  let facts: PickedFacts | null = null;
-  let factsAtMs = -Infinity;
-  let hover = -1;
-  let hoverAt: { x: number; y: number; type: string } | null = null;
-  let press: {
-    id: number;
-    x: number;
-    y: number;
-    lastX: number;
-    lastY: number;
-    lastMs: number;
-    atMs: number;
-    type: string;
-    travelledPx: number;
-    drag: boolean;
-    rate: TurnRate;
-  } | null = null;
-  let projector: Projector | null = null;
-  let drawnDtS = 0;
-  let stepOrder: number[] = [];
-  let stepOrderAtMs = -Infinity;
-  const point: ScreenPoint = { x: 0, y: 0, visible: false };
 
   const probe: DashboardProbe = {
     ready: false,
@@ -476,37 +645,7 @@ export function mountDashboard(host: DashboardHost): Dashboard {
     indexOf,
     placesLoaded: false,
     citiesLoaded: false,
-  };
-
-  // ---- where an object is now
-
-  /** An object's Earth-fixed position in kilometres, moved on as the picture moves its point. */
-  const positionOf = (index: number): [number, number, number] | null => {
-    if (lastFrame === null || lastFrame.placed[index] !== 1) return null;
-    const j = index * 3;
-    const p = lastFrame.positionsEcefKm;
-    const v = lastFrame.velocitiesEcefKmS;
-    return [
-      (p[j] ?? NaN) + (v[j] ?? 0) * drawnDtS,
-      (p[j + 1] ?? NaN) + (v[j + 1] ?? 0) * drawnDtS,
-      (p[j + 2] ?? NaN) + (v[j + 2] ?? 0) * drawnDtS,
-    ];
-  };
-  const screenOf = (index: number): ScreenPoint => {
-    const at = positionOf(index);
-    if (at === null || projector === null) {
-      point.x = NaN;
-      point.y = NaN;
-      point.visible = false;
-      return point;
-    }
-    return projectPoint(
-      projector,
-      at[0] / SCENE_UNIT_KM,
-      at[2] / SCENE_UNIT_KM,
-      -at[1] / SCENE_UNIT_KM,
-      point,
-    );
+    placeLabel: null,
   };
 
   // ---- the notes
@@ -724,7 +863,7 @@ export function mountDashboard(host: DashboardHost): Dashboard {
       where === 'visitor' && cities !== null
         ? nearestCity(cities, next.latitudeDeg, next.longitudeDeg)
         : null;
-    clear(true);
+    touch.clear(true);
     view = HOME_VIEW;
     coast = null;
     host.setObserver(next, observerLabel(nextWhere), headingWhere(nextWhere), utcOffsetHours());
@@ -770,371 +909,35 @@ export function mountDashboard(host: DashboardHost): Dashboard {
   };
   locButton.addEventListener('click', useLocation);
 
-  // ---- picking
-
-  const askPath = (): void => {
-    const chosen = picked;
-    if (chosen === null || lastFrame === null) return;
-    const minutes = periodMinutes[chosen.index] ?? NaN;
-    if (!(minutes > 0)) return;
-    const startMs = lastFrame.timeMs;
-    orbit
-      .path(
-        objectIds[chosen.index] ?? 0,
-        startMs,
-        (minutes * MS_PER_MINUTE) / 1000,
-        PATH_LINE.steps,
-      )
-      .then((positions) => {
-        if (picked !== chosen) return;
-        chosen.path = positions;
-        chosen.pathStartMs = startMs;
-        chosen.stays = pathStays(positions);
-        factsAtMs = -Infinity;
-      })
-      .catch((error: unknown) => {
-        host.problem('The path of the picked object could not be computed', error);
-      });
-  };
-
-  /** The facts of the picked object this instant, or `null` while something they need has not arrived. */
-  const factsNow = (): PickedFacts | null => {
-    if (picked === null || lastFrame === null || gridState === 'loading' || gridState === 'idle')
-      return null;
-    if (picked.path === null) return null;
-    const at = positionOf(picked.index);
-    if (at === null) return null;
-    const here = geodeticToEcef(observer.latitudeDeg, observer.longitudeDeg, observer.heightKm);
-    const ground = ecefToGeodetic(at[0], at[1], at[2]);
-    const identity = pickedIdentity(
-      objectIds[picked.index] ?? 0,
-      names[picked.index] ?? '',
-      OBJECT_CLASSES[host.classCodes[picked.index] ?? -1] ?? null,
-      picked.shortcut,
-    );
-    return {
-      name: identity.name,
-      kind: identity.kind,
-      launchYear: host.launchYears[picked.index] ?? 0,
-      rangeKm: Math.hypot(at[0] - here.x, at[1] - here.y, at[2] - here.z),
-      // The horizon rule is the worker's, decided in double precision at its last answer.
-      above: lastFrame.above[picked.index] === 1,
-      where,
-      place: grid === null ? null : placeAt(grid, ground.latitudeDeg, ground.longitudeDeg),
-      groundLatitudeDeg: ground.latitudeDeg,
-      groundLongitudeDeg: ground.longitudeDeg,
-      stays: picked.stays,
-    };
-  };
-
-  const writePicked = (): void => {
-    if (picked === null) return;
-    facts = factsNow();
-    if (facts === null) return;
-    const parts = pickedParts(facts);
-    if (pickLine.textContent !== parts.join('')) {
-      pickLine.textContent = '';
-      pickLine.append(
-        element('span', 't-name', parts[0]),
-        parts[1],
-        element('span', 't-km', parts[2]),
-        parts[3],
-      );
-    }
-    put(pickPath, pathLine(periodMinutes[picked.index] ?? NaN, picked.stays));
-    // Only now, with every part written, is the sentence given to the reader.
-    pickBox.hidden = false;
-    container.classList.add('has-pick');
-    if (!picked.said) {
-      picked.said = true;
-      put(live, parts.join(''));
-    }
-  };
-
-  const pick = (index: number, shortcut: Shortcut | null, follow: boolean): void => {
-    if (lastFrame === null || lastFrame.placed[index] !== 1) return;
-    if (picked?.index === index && picked.shortcut === shortcut) return;
-    const wasFollowing = picked?.following ?? false;
-    picked = {
-      index,
-      shortcut,
-      following: follow,
-      path: null,
-      pathStartMs: 0,
-      stays: false,
-      atMs: performance.now(),
-      said: false,
-    };
-    facts = null;
-    factsAtMs = -Infinity;
-    pickBox.hidden = true;
-    container.classList.remove('has-pick');
-    ring.classList.remove('is-new');
-    void ring.getBoundingClientRect();
-    ring.classList.add('is-new');
-    host.setDim(DIM_OTHERS);
-    for (const [noradId, button] of shortcutButtons) {
-      button.setAttribute('aria-pressed', String(follow && shortcut?.noradId === noradId));
-    }
-    if (follow) coast = null;
-    else if (wasFollowing) view = releasedFollow(view, observer.latitudeDeg, observer.longitudeDeg);
-    loadPlaces();
-    askPath();
-  };
-
-  /** Lets the picked object go. `home` also brings a followed view home. */
-  function clear(home: boolean): void {
-    const wasFollowing = picked?.following ?? false;
-    picked = null;
-    facts = null;
-    probe.picked = null;
-    pickBox.hidden = true;
-    container.classList.remove('has-pick');
-    ring.classList.remove('is-on');
-    put(live, '');
-    host.setDim(1);
-    for (const button of shortcutButtons.values()) button.setAttribute('aria-pressed', 'false');
-    if (wasFollowing) {
-      view = home ? HOME_VIEW : releasedFollow(view, observer.latitudeDeg, observer.longitudeDeg);
-      // What a test reads is true at once, not from the next frame on.
-      probe.view = view;
-    }
-  }
+  // ---- a shortcut: the camera flies to its object, picks it and follows it
 
   function goTo(shortcut: Shortcut): void {
     if (!active) return;
     // The same name again lets go.
-    if (picked?.shortcut === shortcut && picked.following) {
-      clear(true);
+    if (touch.pickedShortcut === shortcut && touch.following) {
+      touch.clear(true);
       return;
     }
     const index = indexOf(shortcut.noradId);
-    if (index >= 0) pick(index, shortcut, true);
+    if (index >= 0) touch.pick(index, shortcut, true);
+    // On a phone the shortcuts are down among the notes: the picture, where the object's
+    // sentence is, is brought back into view.
+    if (phone === true) {
+      const toPx = Math.round(restTopPx - height) - PHONE.backPx;
+      if (window.scrollY > toPx) {
+        window.scrollTo({ top: toPx, behavior: host.reducedMotion.matches ? 'auto' : 'smooth' });
+      }
+    }
   }
 
-  clearButton.addEventListener('click', () => {
-    if (picked !== null && performance.now() - picked.atMs < CLEAR_GUARD_MS) return;
-    clear(true);
-  });
   back.addEventListener('click', () => {
-    if (picked?.following === true) clear(true);
+    if (touch.following) touch.clear(true);
     view = HOME_VIEW;
     coast = null;
   });
 
-  // ---- the picture under the pointer: a click picks, a drag with a mouse or a pen turns the globe
-
-  const wordsRange = document.createRange();
-  /** True when the point is on a line of words inside `within`, or within the ground each line keeps. */
-  const onWords = (within: Element, x: number, y: number): boolean => {
-    const walker = document.createTreeWalker(within, NodeFilter.SHOW_TEXT);
-    for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
-      if ((node.nodeValue ?? '').trim() === '') continue;
-      wordsRange.selectNodeContents(node);
-      for (const box of wordsRange.getClientRects()) {
-        if (
-          x >= box.left - WORDS_GROUND.sidePx &&
-          x <= box.right + WORDS_GROUND.sidePx &&
-          y >= box.top - WORDS_GROUND.upDownPx &&
-          y <= box.bottom + WORDS_GROUND.upDownPx
-        ) {
-          return true;
-        }
-      }
-    }
-    return false;
-  };
-
-  /**
-   * True when a press there is a press on the picture, not on a control or on words. A block
-   * of words is wider and taller than its words: the empty part of it is picture too, so an
-   * object seen there can be picked.
-   */
-  const onPicture = (target: EventTarget | null, x: number, y: number): boolean => {
-    if (!(target instanceof Element)) return false;
-    if (target.closest('#stage, .w-keys') !== null) return true;
-    if (!container.contains(target) || target.closest(NOT_PICTURE) !== null) return false;
-    return !onWords(target, x, y);
-  };
-
-  const search = (x: number, y: number, pointerType: string): number =>
-    lastFrame === null || projector === null
-      ? -1
-      : nearestObject(
-          projector,
-          lastFrame.positionsEcefKm,
-          lastFrame.velocitiesEcefKmS,
-          drawnDtS,
-          lastFrame.placed,
-          x,
-          y,
-          pickRadiusPx(pointerType),
-        );
-
-  const setCursor = (cursor: string): void => {
-    if (document.documentElement.dataset.cursor !== cursor) {
-      if (cursor === '') delete document.documentElement.dataset.cursor;
-      else document.documentElement.dataset.cursor = cursor;
-    }
-  };
-
-  window.addEventListener('pointerdown', (event) => {
-    if (!active || press !== null || !event.isPrimary) return;
-    if (event.pointerType === 'mouse' && event.button !== 0) return;
-    if (!onPicture(event.target, event.clientX, event.clientY)) return;
-    press = {
-      id: event.pointerId,
-      x: event.clientX,
-      y: event.clientY,
-      lastX: event.clientX,
-      lastY: event.clientY,
-      lastMs: performance.now(),
-      atMs: performance.now(),
-      type: event.pointerType,
-      travelledPx: 0,
-      drag: false,
-      rate: { latitudeDegS: 0, longitudeDegS: 0 },
-    };
-    coast = null;
-  });
-
-  window.addEventListener('pointermove', (event) => {
-    if (press === null || event.pointerId !== press.id) {
-      // Under a mouse: which object a click would pick.
-      hoverAt =
-        active &&
-        event.pointerType === 'mouse' &&
-        onPicture(event.target, event.clientX, event.clientY)
-          ? { x: event.clientX, y: event.clientY, type: event.pointerType }
-          : null;
-      return;
-    }
-    const far = Math.hypot(event.clientX - press.x, event.clientY - press.y);
-    press.travelledPx = Math.max(press.travelledPx, far);
-    const starts = press.type === 'pen' ? DRAG_STARTS_PX.pen : DRAG_STARTS_PX.mouse;
-    // A finger never drags the globe: on a touch screen a drag scrolls the page.
-    if (!press.drag && press.type !== 'touch' && far > starts) {
-      press.drag = true;
-      press.lastX = event.clientX;
-      press.lastY = event.clientY;
-      press.lastMs = performance.now();
-      document.documentElement.classList.add('is-dragging');
-      setCursor('grabbing');
-      hoverAt = null;
-      if (view.follow !== null) {
-        view = releasedFollow(view, observer.latitudeDeg, observer.longitudeDeg);
-        if (picked !== null) picked.following = false;
-        for (const button of shortcutButtons.values()) button.setAttribute('aria-pressed', 'false');
-      }
-      return;
-    }
-    if (!press.drag || shownPose === null) return;
-    const nowMs = performance.now();
-    const dtS = Math.max(1, nowMs - press.lastMs) / 1000;
-    const turn = dragTurn(
-      event.clientX - press.lastX,
-      event.clientY - press.lastY,
-      degreesPerPixel(shownPose, height),
-      observer.latitudeDeg + view.turnedLatitudeDeg,
-    );
-    press.lastX = event.clientX;
-    press.lastY = event.clientY;
-    press.lastMs = nowMs;
-    view = turned(view, turn.latitudeDeg, turn.longitudeDeg, observer.latitudeDeg);
-    const share = Math.min(1, dtS * RELEASE_SMOOTHING_RATE);
-    press.rate = {
-      latitudeDegS:
-        press.rate.latitudeDegS + (turn.latitudeDeg / dtS - press.rate.latitudeDegS) * share,
-      longitudeDegS:
-        press.rate.longitudeDegS + (turn.longitudeDeg / dtS - press.rate.longitudeDegS) * share,
-    };
-  });
-
-  const release = (event: PointerEvent, cancelled: boolean): void => {
-    if (press === null || event.pointerId !== press.id) return;
-    const ended = press;
-    press = null;
-    document.documentElement.classList.remove('is-dragging');
-    if (ended.drag) {
-      // Let go while still moving, the globe coasts a little; held still first, it stays.
-      if (!cancelled && !host.reducedMotion.matches && performance.now() - ended.lastMs < 80) {
-        coast = ended.rate;
-      }
-      return;
-    }
-    if (cancelled || !active) return;
-    if (!isClick(ended.travelledPx, performance.now() - ended.atMs, ended.type)) return;
-    const index = search(event.clientX, event.clientY, ended.type);
-    if (index >= 0) pick(index, null, false);
-    else if (picked !== null) clear(true);
-  };
-  window.addEventListener('pointerup', (event) => {
-    release(event, false);
-  });
-  window.addEventListener('pointercancel', (event) => {
-    release(event, true);
-  });
-
-  // ---- the keyboard
-
-  const step = (direction: 1 | -1): void => {
-    if (lastFrame === null || projector === null) return;
-    const nowMs = performance.now();
-    if (stepOrder.length === 0 || nowMs - stepOrderAtMs > STEP_ORDER_KEPT_MS) {
-      const seen: [number, number, number][] = [];
-      const unseen: number[] = [];
-      for (let i = 0; i < lastFrame.above.length; i++) {
-        if (lastFrame.above[i] !== 1) continue;
-        const at = screenOf(i);
-        if (at.visible) seen.push([i, Math.floor(at.y / STEP_ROW_PX), at.x]);
-        else unseen.push(i);
-      }
-      seen.sort((a, b) => a[1] - b[1] || a[2] - b[2] || a[0] - b[0]);
-      stepOrder = [...seen.map((entry) => entry[0]), ...unseen];
-    }
-    stepOrderAtMs = nowMs;
-    if (stepOrder.length === 0) return;
-    const at = picked === null ? -1 : stepOrder.indexOf(picked.index);
-    const next =
-      at < 0
-        ? direction === 1
-          ? 0
-          : stepOrder.length - 1
-        : (at + direction + stepOrder.length) % stepOrder.length;
-    const index = stepOrder[next];
-    if (index !== undefined) pick(index, null, false);
-  };
-  keys.addEventListener('keydown', (event) => {
-    if (!active) return;
-    if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
-      event.preventDefault();
-      step(event.key === 'ArrowRight' ? 1 : -1);
-    }
-  });
-  window.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && active && picked !== null) clear(true);
-  });
-
   // ---- the dashboard's own data: asked for when the dashboard is reached, never before
 
-  function loadPlaces(): void {
-    if (gridState !== 'idle') return;
-    gridState = 'loading';
-    fetch(snapshotUrl('places'))
-      .then(async (response) => {
-        if (!response.ok) throw new Error(`places.json answered ${String(response.status)}`);
-        grid = readPlaceGrid((await response.json()) as PlaceGridFile);
-        probe.placesLoaded = true;
-      })
-      .catch((error: unknown) => {
-        // Without the grid a picked object's place is given as latitude and longitude.
-        host.problem('The place lookup did not arrive', error);
-      })
-      .finally(() => {
-        gridState = 'done';
-        factsAtMs = -Infinity;
-      });
-  }
   let citiesAsked = false;
   const loadCities = (): void => {
     if (citiesAsked) return;
@@ -1172,7 +975,7 @@ export function mountDashboard(host: DashboardHost): Dashboard {
   new ResizeObserver(fitDome).observe(dome);
 
   const drawDome = (tickMs: number): void => {
-    const every = host.reducedMotion.matches ? DOME.everyReducedMs : DOME.everyMs;
+    const every = host.reducedMotion.matches ? DOME.everyReducedMs : domeEveryMs;
     if (domeContext === null || domeSize === 0 || tickMs - domeDrawnMs < every) return;
     domeDrawnMs = tickMs;
     const context = domeContext;
@@ -1222,7 +1025,7 @@ export function mountDashboard(host: DashboardHost): Dashboard {
         ? previousFrame
         : null;
     const stepS = earlier === null ? 1 : Math.max(0.001, (frame.timeMs - earlier.timeMs) / 1000);
-    const ahead = earlier === null ? 0 : Math.min(3, Math.max(0, drawnDtS)) / stepS;
+    const ahead = earlier === null ? 0 : Math.min(3, Math.max(0, touch.drawnDtS)) / stepS;
     const elevationOf = (i: number): number => {
       const now = frame.elevationDeg[i] ?? NaN;
       return earlier === null ? now : now + (now - (earlier.elevationDeg[i] ?? now)) * ahead;
@@ -1286,6 +1089,8 @@ export function mountDashboard(host: DashboardHost): Dashboard {
   // ---- what is pinned to the picture, placed every frame
 
   let anchor: { x: number; y: number } | null = null;
+  /** The side of its mark the place's label stands on. */
+  let placeLabelSide: LabelSide = 'right';
   let anchorAtMs = -Infinity;
   const place = (target: HTMLElement, x: number, y: number): void => {
     target.style.transform = `translate(${String(Math.round(x))}px, ${String(Math.round(y))}px)`;
@@ -1293,7 +1098,7 @@ export function mountDashboard(host: DashboardHost): Dashboard {
 
   /** One marked object: a pale point over its own, so the one a note means can be told from its neighbours. */
   const drawMarked = (context: CanvasRenderingContext2D, index: number): void => {
-    if (index < 0 || index === picked?.index) return;
+    if (index < 0 || index === touch.pickedIndex) return;
     const at = screenOf(index);
     if (!at.visible) return;
     const { x, y } = at;
@@ -1305,61 +1110,6 @@ export function mountDashboard(host: DashboardHost): Dashboard {
     context.beginPath();
     context.arc(x, y, MARKED_POINT.sizePx * 0.28, 0, Math.PI * 2);
     context.fill();
-  };
-
-  const drawPath = (): void => {
-    if (overlayContext === null || projector === null) return;
-    const context = overlayContext;
-    context.clearRect(0, 0, width, height);
-    if (!settling) {
-      drawMarked(context, nearest);
-      if (stationAbove) drawMarked(context, stationIndex);
-    }
-    if (picked === null || facts === null) return;
-    const camera = projector.cameraPosition;
-    const path = picked.path;
-    const at = positionOf(picked.index);
-    if (path !== null && at !== null && !picked.stays) {
-      const count = Math.floor(path.length / 3);
-      context.lineWidth = PATH_LINE.widthPx;
-      context.lineCap = 'round';
-      let fromX = NaN;
-      let fromY = NaN;
-      let fromShown = false;
-      for (let k = 0; k < count; k++) {
-        // The line starts at the object itself, wherever it has got to since the path was computed.
-        const x = (k === 0 ? at[0] : (path[k * 3] ?? NaN)) / SCENE_UNIT_KM;
-        const y = (k === 0 ? at[2] : (path[k * 3 + 2] ?? NaN)) / SCENE_UNIT_KM;
-        const z = -(k === 0 ? at[1] : (path[k * 3 + 1] ?? NaN)) / SCENE_UNIT_KM;
-        projectPoint(projector, x, y, z, point);
-        const shown =
-          Number.isFinite(point.x) && Number.isFinite(point.y) && !hiddenByEarth(camera, x, y, z);
-        if (k > 0 && shown && fromShown) {
-          // Brightest at the object and fading along the path, which also shows the direction.
-          const strength = 1 - (1 - PATH_LINE.tail) * (k / count);
-          context.strokeStyle = `rgba(${PATH_LINE.colour}, ${strength.toFixed(3)})`;
-          context.beginPath();
-          context.moveTo(fromX, fromY);
-          context.lineTo(point.x, point.y);
-          context.stroke();
-        }
-        fromX = point.x;
-        fromY = point.y;
-        fromShown = shown;
-      }
-    }
-    const here = screenOf(picked.index);
-    if (here.visible) {
-      const radius = PICKED_POINT.sizePx * 0.7;
-      const glow = context.createRadialGradient(here.x, here.y, 0, here.x, here.y, radius);
-      glow.addColorStop(0, PICKED_POINT.colour);
-      glow.addColorStop(0.4, 'rgba(255, 246, 226, 0.8)');
-      glow.addColorStop(1, 'rgba(255, 246, 226, 0)');
-      context.fillStyle = glow;
-      context.beginPath();
-      context.arc(here.x, here.y, radius, 0, Math.PI * 2);
-      context.fill();
-    }
   };
 
   writeLocation();
@@ -1409,7 +1159,7 @@ export function mountDashboard(host: DashboardHost): Dashboard {
       stationAbove = stationIndex >= 0 && frame.above[stationIndex] === 1;
       writeStation(frame.timeMs);
       if (where === 'visitor') countHome(frame);
-      if (picked !== null) askPath();
+      touch.frame(frame);
       // Only now, with every number written, is the dashboard given to the reader.
       if (first) container.hidden = false;
       probe.ready = true;
@@ -1425,16 +1175,12 @@ export function mountDashboard(host: DashboardHost): Dashboard {
         container.inert = !active;
         if (!active) {
           // Leaving the dashboard lets go of what was picked and brings the view home.
-          clear(true);
+          touch.setActive(false);
           view = HOME_VIEW;
           coast = null;
-          press = null;
-          hoverAt = null;
-          document.documentElement.classList.remove('is-dragging');
-          setCursor('');
-        }
+        } else touch.setActive(host.hasPicture);
       }
-      if (coast !== null && press === null) {
+      if (coast !== null && !touch.pressing) {
         view = turned(
           view,
           coast.latitudeDegS * dtS,
@@ -1443,8 +1189,8 @@ export function mountDashboard(host: DashboardHost): Dashboard {
         );
         coast = coasted(coast, dtS);
       }
-      if (picked?.following === true) {
-        const at = positionOf(picked.index);
+      if (touch.following) {
+        const at = positionOf(touch.pickedIndex);
         if (at !== null) {
           const ground = ecefToGeodetic(at[0], at[1], at[2]);
           view = {
@@ -1458,31 +1204,73 @@ export function mountDashboard(host: DashboardHost): Dashboard {
           };
         }
       }
-      const wanted = dashboardPose(observer.latitudeDeg, observer.longitudeDeg, view, aspect);
+      const wanted =
+        phone === true
+          ? dashboardPose(
+              observer.latitudeDeg,
+              observer.longitudeDeg,
+              view,
+              aspect,
+              STOP_ONE_VIEW_PORTRAIT,
+              PHONE.shift,
+            )
+          : dashboardPose(observer.latitudeDeg, observer.longitudeDeg, view, aspect, STOP_ONE_VIEW);
       shownPose =
         shownPose === null || ((!active || arriving) && !settling && shownShare === 0)
           ? wanted
           : glided(
               shownPose,
               wanted,
-              press?.drag === true ? DRAG_FOLLOW_RATE : GLIDE_RATE,
+              touch.dragging ? DRAG_FOLLOW_RATE : GLIDE_RATE,
               dtS,
               host.reducedMotion.matches,
             );
       probe.view = view;
       probe.gliding = shownPose !== wanted;
       probe.away = isAway(view);
-      probe.dragging = press?.drag === true;
+      probe.dragging = touch.dragging;
       return shownPose;
     },
 
     draw(nextProjector, drawnMs, tickMs, show) {
-      projector = nextProjector;
+      touch.view(nextProjector, drawnMs);
       shownShare = show;
-      drawnDtS = lastFrame === null ? 0 : (drawnMs - lastFrame.timeMs) / 1000;
       // The way home is offered only while the dashboard is the screen at rest.
       back.hidden = !(active && isAway(view));
-      if (show === 0 && picked === null) return;
+      if (phone === true) {
+        // The first screen's words give way as the notes come up over the picture, and the
+        // page's credit steps out while the notes cross the bottom edge.
+        // The notes grow and shrink with their live words, so their place is read again.
+        if (tickMs - notesAtMs > PHONE.measureEveryMs) {
+          notesAtMs = tickMs;
+          measureNotes();
+        }
+        // Measured from the top edge of the notes' block itself, so the words have gone by
+        // the time the first note reaches them.
+        const top = restTopPx - window.scrollY;
+        const gone = Math.max(0, Math.min(1, (height - top) / (PHONE.wordsGoShare * height)));
+        const words = Math.round((1 - gone) * PHONE.wordsSteps) / PHONE.wordsSteps;
+        if (words !== wordsShown) {
+          wordsShown = words;
+          first.style.setProperty('--words', String(words));
+        }
+        const up =
+          show > 0 &&
+          top < height - PHONE.creditFromPx &&
+          notesEndPagePx - window.scrollY > height - PHONE.creditToPx;
+        if (up !== notesUp) {
+          notesUp = up;
+          document.documentElement.classList.toggle('notes-up', up);
+        }
+        // While any note is under the name's row, the row stands on its own ground.
+        const under =
+          firstNotePagePx - window.scrollY < nameRowPx && notesEndPagePx - window.scrollY > 0;
+        if (under !== notesUnder) {
+          notesUnder = under;
+          document.documentElement.classList.toggle('notes-under', under);
+        }
+      }
+      if (show === 0 && touch.pickedIndex < 0) return;
       drawDome(tickMs);
 
       // The leader: the nearest note's own hairline runs on, out of the margin, to the object.
@@ -1490,7 +1278,11 @@ export function mountDashboard(host: DashboardHost): Dashboard {
         anchorAtMs = tickMs;
         const base = container.getBoundingClientRect();
         const box = noteNearest.getBoundingClientRect();
-        anchor = { x: box.right - base.left, y: box.top + 0.5 - base.top };
+        // On a phone the note is below, with the others: the object keeps its ring and has no line.
+        anchor =
+          phone === true
+            ? { x: -PHONE.noLeaderPx, y: 0 }
+            : { x: box.right - base.left, y: box.top + 0.5 - base.top };
       }
       const near = nearest >= 0 ? screenOf(nearest) : null;
       if (near?.visible === true && anchor !== null && !settling && near.x > anchor.x + 60) {
@@ -1518,67 +1310,42 @@ export function mountDashboard(host: DashboardHost): Dashboard {
         pinStation.style.opacity = '0';
       }
 
-      // Under the pointer: which object a click would pick.
-      hover = hoverAt === null || press !== null ? -1 : search(hoverAt.x, hoverAt.y, hoverAt.type);
-      const hovered = hover >= 0 && hover !== picked?.index ? screenOf(hover) : null;
-      if (hovered?.visible === true) {
-        place(hoverRing, hovered.x, hovered.y);
-        hoverRing.classList.add('is-on');
-      } else {
-        hoverRing.classList.remove('is-on');
-      }
-      if (press?.drag !== true) setCursor(!active ? '' : hover >= 0 ? 'pointer' : 'grab');
-      probe.hover = hover;
-
-      // The picked object: its sentence, its ring and its line.
-      let ringAt: { x: number; y: number } | null = null;
-      if (picked !== null) {
-        if (tickMs - factsAtMs >= FACTS_EVERY_MS) {
-          factsAtMs = tickMs;
-          writePicked();
-        }
-        const at = screenOf(picked.index);
-        if (at.visible && facts !== null) {
-          place(ring, at.x, at.y);
-          ring.classList.add('is-on');
-          ringAt = { x: at.x, y: at.y };
-        } else {
-          ring.classList.remove('is-on');
-        }
-      }
-      drawPath();
-      probe.picked =
-        picked === null
-          ? null
-          : {
-              index: picked.index,
-              noradId: objectIds[picked.index] ?? 0,
-              shortcut: picked.shortcut?.noradId ?? null,
-              following: picked.following,
-              facts,
-              periodMinutes: periodMinutes[picked.index] ?? NaN,
-              pathStartMs: picked.pathStartMs,
-              pathPoints: picked.path === null ? 0 : Math.floor(picked.path.length / 3),
-              ring: ringAt,
-            };
+      // Under the pointer, and the picked object: its sentence, its ring and its line.
+      touch.draw(tickMs);
+      probe.hover = touch.hover;
+      probe.picked = touch.probe();
+      if (phone === true) keepSentenceClear(tickMs, probe.picked?.ring ?? null);
     },
 
     reached() {
       loadCities();
-      loadPlaces();
+      void places.load().then(() => {
+        probe.placesLoaded = places.grid !== null;
+      });
     },
 
     get notesEndPx() {
       return anchor?.x ?? 0;
     },
 
+    placeLabel(mark, box, marked) {
+      const near = marked && nearest >= 0 && !settling ? screenOf(nearest) : null;
+      const ringAt = near?.visible === true ? { x: near.x, y: near.y } : null;
+      placeLabelSide = labelSide(placeLabelSide, mark, ringAt, box);
+      probe.placeLabel = { side: placeLabelSide, mark, box, ring: ringAt };
+      return labelOffset(placeLabelSide, box);
+    },
+
+    setDomeMs(everyMs) {
+      domeEveryMs = everyMs;
+    },
+
     resize(nextWidth, nextHeight) {
       width = nextWidth;
       height = nextHeight;
-      const ratio = Math.min(window.devicePixelRatio || 1, 2);
-      overlay.width = Math.round(width * ratio);
-      overlay.height = Math.round(height * ratio);
-      overlayContext?.setTransform(ratio, 0, 0, ratio, 0, 0);
+      arrange();
+      if (phone === true) measureNotes();
+      touch.resize(width, height);
       anchorAtMs = -Infinity;
       fitDome();
     },

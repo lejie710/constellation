@@ -6,23 +6,24 @@ The section after the dashboard. The story's three sentences are shown again as 
 
 Composed like a stop of the story: one serif sentence top left, the buttons bottom left where the dial sat, the whole Earth to the right.
 
-| Part                  | What it says                                                                                                                                     | Where the words are                     |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------- |
-| The name              | "Ask the catalogue"                                                                                                                              | `ASK_TITLE`                             |
-| The opening sentence  | "The sentences above are queries. Press one, and the catalogue answers it again."                                                                | `ASK_INVITATION`                        |
-| Three story buttons   | The sentences of the second stop, the dial's last year and the junk, read from the page as their stops show them, so a button never says another | `STORY_QUESTIONS`, `src/main.ts`        |
-| The line between      | "The count over Penang is not a query: it is computed from the orbits every second." The place and the interval are the page's own               | `notAQueryLine`                         |
-| Three further buttons | The largest debris cloud, the oldest object, this year's launches and decays                                                                     | `FURTHER_QUESTIONS`                     |
-| The answer            | One sentence in place of the opening one, composed from the first row the query returned                                                         | `answerParts`                           |
-| The line under it     | How many of the answer's objects are drawn and lit, and for the rest each reason with its own count                                              | `litLine`                               |
-| "Show the SQL"        | The query's text as the file has it, and the engine line: engine, version, catalogue rows, milliseconds                                          | `engineLine`, `pipeline/sql/questions/` |
-| "Clear"               | Removes the answer. So do Escape and the same button again                                                                                       | `ASK_CONTROLS`                          |
+| Part                  | What it says                                                                                                                                                                          | Where the words are                          |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| The name              | "Ask the catalogue"                                                                                                                                                                   | `ASK_TITLE`                                  |
+| The opening sentence  | "The sentences above are queries. Press one, and the catalogue answers it again."                                                                                                     | `ASK_INVITATION`                             |
+| Three story buttons   | The sentences of the second stop, the dial's last year and the junk, read from the page as their stops show them, so a button never says another                                      | `STORY_QUESTIONS`, `src/main.ts`             |
+| The line between      | "The count over Penang is not a query: it is computed from the orbits every second." The place and the interval are the page's own                                                    | `notAQueryLine`                              |
+| Three further buttons | The largest debris cloud, the oldest object, this year's launches and decays                                                                                                          | `FURTHER_QUESTIONS`                          |
+| The answer            | One sentence in place of the opening one, composed from the first row the query returned                                                                                              | `answerParts`                                |
+| The line under it     | How many of the answer's objects are drawn and lit, and for the rest each reason with its own count                                                                                   | `litLine`                                    |
+| "Show the SQL"        | The query's text as the file has it, and the engine line: engine, version, catalogue rows, milliseconds                                                                               | `engineLine`, `pipeline/sql/questions/`      |
+| "Clear"               | Removes the answer. So do Escape and the same button again                                                                                                                            | `ASK_CONTROLS`                               |
+| A picked object       | One sentence in the place of the questions, with the small line that says what the line on the globe is, and its own control: "Clear", or "Clear this object" while an answer is open | `pickedParts`, `pathLine`, `pickedClearWord` |
 
 All wording is in `src/core/answer-words.ts`, with a unit test for every sentence and every form of the line under it. A sentence is composed from the row and nothing else; a row that lacks a column the sentence needs throws, and the page then says the answer could not be put into words.
 
 One answer is open at a time; pressing another question replaces it. While the SQL is shown, the other questions and the line between step out, so the block is never taller than the window.
 
-The keyboard follows the eye: from the pressed question Tab goes to "Show the SQL", then "Clear", then the question after it, and Shift+Tab the same way back. Enter or Space on a question answers it. Away from the section its block is inert: nothing in it takes focus.
+The keyboard follows the eye: from the pressed question Tab goes to "Show the SQL", then "Clear", then the question after it, and Shift+Tab the same way back. Enter or Space on a question answers it. After the questions Tab reaches the picture, which then shows an outline and one line, and the left and right arrows step through the objects above the observer; after the picture comes the way back, when the globe has been turned. While an object is picked the questions are not shown, so the order is the answer's two controls, the object's control, the picture. Away from the section its block is inert: nothing in it takes focus.
 
 ## 2. The questions
 
@@ -78,24 +79,45 @@ The section starts where the dashboard's rest ends, so its block is pinned while
 
 The scene's part is `setEmphasis` and three fields of `setLook` (`interfaces.md`, section 8). Leaving the section lets the answer go.
 
+### 4.1 Picking and dragging
+
+An answer lights objects on the far side of the Earth, so this globe can be turned and any object on it picked. Both are the dashboard's unit, `src/touch/picture-touch.ts`, with this section as its second host (`src/touch/questions-touch.ts`): the same press, the same radius, the same ring, sentence and line, the same arrow keys (`dashboard.md`, section 2). What differs is stated here.
+
+| Thing            | At the questions                                                                                                                                                                    |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The sentence     | In the place of the questions, bottom left, beside a lit answer at the top. The questions and the line between step out, so a question cannot be pressed until the object is let go |
+| Its control      | "Clear", or "Clear this object" while an answer is open (`pickedClearWord`). The answer's own "Clear" is unchanged and closes the answer                                            |
+| Escape           | Lets the picked object go and leaves the answer open; the next Escape closes the answer                                                                                             |
+| A drag           | A mouse or a pen turns the whole Earth under the camera, north kept up, the camera no nearer a pole than 80 degrees; it coasts a little after a release (`src/scene/ask-view.ts`)   |
+| The way back     | "Back to Penang", top right, while the view is turned: the Earth turns home at a rate of 3.2 a second, or in one cut with reduced motion                                            |
+| The other points | Not dimmed: an answer's emphasis stays as it is                                                                                                                                     |
+| Leaving          | Scrolling away lets go of what was picked; out of sight the view is home again                                                                                                      |
+
+The section builds the picked object's block, the keyboard's element and the way back only where there is a picture; without WebGL none of them is on the page.
+
 ## 5. How it is checked
 
-| Check                                                                                              | Where                                    |
-| -------------------------------------------------------------------------------------------------- | ---------------------------------------- |
-| Every sentence, every form of the line under it, the engine line                                   | `src/core/answer-words.test.ts`          |
-| The hand-over, the emphasis, which objects are lit, the camera                                     | `src/ask/ask-plan.test.ts`               |
-| Each question and its lit objects on hand-made catalogues; `drawn` following what is cleared       | `pipeline/tests/test_questions.py`       |
-| The browser's engine in Node gives the pipeline's answers from the same text                       | `tests/unit/catalogue-questions.test.ts` |
-| In Chrome: rows, sentences and lit sets against the pipeline's; the story's numbers of that second | `tests/e2e/ask.spec.ts`                  |
-| In Chrome: nothing asked for before the first points; no address but the page's own; the layout    | `tests/e2e/ask.spec.ts`                  |
-| Two builds give the same `answers.json`, lit objects included                                      | `python -m pipeline repeat`              |
+| Check                                                                                                                                              | Where                                    |
+| -------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| Every sentence, every form of the line under it, the engine line                                                                                   | `src/core/answer-words.test.ts`          |
+| The hand-over, the emphasis, which objects are lit, the camera                                                                                     | `src/ask/ask-plan.test.ts`               |
+| Each question and its lit objects on hand-made catalogues; `drawn` following what is cleared                                                       | `pipeline/tests/test_questions.py`       |
+| The browser's engine in Node gives the pipeline's answers from the same text                                                                       | `tests/unit/catalogue-questions.test.ts` |
+| In Chrome: rows, sentences and lit sets against the pipeline's; the story's numbers of that second                                                 | `tests/e2e/ask.spec.ts`                  |
+| In Chrome: nothing asked for before the first points; no address but the page's own; the layout                                                    | `tests/e2e/ask.spec.ts`                  |
+| The view of the turned globe: the limit at the poles, the way back, degrees per pixel                                                              | `src/scene/ask-view.test.ts`             |
+| The order of the arrow keys, the ground a line of words keeps, coasting                                                                            | `src/scene/picture-touch-rules.test.ts`  |
+| In Chrome: a real click picks, with and without a lit answer; a drag turns and does not pick; Escape's order; the keyboard's order; leaving clears | `tests/e2e/ask-touch.spec.ts`            |
+| Two builds give the same `answers.json`, lit objects included                                                                                      | `python -m pipeline repeat`              |
 
 `node tools/capture-ask.mjs` takes pictures of the section at rest and of every answer at three window sizes, for looking at.
 
 ## 6. Limits
 
-- Picking an object and dragging the globe work at the dashboard only. On this section's globe they are not built.
-- Without WebGL there is no still picture of this section: the questions run and the line under an answer says how many of its objects have a position, and that they cannot be lit.
-- The section is laid out for a desktop window. A phone's layout is not built.
+- Picking and dragging were run with a mouse in Chrome at one window size, with reduced motion so that an object is where the test last saw it. The glide of the way back, the coasting and a pen have unit tests of their rules and no end-to-end test; a finger's tap was not run.
+- The rings, the line and the pointer take their look from the dashboard's style sheet. If that file did not arrive they would be on the page without it; this state has no test.
+- The line of a picked object lies under the section's words, where it crosses them.
+- Without a moving picture the section stands over a still picture of its Earth: the questions run and the line under an answer says how many of its objects have a position, and that they cannot be lit.
+- On a phone the questions stand at the bottom and step out while an answer is shown (`docs/phone.md`); seen only in Chrome's emulation of a phone. A picked object's sentence there has no end-to-end test.
 - The engine was measured on one machine in one browser while that machine was doing other work.
 - The answer in `answers.json` to the two counted story questions is for the moment every object is placed; in the browser it differs by the objects that could not be placed that second, and is compared with the story's own numbers instead.

@@ -1601,5 +1601,410 @@
     "find": "STARLINK_NAME_PREFIX = 'STARLINK'",
     "replace": "STARLINK_NAME_PREFIX = 'STARLINK-'",
     "command": "npx vitest run tests/unit/page-states-pipeline-rules.test.ts"
+  },
+  {
+    "id": "place-label-steps-aside-when-hit",
+    "part": "touch",
+    "rule": "The place's label leaves its side when the nearest object's ring lands on it.",
+    "file": "src/scene/label-side.ts",
+    "find": "if (ringOnLabel(current, mark, ring, box)) {",
+    "replace": "if (ringOnLabel(current, mark, ring, box) && current !== 'right') {",
+    "command": "npx vitest run src/scene/label-side.test.ts"
+  },
+  {
+    "id": "place-label-sides-in-order",
+    "part": "touch",
+    "rule": "The place's label tries the right, then below, then above, and never the left.",
+    "file": "src/scene/label-side.ts",
+    "find": "export const LABEL_SIDES = ['right', 'below', 'above'] as const;",
+    "replace": "export const LABEL_SIDES = ['right', 'above', 'below'] as const;",
+    "command": "npx vitest run src/scene/label-side.test.ts"
+  },
+  {
+    "id": "place-label-returns-when-well-clear",
+    "part": "touch",
+    "rule": "The place's label goes back to the right only once that place is clear by 2.5 times the margin.",
+    "file": "src/scene/label-side.ts",
+    "find": "returnFactor: 2.5,",
+    "replace": "returnFactor: 1,",
+    "command": "npx vitest run src/scene/label-side.test.ts"
+  },
+  {
+    "id": "place-label-right-without-a-ring",
+    "part": "touch",
+    "rule": "Where the nearest object is not marked, the place's label stands on the right.",
+    "file": "src/scene/label-side.ts",
+    "find": "if (ring === null) return 'right';",
+    "replace": "if (ring === null) return current;",
+    "command": "npx vitest run src/scene/label-side.test.ts"
+  },
+  {
+    "id": "place-label-is-placed-by-the-page",
+    "part": "touch",
+    "rule": "At the dashboard the page stands the place's label where the rule says, not always on the right.",
+    "file": "src/dashboard/dashboard.ts",
+    "find": "placeLabelSide = labelSide(placeLabelSide, mark, ringAt, box);",
+    "replace": "placeLabelSide = 'right';",
+    "command": "npm run build && npx playwright test tests/e2e/place-label.spec.ts"
+  },
+  {
+    "id": "questions-globe-clear-of-the-poles",
+    "part": "touch",
+    "rule": "A drag on the questions' globe never takes the camera past its limit at the poles.",
+    "file": "src/scene/ask-view.ts",
+    "find": "Math.min(Math.max(0, ASK_POLE_LATITUDE_DEG - base), turn.latitudeDeg + latitudeDeg),",
+    "replace": "turn.latitudeDeg + latitudeDeg,",
+    "command": "npx vitest run src/scene/ask-view.test.ts"
+  },
+  {
+    "id": "questions-globe-way-back-cuts-with-reduced-motion",
+    "part": "touch",
+    "rule": "With reduced motion the questions' globe is home in one cut.",
+    "file": "src/scene/ask-view.ts",
+    "find": "const keep = cut ? 0 : Math.exp(-ASK_HOME_RATE * Math.max(0, dtS));",
+    "replace": "const keep = Math.exp(-ASK_HOME_RATE * Math.max(0, dtS));",
+    "command": "npx vitest run src/scene/ask-view.test.ts"
+  },
+  {
+    "id": "questions-globe-way-back-arrives",
+    "part": "touch",
+    "rule": "The way back of the questions' globe ends exactly at home.",
+    "file": "src/scene/ask-view.ts",
+    "find": "    ? ASK_HOME\n    : next;",
+    "replace": "    ? next\n    : next;",
+    "command": "npx vitest run src/scene/ask-view.test.ts"
+  },
+  {
+    "id": "arrow-keys-step-in-rows",
+    "part": "touch",
+    "rule": "The arrow keys step through the objects row by row, left to right, as a page is read.",
+    "file": "src/scene/picking.ts",
+    "find": ".sort((a, b) => a[1] - b[1] || a[2] - b[2] || a[0] - b[0]);",
+    "replace": ".sort((a, b) => a[2] - b[2] || a[0] - b[0]);",
+    "command": "npx vitest run src/scene/picture-touch-rules.test.ts"
+  },
+  {
+    "id": "arrow-keys-wrap",
+    "part": "touch",
+    "rule": "A step past the last object goes to the first, and a step back from the first to the last.",
+    "file": "src/scene/picking.ts",
+    "find": ": (at + direction + order.length) % order.length;",
+    "replace": ": Math.max(0, Math.min(order.length - 1, at + direction));",
+    "command": "npx vitest run src/scene/picture-touch-rules.test.ts"
+  },
+  {
+    "id": "words-keep-their-ground",
+    "part": "touch",
+    "rule": "A press on a line of words, or within the ground it keeps, is on the words and not on the picture.",
+    "file": "src/scene/picking.ts",
+    "find": "x >= box.left - WORDS_GROUND.sidePx &&",
+    "replace": "x >= box.left &&",
+    "command": "npx vitest run src/scene/picture-touch-rules.test.ts"
+  },
+  {
+    "id": "no-coasting-with-reduced-motion",
+    "part": "touch",
+    "rule": "A globe let go does not coast with reduced motion.",
+    "file": "src/scene/picking.ts",
+    "find": "return !cancelled && !reducedMotion && sinceLastMoveMs < COAST_IF_MOVED_WITHIN_MS;",
+    "replace": "return !cancelled && sinceLastMoveMs < COAST_IF_MOVED_WITHIN_MS;",
+    "command": "npx vitest run src/scene/picture-touch-rules.test.ts"
+  },
+  {
+    "id": "picked-control-named-beside-an-answer",
+    "part": "touch",
+    "rule": "Beside an open answer the picked object's control reads \"Clear this object\", so no two controls have one name.",
+    "file": "src/core/answer-words.ts",
+    "find": "answerOpen ? ASK_CONTROLS.clearObject : ASK_CONTROLS.clear;",
+    "replace": "answerOpen ? ASK_CONTROLS.clear : ASK_CONTROLS.clear;",
+    "command": "npx vitest run src/core/answer-words.test.ts"
+  },
+  {
+    "id": "questions-escape-lets-the-object-go-first",
+    "part": "touch",
+    "rule": "At the questions Escape lets the picked object go and leaves the answer open; the next Escape closes the answer.",
+    "file": "src/touch/questions-touch.ts",
+    "find": "escapeFirst: true,",
+    "replace": "escapeFirst: false,",
+    "command": "npm run build && npx playwright test tests/e2e/ask-touch.spec.ts"
+  },
+  {
+    "id": "questions-leaving-clears-the-pick",
+    "part": "touch",
+    "rule": "Leaving the questions lets go of what was picked on their globe and finds the view at home.",
+    "file": "src/ask/ask.ts",
+    "find": "      picture?.setShown(show);",
+    "replace": "      if (show > 0) picture?.setShown(show);",
+    "command": "npm run build && npx playwright test tests/e2e/ask-touch.spec.ts"
+  },
+  {
+    "id": "questions-drag-does-not-pick",
+    "part": "touch",
+    "rule": "On the questions' globe a press that travels becomes a drag that turns the Earth, and picks nothing.",
+    "file": "src/touch/picture-touch.ts",
+    "find": "    if (!press.drag && press.type !== 'touch' && far > starts) {",
+    "replace": "    if (!press.drag && press.type !== 'touch' && far > starts * 1000) {",
+    "command": "npm run build && npx playwright test tests/e2e/ask-touch.spec.ts"
+  },
+  {
+    "id": "touch-device-gets-the-lighter-picture",
+    "part": "phone",
+    "rule": "A device whose main pointer is a finger gets the lighter picture.",
+    "file": "src/core/device-level.ts",
+    "find": "if (facts.coarsePointer) return { level: 'lighter', reason: { kind: 'touch' } };",
+    "replace": "if (facts.coarsePointer && facts.threads <= 4) return { level: 'lighter', reason: { kind: 'touch' } };",
+    "command": "npx vitest run src/core/device-level.test.ts"
+  },
+  {
+    "id": "weak-device-gets-the-lighter-picture",
+    "part": "phone",
+    "rule": "A device reporting at most 4 processor threads gets the lighter picture.",
+    "file": "src/core/device-level.ts",
+    "find": "export const WEAK_THREADS = 4;",
+    "replace": "export const WEAK_THREADS = 3;",
+    "command": "npx vitest run src/core/device-level.test.ts"
+  },
+  {
+    "id": "no-webgl-means-still-pictures",
+    "part": "phone",
+    "rule": "Where the browser cannot draw, the page shows still pictures whatever the address asks.",
+    "file": "src/core/device-level.ts",
+    "find": "if (!facts.webgl) return { level: 'still', reason: { kind: 'no-webgl' } };",
+    "replace": "if (!facts.webgl && facts.asked === null) return { level: 'still', reason: { kind: 'no-webgl' } };",
+    "command": "npx vitest run src/core/device-level.test.ts"
+  },
+  {
+    "id": "lighter-picture-pixel-ratio",
+    "part": "phone",
+    "rule": "The lighter picture draws at most 1.5 canvas pixels for each CSS pixel.",
+    "file": "src/core/device-level.ts",
+    "find": "lighter: { pixelRatio: 1.5,",
+    "replace": "lighter: { pixelRatio: 2,",
+    "command": "npx vitest run src/core/device-level.test.ts"
+  },
+  {
+    "id": "step-down-needs-two-slow-windows",
+    "part": "phone",
+    "rule": "The picture steps down only after two measured windows in a row were too slow.",
+    "file": "src/core/device-level.ts",
+    "find": "export const STEP_DOWN_WINDOWS = 2;",
+    "replace": "export const STEP_DOWN_WINDOWS = 1;",
+    "command": "npx vitest run src/core/device-level.test.ts"
+  },
+  {
+    "id": "step-down-below-27-pictures",
+    "part": "phone",
+    "rule": "A window counts as slow below 27 pictures a second, and not at 27 or more.",
+    "file": "src/core/device-level.ts",
+    "find": "export const STEP_DOWN_FPS = 27;",
+    "replace": "export const STEP_DOWN_FPS = 30;",
+    "command": "npx vitest run src/core/device-level.test.ts"
+  },
+  {
+    "id": "page-measures-pictures-not-frames",
+    "part": "phone",
+    "rule": "The page measures the pictures it really drew, not its animation frames.",
+    "file": "src/core/device-level.ts",
+    "find": "if (drew) this.drawn++;",
+    "replace": "this.drawn++;",
+    "command": "npx vitest run src/core/device-level.test.ts"
+  },
+  {
+    "id": "lightest-skips-frames-only-when-fast",
+    "part": "phone",
+    "rule": "The lightest picture leaves frames out only while the page runs at 56 frames a second or more.",
+    "file": "src/core/device-level.ts",
+    "find": "if (every <= 1 || frameRate < SKIP_ABOVE_FPS) return true;",
+    "replace": "if (every <= 1) return true;",
+    "command": "npx vitest run src/core/device-level.test.ts"
+  },
+  {
+    "id": "forced-level-never-steps-down",
+    "part": "phone",
+    "rule": "A level the address asked for is never stepped down.",
+    "file": "src/core/device-level.ts",
+    "find": "if (choice.level !== 'lighter' || choice.reason.kind === 'asked') return choice;",
+    "replace": "if (choice.level !== 'lighter') return choice;",
+    "command": "npx vitest run src/core/device-level.test.ts"
+  },
+  {
+    "id": "earth-fitted-within-the-width",
+    "part": "phone",
+    "rule": "On a phone the Earth is at most 82 percent of the window wide.",
+    "file": "src/core/device-level.ts",
+    "find": "widthShare: 0.82,",
+    "replace": "widthShare: 1,",
+    "command": "npx vitest run src/core/device-level.test.ts"
+  },
+  {
+    "id": "interval-wording-from-the-level",
+    "part": "phone",
+    "rule": "The foot states the interval the level computes at, not a fixed second.",
+    "file": "src/core/foot-words.ts",
+    "find": "`positions are recomputed ${everyWords(intervalMs)}, not",
+    "replace": "`positions are recomputed ${everyWords(LEVELS.full.intervalMs)}, not",
+    "command": "npx vitest run src/core/foot-words.test.ts"
+  },
+  {
+    "id": "still-pictures-time-is-penangs",
+    "part": "phone",
+    "rule": "The time the still pictures were made is said on Penang's own day.",
+    "file": "src/core/stop-one-words.ts",
+    "find": "const local = madeMs + PENANG_UTC_OFFSET_HOURS * MS_PER_HOUR;",
+    "replace": "const local = madeMs;",
+    "command": "npx vitest run src/core/stop-one-words.test.ts"
+  },
+  {
+    "id": "phone-sheet-wins-in-either-order",
+    "part": "phone",
+    "rule": "Every selector of the phone layout's sheet begins with html, so it wins whichever sheet arrives first.",
+    "file": "public/phone.css",
+    "find": "  html .words {",
+    "replace": "  .words {",
+    "command": "npx vitest run tests/unit/phone-sheet.test.ts"
+  },
+  {
+    "id": "picture-takes-no-gesture",
+    "part": "phone",
+    "rule": "A finger on the picture scrolls the page and two fingers zoom: the picture takes no gesture.",
+    "file": "public/phone.css",
+    "find": "touch-action: pan-y pinch-zoom;",
+    "replace": "touch-action: none;",
+    "command": "npx vitest run tests/unit/phone-sheet.test.ts"
+  },
+  {
+    "id": "zoom-is-not-disabled",
+    "part": "phone",
+    "rule": "The page never stops a visitor from zooming.",
+    "file": "index.html",
+    "find": "viewport-fit=cover\" />",
+    "replace": "viewport-fit=cover, maximum-scale=1\" />",
+    "command": "npx vitest run tests/unit/page-shell.test.ts"
+  },
+  {
+    "id": "no-number-without-javascript",
+    "part": "phone",
+    "rule": "With JavaScript off nothing can be computed, so the page shows no number.",
+    "file": "index.html",
+    "find": "          With JavaScript switched off, only this still picture can be shown.",
+    "replace": "          About 29,000 objects. With JavaScript switched off, only this still picture can be shown.",
+    "command": "npx vitest run tests/unit/page-shell.test.ts"
+  },
+  {
+    "id": "next-still-picture-fetched-ahead",
+    "part": "phone",
+    "rule": "Only the still picture of the place on screen and the next one are asked for.",
+    "file": "src/still/still.ts",
+    "find": "if (following !== undefined) picture(following);",
+    "replace": "for (const each of STILL_PLACES) picture(each);",
+    "command": "npm run build && npx playwright test tests/e2e/phone.spec.ts"
+  },
+  {
+    "id": "dashboard-phone-order",
+    "part": "phone",
+    "rule": "On a phone the location control comes before the line it adds, so it stays under the finger.",
+    "file": "src/dashboard/dashboard.ts",
+    "find": "rest.append(noteNearest, noteStation, go, domeRow, kinds, loc, elBoth, more);",
+    "replace": "rest.append(noteNearest, noteStation, go, domeRow, kinds, elBoth, loc, more);",
+    "command": "npm run build && npx playwright test tests/e2e/phone.spec.ts"
+  },
+  {
+    "id": "sideways-keeps-the-readers-place",
+    "part": "phone",
+    "rule": "A phone turned upright again is back at the place in the story the reader left.",
+    "file": "src/main.ts",
+    "find": "      ? keptPlace",
+    "replace": "      ? null",
+    "command": "npm run build && npx playwright test tests/e2e/phone.spec.ts"
+  },
+  {
+    "id": "still-picture-picks-nothing",
+    "part": "phone",
+    "rule": "Over a still picture a press picks nothing: there is no object in it to pick.",
+    "file": "src/dashboard/dashboard.ts",
+    "find": "} else touch.setActive(host.hasPicture);",
+    "replace": "} else touch.setActive(true);",
+    "command": "npm run build && npx playwright test tests/e2e/phone.spec.ts"
+  },
+  {
+    "id": "notes-under-the-name-keep-its-ground",
+    "part": "phone-fixes",
+    "rule": "On a phone, while any note of the dashboard is under the name’s row, the row stands on its own dark ground.",
+    "file": "src/dashboard/dashboard.ts",
+    "find": "document.documentElement.classList.toggle('notes-under', under);",
+    "replace": "document.documentElement.classList.toggle('notes-under', false);",
+    "command": "npm run build && npx playwright test tests/e2e/phone.spec.ts -g \"own dark ground\""
+  },
+  {
+    "id": "first-screen-words-go-from-the-notes-block",
+    "part": "phone-fixes",
+    "rule": "On a phone the first screen’s words give way from the top edge of the notes’ block, so they are mostly gone when the first note reaches them.",
+    "file": "src/dashboard/dashboard.ts",
+    "find": "const top = restTopPx - window.scrollY;",
+    "replace": "const top = firstNotePagePx - window.scrollY;",
+    "command": "npm run build && npx playwright test tests/e2e/phone.spec.ts -g \"own dark ground\""
+  },
+  {
+    "id": "sql-box-scrolls-on-a-phone",
+    "part": "phone-fixes",
+    "rule": "On a phone the SQL text is read in a box of its own that scrolls, so the engine’s line stays above the credit.",
+    "file": "src/ask/ask.css",
+    "find": "    overflow-y: auto;",
+    "replace": "    overflow-y: visible;",
+    "command": "npm run build && npx playwright test tests/e2e/phone.spec.ts -g \"short phone\""
+  },
+  {
+    "id": "earth-stays-while-the-sql-is-read",
+    "part": "phone-fixes",
+    "rule": "On a phone the Earth is not fitted to the room an open SQL text leaves: it stays as the answer had it.",
+    "file": "src/main.ts",
+    "find": "(elAsk.classList.contains('has-pick') || elAsk.classList.contains('is-sql'))",
+    "replace": "elAsk.classList.contains('has-pick')",
+    "command": "npm run build && npx playwright test tests/e2e/phone.spec.ts -g \"short phone\""
+  },
+  {
+    "id": "without-script-only-the-one-sentence",
+    "part": "phone-fixes",
+    "rule": "With JavaScript off the story’s words, which would lack their numbers, are not in the page: only the one sentence is.",
+    "file": "index.html",
+    "find": "body > :not(noscript) {",
+    "replace": "body > .none {",
+    "command": "npm run build && npx playwright test tests/e2e/phone.spec.ts -g \"JavaScript off\""
+  },
+  {
+    "id": "no-picture-line-says-which-objects",
+    "part": "phone-fixes",
+    "rule": "Where there is no picture, the line under an answer still says which objects its two totals are of.",
+    "file": "src/core/answer-words.ts",
+    "find": "${formatCount(total)} ${words}have a position now; ${rest}",
+    "replace": "${formatCount(total)} have a position now; ${rest}",
+    "command": "npx vitest run src/core/answer-words.test.ts"
+  },
+  {
+    "id": "sentence-leaves-a-ring-under-it",
+    "part": "phone-fixes",
+    "rule": "On a phone a picked object whose ring is under its own sentence sends the sentence to the bottom of the picture.",
+    "file": "src/scene/picking.ts",
+    "find": "const under = ringY > box.top - nearPx && ringY < box.bottom + nearPx;",
+    "replace": "const under = false;",
+    "command": "npx vitest run src/scene/picture-touch-rules.test.ts"
+  },
+  {
+    "id": "dashboard-moves-the-sentence",
+    "part": "phone-fixes",
+    "rule": "The dashboard applies that rule: an object tapped just under the count has its sentence at the bottom, clear of its ring.",
+    "file": "src/dashboard/dashboard.ts",
+    "find": "container.classList.toggle('pick-low', next.low);",
+    "replace": "container.classList.toggle('pick-low', false);",
+    "command": "npm run build && npx playwright test tests/e2e/phone.spec.ts -g \"picked high\""
+  },
+  {
+    "id": "questions-keep-sideways-swipes",
+    "part": "phone-fixes",
+    "rule": "On a phone the questions’ block takes a finger as the picture does: up and down scrolls, two fingers zoom, and a sideways swipe is not handed to the browser.",
+    "file": "src/ask/ask.css",
+    "find": "    touch-action: pan-y pinch-zoom;",
+    "replace": "    touch-action: auto;",
+    "command": "npx vitest run tests/unit/phone-sheet.test.ts"
   }
 ]

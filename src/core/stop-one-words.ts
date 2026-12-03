@@ -99,3 +99,23 @@ export function formatClock(timeMs: EpochMs, utcOffsetHours: number): string {
 export function dataCredit(retrievedMs: EpochMs): string {
   return `CelesTrak data, ${formatUtcDate(retrievedMs)}.`;
 }
+
+/** When the still pictures were made, in the page's own time: "2 December 2026 at 11:01, Penang time". */
+export function stillMadeWords(madeMs: EpochMs): string {
+  const local = madeMs + PENANG_UTC_OFFSET_HOURS * MS_PER_HOUR;
+  return `${formatUtcDate(local)} at ${formatClock(madeMs, PENANG_UTC_OFFSET_HOURS).slice(0, 5)}, Penang time`;
+}
+
+/**
+ * The first screen's small line where still pictures stand in for the moving
+ * one: it says what the picture is and that the numbers are not the picture's.
+ */
+export function stillLine(madeMs: EpochMs | null): string {
+  return madeMs === null
+    ? 'A still picture. The numbers are computed now.'
+    : `A still picture, made ${stillMadeWords(madeMs)}. The numbers are computed now.`;
+}
+
+/** The one sentence of the page with JavaScript switched off: no number can be computed there. */
+export const WITHOUT_SCRIPT_LINE =
+  'With JavaScript switched off, only this still picture can be shown.';

@@ -197,9 +197,260 @@
   text-shadow: var(--shadow-text);
 }
 
+/* ---------------------------------------------------------------- the picked object, where the questions were */
+/* The ring and the line on the picture lie under the words (their look is the dashboard's, in
+   dashboard.css). */
+.ask__col {
+  z-index: 2;
+}
+.ask__pick {
+  border-top: 1px solid rgba(255, 246, 226, 0.55);
+  padding-top: clamp(9px, 1.5vh, 15px);
+}
+.ask__pick[hidden] {
+  display: none;
+}
+.ask__pickline {
+  font-family: var(--serif);
+  font-size: calc(clamp(20px, 1.86vw, 34px) * var(--serif-fit));
+  line-height: 1.16;
+  letter-spacing: -0.006em;
+  font-variant-numeric: lining-nums tabular-nums;
+  text-shadow:
+    0 0 6px rgba(1, 2, 7, 0.95),
+    0 0 16px rgba(1, 2, 7, 0.9);
+  text-wrap: pretty;
+  max-width: 30em;
+}
+.ask__pickline .t-name {
+  color: #fff6e2;
+}
+.ask__pickline .t-km {
+  white-space: nowrap;
+}
+/* The control sits beside its line, or starts its own line at the text's left edge. */
+.ask__pickpath {
+  margin-top: clamp(8px, 1.4vh, 14px);
+  max-width: 60ch;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.7em;
+  font-size: var(--size-small);
+  font-weight: 300;
+  line-height: 1.5;
+  letter-spacing: 0.012em;
+  color: var(--quiet);
+  text-shadow: var(--shadow-text);
+}
+.ask__pickpath .ask__link {
+  margin-left: 0;
+  white-space: nowrap;
+}
+.ask.has-pick .ask__pick {
+  animation: ask-pick-in 420ms ease-out both;
+}
+@keyframes ask-pick-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+/* One thing at a time in the instrument's place: the questions step out while an object is picked. */
+.ask.has-pick .ask__list,
+.ask.has-pick .ask__note {
+  display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ask__link,
   .ask__q {
     transition: none;
+  }
+  .ask.has-pick .ask__pick {
+    animation: none;
+  }
+}
+
+/* ================================================================ the phone layout
+   The sentence at the top, the Earth, the questions at the bottom. With an answer shown the
+   questions step out, so the answer and its lit objects have the whole screen; "Clear" brings
+   them back. */
+@media (max-width: 760px) {
+  .ask::before {
+    bottom: calc(-1 * var(--bar));
+    background:
+      linear-gradient(to bottom, rgba(1, 2, 7, 0.8), rgba(1, 2, 7, 0.46) 20%, rgba(1, 2, 7, 0) 42%),
+      linear-gradient(to top, rgba(1, 2, 7, 0.92), rgba(1, 2, 7, 0.66) 30%, rgba(1, 2, 7, 0) 58%);
+  }
+  .ask.has-answer::before {
+    background:
+      linear-gradient(to bottom, rgba(1, 2, 7, 0.8), rgba(1, 2, 7, 0.46) 22%, rgba(1, 2, 7, 0) 46%),
+      linear-gradient(to top, rgba(1, 2, 7, 0.8), rgba(1, 2, 7, 0) 22%);
+  }
+  .ask.is-sql::before {
+    background: rgba(1, 2, 7, 0.78);
+  }
+  /* as on the picture: a finger scrolls the page up and down and two fingers zoom; a sideways
+     swipe over the questions is not handed to the browser as a way out of the page */
+  .ask {
+    touch-action: pan-y pinch-zoom;
+  }
+  .ask__col {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: auto;
+    margin: 0 var(--edge);
+    padding: var(--top) 0 var(--foot);
+    gap: 14px;
+  }
+  .ask__title {
+    font-size: 15px;
+  }
+  .ask__lead,
+  .ask__sentence {
+    margin-top: 8px;
+    font-size: calc(clamp(23px, 6.6vw, 28px) * var(--serif-fit));
+    line-height: 1.12;
+  }
+  .ask__drawn {
+    margin-top: 10px;
+    max-width: none;
+  }
+  .ask__q {
+    min-height: 44px;
+    padding: 8px 0;
+    font-size: calc(17.5px * var(--serif-fit));
+    line-height: 1.2;
+  }
+  .ask__note {
+    padding: 9px 0 12px;
+    font-size: 14px;
+  }
+  /* a short phone (the script sets is-tight): the Earth rises behind the questions, which darken
+     it so they stay readable */
+  .ask.is-tight .ask__bottom {
+    margin: 0 calc(-1 * var(--edge)) calc(-1 * var(--foot));
+    padding: 30px var(--edge) var(--foot);
+    background: linear-gradient(
+      to bottom,
+      rgba(1, 2, 7, 0),
+      rgba(1, 2, 7, 0.84) 30px,
+      rgba(1, 2, 7, 0.94) 90px
+    );
+  }
+  .ask.has-answer .ask__bottom {
+    display: none;
+  }
+  .ask.has-answer .ask__top,
+  .ask.has-answer .ask__answer {
+    flex: 1 1 auto;
+    min-height: 0; /* so a long SQL text gives way inside its own box, not past the credit */
+    display: flex;
+    flex-direction: column;
+  }
+  .ask.has-answer .ask__answer[hidden] {
+    display: none;
+  }
+  .ask__ctl {
+    margin-top: auto;
+    padding-top: 12px;
+    gap: 30px;
+  }
+  .ask__link {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0;
+    border-bottom: 0;
+    display: inline-flex;
+    align-items: center;
+    font-size: 15px;
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: rgba(169, 180, 196, 0.5);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.32em;
+  }
+  /* a still picture keeps the Earth where the list left it, so the answer goes below it */
+  [data-render='still'] .ask.has-answer .ask__answer {
+    justify-content: flex-end;
+  }
+  [data-render='still'] .ask.has-answer .ask__ctl {
+    margin-top: 0;
+  }
+  [data-render='still'] .ask.has-answer::before {
+    background:
+      linear-gradient(to bottom, rgba(1, 2, 7, 0.8), rgba(1, 2, 7, 0) 26%),
+      linear-gradient(to top, rgba(1, 2, 7, 0.94), rgba(1, 2, 7, 0.74) 34%, rgba(1, 2, 7, 0) 60%);
+  }
+  [data-render='still'] .ask.has-answer.is-sql::before {
+    background: rgba(1, 2, 7, 0.88);
+  }
+  /* the SQL is read in a box of its own that scrolls: however long the text, the buttons stay
+     put above it and the engine's line stays in view below it, above the credit */
+  .ask__sql {
+    margin-top: 2px;
+    flex: 0 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .ask__sql pre {
+    flex: 0 1 auto;
+    min-height: 4.2em;
+    max-height: 38vh;
+    max-height: 38svh;
+    overflow-y: auto;
+    touch-action: pan-y;
+    font-size: 12px;
+    line-height: 1.4;
+  }
+  .ask__meta {
+    flex: none;
+    font-size: 13px;
+  }
+  /* the place's label is not printed through the SQL */
+  html:has(.ask.is-sql) .pin--place {
+    opacity: 0;
+  }
+  /* a picked object: its sentence at the bottom, over the lower part of the Earth, with its own
+     darkening; under an answer the questions' block comes back holding the sentence alone */
+  .ask__pickline {
+    font-size: calc(clamp(20px, 5.6vw, 25px) * var(--serif-fit));
+  }
+  .ask__pickpath {
+    font-size: 14px;
+    display: block;
+  }
+  .ask__pickpath .ask__link {
+    display: flex;
+    width: max-content;
+  }
+  .ask.has-answer.has-pick .ask__bottom {
+    display: block;
+  }
+  .ask.has-pick .ask__bottom {
+    margin: 0 calc(-1 * var(--edge)) calc(-1 * var(--foot));
+    padding: 34px var(--edge) var(--foot);
+    background: linear-gradient(
+      to bottom,
+      rgba(1, 2, 7, 0),
+      rgba(1, 2, 7, 0.86) 34px,
+      rgba(1, 2, 7, 0.95) 96px
+    );
+  }
+  /* no dragging on a phone, so nothing to come back from */
+  .ask__back {
+    display: none;
+  }
+}
+@media (hover: none) {
+  .ask__q:active {
+    color: #fff;
+  }
+  .ask__link:active {
+    color: var(--ink);
   }
 }

@@ -3,7 +3,14 @@
 // and writes evidence/first-paint/report.md and report.json.
 //
 //   npm run build
-//   node tools/measure-first-paint.mjs [--runs 3]
+//   node tools/measure-first-paint.mjs [--runs 3] [--phone] [--out <folder>]
+//
+// With --phone the same measurement is made in Chrome's emulation of a phone
+// (a window of 430 by 932, three device pixels for each CSS pixel, touch) with
+// the lighter picture, and written beside the first as phone.md and phone.json.
+// It is this machine's processor and graphics behind a phone's window, not a
+// phone. With --out the reports go to another folder, for a trial that is not
+// evidence.
 //
 // The measure, written down before this script existed: from a cold cache on a
 // connection throttled to 1.6 megabits a second with 150 ms delay, the first
@@ -33,9 +40,15 @@ import { chromium } from '@playwright/test';
 
 const ROOT = resolve(import.meta.dirname, '..');
 const DIST = resolve(ROOT, 'dist');
-const OUT = resolve(ROOT, 'evidence/first-paint');
 const args = process.argv.slice(2);
-const RUNS = Number(args[args.indexOf('--runs') + 1] ?? 3) || 3;
+const PHONE = args.includes('--phone');
+const OUT = resolve(
+  ROOT,
+  args.includes('--out') ? (args[args.indexOf('--out') + 1] ?? '') : 'evidence/first-paint',
+);
+const WINDOW = PHONE ? { width: 430, height: 932 } : { width: 1440, height: 900 };
+const NAME = PHONE ? 'phone' : 'report';
+const RUNS = args.includes('--runs') ? Number(args[args.indexOf('--runs') + 1]) || 3 : 3;
 
 const LIMITS = { throttled: { earthMs: 3000, pointsMs: 10000 }, unthrottled: { pointsMs: 3000 } };
 const THROTTLE = { megabitsPerSecond: 1.6, delayMs: 150 };
@@ -101,7 +114,11 @@ function serve(site, encoding) {
   });
   return new Promise((done) => {
     server.listen(0, '127.0.0.1', () => {
-      done({ server, sent, url: `http://127.0.0.1:${String(server.address().port)}/?probe` });
+      done({
+        server,
+        sent,
+        url: `http://127.0.0.1:${String(server.address().port)}/?probe${PHONE ? '&picture=lighter' : ''}`,
+      });
     });
   });
 }
@@ -140,7 +157,11 @@ function watch() {
 
 async function run(browser, site, encoding, throttled) {
   const { server, sent, url } = await serve(site, encoding);
-  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const context = await browser.newContext(
+    PHONE
+      ? { viewport: WINDOW, deviceScaleFactor: 3, hasTouch: true, isMobile: true }
+      : { viewport: WINDOW },
+  );
   const page = await context.newPage();
   await page.addInitScript(watch);
   const session = await context.newCDPSession(page);
@@ -269,10 +290,12 @@ const browserName = `Chrome ${browser.version()}`;
 await browser.close();
 
 const report = {
-  made_by: 'node tools/measure-first-paint.mjs',
+  made_by: `node tools/measure-first-paint.mjs${PHONE ? ' --phone' : ''}`,
   measured_utc: new Date().toISOString().replace(/\.\d+Z$/, 'Z'),
   system: `${type()} ${release()}, ${arch()}, ${String(cpus().length)} logical processors`,
-  browser: `${browserName}, headless, 1440 by 900`,
+  browser: PHONE
+    ? `${browserName}, headless, emulating a phone: a window of ${String(WINDOW.width)} by ${String(WINDOW.height)}, three device pixels for each CSS pixel, touch, the lighter picture`
+    : `${browserName}, headless, 1440 by 900`,
   graphics: cases[0].runs[0].graphics,
   throttle: THROTTLE,
   limits: LIMITS,
@@ -293,13 +316,13 @@ const line = (row) => {
 };
 const text = `# First paint, measured
 
-Written by \`node tools/measure-first-paint.mjs\`. The built site was served on 127.0.0.1 with its text files compressed beforehand (gzip level 6, gzip level 9, brotli quality 11, or not at all) and loaded with a cold cache, ${String(RUNS)} times for each case.
+Written by \`${report.made_by}\`. The built site was served on 127.0.0.1 with its text files compressed beforehand (gzip level 6, gzip level 9, brotli quality 11, or not at all) and loaded with a cold cache, ${String(RUNS)} times for each case.
 
 - Measured: ${report.measured_utc}
 - System: ${report.system}
 - Browser: ${report.browser}; graphics: ${report.graphics}
 - Throttle: the browser's network emulation, ${String(THROTTLE.megabitsPerSecond)} megabits a second down and up, ${String(THROTTLE.delayMs)} ms delay
-- Objects placed: ${report.objects.toLocaleString('en-US')}
+- Element sets loaded: ${report.objects.toLocaleString('en-US')}
 
 The limits, written down before the measurement: throttled, the sentence and the picture of the Earth within ${String(LIMITS.throttled.earthMs)} ms and points moving within ${String(LIMITS.throttled.pointsMs)} ms; unthrottled, points moving within ${String(LIMITS.unthrottled.pointsMs)} ms. A case is judged by its slowest run.
 
@@ -309,8 +332,12 @@ ${cases.map(line).join('\n')}
 
 Times are from the start of the navigation. "Sentence" is the browser's first contentful paint; the sentence is in the page itself. "Earth begins to show" is the moment the page has drawn the Earth from its pictures and starts to fade the canvas in; "Earth fully shown" is the moment that fade has ended, and it is the one judged. Gzip at level 6 is what a host does when it compresses as it serves; level 9 and brotli at quality 11 need files compressed ahead of time. "Points" is the moment the first answer of the orbit worker has been handed to the picture. "Bytes sent before the points" leaves out what the page asks for afterwards: the large pictures of the Earth and \`drawn.csv\`.
 
-Not measured here: a real slow connection, a phone, a host's own compression settings, and a second machine.
+${
+  PHONE
+    ? 'This is not a measurement on a phone: the window, the pixel ratio and the touch input are a phone\u2019s, and the processor, the graphics and the browser engine are this machine\u2019s. Not measured here: a real phone, a real slow connection, a host\u2019s own compression settings, and a second machine.'
+    : "Not measured here: a real slow connection, a phone, a host's own compression settings, and a second machine."
+}
 `;
 await mkdir(OUT, { recursive: true });
-await writeFile(resolve(OUT, 'report.json'), `${JSON.stringify(report, null, 2)}\n`);
-await writeFile(resolve(OUT, 'report.md'), text);
+await writeFile(resolve(OUT, `${NAME}.json`), `${JSON.stringify(report, null, 2)}\n`);
+await writeFile(resolve(OUT, `${NAME}.md`), text);

@@ -258,3 +258,30 @@ export function blendPoses(a: CameraPose, b: CameraPose, t: number): CameraPose 
     shiftY: mix(a.shiftY, b.shiftY, t),
   };
 }
+
+/**
+ * A whole-Earth pose fitted to a place in a tall frame: the camera keeps its
+ * direction from the Earth's centre and its field of view, and stands as far
+ * out as makes the Earth's disc `diameterPx` across in a picture `heightPx`
+ * high; the picture is moved up or down so that the disc's centre is at
+ * `centreYPx`, and not sideways at all. The camera must be looking at the
+ * Earth's centre.
+ */
+export function fittedPose(
+  pose: CameraPose,
+  centreYPx: number,
+  diameterPx: number,
+  heightPx: number,
+): CameraPose {
+  const halfFov = (pose.fovDeg * Math.PI) / 360;
+  // The disc's edge is seen at the angle whose sine is one over the distance.
+  const edge = Math.atan((Math.max(1, diameterPx) / Math.max(1, heightPx)) * Math.tan(halfFov));
+  const distance = 1 / Math.sin(edge);
+  const direction = normalised(pose.position);
+  return {
+    ...pose,
+    position: [direction[0] * distance, direction[1] * distance, direction[2] * distance],
+    shiftX: 0,
+    shiftY: (centreYPx - heightPx / 2) / Math.max(1, heightPx),
+  };
+}

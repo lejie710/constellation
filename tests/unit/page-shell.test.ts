@@ -6,6 +6,8 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { PHONE_QUERY, SIDEWAYS_QUERY } from '../../src/core/device-level.ts';
+import { WITHOUT_SCRIPT_LINE } from '../../src/core/stop-one-words.ts';
 
 const ROOT = resolve(import.meta.dirname, '../..');
 const html = readFileSync(resolve(ROOT, 'index.html'), 'utf8');
@@ -31,8 +33,34 @@ describe('the page shell', () => {
     );
   });
 
-  it('says what is missing to a browser without JavaScript', () => {
-    expect(html.replace(/\s+/g, ' ')).toMatch(/<noscript>.*needs JavaScript\..*<\/noscript>/);
+  it('shows a browser without JavaScript the first still picture and one sentence, with no number', () => {
+    const without = /<noscript>(.*)<\/noscript>/s.exec(html)?.[1] ?? '';
+    expect(without).toContain('srcset="/stills/port-now.jpg"');
+    expect(without).toContain('src="/stills/desk-now.jpg"');
+    expect(without).toContain('media="(max-aspect-ratio: 1/1)"');
+    const words = (/<p\s[^>]*>(.*?)<\/p>/s.exec(without)?.[1] ?? '').replace(/\s+/g, ' ').trim();
+    expect(words).toBe(WITHOUT_SCRIPT_LINE);
+    expect(words).not.toMatch(/\d/);
+    expect(html.split('<noscript>')).toHaveLength(2);
+  });
+
+  it('lets a visitor zoom, and lays the page out to the edges of a phone', () => {
+    const viewport = /<meta name="viewport" content="([^"]*)"/.exec(html)?.[1] ?? '';
+    expect(viewport).toContain('width=device-width');
+    expect(viewport).toContain('viewport-fit=cover');
+    expect(viewport).not.toMatch(/user-scalable|maximum-scale/);
+  });
+
+  it('asks for the phone layout’s sheet only in a window it applies to', () => {
+    const head = html.slice(0, html.indexOf('</head>'));
+    const script = /<script>(.*?)<\/script>/s.exec(head)?.[1] ?? '';
+    expect(head.replace(script, '')).not.toContain('phone.css');
+    expect(script.replace(/\s+/g, ' ')).toContain(
+      "if (matchMedia('(max-width:760px),(max-height:500px) and (pointer:coarse)').matches)",
+    );
+    expect(script).toContain('href="phone.css"');
+    expect(PHONE_QUERY).toBe('(max-width: 760px)');
+    expect(SIDEWAYS_QUERY).toContain('(max-height: 500px) and (pointer: coarse)');
   });
 
   it('asks for nothing from another address', () => {

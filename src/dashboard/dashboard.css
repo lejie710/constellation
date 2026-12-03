@@ -169,7 +169,8 @@
 }
 /* the observer's mark, as on the picture: the button moves that mark */
 .d-window .w-btn--loc i,
-.w-back i {
+.w-back i,
+.ask__back i {
   position: relative;
   width: 11px;
   height: 11px;
@@ -178,7 +179,8 @@
   flex: none;
 }
 .d-window .w-btn--loc i::after,
-.w-back i::after {
+.w-back i::after,
+.ask__back i::after {
   content: '';
   position: absolute;
   inset: 3px;
@@ -270,7 +272,8 @@
 
 /* the leader from the nearest note to the object in the picture */
 .d-window .w-leader,
-.d-window .w-path {
+.d-window .w-path,
+.ask .w-path {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -339,8 +342,12 @@
 }
 
 /* ---------------------------------------------------------------- the picked object: ring, sentence */
+/* The rings, the line and the pointer are the same on every picture that can be touched: the
+   dashboard's and the questions' (src/touch). */
 .d-window .w-ring,
-.d-window .w-hover {
+.d-window .w-hover,
+.ask .w-ring,
+.ask .w-hover {
   position: absolute;
   left: 0;
   top: 0;
@@ -352,11 +359,14 @@
   z-index: 1;
 }
 .d-window .w-ring.is-on,
-.d-window .w-hover.is-on {
+.d-window .w-hover.is-on,
+.ask .w-ring.is-on,
+.ask .w-hover.is-on {
   opacity: 1;
 }
 /* a fine ring, a little larger than the nearest object's, with four short ticks */
-.d-window .w-ring b {
+.d-window .w-ring b,
+.ask .w-ring b {
   position: absolute;
   left: -15px;
   top: -15px;
@@ -370,7 +380,9 @@
     0 0 14px rgba(255, 231, 189, 0.28);
 }
 .d-window .w-ring b::before,
-.d-window .w-ring b::after {
+.d-window .w-ring b::after,
+.ask .w-ring b::before,
+.ask .w-ring b::after {
   content: '';
   position: absolute;
   left: 50%;
@@ -382,10 +394,12 @@
   height: 1px;
   margin: -0.5px 0 0 -22px;
 }
-.d-window .w-ring b::after {
+.d-window .w-ring b::after,
+.ask .w-ring b::after {
   transform: rotate(90deg);
 }
-.d-window .w-ring.is-new b {
+.d-window .w-ring.is-new b,
+.ask .w-ring.is-new b {
   animation: w-ring-in 520ms cubic-bezier(0.16, 0.9, 0.24, 1) both;
 }
 @keyframes w-ring-in {
@@ -402,7 +416,8 @@
   }
 }
 /* under the pointer: which object a click would pick */
-.d-window .w-hover::before {
+.d-window .w-hover::before,
+.ask .w-hover::before {
   content: '';
   position: absolute;
   left: -10px;
@@ -415,10 +430,12 @@
 }
 
 /* the pointer says what a press will do: take hold of the globe, or pick the object under it */
-html[data-cursor='grab'] .stage {
+html[data-cursor='grab'] .stage,
+html[data-cursor='grab'] .ask {
   cursor: grab;
 }
-html[data-cursor='pointer'] .stage {
+html[data-cursor='pointer'] .stage,
+html[data-cursor='pointer'] .ask {
   cursor: pointer;
 }
 html[data-cursor='grabbing'],
@@ -514,14 +531,16 @@ html.is-dragging {
 }
 
 /* the keyboard's way into the picture: an outline of the picture and one line, only while it has the focus */
-.d-window .w-keys {
+.d-window .w-keys,
+.ask__keys {
   position: absolute;
   inset: 0;
   pointer-events: none;
   outline: none;
   z-index: 1;
 }
-.d-window .w-keys__hint {
+.d-window .w-keys__hint,
+.ask__keys span {
   position: absolute;
   left: 50%;
   top: clamp(14px, 2.4vh, 26px);
@@ -538,16 +557,20 @@ html.is-dragging {
   color: var(--ink);
   text-shadow: var(--shadow-text);
 }
-.d-window .w-keys:focus-visible {
+.d-window .w-keys:focus-visible,
+.ask__keys:focus-visible {
   box-shadow: inset 0 0 0 1px rgba(244, 238, 227, 0.75);
   margin: 6px;
 }
-.d-window .w-keys:focus-visible .w-keys__hint {
+.d-window .w-keys:focus-visible .w-keys__hint,
+.ask__keys:focus-visible span {
   opacity: 1;
 }
 
 /* ---------------------------------------------------------------- the way home, after a drag or a flight */
-.w-back {
+/* The questions' way back is the same control under its own name (src/ask). */
+.w-back,
+.ask__back {
   position: fixed;
   z-index: 3;
   right: var(--edge);
@@ -566,23 +589,28 @@ html.is-dragging {
   text-shadow: var(--shadow-text);
   animation: w-in 300ms ease-out both;
 }
-.w-back[hidden] {
+.w-back[hidden],
+.ask__back[hidden] {
   display: none;
 }
-.w-back span {
+.w-back span,
+.ask__back span {
   border-bottom: 1px solid rgba(244, 238, 227, 0.5);
   padding-bottom: 1px;
   transition: border-color 160ms;
 }
-.w-back:focus-visible {
+.w-back:focus-visible,
+.ask__back:focus-visible {
   outline: 1px solid var(--ink);
   outline-offset: 5px;
 }
-.w-back:focus-visible span {
+.w-back:focus-visible span,
+.ask__back:focus-visible span {
   border-bottom-color: var(--ink);
 }
 @media (hover: hover) and (pointer: fine) {
-  .w-back:hover span {
+  .w-back:hover span,
+  .ask__back:hover span {
     border-bottom-color: var(--ink);
   }
 }
@@ -799,7 +827,8 @@ html.is-dragging {
   .d-window .w-foot,
   .d-window .w-more,
   .d-window .w-go__btn span,
-  .w-back span {
+  .w-back span,
+  .ask__back span {
     transition: none;
   }
   .d-window .w-leader.is-new .w-leader__line,
@@ -807,12 +836,335 @@ html.is-dragging {
   .d-window .w-tick.is-new,
   .d-window[data-status='asking'] .w-btn--loc i,
   .d-window .w-ring.is-new b,
+  .ask .w-ring.is-new b,
   .d-window.has-pick .w-pick,
-  .w-back {
+  .w-back,
+  .ask__back {
     animation: none;
   }
   .d-window .w-more__line::after {
     animation: none;
     transform: translateY(60%);
+  }
+}
+
+/* ================================================================ the phone layout
+   Two parts (the script moves the same elements into them): a pinned first screen with the
+   sentence at the top, the picture, and the ticker at the bottom; then the other notes, which
+   scroll up over the dimmed picture. The lengths (--dash-lead, --dash-rest, --dash-all) are in
+   the phone layout's own sheet, with the section they size. */
+@media (max-width: 760px) {
+  .d-window.is-phone {
+    position: relative;
+    inset: auto;
+    top: auto;
+    height: auto;
+    overflow: visible;
+    min-height: var(--dash-all);
+    --w-read: 14px;
+    --w-line: calc(21px * var(--serif-fit));
+    --w-dome: 136px;
+  }
+  .d-window.is-phone.stop__pinned::before {
+    content: none;
+  }
+  /* clipped at the top and the sides only: the bottom darkening runs on under the browser's hidden bar */
+  .d-window.is-phone .w-first {
+    position: sticky;
+    top: 0;
+    height: var(--screen);
+    min-height: 560px;
+    clip-path: inset(0 0 calc(-1 * var(--bar)) 0);
+  }
+  .d-window.is-phone .w-first::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 calc(-1 * var(--bar)) 0;
+    pointer-events: none;
+    background:
+      linear-gradient(
+        to bottom,
+        rgba(1, 2, 7, 0.76),
+        rgba(1, 2, 7, 0.46) 18%,
+        rgba(1, 2, 7, 0) 40%
+      ),
+      linear-gradient(to top, rgba(1, 2, 7, 0.9), rgba(1, 2, 7, 0.56) 20%, rgba(1, 2, 7, 0) 40%);
+  }
+  .d-window.is-phone .w-sentence {
+    position: absolute;
+    left: var(--edge);
+    right: var(--edge);
+    top: var(--top);
+    z-index: 2;
+    line-height: 1.08;
+  }
+  /* the first screen's words give way as the notes come up (the script sets --words from the scroll) */
+  .d-window.is-phone .w-first > .w-sentence,
+  .d-window.is-phone .w-first > .w-ticker,
+  .d-window.is-phone .w-first > .w-more--notes {
+    opacity: var(--words, 1);
+  }
+  /* the nearest object keeps its ring; its note is below, with the others */
+  .d-window.is-phone .w-leader__line {
+    display: none;
+  }
+  .d-window.is-phone .w-ticker {
+    position: absolute;
+    left: var(--edge);
+    right: var(--edge);
+    bottom: calc(var(--foot) + 50px);
+    z-index: 2;
+    flex: none;
+  }
+  .d-window.is-phone .w-ticker__list {
+    margin-top: 0;
+    min-height: calc(var(--w-read) * 1.6 * 3);
+  }
+  .d-window.is-phone .w-more--notes {
+    position: absolute;
+    left: var(--edge);
+    right: auto;
+    bottom: var(--foot);
+    z-index: 2;
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+    gap: 12px;
+    font-size: 14px;
+  }
+  .d-window.is-phone .w-more__line {
+    height: 34px;
+  }
+
+  .d-window.is-phone .w-rest {
+    position: relative;
+    z-index: 3;
+    box-sizing: border-box;
+    margin-top: var(--dash-lead);
+    min-height: var(--dash-rest);
+    padding: 20vh var(--edge) 0;
+    display: grid;
+    align-content: start;
+    gap: 22px;
+    /* the picture stays behind the notes, dimmed: they are for reading */
+    background: linear-gradient(
+      to bottom,
+      rgba(1, 2, 7, 0),
+      rgba(1, 2, 7, 0.82) 15vh,
+      rgba(1, 2, 7, 0.9) 30vh
+    );
+  }
+  .d-window.is-phone .w-rest > * {
+    min-width: 0;
+  }
+  .d-window.is-phone .w-note,
+  .d-window.is-phone .w-domerow,
+  .d-window.is-phone .w-kinds {
+    padding-top: 12px;
+    border-top: 1px solid var(--hair);
+  }
+  .d-window.is-phone .w-domerow {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .d-window.is-phone .w-dome {
+    margin: 0 0 0 -6px;
+  }
+  .d-window.is-phone .w-kinds {
+    flex: none;
+    max-width: none;
+  }
+  .d-window.is-phone .w-kinds__list li {
+    margin-right: 18px;
+  }
+  .d-window.is-phone .w-small {
+    margin: 0;
+    padding-top: 12px;
+    border-top: 1px solid var(--hair);
+    max-width: none;
+    font-size: 15px;
+  }
+  .d-window.is-phone .w-loc {
+    margin: 0;
+    padding-top: 4px;
+    border-top: 1px solid var(--hair);
+    gap: 0 16px;
+    font-size: 15px;
+    align-items: center;
+  }
+  /* away from the page's own place the line with both counts comes under the control, so the
+     control stays under the finger */
+  .d-window.is-phone .w-loc + .w-small {
+    margin-top: -18px;
+    padding-top: 0;
+    border-top: 0;
+  }
+  /* room is kept for a second line of the nearest object's name and a fourth row of kinds, so
+     the notes below do not jump */
+  .d-window.is-phone .w-note--nearest {
+    min-height: calc(var(--w-line) * 1.18 * 2);
+  }
+  .d-window.is-phone .w-kinds__list {
+    min-height: calc(var(--w-read) * 1.6 * 4);
+  }
+  .d-window.is-phone .w-btn--loc {
+    min-height: 44px;
+  }
+  .d-window.is-phone .w-rest .w-more {
+    position: static;
+    justify-content: flex-end;
+    flex-direction: row-reverse;
+    gap: 12px;
+    font-size: 14px;
+  }
+  .d-window.is-phone .w-rest > *,
+  .d-window.is-phone .w-ticker {
+    transition: opacity 240ms ease-out;
+  }
+  .d-window.is-phone.is-settling .w-rest > :not(.w-loc):not(.w-small):not(.w-more),
+  .d-window.is-phone.is-settling .w-ticker {
+    opacity: 0.22;
+  }
+
+  /* the shortcuts sit among the stacked notes, one name to a comfortable target */
+  .d-window.is-phone .w-go {
+    margin: 0;
+    padding-top: 10px;
+    border-top: 1px solid var(--hair);
+    font-size: 15px;
+    gap: 0 20px;
+    align-items: center;
+  }
+  .d-window.is-phone .w-go__lead {
+    flex: 0 0 100%;
+    font-size: 14px;
+  }
+  .d-window.is-phone .w-go__btn {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+  /* the picked object's sentence takes the top of the pinned picture, away from the thumb; the
+     count gives way to it */
+  .d-window.is-phone .w-pick {
+    position: absolute;
+    left: var(--edge);
+    right: var(--edge);
+    top: var(--top);
+    width: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    z-index: 3;
+    opacity: var(--words, 1);
+  }
+  .d-window.is-phone .w-pick__line {
+    font-size: calc(clamp(21px, 5.9vw, 26px) * var(--serif-fit));
+    line-height: 1.15;
+    text-shadow:
+      0 0 10px rgba(1, 2, 7, 0.95),
+      0 0 24px rgba(1, 2, 7, 0.9);
+  }
+  .d-window.is-phone .w-pick__path {
+    margin-top: 8px;
+    font-size: 14px;
+    display: block;
+  }
+  /* the picked object is under the sentence's place at the top (the script sets pick-low): the
+     sentence goes to the bottom of the pinned picture, where the ticker was, so its ring and
+     the start of its line are never behind its own words */
+  .d-window.is-phone.pick-low .w-pick {
+    top: auto;
+    bottom: var(--foot);
+  }
+  .d-window.is-phone.has-pick.pick-low .w-first::after {
+    top: auto;
+    bottom: calc(-1 * var(--bar));
+    height: 56%;
+    background: linear-gradient(
+      to top,
+      rgba(1, 2, 7, 0.92),
+      rgba(1, 2, 7, 0.7) 55%,
+      rgba(1, 2, 7, 0)
+    );
+  }
+  .d-window.is-phone.has-pick.pick-low .w-first > .w-ticker,
+  .d-window.is-phone.has-pick.pick-low .w-first > .w-more--notes,
+  .d-window.is-phone.has-pick.pick-low .w-first > .w-pin--station {
+    opacity: 0;
+    visibility: hidden;
+  }
+  /* nor is the horizon ring's label, which stands low in the picture, printed through it */
+  html:has(.d-window.is-phone.pick-low) .pin--ring {
+    opacity: 0;
+  }
+  /* "Clear" has a row of its own, so a 44 px target does not push the small line's two lines apart */
+  .d-window.is-phone .w-link {
+    display: flex;
+    width: max-content;
+    align-items: center;
+    min-height: 44px;
+    min-width: 44px;
+    margin-left: 0;
+    border-bottom: 0;
+    text-decoration: underline;
+    text-decoration-color: rgba(169, 180, 196, 0.6);
+    text-underline-offset: 4px;
+    color: var(--ink);
+    font-size: 15px;
+  }
+  .d-window.is-phone.has-pick .w-first > .w-sentence {
+    opacity: 0;
+    visibility: hidden;
+  }
+  .d-window.is-phone.has-pick .w-first::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 46%;
+    pointer-events: none;
+    z-index: 2;
+    background: linear-gradient(
+      to bottom,
+      rgba(1, 2, 7, 0.86),
+      rgba(1, 2, 7, 0.6) 55%,
+      rgba(1, 2, 7, 0)
+    );
+    opacity: var(--words, 1);
+  }
+  .d-window.is-phone.has-pick .w-first > .w-ticker {
+    opacity: calc(0.4 * var(--words, 1));
+  }
+  /* no dragging on a phone, so nothing to come back from; and the keyboard's outline of the
+     picture is the first screen's */
+  .d-window.is-phone .w-back {
+    display: none;
+  }
+
+  /* while the notes cross the bottom edge the credit steps out, so no note is printed over it;
+     nor does a label pinned to the picture show through the notes */
+  .notes-up .credit,
+  .notes-up .stage .pin {
+    opacity: 0;
+  }
+  .notes-up .credit a {
+    pointer-events: none;
+  }
+  /* while the notes come up, and while any of them is under the name's row, the row stands on
+     its own dark ground, so no note is printed through the name or above it */
+  html.notes-up .chrome::before,
+  html.notes-under .chrome::before {
+    opacity: 1;
+  }
+}
+/* Where there is no hover, a press answers at once (every :hover rule is behind a hover query). */
+@media (hover: none) {
+  .d-window .w-btn--loc:active span,
+  .d-window .w-go__btn:active span,
+  .d-window .w-link:active {
+    color: var(--ink);
+    border-bottom-color: currentColor;
   }
 }

@@ -237,10 +237,10 @@ export function litLine(id: QuestionId, counts: LitCount, picture = true): strin
           ? 'It has a position now.'
           : whyOne.charAt(0).toUpperCase() + whyOne.slice(1)
         : lit === total
-          ? `All ${formatCount(total)} have a position now.`
+          ? `All ${formatCount(total)} ${words}have a position now.`
           : lit === 0
             ? `None of the ${formatCount(total)} has a position now: ${rest}`
-            : `${formatCount(lit)} of the ${formatCount(total)} have a position now; ${rest}`;
+            : `${formatCount(lit)} of the ${formatCount(total)} ${words}have a position now; ${rest}`;
     return lit > 0
       ? `${line} Without a moving picture ${many(lit, 'it', 'they')} cannot be lit on the globe.`
       : line;
@@ -283,4 +283,14 @@ export const ASK_CONTROLS = {
   showSql: 'Show the SQL',
   hideSql: 'Hide the SQL',
   clear: 'Clear',
+  /** What the picked object's control reads beside an open answer, which has a "Clear" of its own. */
+  clearObject: 'Clear this object',
 } as const;
+
+/**
+ * What the control that lets a picked object go reads: "Clear", or "Clear this
+ * object" while an answer is open, so that no two controls on the screen have
+ * one name.
+ */
+export const pickedClearWord = (answerOpen: boolean): string =>
+  answerOpen ? ASK_CONTROLS.clearObject : ASK_CONTROLS.clear;

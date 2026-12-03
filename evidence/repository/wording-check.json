@@ -1,6 +1,6 @@
 {
   "command": "node tools/wording-check.mjs --words <word list kept outside the repository>",
-  "run_utc": "2026-12-03T13:47:16Z",
+  "run_utc": "2026-12-03T18:50:24Z",
   "word_list": {
     "kept": "outside the repository",
     "sha256": "a79582403315ac71ded39e613be309fb9a6332ed53900396b77b71402119b9d2",
@@ -45,9 +45,9 @@
     }
   ],
   "files": {
-    "listed_by_git": 398,
-    "searched": 339,
-    "not_searched_binary": 14,
+    "listed_by_git": 437,
+    "searched": 364,
+    "not_searched_binary": 28,
     "not_searched_publishers_own": [
       {
         "path": "data/raw/celestrak/",
@@ -122,13 +122,13 @@
     {
       "category": "assistance",
       "file": "src/core/foot-words.test.ts",
-      "line": 244,
+      "line": 255,
       "why": "The test of that sentence, holding the same words"
     },
     {
       "category": "assistance",
       "file": "src/core/foot-words.ts",
-      "line": 292,
+      "line": 301,
       "why": "The sentence the foot shows about the questions. It says what the page is not: every answer is fixed SQL. It names no tool and says nothing of how the page was made"
     },
     {

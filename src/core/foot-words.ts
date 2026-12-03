@@ -16,6 +16,15 @@ import {
   STAYS_ENDS_WITHIN_DEG,
   type Where,
 } from './dashboard-words.ts';
+import {
+  LEVELS,
+  SKIP_ABOVE_FPS,
+  STEP_DOWN_FPS,
+  STEP_WINDOW_MS,
+  TARGET_FPS,
+  type LevelReason,
+  type PictureLevel,
+} from './device-level.ts';
 import { formatCount } from './phrases.ts';
 import type { GridFigures } from './proof-words.ts';
 import type { SnapshotMeta } from './snapshot.ts';
@@ -312,11 +321,90 @@ export function sourcesParagraph(
   );
 }
 
-/** The line under the paragraphs: what this device is showing. */
-export function deviceLine(hasPicture: boolean, drawn: number, intervalMs: number): string {
-  return hasPicture
-    ? `This device is showing the full picture: all ${formatCount(drawn)} objects with a position are drawn, each recomputed ${everyWords(intervalMs)}.`
-    : `This device cannot draw the picture, so the objects are not shown. All ${formatCount(drawn)} with a position are still counted, and every number is computed now, ${everyWords(intervalMs)}.`;
+/** What this device is shown, as the foot states it. */
+export interface DeviceShown {
+  readonly level: PictureLevel;
+  readonly reason: LevelReason;
+  /** Canvas pixels for each CSS pixel now, and the screen's own. */
+  readonly pixelRatio: number;
+  readonly screenPixelRatio: number;
+  /** Pictures a second the page last measured itself drawing, or null before the first window. */
+  readonly measuredRate: number | null;
+  /** When the still pictures were made, in words, and how many objects they show; null when that is not known. */
+  readonly still: { readonly made: string; readonly drawn: number } | null;
+}
+
+/** Why a level was chosen, as the words that follow "because". */
+export function levelReasonWords(reason: LevelReason): string {
+  switch (reason.kind) {
+    case 'asked':
+      return 'the address of this page asks for it';
+    case 'no-webgl':
+      return 'this browser cannot draw the moving picture';
+    case 'touch':
+      return 'this is a touch device';
+    case 'threads':
+      return `this device reports ${formatCount(reason.threads)} processor threads`;
+    case 'memory':
+      return `this device reports ${formatCount(reason.memoryGb)} GB of memory`;
+    case 'measured':
+      return `the lighter picture was measured at about ${formatCount(Math.round(reason.rate))} pictures a second here, under ${formatCount(STEP_DOWN_FPS)}`;
+    case 'none':
+      return 'nothing asks for less';
+  }
+}
+
+const twoPlaces = (value: number): string => String(Math.round(value * 100) / 100);
+
+/**
+ * The line under the paragraphs: what this device is showing. Every level
+ * states that all the objects are counted; a lighter level states what is
+ * lighter, from the level's own settings.
+ */
+export function deviceLine(device: DeviceShown, drawn: number, intervalMs: number): string {
+  const count = formatCount(drawn);
+  if (device.level === 'still') {
+    if (device.still === null) {
+      return `This device cannot draw the picture, so the objects are not shown. All ${count} with a position are still counted, and every number is computed now, ${everyWords(intervalMs)}.`;
+    }
+    return (
+      `This device is showing a still picture, because ${levelReasonWords(device.reason)}. ` +
+      `The pictures were made ${device.still.made}, from the ${formatCount(device.still.drawn)} objects the moving page drew that second. ` +
+      `All ${count} objects with a position now are counted, and every number is computed now, ${everyWords(intervalMs)}; nothing can be lit or moved in a still picture.`
+    );
+  }
+  if (device.level === 'full') {
+    return `This device is showing the full picture: all ${count} objects with a position are drawn, each recomputed ${everyWords(intervalMs)}.`;
+  }
+  const level = LEVELS[device.level];
+  const pixels = `${twoPlaces(device.pixelRatio)} ${device.pixelRatio === 1 ? 'pixel' : 'pixels'} for each screen point`;
+  const screen =
+    device.screenPixelRatio > device.pixelRatio
+      ? `, where this screen has ${twoPlaces(device.screenPixelRatio)}`
+      : '';
+  const trails =
+    level.trailSegments > 0
+      ? `each trail is ${formatCount(level.trailSegments)} pieces, not ${formatCount(LEVELS.full.trailSegments)}; `
+      : 'there are no trails; ';
+  const skipped =
+    level.renderEvery > 1
+      ? `while the page runs at ${formatCount(SKIP_ABOVE_FPS)} frames a second or more, the picture is drawn on every ${level.renderEvery === 2 ? 'second' : `${formatCount(level.renderEvery)}th`} of them; `
+      : '';
+  const measures =
+    'The page measures itself' +
+    (device.level === 'lighter'
+      ? `, and steps down to a still lighter picture if it draws fewer than ${formatCount(STEP_DOWN_FPS)}`
+      : '') +
+    (device.measuredRate === null
+      ? '.'
+      : `; over the last ${formatCount(STEP_WINDOW_MS / MS_PER_SECOND)} seconds it drew ${formatCount(Math.round(device.measuredRate))} a second.`);
+  return (
+    `This device is showing the ${device.level} picture, because ${levelReasonWords(device.reason)}. ` +
+    `All ${count} objects with a position are still drawn and counted, so every number means the same as on a desktop. ` +
+    `What is lighter: the picture is drawn at ${pixels}${screen}; ${trails}${skipped}` +
+    `positions are recomputed ${everyWords(intervalMs)}, not ${everyWords(LEVELS.full.intervalMs)}, and each point moves on its own speed in between. ` +
+    `The target is at least ${formatCount(TARGET_FPS)} pictures a second. ${measures}`
+  );
 }
 
 /** Everything the foot is composed from. */
@@ -340,6 +428,8 @@ export interface FootFacts {
   readonly above: AboveNow | null;
   readonly grid: GridFigures;
   readonly hasPicture: boolean;
+  /** What this device is shown: the level of the picture and why. */
+  readonly device: DeviceShown;
   readonly database: QuestionsDatabase | null;
   readonly libraries: readonly string[];
 }

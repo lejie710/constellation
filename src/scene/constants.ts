@@ -4,6 +4,7 @@
  * here is a change of the design.
  */
 import { WGS84_SEMI_MAJOR_AXIS_KM } from '../core/geodesy.ts';
+import { DEFAULT_OBSERVER } from '../core/observer-geometry.ts';
 import type { ObjectClass } from '../core/types.ts';
 
 /** One unit of the scene is one equatorial radius of the Earth. */
@@ -83,9 +84,6 @@ export const JUNK_POINTS: readonly [PointStyle, PointStyle] = [
 /** How soft a point is: 0 is a hard disc, 1 a glow that fades to its edge. */
 export const POINT_GLOW = 0.75;
 
-/** The canvas draws at most this many pixels for each CSS pixel. */
-export const MAX_PIXEL_RATIO = 2;
-
 /** The Earth, drawn with the real line between day and night. */
 export const EARTH = {
   /** Multiplier on the daytime picture: the lit side is kept dim so the points lead. */
@@ -154,12 +152,6 @@ export const TRAILS = {
   opacity: 0.42,
 } as const;
 
-/**
- * How often the worker is asked where every object is, in milliseconds.
- * Between answers each point moves along its own velocity.
- */
-export const FRAME_INTERVAL_MS = 1000;
-
 /** A place in space or on the ground, as the camera's views name it. */
 export interface ViewPoint {
   readonly latitudeDeg: number;
@@ -184,6 +176,30 @@ export const STOP_ONE_VIEW: WindowView = {
   target: { latitudeDeg: 9.5, longitudeDeg: 103.5, heightKm: 0 },
   fovDeg: 38,
 };
+
+/**
+ * The same window re-aimed for a tall frame (a phone held upright): the same
+ * place in space, looking at ground a little north-east of the observer, with
+ * a taller field of view, so that the ring round the observer fits the width
+ * and the horizon crosses the upper part with open space above it for the
+ * sentence.
+ */
+export const STOP_ONE_VIEW_PORTRAIT: WindowView = {
+  position: STOP_ONE_VIEW.position,
+  target: {
+    latitudeDeg: DEFAULT_OBSERVER.latitudeDeg + 2.6,
+    longitudeDeg: DEFAULT_OBSERVER.longitudeDeg + 0.9,
+    heightKm: 0,
+  },
+  fovDeg: 68,
+};
+
+/**
+ * In a tall frame the ring's label stands under the ring's lowest point on
+ * screen: the compass bearings searched for it, in degrees, and how far
+ * under that point the label begins, in CSS pixels.
+ */
+export const RING_LABEL_PORTRAIT = { fromDeg: 140, toDeg: 250, stepDeg: 5, belowPx: 10 } as const;
 
 /**
  * The view the first stretch of scroll travels towards: the whole Earth with

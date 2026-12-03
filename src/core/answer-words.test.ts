@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   answerParts,
   answerSentence,
+  ASK_CONTROLS,
   dayAndMonth,
   engineLine,
   firstRow,
@@ -9,6 +10,7 @@ import {
   litLine,
   NO_ROW_SENTENCE,
   notAQueryLine,
+  pickedClearWord,
   QUESTION_IDS,
   STORY_QUESTIONS,
 } from './answer-words.ts';
@@ -236,6 +238,15 @@ describe('the line that says how many of an answer’s objects are lit', () => {
     );
   });
 
+  it('says which objects the two totals are of where there is no picture, as beside one', () => {
+    expect(litLine('this_year_up_and_down', { total: 3985, lit: 3771, noPosition: 0 }, false)).toBe(
+      '3,771 of the 3,985 that went up and are still in orbit have a position now; the rest are not in the public orbit data this page uses. Without a moving picture they cannot be lit on the globe.',
+    );
+    expect(litLine('largest_debris_cloud', { total: 2310, lit: 2310, noPosition: 0 }, false)).toBe(
+      'All 2,310 pieces have a position now. Without a moving picture they cannot be lit on the globe.',
+    );
+  });
+
   it('refuses counts that do not add up', () => {
     expect(() => litLine('junk_share', { total: 3, lit: 3, noPosition: 1 })).toThrow(RangeError);
   });
@@ -249,6 +260,12 @@ describe('the small lines', () => {
     expect(engineLine('SQLite', '3.54.1', 71478, 0.4)).toBe(
       'SQLite 3.54.1 in this browser, 71,478 catalogue rows, under 1 ms.',
     );
+  });
+
+  it('names the picked object’s control apart from the answer’s own while an answer is open', () => {
+    expect(pickedClearWord(false)).toBe('Clear');
+    expect(pickedClearWord(true)).toBe('Clear this object');
+    expect(pickedClearWord(true)).not.toBe(ASK_CONTROLS.clear);
   });
 
   it('says why the first screen’s count is not a query, with the page’s own interval', () => {

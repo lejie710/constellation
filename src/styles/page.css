@@ -122,7 +122,7 @@ body {
   /* The Earth comes up out of the dark once it is drawn: quickly, because the first-paint
      measure counts the Earth from the moment it is fully shown. */
   opacity: 0;
-  transition: opacity 450ms ease-out;
+  transition: opacity 400ms ease-out;
 }
 .has-stage .stage__picture {
   opacity: 1;

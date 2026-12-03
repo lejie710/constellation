@@ -46,6 +46,11 @@
     <link rel="stylesheet" href="/src/styles/page.css" />
     <!-- The marker of places, "How we know it is right" and the foot. -->
     <link rel="stylesheet" href="/src/styles/chrome.css" />
+    <!-- The phone layout's sheet is asked for only by a window it applies to. -->
+    <script>
+      if (matchMedia('(max-width:760px),(max-height:500px) and (pointer:coarse)').matches)
+        document.write('<link id="phone-sheet" rel="stylesheet" href="phone.css">');
+    </script>
   </head>
   <body>
     <!-- The name, top left: drawn as paths, so it is there before any typeface or script. The
@@ -80,12 +85,6 @@
             above <span id="where">Penang</span>.
           </h1>
           <p class="small" id="rule"></p>
-          <noscript>
-            <p class="small">
-              The number and the picture are computed in your browser, so this page needs
-              JavaScript.
-            </p>
-          </noscript>
         </div>
         <p class="cue" id="cue">
           <span class="cue__line" aria-hidden="true"></span>Below: whose they are
@@ -225,6 +224,57 @@
 
     <!-- Where the data is from, and its date. -->
     <p class="credit" id="credit"></p>
+
+    <!-- Without JavaScript nothing can be computed, so no number is shown: a still picture of the
+         first screen and one sentence, never a blank page. The story's own words, which would
+         stand there with their numbers missing, are taken out of the page. -->
+    <noscript>
+      <style>
+        body > :not(noscript) {
+          display: none;
+        }
+      </style>
+      <div
+        style="
+          position: fixed;
+          inset: 0;
+          z-index: 9;
+          background: #010207;
+          font:
+            400 clamp(24px, 3vw, 44px) / 1.12 Newsreader,
+            Georgia,
+            serif;
+        "
+      >
+        <picture>
+          <source media="(max-aspect-ratio: 1/1)" srcset="/stills/port-now.jpg" />
+          <img
+            src="/stills/desk-now.jpg"
+            alt="The Earth seen from orbit above Penang, with the objects in orbit as points of light."
+            style="
+              display: block;
+              width: 100%;
+              height: 100%;
+              object-fit: cover;
+              object-position: 50% 0;
+            "
+          />
+        </picture>
+        <p
+          id="without-script"
+          style="
+            position: absolute;
+            left: 6vw;
+            top: 6vh;
+            margin: 0;
+            max-width: min(30ch, 88vw);
+            text-shadow: 0 0 28px #010207;
+          "
+        >
+          With JavaScript switched off, only this still picture can be shown.
+        </p>
+      </div>
+    </noscript>
 
     <script type="module" src="/src/main.ts"></script>
   </body>

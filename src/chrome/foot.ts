@@ -142,7 +142,7 @@ export function mountFoot(container: HTMLElement, onShown: () => void): Foot {
       const text = texts[key];
       if (paragraph.textContent !== text) paragraph.textContent = text;
     }
-    const line = deviceLine(now.hasPicture, now.now.drawn, now.intervalMs);
+    const line = deviceLine(now.device, now.now.drawn, now.intervalMs);
     if (device.textContent !== line) device.textContent = line;
     if (!shown) {
       shown = true;

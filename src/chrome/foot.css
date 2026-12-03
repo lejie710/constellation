@@ -153,3 +153,70 @@ a.proof__link:focus-visible {
     transition: none;
   }
 }
+
+/* ================================================================ the phone layout: one column of plain reading */
+@media (max-width: 760px) {
+  .foot {
+    padding: 22vh var(--edge) calc(var(--credit) + 26px);
+  }
+  .foot__title {
+    font-size: calc(clamp(26px, 7.4vw, 31px) * var(--serif-fit));
+  }
+  .foot__grid {
+    margin-top: 22px;
+    gap: 22px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .foot__item h3,
+  .proof__item h3 {
+    font-size: 16px;
+  }
+  .foot__item p,
+  .foot__device,
+  .proof__item p {
+    max-width: none;
+    font-size: 14.5px;
+    line-height: 1.55;
+  }
+  .proof__list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+    margin-top: 22px;
+  }
+  .proof__link {
+    font-size: 15px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    border-bottom: 0;
+    margin-top: 0;
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: rgba(169, 180, 196, 0.5);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.32em;
+  }
+  /* an evidence file that is named, not linked: its words, then its path on a line of its own */
+  .proof__link--plain {
+    display: block;
+    min-height: 0;
+    padding: 4px 0;
+    color: var(--quiet);
+    text-decoration: none;
+  }
+  .proof__link--plain code {
+    display: block;
+  }
+  .proof__note {
+    font-size: 14px;
+    margin-top: 14px;
+  }
+  .proof {
+    margin-bottom: 56px;
+  }
+}
+@media (hover: none) {
+  .proof__link:active {
+    color: var(--ink);
+  }
+}

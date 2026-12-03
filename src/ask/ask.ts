@@ -23,6 +23,7 @@ import {
   FURTHER_QUESTIONS,
   litLine,
   notAQueryLine,
+  pickedClearWord,
   QUESTION_IDS,
   STORY_QUESTIONS,
   type AnswerPart,
@@ -60,8 +61,36 @@ export interface AskHost {
   readonly emphasise: ((indices: readonly number[] | null, style: PointStyle) => void) | null;
   /** Told once, when the database has been built: what it is and how many rows it holds. */
   readonly opened?: (info: CatalogueDb['info']) => void;
+  /**
+   * Lets the section's globe be touched: given the elements the section built for it, once.
+   * Null where there is no picture to pick from; nothing is then built for it.
+   */
+  readonly picture: ((parts: AskPictureParts) => AskPicture) | null;
   readonly reducedMotion: MediaQueryList;
   readonly problem: (what: string, error: unknown) => void;
+}
+
+/** The elements the section builds for its globe: the picked object's words, the keyboard's way in, the way back. */
+export interface AskPictureParts {
+  readonly container: HTMLElement;
+  readonly keys: HTMLElement;
+  readonly hint: HTMLElement;
+  readonly box: HTMLElement;
+  readonly line: HTMLElement;
+  readonly path: HTMLElement;
+  readonly clear: HTMLButtonElement;
+  readonly back: HTMLButtonElement;
+  readonly backWords: HTMLElement;
+  /** An object was picked or let go. */
+  readonly changed: () => void;
+}
+
+/** The section's globe, as the section drives it. */
+export interface AskPicture {
+  /** How strongly the section is shown, 0 to 1. */
+  setShown(show: number): void;
+  /** True while an object is picked. */
+  readonly picked: boolean;
 }
 
 /** What is on screen, as plain data, for a test to read. */
@@ -93,6 +122,8 @@ export interface AskProbe {
   shown: AskShown | null;
   /** How strongly the section is shown, 0 to 1. */
   show: number;
+  /** True while an object picked on the section's globe is shown. */
+  picked: boolean;
 }
 
 export interface Ask {
@@ -184,6 +215,61 @@ export function mountAsk(host: AskHost): Ask {
   bottom.append(storyList, note, moreList);
   column.append(top, bottom);
   container.append(column);
+
+  // The object a visitor picked on the globe: its sentence takes the questions' place, so a
+  // question cannot be pressed until it is let go. Built only where there is a picture.
+  let picture: AskPicture | null = null;
+  let pickClear: HTMLButtonElement | null = null;
+  if (host.picture !== null) {
+    const pickBox = make('div', 'ask__pick');
+    pickBox.id = 'ask-pick';
+    pickBox.setAttribute('role', 'group');
+    pickBox.setAttribute('aria-label', 'The object you picked');
+    pickBox.hidden = true;
+    const pickLine = make('p', 'ask__pickline');
+    pickLine.id = 'ask-pick-line';
+    const pickRow = make('p', 'ask__pickpath');
+    const pickPath = make('span', '');
+    pickPath.id = 'ask-pick-path';
+    pickClear = make('button', 'ask__link', pickedClearWord(false));
+    pickClear.type = 'button';
+    pickClear.id = 'ask-pick-clear';
+    pickRow.append(pickPath, ' ', pickClear);
+    pickBox.append(pickLine, pickRow);
+    bottom.prepend(pickBox);
+    // The keyboard's way into the picture: the arrows step through the objects above the observer.
+    const keys = make('div', 'ask__keys');
+    keys.id = 'ask-keys';
+    keys.tabIndex = 0;
+    keys.setAttribute('role', 'group');
+    keys.setAttribute('aria-label', 'The picture');
+    const hint = make('span', '');
+    keys.append(hint);
+    // The way back after a drag, top right; by the keyboard it comes straight after the picture.
+    const back = make('button', 'ask__back');
+    back.type = 'button';
+    back.id = 'ask-back';
+    back.hidden = true;
+    const backMark = make('i', '');
+    backMark.setAttribute('aria-hidden', 'true');
+    const backWords = make('span', '');
+    back.append(backMark, backWords);
+    container.append(keys, back);
+    picture = host.picture({
+      container,
+      keys,
+      hint,
+      box: pickBox,
+      line: pickLine,
+      path: pickPath,
+      clear: pickClear,
+      back,
+      backWords,
+      changed: () => {
+        probe.picked = picture?.picked ?? false;
+      },
+    });
+  }
   container.inert = true;
   container.hidden = false;
 
@@ -196,6 +282,7 @@ export function mountAsk(host: AskHost): Ask {
     open: null,
     shown: null,
     show: 0,
+    picked: false,
   };
 
   let openId: QuestionId | null = null;
@@ -231,6 +318,8 @@ export function mountAsk(host: AskHost): Ask {
     sqlBox.hidden = !sqlOpen || openId === null;
     sqlButton.setAttribute('aria-expanded', sqlOpen ? 'true' : 'false');
     sqlButton.textContent = sqlOpen ? ASK_CONTROLS.hideSql : ASK_CONTROLS.showSql;
+    // Beside an open answer, which has a "Clear" of its own, the picked object's control says whose it is.
+    if (pickClear !== null) pickClear.textContent = pickedClearWord(openId !== null);
     probe.open = openId;
   };
 
@@ -435,6 +524,8 @@ export function mountAsk(host: AskHost): Ask {
         container.inert = !on;
         container.classList.toggle('is-on', on);
       }
+      // Leaving the section lets go of what was picked on its globe, and out of sight its view is home.
+      picture?.setShown(show);
       // Leaving the section lets its answer go: the globe is the story's again.
       if (show === 0 && openId !== null) clear();
     },

@@ -14,7 +14,7 @@ import {
   type CameraPose,
   type Triple,
 } from './camera-pose.ts';
-import { SCENE_UNIT_KM, STOP_ONE_VIEW } from './constants.ts';
+import { SCENE_UNIT_KM, STOP_ONE_VIEW, type WindowView } from './constants.ts';
 
 /** The dashboard moves the first screen's picture a little right and down, so its left margin lies over open sea. */
 export const DASHBOARD_SHIFT = { x: 0.085, y: 0.02 } as const;
@@ -187,16 +187,20 @@ const at = (latitudeDeg: number, longitudeDeg: number, heightKm: number): Triple
  * and stands straight above it, and its view narrows so the Earth still
  * fills the picture: seen from the side, a satellite far out would not
  * appear over the ground it is over. `aspect` is the picture's width over
- * its height.
+ * its height. `home` is the window at home and `shift` how far the picture is
+ * moved: the first screen's window and the dashboard's shift on a desk, the
+ * tall window with no shift on a phone.
  */
 export function dashboardPose(
   observerLatitudeDeg: number,
   observerLongitudeDeg: number,
   view: ViewState,
   aspect: number,
+  home: WindowView = STOP_ONE_VIEW,
+  shift: { readonly x: number; readonly y: number } = DASHBOARD_SHIFT,
 ): CameraPose {
-  const offsets = windowOffsets(STOP_ONE_VIEW);
-  const base = { up: [0, 1, 0] as Triple, shiftX: DASHBOARD_SHIFT.x, shiftY: DASHBOARD_SHIFT.y };
+  const offsets = windowOffsets(home);
+  const base = { up: [0, 1, 0] as Triple, shiftX: shift.x, shiftY: shift.y };
   if (view.follow === null) {
     const latitude = observerLatitudeDeg + view.turnedLatitudeDeg;
     const longitude = observerLongitudeDeg + view.turnedLongitudeDeg;
@@ -212,7 +216,7 @@ export function dashboardPose(
         longitude + offsets.target.longitudeDeg,
         offsets.target.heightKm,
       ),
-      fovDeg: STOP_ONE_VIEW.fovDeg,
+      fovDeg: home.fovDeg,
     };
   }
   const followed = view.follow;
@@ -244,7 +248,7 @@ export function dashboardPose(
       followed.longitudeDeg + offsets.target.longitudeDeg * side,
       offsets.target.heightKm + (followed.radius - 1) * SCENE_UNIT_KM * 0.5 * (1 - side),
     ),
-    fovDeg: Math.max(FOLLOW.minFovDeg, Math.min(STOP_ONE_VIEW.fovDeg, fitDeg)),
+    fovDeg: Math.max(FOLLOW.minFovDeg, Math.min(home.fovDeg, fitDeg)),
   };
 }
 

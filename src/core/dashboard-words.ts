@@ -60,6 +60,8 @@ export const backHomeWords = (where: Where): string =>
 export const SEE_THE_STORY = 'See the story';
 /** The cue that the page goes on below the dashboard. */
 export const MORE_BELOW = 'Below: ask the catalogue';
+/** On a phone the first screen holds the picture and the ticker: its cue says the other notes follow. */
+export const MORE_BELOW_NOTES = 'Below: more of what is overhead';
 /** The sky dome's one caption. */
 export const DOME_CAPTION = 'Looking up: north at the top, east on the left.';
 /** The heading of the strip. */

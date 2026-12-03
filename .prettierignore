@@ -11,3 +11,5 @@ evidence/
 captures/
 # Written by a script from the evidence files (tools/write-proof.mjs).
 src/generated/
+# Written by a script with the pictures it records (tools/capture-stills.mjs).
+public/stills/

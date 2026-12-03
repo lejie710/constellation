@@ -7,6 +7,9 @@ import {
   ringLabel,
   ruleLine,
   ruleLineWithoutPicture,
+  stillLine,
+  stillMadeWords,
+  WITHOUT_SCRIPT_LINE,
 } from './stop-one-words.ts';
 
 describe('the small line when something is missing', () => {
@@ -72,5 +75,32 @@ describe('the other computed words of the first screen', () => {
     expect(roundedThousands(29401)).toBe('29,000');
     expect(roundedThousands(29500)).toBe('30,000');
     expect(roundedThousands(499)).toBe('0');
+  });
+});
+
+describe('the words of the still pictures', () => {
+  it('says when the pictures were made in Penang’s own time, on Penang’s own day', () => {
+    expect(stillMadeWords(Date.parse('2026-12-02T03:01:40Z'))).toBe(
+      '2 December 2026 at 11:01, Penang time',
+    );
+    // Half past six in the evening by UTC is already the next day in Penang.
+    expect(stillMadeWords(Date.parse('2026-12-02T18:30:00Z'))).toBe(
+      '3 December 2026 at 02:30, Penang time',
+    );
+  });
+
+  it('says that the picture is still and that the numbers are computed now', () => {
+    expect(stillLine(Date.parse('2026-12-02T03:01:40Z'))).toBe(
+      'A still picture, made 2 December 2026 at 11:01, Penang time. The numbers are computed now.',
+    );
+  });
+
+  it('says so without a time when the pictures’ record did not arrive', () => {
+    expect(stillLine(null)).toBe('A still picture. The numbers are computed now.');
+  });
+
+  it('gives a browser without JavaScript one sentence with no number in it', () => {
+    expect(WITHOUT_SCRIPT_LINE).not.toMatch(/\d/);
+    expect(WITHOUT_SCRIPT_LINE.split('. ')).toHaveLength(1);
   });
 });

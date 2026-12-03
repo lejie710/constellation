@@ -25,6 +25,22 @@
 import { mountChrome, type ChromeProbe } from './chrome/chrome.ts';
 import type { Foot } from './chrome/foot.ts';
 import type { QuestionsDatabase } from './core/foot-words.ts';
+import {
+  drawsPicture,
+  fitEarth,
+  PHONE_QUERY,
+  pickLevel,
+  PictureWatch,
+  pixelRatioFor,
+  PORTRAIT_FIT,
+  settingsOf,
+  SIDEWAYS_LINE,
+  SIDEWAYS_QUERY,
+  steppedDown,
+  type EarthPlace,
+  type LevelChoice,
+} from './core/device-level.ts';
+import type { DeviceShown } from './core/foot-words.ts';
 import { WGS84_SEMI_MAJOR_AXIS_KM } from './core/geodesy.ts';
 import {
   DEFAULT_OBSERVER,
@@ -56,6 +72,8 @@ import {
   ringLabel,
   ruleLine,
   ruleLineWithoutPicture,
+  stillLine,
+  stillMadeWords,
   type WindowCount,
 } from './core/stop-one-words.ts';
 import { sunDirectionEcef } from './core/sun.ts';
@@ -96,6 +114,7 @@ import {
 import {
   askPose,
   blendPoses,
+  fittedPose,
   openingHeightFactor,
   sceneFromEcefKm,
   sceneFromGeodetic,
@@ -106,18 +125,20 @@ import {
 } from './scene/camera-pose.ts';
 import {
   ATMOSPHERE,
-  FRAME_INTERVAL_MS,
   HORIZON_RING,
-  MAX_PIXEL_RATIO,
   OBSERVER_MARKER,
   OPENING,
+  RING_LABEL_PORTRAIT,
   STOP_ONE_VIEW,
+  STOP_ONE_VIEW_PORTRAIT,
   TRAILS,
 } from './scene/constants.ts';
 import { ASK_SEGMENT, askSegment, askShares, NO_EMPHASIS } from './ask/ask-plan.ts';
 import type { Ask, AskProbe } from './ask/ask.ts';
 import type { QuestionId } from './core/answer-words.ts';
 import type { Dashboard, DashboardProbe } from './dashboard/dashboard.ts';
+import type { QuestionsTouch, QuestionsTouchProbe } from './touch/questions-touch.ts';
+import type { Stills } from './still/still.ts';
 import { createGlobeScene, type GlobeScene } from './scene/globe-scene.ts';
 import { destination, projectorFor, projectPoint, type Projector } from './scene/projection.ts';
 import { pixelOf, placeOf, ScrollDriver, smoothBetween } from './story/scroll-driver.ts';
@@ -179,6 +200,8 @@ const MARKER_FOLLOW_RATE = 16;
 const MARKER_SNAP_YEARS = 0.01;
 /** A window that changed size moves the reader only when their place is further off than this, in pixels. */
 const PLACE_KEPT_WITHIN_PX = 2;
+/** The place label's size is measured again this often, in milliseconds: its words and its clock change it. */
+const PLACE_LABEL_MEASURED_EVERY_MS = 500;
 /** Trail arrays are made for this many objects above the observer, and grow by half when that is too few. */
 const TRAIL_OBJECTS_AT_FIRST = 4096;
 /** The trails come up over this long when they are drawn after there were none, in milliseconds. */
@@ -194,6 +217,30 @@ const LABELS_FADE_MS = 1200;
  * stand-in for an orbit for seconds, not for minutes.
  */
 const MAX_COAST_MS = 5000;
+/** The address that forces a level of the picture, for a test: `?picture=lighter`. */
+const PICTURE_PARAMETER = 'picture';
+/** How quickly the page's own frame rate follows a change, as the share a new frame counts for. */
+const FRAME_RATE_FOLLOWS = 0.1;
+/**
+ * The questions on a phone. With no answer open and less free height than
+ * `roomPx` between the invitation and the questions, the Earth, at most
+ * `risePx` across, rises behind the questions with its centre `centreShare`
+ * of its width below the invitation. It takes a new place at `chaseRate` per
+ * second, and its room is measured every `measuredEveryMs`.
+ */
+const ASK_PORTRAIT = {
+  roomPx: 250,
+  risePx: 300,
+  centreShare: 0.56,
+  chaseRate: 5,
+  measuredEveryMs: 250,
+  /** Nearer its place than this, in CSS pixels, the Earth is there. */
+  arrivedPx: 0.3,
+} as const;
+/** The phone layout's sheet: the element the page's head writes for a narrow window, and its file. */
+const PHONE_SHEET = { id: 'phone-sheet', file: 'phone.css' } as const;
+/** A still picture is changed for the next place's when a stretch of scroll is this far gone. */
+const STILL_CHANGES_AT = 0.5;
 
 const byId = <T extends HTMLElement>(id: string): T => {
   const found = document.getElementById(id);
@@ -229,8 +276,27 @@ interface Probe {
   /** "Ask the catalogue", once its script has arrived, and how far the hand-over to it has gone. */
   ask: AskProbe | null;
   askHand: number;
+  /** The questions' globe as a visitor can touch it, once its script has arrived. */
+  askTouch: QuestionsTouchProbe | null;
   /** The marker of places: the current place and where each place rests. */
   chrome: ChromeProbe | null;
+  /** What this device is shown: the level of the picture, why, and the layout. */
+  render: {
+    level: LevelChoice['level'];
+    reason: LevelChoice['reason']['kind'];
+    pixelRatio: number;
+    intervalMs: number;
+    trailSegments: number;
+    measuredRate: number | null;
+    frameRate: number;
+    layout: 'phone' | 'desktop';
+    sideways: boolean;
+    /** On a phone: where the Earth is fitted on each whole-Earth screen. */
+    zones: Record<'whose' | 'dial' | 'junk', EarthPlace> | null;
+    askZone: EarthPlace | null;
+    /** The still picture now shown, where still pictures stand in. */
+    still: string | null;
+  };
 }
 
 /** What a test may read of the story after the first screen. */
@@ -294,8 +360,39 @@ function start(): void {
   const elCredit = byId('credit');
   const stage = byId('stage');
   let observer: Observer = DEFAULT_OBSERVER;
-  const direct = new URLSearchParams(window.location.search).get('view') === DIRECT_VIEW;
+  const address = new URLSearchParams(window.location.search);
+  const direct = address.get('view') === DIRECT_VIEW;
   if (direct) root.classList.add('is-direct');
+  // The layout is the style sheets'; the script only needs to know which one is in force.
+  const phone = window.matchMedia(PHONE_QUERY);
+  const sideways = window.matchMedia(SIDEWAYS_QUERY);
+  const elStoryWords = byId('s1').parentElement;
+  let elTurn: HTMLElement | null = null;
+  /** A phone held sideways is told where the rest is; the line is made only there. */
+  /** The phone layout's sheet, for a window that became a phone's after the page was read. */
+  const phoneSheet = (): void => {
+    if (!(phone.matches || sideways.matches) || document.getElementById(PHONE_SHEET.id) !== null) {
+      return;
+    }
+    const link = document.createElement('link');
+    link.id = PHONE_SHEET.id;
+    link.rel = 'stylesheet';
+    link.href = PHONE_SHEET.file;
+    // The layout is measured again once the sheet is in force.
+    link.addEventListener('load', () => {
+      measure();
+    });
+    document.head.appendChild(link);
+  };
+  const sidewaysLine = (): void => {
+    if (sideways.matches && elTurn === null && elStoryWords !== null) {
+      elTurn = document.createElement('p');
+      elTurn.className = 'small turn';
+      elTurn.textContent = SIDEWAYS_LINE;
+      elStoryWords.appendChild(elTurn);
+    }
+  };
+  sidewaysLine();
   // The dashboard: its section, the mark where the way home ends, and the block it builds itself in.
   const elStopOverhead = byId('overhead');
   const elHomeMark = byId('m-home1');
@@ -367,9 +464,24 @@ function start(): void {
     dash: null,
     ask: null,
     askHand: 0,
+    askTouch: null,
     chrome: null,
+    render: {
+      level: 'full',
+      reason: 'none',
+      pixelRatio: 1,
+      intervalMs: 0,
+      trailSegments: 0,
+      measuredRate: null,
+      frameRate: 0,
+      layout: 'desktop',
+      sideways: false,
+      zones: null,
+      askZone: null,
+      still: null,
+    },
   };
-  if (new URLSearchParams(window.location.search).has('probe')) window.__constellationProbe = probe;
+  if (address.has('probe')) window.__constellationProbe = probe;
   const problem = (what: string, error: unknown): void => {
     const message = error instanceof Error ? error.message : String(error);
     probe.problems.push(`${what}: ${message}`);
@@ -381,17 +493,61 @@ function start(): void {
 
   // ---- the picture
   let scene: GlobeScene | null = null;
-  try {
-    scene = createGlobeScene(byId<HTMLCanvasElement>('picture'));
-  } catch (error) {
-    problem('The picture cannot be drawn here', error);
-    root.classList.add('no-picture');
+  const askedLevel = address.get(PICTURE_PARAMETER);
+  if (askedLevel !== 'still') {
+    try {
+      scene = createGlobeScene(byId<HTMLCanvasElement>('picture'));
+    } catch (error) {
+      problem('The picture cannot be drawn here', error);
+    }
   }
+  if (scene === null) root.classList.add('no-picture');
+  // ---- what this device is shown (src/core/device-level.ts): decided by what it can do, never by its name.
+  let choice: LevelChoice = pickLevel({
+    asked: askedLevel,
+    webgl: scene !== null,
+    coarsePointer: window.matchMedia('(pointer: coarse)').matches,
+    threads: navigator.hardwareConcurrency || 0,
+    memoryGb: (navigator as { deviceMemory?: number }).deviceMemory ?? 0,
+  });
+  let level = settingsOf(choice.level);
+  const watch = new PictureWatch();
+  /** The page's own animation frames a second, smoothed, and their number. */
+  let frameRate = 60;
+  let frameNumber = 0;
+  /** The still pictures, where they stand in for the moving one, and when they were made. */
+  let stills: Stills | null = null;
+  let stillInfo: { madeMs: number; drawn: number } | null = null;
+  const deviceShown = (): DeviceShown => ({
+    level: choice.level,
+    reason: choice.reason,
+    pixelRatio: pixelRatioFor(choice.level, window.devicePixelRatio || 1),
+    screenPixelRatio: window.devicePixelRatio || 1,
+    measuredRate: watch.lastRate,
+    still:
+      stillInfo === null
+        ? null
+        : { made: stillMadeWords(stillInfo.madeMs), drawn: stillInfo.drawn },
+  });
+  const sayLevel = (): void => {
+    root.dataset.render = choice.level;
+    root.dataset.layout = phone.matches ? 'phone' : 'desktop';
+    probe.render.level = choice.level;
+    probe.render.reason = choice.reason.kind;
+    probe.render.pixelRatio = pixelRatioFor(choice.level, window.devicePixelRatio || 1);
+    probe.render.intervalMs = level.intervalMs;
+    probe.render.trailSegments = choice.level === 'still' ? 0 : level.trailSegments;
+    probe.render.layout = phone.matches ? 'phone' : 'desktop';
+    probe.render.sideways = sideways.matches;
+  };
+  sayLevel();
 
   /** The one small line: it speaks of lit points only where there is a picture to show them. */
   const smallLine = (): string =>
     scene === null
-      ? ruleLineWithoutPicture(MIN_ELEVATION_DEG)
+      ? stills === null
+        ? ruleLineWithoutPicture(MIN_ELEVATION_DEG)
+        : stillLine(stillInfo?.madeMs ?? null)
       : ruleLine(MIN_ELEVATION_DEG, probe.window);
   elRule.textContent = smallLine();
   const [ringFirst, ringSecond] = ringLabel(MIN_ELEVATION_DEG, HORIZON_RING.altitudeKm);
@@ -423,7 +579,12 @@ function start(): void {
       ringAngleDeg,
     );
     ringLabelAt = sceneFromGeodetic(ringLabelPlace.latitudeDeg, ringLabelPlace.longitudeDeg, 0);
-    firstView = windowViewOver(STOP_ONE_VIEW, observer.latitudeDeg, observer.longitudeDeg);
+    // A tall frame has the same window re-aimed.
+    firstView = windowViewOver(
+      phone.matches ? STOP_ONE_VIEW_PORTRAIT : STOP_ONE_VIEW,
+      observer.latitudeDeg,
+      observer.longitudeDeg,
+    );
   };
   placeObserver();
 
@@ -471,7 +632,92 @@ function start(): void {
   let landmarksPx: number[] = [];
   /** The scroll position at which the dashboard's rest ends and its block begins to scroll away. */
   let dashRestEndPx = Infinity;
+  /** The scroll position at which the questions' block begins to scroll away. */
+  let askRestEndPx = Infinity;
+  /** The questions' globe as a visitor can touch it, once its script has arrived. */
+  let askTouch: QuestionsTouch | null = null;
+  /** The place label's size, measured now and then, and when: it is asked where to stand with it. */
+  let placeLabelBox = { widthPx: 0, heightPx: 0 };
+  let placeLabelBoxAtMs = -Infinity;
   let sizeWas = '';
+  /** On a phone: the room for the Earth on each whole-Earth screen, measured with the layout. */
+  let zones: Record<'whose' | 'dial' | 'junk', EarthPlace> | null = null;
+  /** The questions' Earth on a phone: where it is going, where it is, and when its room was last measured. */
+  let askZone: EarthPlace | null = null;
+  let askPlace: EarthPlace | null = null;
+  let askZoneAtMs = -Infinity;
+  /** A phone held sideways shows the first screen alone: the reader's place is kept for when it is upright again. */
+  let wasSideways = false;
+  let keptPlace: ReturnType<typeof placeOf> | null = null;
+  const bottomOf = (element: HTMLElement): number => element.offsetTop + element.offsetHeight;
+  const wordsOf = (block: HTMLElement): HTMLElement => {
+    const words = block.querySelector<HTMLElement>('.words');
+    if (words === null) throw new Error('A block of the story has no words');
+    return words;
+  };
+  const elDial = byId('dial');
+  const readZones = (): void => {
+    if (!phone.matches) {
+      zones = null;
+      askZone = null;
+      askPlace = null;
+      probe.render.zones = null;
+      probe.render.askZone = null;
+      return;
+    }
+    // The visible window: the pinned block is as tall as the small viewport.
+    const screenPx = elFill.offsetHeight;
+    const footPx = Math.max(0, screenPx - bottomOf(elDial));
+    zones = {
+      whose: fitEarth(bottomOf(wordsOf(elWhose)), screenPx - footPx, width),
+      dial: fitEarth(bottomOf(wordsOf(elFill)), elDial.offsetTop, width),
+      junk: fitEarth(bottomOf(wordsOf(elJunk)), screenPx - footPx, width),
+    };
+    probe.render.zones = zones;
+  };
+  /** The room between the questions' words above and what stands below them, on a phone. */
+  const readAskZone = (): void => {
+    if (!phone.matches) return;
+    // While an object is picked its sentence takes the questions' place; the Earth stays as it was fitted.
+    // While the SQL is read the Earth also stays, under the SQL's dark ground: fitted to the
+    // room a long text leaves, it would shrink to a dot under the buttons.
+    if (
+      askZone !== null &&
+      (elAsk.classList.contains('has-pick') || elAsk.classList.contains('is-sql'))
+    )
+      return;
+    const open = elAsk.classList.contains('has-answer');
+    const drawnLine = elAsk.querySelector<HTMLElement>('.ask__drawn');
+    const above = open
+      ? drawnLine !== null && drawnLine.textContent !== ''
+        ? drawnLine
+        : elAsk.querySelector<HTMLElement>('.ask__sentence')
+      : elAsk.querySelector<HTMLElement>('.ask__lead');
+    const below = elAsk.querySelector<HTMLElement>(open ? '.ask__ctl' : '.ask__bottom');
+    if (above === null || below === null) return;
+    const block = elAsk.getBoundingClientRect();
+    const top = above.getBoundingClientRect().bottom - block.top;
+    const bottom = below.getBoundingClientRect().top - block.top;
+    const tight = !open && bottom - top < ASK_PORTRAIT.roomPx;
+    elAsk.classList.toggle('is-tight', tight);
+    let next: EarthPlace;
+    if (tight) {
+      // A short phone: the Earth rises behind the questions, which darken it, until an answer opens.
+      const diameterPx = Math.round(Math.min(PORTRAIT_FIT.widthShare * width, ASK_PORTRAIT.risePx));
+      next = {
+        diameterPx,
+        centreYPx: Math.round(top + PORTRAIT_FIT.gapPx + ASK_PORTRAIT.centreShare * diameterPx),
+      };
+    } else next = fitEarth(top, bottom, width);
+    if (
+      askZone === null ||
+      askZone.centreYPx !== next.centreYPx ||
+      askZone.diameterPx !== next.diameterPx
+    ) {
+      askZone = next;
+      probe.render.askZone = next;
+    }
+  };
   /**
    * Reads the layout: the window's size and where each stretch of scroll
    * begins and ends, from the marks the style sheet places. When the window
@@ -479,10 +725,27 @@ function start(): void {
    * the same place in the story, not left at the same pixel.
    */
   const measure = (): void => {
-    const before = landmarksPx.length > 0 ? placeOf(landmarksPx, scroll.targetPx) : null;
+    const before = wasSideways
+      ? keptPlace
+      : landmarksPx.length > 0
+        ? placeOf(landmarksPx, scroll.targetPx)
+        : null;
     width = Math.max(1, stage.clientWidth);
     height = Math.max(1, stage.clientHeight);
-    scene?.resize(width, height, Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO));
+    scene?.resize(width, height, pixelRatioFor(choice.level, window.devicePixelRatio || 1));
+    sayLevel();
+    sidewaysLine();
+    if (sideways.matches) {
+      // Only the first screen is on the page. The reader's place is kept, and the story stands at its top.
+      if (!wasSideways) keptPlace = before;
+      wasSideways = true;
+      window.scrollTo(0, 0);
+      scroll.jumpTo(0);
+      sizeWas = '';
+      dirty = true;
+      return;
+    }
+    readZones();
     const historyTop = elStopHistory.offsetTop;
     const overheadTop = elStopOverhead.offsetTop;
     const marks = {
@@ -507,8 +770,12 @@ function start(): void {
     chrome.measure(marks);
     plotWidth = Math.max(1, elCurveSvg.clientWidth);
     plotHeight = Math.max(1, elCurveSvg.clientHeight);
+    askRestEndPx = elStopAsk.offsetTop + elStopAsk.offsetHeight - height;
     dash?.resize(width, height);
+    askTouch?.resize(width, height);
     const size = `${String(width)}x${String(height)}`;
+    wasSideways = false;
+    keptPlace = null;
     if (before !== null && sizeWas !== size && (before.stretch > 0 || before.share > 0)) {
       const kept = pixelOf(landmarksPx, before);
       if (Math.abs(kept - window.scrollY) > PLACE_KEPT_WITHIN_PX) {
@@ -528,6 +795,15 @@ function start(): void {
   reducedMotion.addEventListener('change', () => {
     dirty = true;
   });
+  // The window became a phone's, or stopped being one: the first window is aimed again.
+  phone.addEventListener('change', () => {
+    placeObserver();
+    measure();
+  });
+  sideways.addEventListener('change', measure);
+  phone.addEventListener('change', phoneSheet);
+  sideways.addEventListener('change', phoneSheet);
+  phoneSheet();
 
   // ---- the story after the first screen: what its files say, and the counts of this second
   let story: {
@@ -561,6 +837,27 @@ function start(): void {
     if (shown[key] === value) return;
     shown[key] = value;
     element.style.opacity = String(value);
+  };
+
+  /**
+   * The picture steps down a level while the page runs: fewer pixels, no
+   * trails, and the foot says so. Both levels compute at the same interval,
+   * so the worker's timer is left alone.
+   */
+  const setLevel = (next: LevelChoice): void => {
+    choice = next;
+    level = settingsOf(next.level);
+    sayLevel();
+    scene?.resize(width, height, pixelRatioFor(next.level, window.devicePixelRatio || 1));
+    if (level.trailSegments === 0) {
+      trailsOn = false;
+      scene?.setTrails(trailBuffers, 0, Date.now());
+      probe.trailEnds = 0;
+      trailsShownAtMs = null;
+    }
+    dash?.setDomeMs(level.domeMs);
+    if (lastFrame !== null) tell(lastFrame);
+    dirty = true;
   };
 
   // ---- the frame
@@ -609,6 +906,9 @@ function start(): void {
     const dtS = Math.min(0.25, (tickMs - lastTickMs) / 1000);
     lastTickMs = tickMs;
     const nowMs = Date.now();
+    frameNumber++;
+    if (dtS > 0 && dtS < 0.25) frameRate += (1 / dtS - frameRate) * FRAME_RATE_FOLLOWS;
+    probe.render.frameRate = frameRate;
 
     if (scroll.step(dtS, reducedMotion.matches)) dirty = true;
     chrome.frame(scroll.shownPx);
@@ -680,15 +980,61 @@ function start(): void {
       if (homeShare === 0 && dash?.probe.active === true) dash.pose(dtS, width / height, false);
       const home =
         homeShare === 0 ? null : (dash?.pose(dtS, width / height, atRest) ?? windowPose(firstView));
-      const storyPose = blendPoses(first, wholeEarth, travel);
+      // On a phone the whole Earth is fitted into the room between the words and what stands below.
+      const shares = cameraShares(at, reduced);
+      const fitted =
+        zones === null
+          ? wholeEarth
+          : fittedPose(
+              wholeEarth,
+              zones.whose.centreYPx +
+                (zones.dial.centreYPx - zones.whose.centreYPx) * shares.leave +
+                (zones.junk.centreYPx - zones.dial.centreYPx) * shares.turn,
+              zones.whose.diameterPx +
+                (zones.dial.diameterPx - zones.whose.diameterPx) * shares.leave +
+                (zones.junk.diameterPx - zones.dial.diameterPx) * shares.turn,
+              height,
+            );
+      const storyPose = blendPoses(first, fitted, travel);
       pose = home === null ? storyPose : blendPoses(storyPose, home, homeShare);
       // Out to the whole Earth again, beside the questions.
+      // Its globe can be touched only while its block is pinned, as the picture is.
+      askTouch?.setPinned(scroll.shownPx <= askRestEndPx + PLACE_KEPT_WITHIN_PX);
       if (asked.camera > 0) {
-        pose = blendPoses(
-          pose,
-          askPose(observer.latitudeDeg, observer.longitudeDeg, reduced ? 0 : 1, tickMs / 1000),
-          asked.camera,
+        // A visitor may have turned the questions' Earth: its own camera stands that far round.
+        const turnedBy = askTouch?.turn(dtS);
+        let own = askPose(
+          observer.latitudeDeg + (turnedBy?.latitudeDeg ?? 0),
+          observer.longitudeDeg + (turnedBy?.longitudeDeg ?? 0),
+          reduced ? 0 : 1,
+          tickMs / 1000,
         );
+        if (phone.matches) {
+          // Its room changes when an answer opens or closes: measured now and then, never per frame.
+          if (tickMs - askZoneAtMs > ASK_PORTRAIT.measuredEveryMs) {
+            askZoneAtMs = tickMs;
+            readAskZone();
+          }
+          if (askZone !== null) {
+            if (askPlace === null || reduced || asked.camera < 1) askPlace = askZone;
+            else if (askPlace !== askZone) {
+              const share = 1 - Math.exp(-dtS * ASK_PORTRAIT.chaseRate);
+              const next = {
+                centreYPx: askPlace.centreYPx + (askZone.centreYPx - askPlace.centreYPx) * share,
+                diameterPx:
+                  askPlace.diameterPx + (askZone.diameterPx - askPlace.diameterPx) * share,
+              };
+              askPlace =
+                Math.abs(next.centreYPx - askZone.centreYPx) < ASK_PORTRAIT.arrivedPx &&
+                Math.abs(next.diameterPx - askZone.diameterPx) < ASK_PORTRAIT.arrivedPx
+                  ? askZone
+                  : next;
+            }
+            own = fittedPose(own, askPlace.centreYPx, askPlace.diameterPx, height);
+          }
+        }
+        askTouch?.shown(own);
+        pose = blendPoses(pose, own, asked.camera);
       }
       projector = projectorFor(pose, width, height);
       // The ring, its label and the trails go with the travel and come back on the way home.
@@ -756,8 +1102,28 @@ function start(): void {
         elAsk.style.opacity = String(asked.show);
       }
       ask?.setShown(asked.show);
-      elRing.classList.toggle('is-inside', homeShare > 0.5);
+      elRing.classList.toggle('is-inside', homeShare > 0.5 && !phone.matches);
+      if (stills !== null) {
+        // The still picture of the place the scroll stands at.
+        const place =
+          asked.camera >= STILL_CHANGES_AT
+            ? 'ask'
+            : homeShare >= STILL_CHANGES_AT
+              ? 'dash'
+              : at.turn.raw >= STILL_CHANGES_AT
+                ? 'junk'
+                : at.dial.raw >= STILL_CHANGES_AT
+                  ? 'today'
+                  : at.leave.raw >= STILL_CHANGES_AT
+                    ? 'bare'
+                    : at.travel.raw >= STILL_CHANGES_AT
+                      ? 'whose'
+                      : 'now';
+        stills.show(place);
+        probe.render.still = place;
+      }
       dash?.draw(projector, drawnMs, tickMs, dashShow);
+      askTouch?.draw(projector, drawnMs, tickMs);
       if (reading !== null && reading.year !== shownYear) {
         shownYear = reading.year;
         yearDirty = true;
@@ -780,7 +1146,42 @@ function start(): void {
       const placeSeen = point.visible;
       const placeX = point.x;
       const placeY = point.y;
-      if (homeShare > 0.5) {
+      if (dash !== null && placeSeen && homeShare > 0) {
+        // At the dashboard the nearest object's ring can land on the label: the dashboard says
+        // where the label stands then, and it is on the right of its mark everywhere else.
+        if (tickMs - placeLabelBoxAtMs > PLACE_LABEL_MEASURED_EVERY_MS) {
+          placeLabelBoxAtMs = tickMs;
+          placeLabelBox = { widthPx: elPlace.offsetWidth, heightPx: elPlace.offsetHeight };
+        }
+        const stands = dash.placeLabel(
+          { x: placeX, y: placeY },
+          { ...placeLabelBox, rightOffsetPx: OBSERVER_MARKER.labelOffsetPx },
+          back > 0.5 && dashShow > 0,
+        );
+        elPlace.style.transform = `translate(${String(Math.round(placeX + stands.x))}px, ${String(Math.round(placeY + stands.y))}px)`;
+      }
+      if (phone.matches) {
+        // A tall frame: the label stands under the ring's lowest point on screen, centred on it.
+        let lowX = 0;
+        let lowY = -Infinity;
+        for (
+          let bearing = RING_LABEL_PORTRAIT.fromDeg;
+          bearing <= RING_LABEL_PORTRAIT.toDeg;
+          bearing += RING_LABEL_PORTRAIT.stepDeg
+        ) {
+          const x = ringEdgeX(bearing);
+          if (Number.isFinite(x) && point.y > lowY) {
+            lowY = point.y;
+            lowX = x;
+          }
+        }
+        const seenHere = Number.isFinite(lowY);
+        elRing.classList.toggle('is-off', !seenHere);
+        if (seenHere) {
+          elRing.style.transform = `translate(${String(Math.round(lowX))}px, ${String(Math.round(lowY + RING_LABEL_PORTRAIT.belowPx))}px)`;
+        }
+        seen.ringLabel = null;
+      } else if (homeShare > 0.5) {
         // At the dashboard the view can be turned or far out. The label stands just inside the
         // ring at the ring's leftmost point on screen, level with it; which compass bearing
         // that is depends on the view.
@@ -873,10 +1274,17 @@ function start(): void {
       scene?.setSun(sunDirectionEcef(nowMs));
     }
 
-    if (scene !== null) {
+    const draws = scene !== null && drawsPicture(choice.level, frameRate, frameNumber);
+    if (scene !== null && draws) {
       scene.render(pose, drawnMs);
       probe.pictures++;
     }
+    // The page measures its own pictures, and steps the lighter picture down once when they are too few.
+    if (scene !== null && watch.frame(tickMs, dtS, draws) && choice.level === 'lighter') {
+      const next = steppedDown(choice, watch.lastRate ?? 0);
+      if (next !== choice) setLevel(next);
+    }
+    probe.render.measuredRate = watch.lastRate;
   };
   requestAnimationFrame(tick);
 
@@ -945,8 +1353,11 @@ function start(): void {
     });
 
   // ---- the objects
-  const history = new TrailHistory(TRAILS.seconds, TRAILS.segments);
-  let trailBuffers: TrailBuffers = allocateTrailBuffers(TRAIL_OBJECTS_AT_FIRST, TRAILS.segments);
+  // The level decides how many pieces a trail has; with none, no past is asked for at all.
+  const trailSegments = Math.max(1, level.trailSegments);
+  let trailsOn = scene !== null && level.trailSegments > 0;
+  const history = new TrailHistory(TRAILS.seconds, trailSegments);
+  let trailBuffers: TrailBuffers = allocateTrailBuffers(TRAIL_OBJECTS_AT_FIRST, trailSegments);
   let lastFrame: FrameResponse | null = null;
   let fillingPast = false;
 
@@ -983,10 +1394,10 @@ function start(): void {
   };
 
   const drawTrails = (frame: FrameResponse): void => {
-    if (scene === null) return;
+    if (scene === null || !trailsOn) return;
     const needed = frame.aboveCount;
-    if (needed > trailCapacity(trailBuffers, TRAILS.segments)) {
-      trailBuffers = allocateTrailBuffers(Math.ceil(needed * 1.5), TRAILS.segments);
+    if (needed > trailCapacity(trailBuffers, trailSegments)) {
+      trailBuffers = allocateTrailBuffers(Math.ceil(needed * 1.5), trailSegments);
     }
     const ends = packTrails(history.samples, frame, TRAILS.seconds, trailBuffers);
     scene.setTrails(trailBuffers, ends, frame.timeMs);
@@ -1002,7 +1413,7 @@ function start(): void {
    * nothing but the worker, so they wait for no download.
    */
   const fillPast = (orbit: OrbitClient, fromMs: number): void => {
-    if (fillingPast) return;
+    if (fillingPast || !trailsOn) return;
     fillingPast = true;
     (async (): Promise<void> => {
       for (const timeMs of history.pastTimes(fromMs).reverse()) {
@@ -1065,12 +1476,13 @@ function start(): void {
         lastYear: history.lastYear,
         minElevationDeg: MIN_ELEVATION_DEG,
         ringAltitudeKm: HORIZON_RING.altitudeKm,
-        intervalMs: FRAME_INTERVAL_MS,
+        intervalMs: level.intervalMs,
         tickerMinGapMs: TICKER_MIN_GAP_MS,
         where: observerIsHome ? 'home' : 'visitor',
         above:
           footAbove === null ? null : footAbove(frame.above, frame.altitudeKm, frame.aboveCount),
         hasPicture: scene !== null,
+        device: deviceShown(),
       });
     }
     probe.story.numbers = {
@@ -1089,6 +1501,7 @@ function start(): void {
     scene?.setFrame(frame);
     tell(frame);
     dash?.frame(frame);
+    askTouch?.frame(frame);
     elCount.textContent = formatCount(frame.aboveCount);
     elCount.removeAttribute('aria-busy');
     // The picture is counted only while it is the first screen's own window, at rest.
@@ -1177,7 +1590,7 @@ function start(): void {
           problem('The orbit worker did not answer', error);
         });
     };
-    const timer = window.setInterval(ask, FRAME_INTERVAL_MS);
+    const timer = window.setInterval(ask, level.intervalMs);
     document.addEventListener('visibilitychange', ask);
     askNow = ask;
     return loaded.noradIds;
@@ -1236,9 +1649,41 @@ function start(): void {
         // Ask the catalogue: its script, its style sheet and the database's own are asked for only
         // now. The database itself is built later still, when the reader reaches the section.
         const picture = scene;
-        Promise.all([import('./ask/ask.ts'), import('./db/open-catalogue-db.ts')])
-          .then(([module, database]) => {
+        Promise.all([
+          import('./ask/ask.ts'),
+          import('./db/open-catalogue-db.ts'),
+          // What lets the questions' globe be touched, where there is a picture to touch.
+          picture === null
+            ? null
+            : Promise.all([import('./touch/questions-touch.ts'), elementColumns]).catch(
+                (error: unknown) => {
+                  problem('The globe of the questions cannot be touched', error);
+                  return null;
+                },
+              ),
+        ])
+          .then(([module, database, touching]) => {
+            if (touching !== null) {
+              askTouch = touching[0].mountQuestionsTouch({
+                orbit,
+                objectIds,
+                elementColumns: touching[1],
+                classCodes,
+                launchYears: attributes.launchYears,
+                reducedMotion,
+                observer: () => observer,
+                where: () => (observerIsHome ? 'home' : 'visitor'),
+                changed: () => {
+                  dirty = true;
+                },
+                problem,
+              });
+              probe.askTouch = askTouch.probe;
+              askTouch.resize(width, height);
+              if (lastFrame !== null) askTouch.frame(lastFrame);
+            }
             ask = module.mountAsk({
+              picture: askTouch?.attach ?? null,
               container: elAsk,
               objectIds,
               openDb: database.openCatalogueDb,
@@ -1249,7 +1694,7 @@ function start(): void {
                 return (byId(holder).textContent ?? '').replace(/\s+/g, ' ').trim();
               },
               where: () => byId('where').textContent ?? '',
-              intervalMs: FRAME_INTERVAL_MS,
+              intervalMs: level.intervalMs,
               emphasise:
                 picture === null
                   ? null
@@ -1300,6 +1745,7 @@ function start(): void {
               launchYears: attributes.launchYears,
               reducedMotion,
               direct,
+              hasPicture: scene !== null,
               setObserver: observe(orbit),
               setDim: (share) => {
                 dim = share;
@@ -1308,6 +1754,7 @@ function start(): void {
               problem,
             });
             probe.dash = dash.probe;
+            dash.setDomeMs(level.domeMs);
             dash.resize(width, height);
             if (lastFrame !== null) dash.frame(lastFrame);
             if (direct) dash.reached();
@@ -1323,6 +1770,27 @@ function start(): void {
     });
     largerPictures();
   };
+
+  // ---- no moving picture: still pictures of the real globe stand in, asked for only here.
+  if (scene === null) {
+    import('./still/still.ts')
+      .then((module) => {
+        stills = module.mountStills(stage);
+        root.classList.add('has-stills');
+        if (!root.classList.contains('no-objects')) elRule.textContent = smallLine();
+        dirty = true;
+        return stills.info;
+      })
+      .then((info) => {
+        if (info === null) return;
+        stillInfo = info;
+        if (!root.classList.contains('no-objects')) elRule.textContent = smallLine();
+        if (lastFrame !== null) tell(lastFrame);
+      })
+      .catch((error: unknown) => {
+        problem('The still pictures did not arrive', error);
+      });
+  }
 
   try {
     const worker = new Worker(new URL('./orbit/propagate.worker.ts', import.meta.url), {

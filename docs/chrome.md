@@ -62,23 +62,23 @@ Each line names its evidence file. `src/core/published.ts` holds the one place a
 
 Thirteen short titled paragraphs, composed by `src/core/foot-words.ts` from the same constants and counts the screens use, and written by `src/chrome/foot.ts` each time the page has counted, which is once a second. A paragraph is rewritten only when its text changed.
 
-| Paragraph                                | Composed from                                                                                                                                        |
-| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| What is drawn, and what is not           | The objects placed this second, the manifest's counts of the catalogue, of what is drawn and of what is not, the catalogue's last day                |
-| What "above" means                       | `MIN_ELEVATION_DEG`, the ring's height, and this second's objects above the observer sorted by `ALTITUDE_BANDS`                                      |
-| Working, not working, no status recorded | The status codes of the pipeline's rule and the manifest's count of satellites with no status                                                        |
-| Starlink, counted by name                | `STARLINK_NAME_PREFIX` and this second's counts                                                                                                      |
-| The year dial                            | The sentence's own rule (`sinceYear`), the catalogue's last day and last launch                                                                      |
-| What counts as junk                      | `catalogueJunk` and the manifest's counts by kind; this second's count of junk drawn                                                                 |
-| What counts as in Earth orbit            | The rule in words                                                                                                                                    |
-| The space station                        | `MIN_ELEVATION_DEG` and the day the orbit data was downloaded                                                                                        |
-| The overhead notes                       | `MIN_ELEVATION_DEG` and `TICKER_MIN_GAP_MS`                                                                                                          |
-| Picking an object, and its line          | `STAYS_ENDS_WITHIN_DEG`, the grid's cell and its unnamed share of the surface from `proof.json`, the number of shortcuts, the words of the way home  |
-| Your location                            | The location control's own words, and the rows of `cities.csv` from the manifest                                                                     |
-| The questions                            | `FRAME_INTERVAL_MS`; the database's engine, version and rows once the questions' part hands them over (`Foot.setDatabase`), and no figure until then |
-| Sources, dates and credits               | The manifest's two dates; the names of the sources, the libraries (the database's among them) and the typefaces                                      |
+| Paragraph                                | Composed from                                                                                                                                                                                                 |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| What is drawn, and what is not           | The objects placed this second, the manifest's counts of the catalogue, of what is drawn and of what is not, the catalogue's last day                                                                         |
+| What "above" means                       | `MIN_ELEVATION_DEG`, the ring's height, and this second's objects above the observer sorted by `ALTITUDE_BANDS`                                                                                               |
+| Working, not working, no status recorded | The status codes of the pipeline's rule and the manifest's count of satellites with no status                                                                                                                 |
+| Starlink, counted by name                | `STARLINK_NAME_PREFIX` and this second's counts                                                                                                                                                               |
+| The year dial                            | The sentence's own rule (`sinceYear`), the catalogue's last day and last launch                                                                                                                               |
+| What counts as junk                      | `catalogueJunk` and the manifest's counts by kind; this second's count of junk drawn                                                                                                                          |
+| What counts as in Earth orbit            | The rule in words                                                                                                                                                                                             |
+| The space station                        | `MIN_ELEVATION_DEG` and the day the orbit data was downloaded                                                                                                                                                 |
+| The overhead notes                       | `MIN_ELEVATION_DEG` and `TICKER_MIN_GAP_MS`                                                                                                                                                                   |
+| Picking an object, and its line          | `STAYS_ENDS_WITHIN_DEG`, the grid's cell and its unnamed share of the surface from `proof.json`, the number of shortcuts, the words of the way home                                                           |
+| Your location                            | The location control's own words, and the rows of `cities.csv` from the manifest                                                                                                                              |
+| The questions                            | the interval of the picture's level (`LEVELS` in `src/core/device-level.ts`); the database's engine, version and rows once the questions' part hands them over (`Foot.setDatabase`), and no figure until then |
+| Sources, dates and credits               | The manifest's two dates; the names of the sources, the libraries (the database's among them) and the typefaces                                                                                               |
 
-Under them one line says what this device is showing: the full picture and how often it is computed, or that the picture cannot be drawn and the numbers are still computed.
+Under them one line says what this device is showing: the full picture and how often it is computed; the lighter or the lightest picture, why, and what is lighter in it; or still pictures, when they were made, and that the numbers are still computed (`docs/phone.md`).
 
 The foot's script and the figures of the proof are loaded after the first picture, with the dashboard's, never before. The section carries the `hidden` attribute in `index.html` until it is written, and the page measures its length again when the section takes its room.
 
@@ -102,7 +102,7 @@ Two older tests took the page's end for the dashboard's rest, which it was until
 
 ## 7. Limits
 
-- The layout is the desktop one. The phone's form of the name's row and of the marker is not built.
+- On a phone the name and a thin line of five pieces share one row at the top, and the line is not pressed (`docs/phone.md`). It has been seen only in Chrome's emulation of a phone.
 - Without JavaScript the name is on the page and the marker, the proof and the foot are not.
 - The icon's heavier C is the regular outline with a stroke round it, not a bold cut of the typeface.
 - The fifth place and the database line of the foot depend on the section of the questions: the marker and the foot take them as soon as that section and its database exist.

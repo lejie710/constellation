@@ -1,0 +1,254 @@
+{
+  "made_by": "node tools/measure-phone-frames.mjs --rates 1,4,6",
+  "measured_utc": "2026-12-03T18:42:03Z",
+  "system": "Windows_NT 10.0.26100, x64, 16 logical processors",
+  "browser": "Chrome 158.0.8127.89, headless, emulating a phone: a window of 430 by 932, three device pixels for each CSS pixel, touch",
+  "graphics": "the machine’s graphics processor, through Direct3D 11",
+  "objects": 29397,
+  "target_pictures_per_second": 30,
+  "cases": [
+    {
+      "rate": 1,
+      "startedAs": "lighter",
+      "firstScreen": {
+        "seconds": 5,
+        "framesPerSecond": 60,
+        "picturesPerSecond": 60,
+        "longestFrameMs": 18,
+        "framesOver34Ms": 0,
+        "level": "lighter",
+        "pixelRatio": 1.5,
+        "canvas": "645 x 1398"
+      },
+      "dashboard": {
+        "seconds": 5,
+        "framesPerSecond": 60,
+        "picturesPerSecond": 60,
+        "longestFrameMs": 18,
+        "framesOver34Ms": 0,
+        "level": "lighter",
+        "pixelRatio": 1.5,
+        "canvas": "645 x 1398"
+      },
+      "answerLit": {
+        "seconds": 5,
+        "framesPerSecond": 60,
+        "picturesPerSecond": 60,
+        "longestFrameMs": 18,
+        "framesOver34Ms": 0,
+        "level": "lighter",
+        "pixelRatio": 1.5,
+        "canvas": "645 x 1398"
+      },
+      "scrollDown": {
+        "seconds": 22.2,
+        "framesPerSecond": 59.8,
+        "picturesPerSecond": 59.8,
+        "longestFrameMs": 33,
+        "framesOver34Ms": 0,
+        "level": "lighter",
+        "pixelRatio": 1.5,
+        "canvas": "645 x 1398",
+        "reachedPx": 15048,
+        "endPx": 15048
+      },
+      "scrollUp": {
+        "seconds": 22.2,
+        "framesPerSecond": 59.8,
+        "picturesPerSecond": 59.8,
+        "longestFrameMs": 34,
+        "framesOver34Ms": 1,
+        "level": "lighter",
+        "pixelRatio": 1.5,
+        "canvas": "645 x 1398",
+        "reachedPx": 0
+      },
+      "beforeQuick": "lighter",
+      "quickDown": {
+        "seconds": 17.6,
+        "framesPerSecond": 59.8,
+        "picturesPerSecond": 59.8,
+        "longestFrameMs": 33,
+        "framesOver34Ms": 0,
+        "level": "lighter",
+        "pixelRatio": 1.5,
+        "canvas": "645 x 1398",
+        "reachedPx": 15048
+      },
+      "quickUp": {
+        "seconds": 17.7,
+        "framesPerSecond": 59.9,
+        "picturesPerSecond": 59.9,
+        "longestFrameMs": 34,
+        "framesOver34Ms": 0,
+        "level": "lighter",
+        "pixelRatio": 1.5,
+        "canvas": "645 x 1398",
+        "reachedPx": 0
+      },
+      "endedAs": "lighter"
+    },
+    {
+      "rate": 4,
+      "startedAs": "lighter",
+      "firstScreen": {
+        "seconds": 5,
+        "framesPerSecond": 59.4,
+        "picturesPerSecond": 59.4,
+        "longestFrameMs": 50,
+        "framesOver34Ms": 1,
+        "level": "lighter",
+        "pixelRatio": 1.5,
+        "canvas": "645 x 1398"
+      },
+      "dashboard": {
+        "seconds": 5,
+        "framesPerSecond": 59.2,
+        "picturesPerSecond": 59.2,
+        "longestFrameMs": 34,
+        "framesOver34Ms": 0,
+        "level": "lighter",
+        "pixelRatio": 1.5,
+        "canvas": "645 x 1398"
+      },
+      "answerLit": {
+        "seconds": 5,
+        "framesPerSecond": 59.8,
+        "picturesPerSecond": 59.8,
+        "longestFrameMs": 33,
+        "framesOver34Ms": 0,
+        "level": "lighter",
+        "pixelRatio": 1.5,
+        "canvas": "645 x 1398"
+      },
+      "scrollDown": {
+        "seconds": 25.5,
+        "framesPerSecond": 42.6,
+        "picturesPerSecond": 42.6,
+        "longestFrameMs": 51,
+        "framesOver34Ms": 40,
+        "level": "lighter",
+        "pixelRatio": 1.5,
+        "canvas": "645 x 1398",
+        "reachedPx": 15048,
+        "endPx": 15048
+      },
+      "scrollUp": {
+        "seconds": 25.2,
+        "framesPerSecond": 43.3,
+        "picturesPerSecond": 43.3,
+        "longestFrameMs": 67,
+        "framesOver34Ms": 42,
+        "level": "lighter",
+        "pixelRatio": 1.5,
+        "canvas": "645 x 1398",
+        "reachedPx": 0
+      },
+      "beforeQuick": "lighter",
+      "quickDown": {
+        "seconds": 20.7,
+        "framesPerSecond": 39.6,
+        "picturesPerSecond": 39.6,
+        "longestFrameMs": 67,
+        "framesOver34Ms": 37,
+        "level": "lighter",
+        "pixelRatio": 1.5,
+        "canvas": "645 x 1398",
+        "reachedPx": 15048
+      },
+      "quickUp": {
+        "seconds": 20.3,
+        "framesPerSecond": 41.3,
+        "picturesPerSecond": 41.3,
+        "longestFrameMs": 67,
+        "framesOver34Ms": 32,
+        "level": "lighter",
+        "pixelRatio": 1.5,
+        "canvas": "645 x 1398",
+        "reachedPx": 0
+      },
+      "endedAs": "lighter"
+    },
+    {
+      "rate": 6,
+      "startedAs": "lighter",
+      "firstScreen": {
+        "seconds": 5,
+        "framesPerSecond": 57.1,
+        "picturesPerSecond": 57.1,
+        "longestFrameMs": 100,
+        "framesOver34Ms": 3,
+        "level": "lighter",
+        "pixelRatio": 1.5,
+        "canvas": "645 x 1398"
+      },
+      "dashboard": {
+        "seconds": 5,
+        "framesPerSecond": 41.1,
+        "picturesPerSecond": 41.1,
+        "longestFrameMs": 100,
+        "framesOver34Ms": 8,
+        "level": "lighter",
+        "pixelRatio": 1.5,
+        "canvas": "645 x 1398"
+      },
+      "answerLit": {
+        "seconds": 5,
+        "framesPerSecond": 53.4,
+        "picturesPerSecond": 53.4,
+        "longestFrameMs": 84,
+        "framesOver34Ms": 5,
+        "level": "lighter",
+        "pixelRatio": 1.5,
+        "canvas": "645 x 1398"
+      },
+      "scrollDown": {
+        "seconds": 34.1,
+        "framesPerSecond": 27.4,
+        "picturesPerSecond": 27.4,
+        "longestFrameMs": 150,
+        "framesOver34Ms": 191,
+        "level": "lightest",
+        "pixelRatio": 1,
+        "canvas": "430 x 932",
+        "reachedPx": 15071,
+        "endPx": 15048
+      },
+      "scrollUp": {
+        "seconds": 32.4,
+        "framesPerSecond": 29.3,
+        "picturesPerSecond": 29.3,
+        "longestFrameMs": 200,
+        "framesOver34Ms": 182,
+        "level": "lightest",
+        "pixelRatio": 1,
+        "canvas": "430 x 932",
+        "reachedPx": 0
+      },
+      "beforeQuick": "lightest",
+      "quickDown": {
+        "seconds": 25.1,
+        "framesPerSecond": 29.8,
+        "picturesPerSecond": 29.8,
+        "longestFrameMs": 101,
+        "framesOver34Ms": 134,
+        "level": "lightest",
+        "pixelRatio": 1,
+        "canvas": "430 x 932",
+        "reachedPx": 15071
+      },
+      "quickUp": {
+        "seconds": 24.8,
+        "framesPerSecond": 30,
+        "picturesPerSecond": 30,
+        "longestFrameMs": 101,
+        "framesOver34Ms": 129,
+        "level": "lightest",
+        "pixelRatio": 1,
+        "canvas": "430 x 932",
+        "reachedPx": 0
+      },
+      "endedAs": "lightest"
+    }
+  ]
+}

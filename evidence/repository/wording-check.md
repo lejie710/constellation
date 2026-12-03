@@ -4,9 +4,9 @@ Written by `node tools/wording-check.mjs --words <word list kept outside the rep
 
 Every file git would hold was searched for wording that must not be in this repository (`docs/conventions.md`, section 1). The words searched for are not written here or anywhere in the repository; they are in a list kept outside it, identified below by its SHA-256. A match is given as a file and a line, never as the word or the text of the line. Line 0 means the path of the file itself.
 
-- Run: 2026-12-03T13:47:16Z
+- Run: 2026-12-03T18:50:24Z
 - Word list: 7358 bytes, SHA-256 `a79582403315ac71ded39e613be309fb9a6332ed53900396b77b71402119b9d2`
-- Files git would hold: 398. Searched: 339. Not searched as binary: 14. Not searched as a publisher's own: 45. The path of every file was searched.
+- Files git would hold: 437. Searched: 364. Not searched as binary: 28. Not searched as a publisher's own: 45. The path of every file was searched.
 - Result: **no match besides 3 accepted with a stated reason**
 
 ## What was searched for
@@ -50,8 +50,8 @@ Each was read and is kept for the reason given, which is stated in `tools/wordin
 
 | Category | File | Line | Why it is kept |
 | --- | --- | ---: | --- |
-| assistance | `src/core/foot-words.test.ts` | 244 | The test of that sentence, holding the same words |
-| assistance | `src/core/foot-words.ts` | 292 | The sentence the foot shows about the questions. It says what the page is not: every answer is fixed SQL. It names no tool and says nothing of how the page was made |
+| assistance | `src/core/foot-words.test.ts` | 255 | The test of that sentence, holding the same words |
+| assistance | `src/core/foot-words.ts` | 301 | The sentence the foot shows about the questions. It says what the page is not: every answer is fixed SQL. It names no tool and says nothing of how the page was made |
 | employer | `verification/station/oem.verify.ts` | 138 | A column heading in a test's copy of the layout of a publisher's table, where two letters stand for a height. It names nobody |
 
 ## What this does not show

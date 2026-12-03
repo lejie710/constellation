@@ -5,6 +5,8 @@ import {
   aboveParagraph,
   cellWords,
   deviceLine,
+  levelReasonWords,
+  type DeviceShown,
   dialParagraph,
   drawnParagraph,
   everyWords,
@@ -64,6 +66,14 @@ const GRID = {
   surfaceWithoutNameShare: 0.0083,
 };
 
+const FULL: DeviceShown = {
+  level: 'full',
+  reason: { kind: 'none' },
+  pixelRatio: 2,
+  screenPixelRatio: 2,
+  measuredRate: null,
+  still: null,
+};
 const FACTS: FootFacts = {
   counts: COUNTS,
   cities: 1251,
@@ -82,6 +92,7 @@ const FACTS: FootFacts = {
   above: { count: 1500, low: 400, belt: 600, other: 500 },
   grid: GRID,
   hasPicture: true,
+  device: FULL,
   database: null,
   libraries: ['three.js', 'satellite.js'],
 };
@@ -268,15 +279,98 @@ describe('location, questions and sources', () => {
 
 describe('what this device is showing', () => {
   it('states the objects drawn and how often they are computed', () => {
-    expect(deviceLine(true, 28_997, 1000)).toBe(
+    expect(deviceLine(FULL, 28_997, 1000)).toBe(
       'This device is showing the full picture: all 28,997 objects with a position are drawn, each recomputed every second.',
     );
   });
 
   it('says so when the picture cannot be drawn, and that the numbers are still computed', () => {
-    const text = deviceLine(false, 28_997, 1000);
+    const text = deviceLine(
+      { ...FULL, level: 'still', reason: { kind: 'no-webgl' } },
+      28_997,
+      1000,
+    );
     expect(text).toContain('cannot draw the picture');
     expect(text).toContain('All 28,997 with a position are still counted');
+  });
+
+  it('states what the lighter picture changes, with the interval the level computes at', () => {
+    const text = deviceLine(
+      {
+        level: 'lighter',
+        reason: { kind: 'touch' },
+        pixelRatio: 1.5,
+        screenPixelRatio: 3,
+        measuredRate: 58.6,
+        still: null,
+      },
+      28_997,
+      2000,
+    );
+    expect(text).toBe(
+      'This device is showing the lighter picture, because this is a touch device. ' +
+        'All 28,997 objects with a position are still drawn and counted, so every number means the same as on a desktop. ' +
+        'What is lighter: the picture is drawn at 1.5 pixels for each screen point, where this screen has 3; each trail is 5 pieces, not 10; ' +
+        'positions are recomputed every 2 seconds, not every second, and each point moves on its own speed in between. ' +
+        'The target is at least 30 pictures a second. The page measures itself, and steps down to a still lighter picture if it draws fewer than 27; over the last 3 seconds it drew 59 a second.',
+    );
+  });
+
+  it('states that the lightest picture has no trails and leaves frames out, and why it was reached', () => {
+    const text = deviceLine(
+      {
+        level: 'lightest',
+        reason: { kind: 'measured', rate: 21.4 },
+        pixelRatio: 1,
+        screenPixelRatio: 3,
+        measuredRate: null,
+        still: null,
+      },
+      28_997,
+      2000,
+    );
+    expect(text).toContain(
+      'because the lighter picture was measured at about 21 pictures a second here, under 27.',
+    );
+    expect(text).toContain('drawn at 1 pixel for each screen point, where this screen has 3;');
+    expect(text).toContain('there are no trails;');
+    expect(text).toContain(
+      'while the page runs at 56 frames a second or more, the picture is drawn on every second of them;',
+    );
+    expect(text).toContain('All 28,997 objects with a position are still drawn and counted');
+    expect(text.endsWith('The page measures itself.')).toBe(true);
+  });
+
+  it('says when the still pictures were made and that nothing in them can be lit', () => {
+    const text = deviceLine(
+      {
+        level: 'still',
+        reason: { kind: 'asked' },
+        pixelRatio: 1,
+        screenPixelRatio: 1,
+        measuredRate: null,
+        still: { made: '2 December 2026 at 11:01, Penang time', drawn: 28_990 },
+      },
+      28_997,
+      1000,
+    );
+    expect(text).toBe(
+      'This device is showing a still picture, because the address of this page asks for it. ' +
+        'The pictures were made 2 December 2026 at 11:01, Penang time, from the 28,990 objects the moving page drew that second. ' +
+        'All 28,997 objects with a position now are counted, and every number is computed now, every second; nothing can be lit or moved in a still picture.',
+    );
+  });
+
+  it('gives each reason its own words', () => {
+    expect(levelReasonWords({ kind: 'threads', threads: 4 })).toBe(
+      'this device reports 4 processor threads',
+    );
+    expect(levelReasonWords({ kind: 'memory', memoryGb: 2 })).toBe(
+      'this device reports 2 GB of memory',
+    );
+    expect(levelReasonWords({ kind: 'no-webgl' })).toBe(
+      'this browser cannot draw the moving picture',
+    );
   });
 });
 
