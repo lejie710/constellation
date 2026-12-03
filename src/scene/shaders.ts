@@ -82,11 +82,22 @@ void main() {
  * Every object, in one draw call. `aState` is 0 for dust, 1 for an object
  * above the observer, 2 for an object that is not drawn; `aClass` chooses
  * the tone of the dust.
+ *
+ * What a colour means changes as the page scrolls, and it changes here, on
+ * the GPU, with no array rebuilt: each object also carries its group
+ * (`aGroup`), its launch year (`aYear`) and whether it is junk (`aJunk`), and
+ * uniforms say which meaning is shown. `uWhose` blends from the first
+ * screen's colours to the groups; `uHistory` blends from there to the year
+ * dial, where a point is lit once `uYear` has reached its launch year;
+ * `uJunk` blends the dial's one tone into junk and the rest.
  */
 export const POINT_VERTEX = /* glsl */ `
 attribute vec3 aVelocity;
 attribute float aClass;
 attribute float aState;
+attribute float aGroup;
+attribute float aYear;
+attribute float aJunk;
 uniform float uDt;
 uniform float uScale;
 uniform float uPixelRatio;
@@ -94,6 +105,21 @@ uniform vec4 uRestColour[6];
 uniform float uRestSize[6];
 uniform vec4 uAboveColour;
 uniform float uAboveSize;
+uniform float uWhose;
+uniform vec4 uGroupColour[3];
+uniform float uGroupSize[3];
+uniform float uHistory;
+uniform float uYear;
+uniform float uFadeYears;
+uniform float uFresh;
+uniform vec2 uFreshYears;
+uniform float uFreshSize;
+uniform float uFreshOpacity;
+uniform vec4 uLitColour;
+uniform float uLitSize;
+uniform float uJunk;
+uniform vec4 uJunkColour[2];
+uniform float uJunkSize[2];
 varying vec4 vColour;
 void main() {
   vec3 ecef = (position + aVelocity * uDt) * uScale;
@@ -105,12 +131,28 @@ void main() {
     colour = uAboveColour;
     size = uAboveSize;
   }
+  int group = int(aGroup + 0.5);
+  colour = mix(colour, uGroupColour[group], uWhose);
+  size = mix(size, uGroupSize[group], uWhose);
+  if (uHistory > 0.0) {
+    float age = uYear - aYear;
+    // 0 before the launch year, 1 once the dial has passed it; a cut when nothing may fade.
+    float lit = uFadeYears > 0.0 ? clamp(age / uFadeYears, 0.0, 1.0) : step(0.0, age);
+    // A point just lit is larger and brighter for a moment, while the dial turns.
+    float fresh = lit * (1.0 - smoothstep(uFreshYears.x, uFreshYears.y, age)) * uFresh;
+    int junk = aJunk > 0.5 ? 1 : 0;
+    vec4 told = mix(uLitColour, uJunkColour[junk], uJunk);
+    float toldSize = mix(uLitSize, uJunkSize[junk], uJunk) * (1.0 + uFreshSize * fresh);
+    told.a *= lit * (1.0 + uFreshOpacity * fresh);
+    colour = mix(colour, told, uHistory);
+    size = mix(size, toldSize, uHistory);
+  }
   gl_PointSize = max(size * uPixelRatio, 0.0);
   if (aState > 1.5 || colour.a <= 0.0 || size <= 0.0) {
     gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
     gl_PointSize = 0.0;
   }
-  vColour = colour;
+  vColour = vec4(colour.rgb, min(colour.a, 1.0));
 }`;
 
 export const POINT_FRAGMENT = /* glsl */ `

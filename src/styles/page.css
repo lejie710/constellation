@@ -29,9 +29,23 @@
   --name-size: clamp(17px, 1.3vw, 24px); /* the name, top left */
   --name-base: calc(var(--top) * 0.56); /* its baseline, from the top of the window */
 
-  /* scroll lengths */
+  /* the colours of the later screens */
+  --net: #ff5c8a; /* stop 2: Starlink */
+  --work: #7fb6ee; /* stop 2: the other working satellites */
+  --rest: #56657c; /* everything else drawn, receded */
+  --lit: #ece8df; /* the year dial: launched by the dial's year */
+  --junk: #62e58c; /* debris, rocket bodies, satellites recorded as not working */
+
+  /* scroll lengths, in scroll order. A resting place is at least as long as one press of Space
+     scrolls, or sits where the presses from the top land. */
   --screen: 100vh; /* the height of one screen */
-  --travel: 85vh; /* the picture leaves the first screen: under one window, so one press of Space completes it */
+  --travel: 85vh; /* stop 1 to stop 2: under one window, so one press of Space lands on stop 2 */
+  --hold: 50vh; /* stop 2 rests */
+  --s3-in: 80vh; /* stop 2 leaves, the points go out, the first year arrives */
+  --s3-dial: 200vh; /* the year dial: about two windows, the same length for every year */
+  --s3-hold: 115vh; /* the dial rests at the last year */
+  --s3-turn: 70vh; /* colour changes its meaning: the dial's one tone to the junk */
+  --s3-hold2: 110vh; /* the junk rests */
 }
 
 html {
@@ -195,12 +209,44 @@ body {
   height: var(--screen);
   min-height: 560px;
 }
-.travel {
-  height: var(--travel);
+/* Stop 2 lies under stop 1 from the top of the page, so its block is already pinned while the
+   camera travels. The script fades it in when the Earth is nearly in place (opacity only). */
+.stop--whose {
+  margin-top: calc(-1 * var(--screen));
+  height: calc(var(--travel) + var(--hold) + var(--screen));
+}
+.arrive {
+  position: absolute;
+  left: 0;
+  top: var(--travel);
+  width: 0;
+  height: 0;
+}
+.mark {
+  position: absolute;
+  left: 0;
+  width: 0;
+  height: 0;
+}
+.stop__pinned {
+  position: sticky;
+  top: 0;
+  height: var(--screen);
+  min-height: 560px;
+  opacity: 0;
+}
+/* A block whose numbers are not written yet: out of sight, out of the accessibility tree and out
+   of a search of the page, but still in the layout, so what the script measures does not move. */
+.stop__pinned[hidden],
+.beat[hidden] {
+  display: block;
+  visibility: hidden;
 }
 
 /* A soft darkening behind the words only, so type holds over glowing points. */
-.stop--now::before {
+.stop--now::before,
+.stop__pinned::before,
+.beat::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -270,6 +316,248 @@ body {
 }
 .small:empty {
   display: none;
+}
+
+.num--net {
+  color: var(--net);
+}
+.num--junk {
+  color: var(--junk);
+}
+
+/* What the colours mean now, where a stop changes their meaning. */
+.legend {
+  margin: clamp(16px, 2.4vh, 26px) 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+  max-width: 100%; /* the column's width: stop 2's three keys stay on one row */
+  font-size: var(--size-key);
+  font-weight: 300;
+  letter-spacing: 0.015em;
+  line-height: 1.5;
+  color: var(--quiet);
+  text-shadow: var(--shadow-text);
+}
+.legend + .small {
+  margin-top: clamp(8px, 1.2vh, 14px);
+}
+.key {
+  white-space: nowrap;
+}
+.key i {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  margin-right: 8px;
+  vertical-align: 0.06em;
+  background: currentColor;
+}
+.key b {
+  font-weight: 400;
+  color: var(--ink);
+  margin-left: 4px;
+}
+.key--net i {
+  color: var(--net);
+  box-shadow: 0 0 8px var(--net);
+}
+.key--work i {
+  color: var(--work);
+  box-shadow: 0 0 8px var(--work);
+}
+.key--junk i {
+  color: var(--junk);
+  box-shadow: 0 0 8px var(--junk);
+}
+.key--rest i {
+  color: var(--rest);
+}
+
+/* ---------------------------------------------------------------- stop 3: how it got this way */
+
+/* The section begins where stop 2's rest ends (it overlaps the window in which stop 2 scrolls
+   away), so its block is pinned for the whole of stop 3. The script sets each beat's opacity. */
+.stop--history {
+  --s3-all: calc(var(--s3-in) + var(--s3-dial) + var(--s3-hold) + var(--s3-turn) + var(--s3-hold2));
+  margin-top: calc(-1 * var(--screen));
+  height: calc(var(--s3-all) + var(--screen));
+}
+.mark--dial0 {
+  top: var(--s3-in);
+}
+.mark--dial1 {
+  top: calc(var(--s3-in) + var(--s3-dial));
+}
+.mark--junk0 {
+  top: calc(var(--s3-in) + var(--s3-dial) + var(--s3-hold));
+}
+.mark--junk1 {
+  top: calc(var(--s3-in) + var(--s3-dial) + var(--s3-hold) + var(--s3-turn));
+}
+.stop__pinned--history {
+  opacity: 1;
+}
+.stop__pinned--history::before {
+  content: none;
+}
+.beat {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+.beat--fill::before {
+  background:
+    radial-gradient(ellipse 50% 50% at 12% 22%, rgba(1, 2, 7, 0.82), rgba(1, 2, 7, 0) 76%),
+    radial-gradient(ellipse 44% 40% at 12% 92%, rgba(1, 2, 7, 0.82), rgba(1, 2, 7, 0) 78%);
+}
+/* The dial's sentence: shown when the dial reaches its last year. */
+.arrival {
+  opacity: 0;
+}
+
+/* ---- the dial. A year, one count line, and one hairline with its heading. No box, no axes. ---- */
+.dial {
+  position: absolute;
+  left: var(--edge);
+  bottom: var(--foot);
+  width: min(36vw, 620px);
+  color: var(--quiet);
+  text-shadow: var(--shadow-text);
+}
+.dial__row {
+  display: flex;
+  align-items: flex-end;
+  gap: clamp(18px, 1.9vw, 34px);
+}
+.dial__year {
+  flex: none;
+  margin: 0 0 0 -0.04em;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: calc(clamp(60px, 6.6vw, 124px) * var(--serif-fit));
+  line-height: 0.82;
+  letter-spacing: -0.02em;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--lit);
+  text-shadow: 0 0 28px rgba(1, 2, 7, 0.9);
+}
+.dial__count {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0 0 -0.3em;
+  font-size: clamp(12px, 0.94vw, 16px);
+  font-weight: 300;
+  line-height: 1.45;
+  letter-spacing: 0.012em;
+  text-wrap: pretty;
+}
+.dial__figure {
+  color: var(--ink);
+  font-weight: 400;
+}
+
+.curve {
+  margin-top: clamp(16px, 2.8vh, 30px);
+  font-size: var(--size-key);
+  font-weight: 300;
+  letter-spacing: 0.015em;
+  line-height: 1.45;
+}
+.curve__head {
+  margin: 0 0 clamp(6px, 1vh, 10px);
+}
+.curve__plot {
+  position: relative;
+}
+.curve__svg {
+  display: block;
+  width: 100%;
+  height: clamp(54px, 9vh, 100px);
+  overflow: visible;
+}
+.curve__line {
+  fill: none;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  stroke-linejoin: round;
+}
+.curve__line--all {
+  stroke: rgba(169, 180, 196, 0.45);
+}
+.curve__line--done {
+  stroke: var(--lit);
+}
+.curve__mark {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  will-change: transform;
+}
+.curve__mark i {
+  position: absolute;
+  left: -3.5px;
+  top: -3.5px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--lit);
+  box-shadow: 0 0 10px rgba(236, 232, 223, 0.7);
+}
+.curve__mark b {
+  position: absolute;
+  right: 11px;
+  bottom: 5px;
+  white-space: nowrap;
+  font-weight: 400;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  will-change: transform;
+}
+.curve__mark.is-early b {
+  right: auto;
+  left: 11px;
+}
+/* Near the top of the plot the value goes under the marker, clear of the heading's line. It is
+   moved by transform on its own layer, so the move costs no layout. */
+.curve__mark.is-high b {
+  transform: translate(-13px, calc(100% + 8px));
+}
+.curve__ticks {
+  position: relative;
+  height: 24px;
+  margin-top: 5px;
+}
+.tick {
+  position: absolute;
+  top: 0;
+  padding-top: 8px;
+  transform: translateX(-50%);
+}
+.tick::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 1px;
+  height: 5px;
+  background: rgba(169, 180, 196, 0.5);
+}
+.tick--first {
+  transform: none;
+}
+.tick--first::before {
+  left: 0;
+}
+.tick--last {
+  transform: translateX(-100%);
+}
+.tick--last::before {
+  left: auto;
+  right: 0;
 }
 
 /* ---- the cue: the page continues below ---- */
@@ -347,6 +635,15 @@ body {
   .cue__line::after,
   .num--above:empty {
     animation: none;
+  }
+  /* The camera cuts instead of travelling; the words follow the cut with a short fade. */
+  .stop__pinned,
+  .beat,
+  .arrival {
+    transition: opacity 400ms ease-out;
+  }
+  .stop__pinned--history {
+    transition: none;
   }
   .cue__line::after {
     transform: translateY(60%);

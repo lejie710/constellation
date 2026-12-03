@@ -680,8 +680,269 @@
     "part": "site",
     "rule": "The cue at the foot of the first screen is gone once the reader has scrolled.",
     "file": "src/main.ts",
-    "find": "elCue.style.opacity = String(Math.round(cue * 100) / 100);",
+    "find": "fade(elCue, 'cue', shows.cue);",
     "replace": "",
     "command": "npm run test:e2e"
+  },
+  {
+    "id": "story-starlink-is-working-only",
+    "part": "story",
+    "rule": "Only a working satellite is counted for Starlink; one recorded as not working is part of everything else.",
+    "file": "src/core/story-words.ts",
+    "find": "if (classCode !== WORKING) return STORY_GROUP.rest;",
+    "replace": "",
+    "command": "npm run test"
+  },
+  {
+    "id": "story-junk-is-three-kinds",
+    "part": "story",
+    "rule": "Junk is debris, rocket bodies and payloads recorded as not working, and nothing else.",
+    "file": "src/core/story-words.ts",
+    "find": "  OBJECT_CLASSES.indexOf('payload_not_working'),\n",
+    "replace": "",
+    "command": "npm run test"
+  },
+  {
+    "id": "story-counts-only-what-is-placed",
+    "part": "story",
+    "rule": "The counts of the second and third stops are of the objects the worker placed this second.",
+    "file": "src/core/story-words.ts",
+    "find": "if (placed[i] !== 1) continue;",
+    "replace": "",
+    "command": "npm run test"
+  },
+  {
+    "id": "story-since-year-is-half-or-more",
+    "part": "story",
+    "rule": "The year of \"launched since\" is the latest from which at least half of the working satellites drawn were launched.",
+    "file": "src/core/story-words.ts",
+    "find": "if (since * 2 >= working) return { year: firstYear + k, since, working };",
+    "replace": "if (since * 2 > working) return { year: firstYear + k, since, working };",
+    "command": "npm run test"
+  },
+  {
+    "id": "story-last-year-names-the-catalogue-day",
+    "part": "story",
+    "rule": "The dial's count line names the catalogue's last day for its last, unfinished year.",
+    "file": "src/core/story-words.ts",
+    "find": "return year === lastYear",
+    "replace": "return year < 0",
+    "command": "npm run test"
+  },
+  {
+    "id": "story-junk-is-over-the-catalogue",
+    "part": "story",
+    "rule": "The junk sentence counts over everything catalogued in Earth orbit, not over what is drawn.",
+    "file": "src/core/story-words.ts",
+    "find": "inEarthOrbit: counts.in_earth_orbit,",
+    "replace": "inEarthOrbit: counts.drawn,",
+    "command": "npm run test"
+  },
+  {
+    "id": "dial-every-year-same-scroll",
+    "part": "story",
+    "rule": "Every year of the dial has the same length of scroll, the last one included.",
+    "file": "src/core/year-dial.ts",
+    "find": "const yearExact = firstYear + share * years;",
+    "replace": "const yearExact = firstYear + share * (years - 1);",
+    "command": "npm run test"
+  },
+  {
+    "id": "dial-marker-on-the-curve",
+    "part": "story",
+    "rule": "Between two years the marker stands on the line between their values.",
+    "file": "src/core/year-dial.ts",
+    "find": "((values[k1] ?? 0) - (values[k0] ?? 0)) * (clamped - k0)",
+    "replace": "0",
+    "command": "npm run test"
+  },
+  {
+    "id": "history-years-follow-each-other",
+    "part": "story",
+    "rule": "A history file with a missing year is refused, because the dial gives every year the same scroll.",
+    "file": "src/data/history-csv.ts",
+    "find": "else if (Number(year) !== firstYear + row - 1) {",
+    "replace": "else if (row < 0) {",
+    "command": "npm run test"
+  },
+  {
+    "id": "story-attributes-by-catalogue-number",
+    "part": "story",
+    "rule": "Each object's group, junk mark and launch year are matched by catalogue number, never by row.",
+    "file": "src/data/drawn-csv.ts",
+    "find": "const row = rowByNumber.get(objectIds[i] ?? 0);",
+    "replace": "const row = i < drawn.noradIds.length ? i : undefined;",
+    "command": "npm run test"
+  },
+  {
+    "id": "scroll-dial-follows-with-reduced-motion",
+    "part": "story",
+    "rule": "With reduced motion the dial still follows the scroll.",
+    "file": "src/story/scroll-driver.ts",
+    "find": "if (reducedMotion && segment.reducedMotion !== 'follow') {",
+    "replace": "if (reducedMotion) {",
+    "command": "npm run test"
+  },
+  {
+    "id": "scroll-place-is-a-share-of-a-stretch",
+    "part": "story",
+    "rule": "The reader's place is kept as a stretch and a share of it, so another window height returns to the same place in the story.",
+    "file": "src/story/scroll-driver.ts",
+    "find": "return Math.round(from + place.share * ((marksPx[stretch + 1] ?? from) - from));",
+    "replace": "return Math.round(from + place.share * 100);",
+    "command": "npm run test"
+  },
+  {
+    "id": "story-colours-switch-to-whose",
+    "part": "story",
+    "rule": "Colour comes to mean whose in the middle of the travel to the second stop.",
+    "file": "src/story/story-plan.ts",
+    "find": "whose: smoothBetween(COLOUR_TURNS.whose[0], COLOUR_TURNS.whose[1], scroll.travel.eased),",
+    "replace": "whose: 0,",
+    "command": "npm run test"
+  },
+  {
+    "id": "story-count-line-gives-way",
+    "part": "story",
+    "rule": "At the last year the dial's count line gives way to the sentence: one sentence and one small line.",
+    "file": "src/story/story-plan.ts",
+    "find": "count: round2(1 - arrival),",
+    "replace": "count: 1,",
+    "command": "npm run test"
+  },
+  {
+    "id": "story-camera-steps-add-up",
+    "part": "story",
+    "rule": "The third stop's camera steps add up from the whole-Earth view.",
+    "file": "src/scene/camera-pose.ts",
+    "find": "HISTORY_TRAVEL.dial[of] * shares.dial +",
+    "replace": "",
+    "command": "npm run test"
+  },
+  {
+    "id": "story-key-states-this-seconds-count",
+    "part": "story",
+    "rule": "The key of the second stop states the counts of this second's answer, held against the orbit logic run outside the page.",
+    "file": "src/main.ts",
+    "find": "put(byId('whose-net'), formatCount(now.starlink));",
+    "replace": "put(byId('whose-net'), formatCount(now.working));",
+    "command": "npm run build && npx playwright test tests/e2e/story.spec.ts"
+  },
+  {
+    "id": "story-words-wait-for-their-numbers",
+    "part": "story",
+    "rule": "A block of words is not shown before its numbers exist.",
+    "file": "src/main.ts",
+    "find": "fade(elWhose, 'whose', shows.whose * told);",
+    "replace": "fade(elWhose, 'whose', shows.whose);",
+    "command": "npm run build && npx playwright test tests/e2e/story.spec.ts"
+  },
+  {
+    "id": "story-no-float-with-reduced-motion",
+    "part": "story",
+    "rule": "For a visitor who asked for reduced motion the camera does not float.",
+    "file": "src/main.ts",
+    "find": "reduced ? 0 : travel,",
+    "replace": "travel,",
+    "command": "npm run build && npx playwright test tests/e2e/story.spec.ts"
+  },
+  {
+    "id": "story-place-kept-on-resize",
+    "part": "story",
+    "rule": "A window that changes size scrolls the reader back to the same place in the story.",
+    "file": "src/main.ts",
+    "find": "window.scrollTo(0, kept);",
+    "replace": "",
+    "command": "npm run build && npx playwright test tests/e2e/story.spec.ts"
+  },
+  {
+    "id": "story-dial-is-two-windows",
+    "part": "story",
+    "rule": "The dial is two window heights of scroll, as the design settles it.",
+    "file": "src/styles/page.css",
+    "find": "--s3-dial: 200vh;",
+    "replace": "--s3-dial: 350vh;",
+    "command": "npm run build && npx playwright test tests/e2e/story.spec.ts"
+  },
+  {
+    "id": "story-year-readout-follows-the-dial",
+    "part": "story",
+    "rule": "The year shown is the year the scroll stands on.",
+    "file": "src/main.ts",
+    "find": "put(elYear, String(shownYear));",
+    "replace": "put(elYear, String(shownYear - 1));",
+    "command": "npm run build && npx playwright test tests/e2e/story.spec.ts"
+  },
+  {
+    "id": "picture-green-is-junk",
+    "part": "story-picture",
+    "rule": "The picture draws green on exactly the objects marked as junk.",
+    "file": "src/scene/shaders.ts",
+    "find": "int junk = aJunk > 0.5 ? 1 : 0;",
+    "replace": "int junk = aJunk > 0.5 ? 0 : 1;",
+    "command": "npm run build && npx playwright test tests/e2e/story-colours.spec.ts"
+  },
+  {
+    "id": "picture-junk-marks-reach-their-buffer",
+    "part": "story-picture",
+    "rule": "The junk marks of the objects are what the picture's junk attribute holds.",
+    "file": "src/scene/globe-scene.ts",
+    "find": "(pointJunk.array as Uint8Array).set(junk);",
+    "replace": "(pointJunk.array as Uint8Array).set(groups);",
+    "command": "npm run build && npx playwright test tests/e2e/story-colours.spec.ts"
+  },
+  {
+    "id": "picture-group-colours-in-order",
+    "part": "story-picture",
+    "rule": "At stop 2 the picture draws Starlink in its own colour and other working satellites in theirs.",
+    "file": "src/scene/globe-scene.ts",
+    "find": "uGroupColour: { value: WHOSE_POINTS.map(styleColour) },",
+    "replace": "uGroupColour: { value: WHOSE_POINTS.map(styleColour).reverse() },",
+    "command": "npm run build && npx playwright test tests/e2e/story-colours.spec.ts"
+  },
+  {
+    "id": "picture-lit-by-launch-year",
+    "part": "story-picture",
+    "rule": "On the dial the picture lights an object once the year has reached its launch year, not before.",
+    "file": "src/scene/shaders.ts",
+    "find": "float age = uYear - aYear;",
+    "replace": "float age = aYear - uYear;",
+    "command": "npm run build && npx playwright test tests/e2e/story-colours.spec.ts"
+  },
+  {
+    "id": "story-no-sentence-without-its-number",
+    "part": "story-fix",
+    "rule": "A sentence that needs a number is not in the page to be read, by eye, screen reader or search, until the number is written.",
+    "file": "index.html",
+    "find": "<div class=\"beat beat--junk\" id=\"beat-junk\" hidden>",
+    "replace": "<div class=\"beat beat--junk\" id=\"beat-junk\">",
+    "command": "npm run build && npx playwright test tests/e2e/story.spec.ts"
+  },
+  {
+    "id": "story-arrives-over-a-moment",
+    "part": "story-fix",
+    "rule": "A story whose files arrive after the reader comes in over a moment, words and colours together, not in one frame.",
+    "file": "src/main.ts",
+    "find": ": smoothBetween(0, 1, (tickMs - toldAtMs) / STORY_ARRIVES_MS);",
+    "replace": ": 1;",
+    "command": "npm run build && npx playwright test tests/e2e/story.spec.ts"
+  },
+  {
+    "id": "cue-leaves-with-the-first-scroll-in-reduced-motion",
+    "part": "story-fix",
+    "rule": "With reduced motion the cue still fades with the share of the travel scrolled, not with the travel's cut.",
+    "file": "src/story/story-plan.ts",
+    "find": "cue: round2(1 - between(WORD_FADES.cueOut, scroll.travelScrolled)),",
+    "replace": "cue: round2(1 - between(WORD_FADES.cueOut, scroll.travel.raw)),",
+    "command": "npx vitest run src/story/story-plan.test.ts"
+  },
+  {
+    "id": "cue-gone-before-the-ring-label-in-reduced-motion",
+    "part": "story-fix",
+    "rule": "With reduced motion the page gives the cue the share of the travel actually scrolled, so it is gone before it could cross the ring's label.",
+    "file": "src/main.ts",
+    "find": "travelScrolled: scroll.scrolled('travel'),",
+    "replace": "travelScrolled: scroll.value('travel').raw,",
+    "command": "npm run build && npx playwright test tests/e2e/story.spec.ts"
   }
 ]

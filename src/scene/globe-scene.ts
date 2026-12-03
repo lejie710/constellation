@@ -30,11 +30,13 @@ import {
   SphereGeometry,
   SRGBColorSpace,
   Texture,
+  Vector2,
   Vector3,
   Vector4,
   WebGLRenderer,
 } from 'three';
 import { OBJECT_CLASSES, type Observer, type Vector3 as Ecef } from '../core/types.ts';
+import { STORY_GROUP } from '../core/story-words.ts';
 import { CLASS_CODE_BEFORE_KNOWN, packStates, type TrailBuffers } from './attributes.ts';
 import { sceneFromGeodetic, type CameraPose } from './camera-pose.ts';
 import {
@@ -45,12 +47,17 @@ import {
   DRAW_ORDER,
   EARTH,
   HORIZON_RING,
+  JUNK_POINTS,
   OBSERVER_MARKER,
   POINT_GLOW,
   REST_POINT_BY_CLASS,
   SCENE_UNIT_KM,
   SPACE_COLOUR,
   TRAILS,
+  WHOSE_POINTS,
+  YEAR_DIAL_POINTS,
+  YEAR_LIT_POINT,
+  type PointStyle,
 } from './constants.ts';
 import {
   ATMOSPHERE_FRAGMENT,
@@ -82,6 +89,18 @@ export interface SceneLook {
   readonly trails: number;
   /** The air at the Earth's edge, as an intensity (see `ATMOSPHERE`). */
   readonly atmosphereIntensity: number;
+  /** From the first screen's colours (0) to colour by group (1): whose the objects are. */
+  readonly whose: number;
+  /** From there (0) to the year dial (1): a point is lit once the dial has reached its launch year. */
+  readonly history: number;
+  /** The dial's year, as a real number. */
+  readonly dialYear: number;
+  /** Whether a point comes up gradually as the dial passes its year, or at once. */
+  readonly yearFade: boolean;
+  /** How much a point just lit stands out, 0 to 1. */
+  readonly fresh: number;
+  /** From the dial's one tone (0) to junk in green and the rest receded (1). */
+  readonly junk: number;
 }
 
 /** The picture, as the page drives it. */
@@ -91,6 +110,12 @@ export interface GlobeScene {
   setObjectCount(count: number): void;
   /** What each object is: one class code per object. May arrive after the first frame. */
   setClasses(classCodes: Uint8Array): void;
+  /**
+   * What the story's colours need of each object: its group (a value of
+   * `STORY_GROUP`), its launch year, and 1 where it is junk. Copied into
+   * arrays allocated by `setObjectCount`; which of them shows is `setLook`'s.
+   */
+  setStoryAttributes(groups: Uint8Array, launchYears: Uint16Array, junk: Uint8Array): void;
   /** Where every object is, from the worker. Copies into the arrays allocated by `setObjectCount`. */
   setFrame(frame: DrawnFrame): void;
   /** The trails as packed by `packTrails`: `ends` line ends, valid at `headTimeMs`. */
@@ -115,6 +140,8 @@ const rgba = (css: string, alpha: number): Vector4 => {
   colour.set(css);
   return new Vector4(colour.r, colour.g, colour.b, alpha);
 };
+
+const styleColour = (style: PointStyle): Vector4 => rgba(style.colour, style.opacity);
 
 /** The points of a circle `angleDeg` of arc round a place, at `radius` Earth radii from the centre. */
 function ringPositions(observer: Observer, angleDeg: number, radius: number): Float32Array {
@@ -221,6 +248,21 @@ export function createGlobeScene(canvas: HTMLCanvasElement): GlobeScene {
     uRestSize: { value: OBJECT_CLASSES.map((name) => REST_POINT_BY_CLASS[name].sizePx) },
     uAboveColour: { value: rgba(ABOVE_POINT.colour, ABOVE_POINT.opacity) },
     uAboveSize: { value: ABOVE_POINT.sizePx },
+    uWhose: { value: 0 },
+    uGroupColour: { value: WHOSE_POINTS.map(styleColour) },
+    uGroupSize: { value: WHOSE_POINTS.map((style) => style.sizePx) },
+    uHistory: { value: 0 },
+    uYear: { value: 0 },
+    uFadeYears: { value: YEAR_DIAL_POINTS.fadeYears as number },
+    uFresh: { value: 0 },
+    uFreshYears: { value: new Vector2(...YEAR_DIAL_POINTS.freshYears) },
+    uFreshSize: { value: YEAR_DIAL_POINTS.freshSize },
+    uFreshOpacity: { value: YEAR_DIAL_POINTS.freshOpacity },
+    uLitColour: { value: styleColour(YEAR_LIT_POINT) },
+    uLitSize: { value: YEAR_LIT_POINT.sizePx },
+    uJunk: { value: 0 },
+    uJunkColour: { value: JUNK_POINTS.map(styleColour) },
+    uJunkSize: { value: JUNK_POINTS.map((style) => style.sizePx) },
   };
   const pointMaterial = new ShaderMaterial({
     uniforms: pointUniforms,
@@ -232,11 +274,30 @@ export function createGlobeScene(canvas: HTMLCanvasElement): GlobeScene {
     blending: AdditiveBlending,
   });
   const pointGeometry = new BufferGeometry();
+  // The program that draws the objects is made with the first picture, while the element sets
+  // are still on their way: until they arrive, one point that is not drawn stands in for them,
+  // with the same attributes of the same types. The first picture with objects then waits for
+  // no shader.
+  const standInGeometry = new BufferGeometry();
+  standInGeometry.setAttribute('position', new BufferAttribute(new Float32Array(3), 3));
+  standInGeometry.setAttribute('aVelocity', new BufferAttribute(new Float32Array(3), 3));
+  standInGeometry.setAttribute('aState', new BufferAttribute(new Uint8Array([2]), 1));
+  standInGeometry.setAttribute('aClass', new BufferAttribute(new Uint8Array(1), 1));
+  standInGeometry.setAttribute('aGroup', new BufferAttribute(new Uint8Array(1), 1));
+  standInGeometry.setAttribute('aYear', new BufferAttribute(new Uint16Array(1), 1));
+  standInGeometry.setAttribute('aJunk', new BufferAttribute(new Uint8Array(1), 1));
+  const standIn = new Points(standInGeometry, pointMaterial);
+  standIn.frustumCulled = false;
+  standIn.renderOrder = DRAW_ORDER.points;
+  scene.add(standIn);
   let points: Points | null = null;
   let pointPositions: BufferAttribute | null = null;
   let pointVelocities: BufferAttribute | null = null;
   let pointStates: BufferAttribute | null = null;
   let pointClasses: BufferAttribute | null = null;
+  let pointGroups: BufferAttribute | null = null;
+  let pointYears: BufferAttribute | null = null;
+  let pointJunk: BufferAttribute | null = null;
   let frameTimeMs = 0;
 
   // ---- the trails
@@ -317,6 +378,8 @@ export function createGlobeScene(canvas: HTMLCanvasElement): GlobeScene {
 
     setObjectCount(count) {
       if (points !== null) throw new Error('The number of objects is set once');
+      scene.remove(standIn);
+      standInGeometry.dispose();
       pointPositions = new BufferAttribute(new Float32Array(count * 3), 3).setUsage(
         DynamicDrawUsage,
       );
@@ -331,6 +394,13 @@ export function createGlobeScene(canvas: HTMLCanvasElement): GlobeScene {
       pointGeometry.setAttribute('aVelocity', pointVelocities);
       pointGeometry.setAttribute('aState', pointStates);
       pointGeometry.setAttribute('aClass', pointClasses);
+      // Until the file that says what each object is has arrived: everything else, never lit, not junk.
+      pointGroups = new BufferAttribute(new Uint8Array(count).fill(STORY_GROUP.rest), 1);
+      pointYears = new BufferAttribute(new Uint16Array(count).fill(65535), 1);
+      pointJunk = new BufferAttribute(new Uint8Array(count), 1);
+      pointGeometry.setAttribute('aGroup', pointGroups);
+      pointGeometry.setAttribute('aYear', pointYears);
+      pointGeometry.setAttribute('aJunk', pointJunk);
       points = new Points(pointGeometry, pointMaterial);
       points.frustumCulled = false;
       points.renderOrder = DRAW_ORDER.points;
@@ -341,6 +411,18 @@ export function createGlobeScene(canvas: HTMLCanvasElement): GlobeScene {
       if (pointClasses === null) throw new Error('The classes need the number of objects first');
       (pointClasses.array as Uint8Array).set(classCodes);
       pointClasses.needsUpdate = true;
+    },
+
+    setStoryAttributes(groups, launchYears, junk) {
+      if (pointGroups === null || pointYears === null || pointJunk === null) {
+        throw new Error('The story needs the number of objects first');
+      }
+      (pointGroups.array as Uint8Array).set(groups);
+      (pointYears.array as Uint16Array).set(launchYears);
+      (pointJunk.array as Uint8Array).set(junk);
+      pointGroups.needsUpdate = true;
+      pointYears.needsUpdate = true;
+      pointJunk.needsUpdate = true;
     },
 
     setFrame(frame) {
@@ -423,6 +505,12 @@ export function createGlobeScene(canvas: HTMLCanvasElement): GlobeScene {
       ring.visible = marker.visible && ringMaterial.opacity > 0.001;
       trailUniforms.uOpacity.value = TRAILS.opacity * look.trails;
       atmosphereUniforms.uIntensity.value = look.atmosphereIntensity;
+      pointUniforms.uWhose.value = look.whose;
+      pointUniforms.uHistory.value = look.history;
+      pointUniforms.uYear.value = look.dialYear;
+      pointUniforms.uFadeYears.value = look.yearFade ? YEAR_DIAL_POINTS.fadeYears : 0;
+      pointUniforms.uFresh.value = look.fresh;
+      pointUniforms.uJunk.value = look.junk;
     },
 
     resize(nextWidth, nextHeight, nextPixelRatio) {

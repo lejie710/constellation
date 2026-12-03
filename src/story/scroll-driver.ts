@@ -18,6 +18,14 @@ export interface ScrollSegment {
   readonly name: string;
   readonly startPx: number;
   readonly lengthPx: number;
+  /**
+   * What the stretch does for a visitor who asked for reduced motion. Left
+   * out, or `cutAt`: its value is 0 until that share of the stretch has been
+   * scrolled and 1 after ({@link REDUCED_MOTION_CUT} when no share is given).
+   * `follow`: the value follows the scroll as it does for everyone, eased or
+   * not; for a stretch where scrolling is itself the control, such as a dial.
+   */
+  readonly reducedMotion?: { readonly cutAt: number } | 'follow';
 }
 
 /** A stretch's value at one moment. */
@@ -67,8 +75,8 @@ export function segmentValue(
   reducedMotion: boolean,
 ): SegmentValue {
   const progress = segmentProgress(positionPx, segment);
-  if (reducedMotion) {
-    const cut = progress >= REDUCED_MOTION_CUT ? 1 : 0;
+  if (reducedMotion && segment.reducedMotion !== 'follow') {
+    const cut = progress >= (segment.reducedMotion?.cutAt ?? REDUCED_MOTION_CUT) ? 1 : 0;
     return { raw: cut, eased: cut };
   }
   return { raw: progress, eased: smootherstep(progress) };
@@ -90,6 +98,42 @@ export function follow(
   const next =
     shownPx + (targetPx - shownPx) * (1 - Math.exp(-Math.max(0, dtS) * SCROLL_FOLLOW_RATE));
   return Math.abs(targetPx - next) < SCROLL_SNAP_PX ? targetPx : next;
+}
+
+/**
+ * The reader's place in the page: which stretch between two marks, and how
+ * far through it. Past the last mark `share` is a number of pixels.
+ */
+export interface ScrollPlace {
+  readonly stretch: number;
+  readonly share: number;
+}
+
+/**
+ * The place of a scroll position among `marksPx`, the page's landmarks in
+ * pixels, ascending and beginning with 0. Kept across a change of the
+ * window's size so that the reader returns to the same place in the story,
+ * not to the same pixel.
+ */
+export function placeOf(marksPx: readonly number[], positionPx: number): ScrollPlace {
+  const last = marksPx.length - 1;
+  for (let i = 0; i < last; i++) {
+    const from = marksPx[i] ?? 0;
+    const to = marksPx[i + 1] ?? from;
+    if (positionPx < to) {
+      return { stretch: i, share: to > from ? Math.max(0, positionPx - from) / (to - from) : 0 };
+    }
+  }
+  return { stretch: last, share: positionPx - (marksPx[last] ?? 0) };
+}
+
+/** The scroll position of a place among `marksPx`, to the whole pixel: the reverse of {@link placeOf}. */
+export function pixelOf(marksPx: readonly number[], place: ScrollPlace): number {
+  const last = marksPx.length - 1;
+  const stretch = Math.min(last, Math.max(0, place.stretch));
+  const from = marksPx[stretch] ?? 0;
+  if (stretch === last) return Math.round(from + place.share);
+  return Math.round(from + place.share * ((marksPx[stretch + 1] ?? from) - from));
 }
 
 /** What the driver listens to: a window, or a stand-in for one in a test. */
@@ -141,6 +185,31 @@ export class ScrollDriver {
   /** The value of a stretch as of the last `step`. A stretch that was never set is at its start. */
   value(name: string): SegmentValue {
     return this.#values.get(name) ?? { raw: 0, eased: 0 };
+  }
+
+  /**
+   * How far through a stretch the reader has scrolled, 0 to 1, as of the last
+   * `step`: the plain share, also for a visitor whose stretch cuts. For what
+   * must leave with the first pixels of scroll whatever the motion setting.
+   */
+  scrolled(name: string): number {
+    const segment = this.#segments.find((entry) => entry.name === name);
+    return segment === undefined ? 0 : segmentProgress(this.#shownPx, segment);
+  }
+
+  /**
+   * Takes a scroll position at once, with no glide: after the page has put
+   * the reader back in place when the window changed size.
+   */
+  jumpTo(positionPx: number): void {
+    this.#targetPx = positionPx;
+    this.#shownPx = positionPx;
+    this.#stale = true;
+  }
+
+  /** The scroll position the page was last told of, in pixels. */
+  get targetPx(): number {
+    return this.#targetPx;
   }
 
   /** The scroll position the picture shows, in pixels. */

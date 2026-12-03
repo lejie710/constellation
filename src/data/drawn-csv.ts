@@ -5,6 +5,7 @@
  * the worker's catalogue numbers and never assumed to line up.
  */
 import { DRAWN_COLUMNS } from '../core/snapshot.ts';
+import { isJunk, STORY_GROUP, storyGroup } from '../core/story-words.ts';
 import { OBJECT_CLASSES, type ObjectClass } from '../core/types.ts';
 
 /** The columns of `drawn.csv` as arrays, one entry per row. */
@@ -104,4 +105,47 @@ export function classesByObject(
 /** The class a code stands for. */
 export function classOfCode(code: number): ObjectClass | undefined {
   return OBJECT_CLASSES[code];
+}
+
+/** What the story's colours need of each of the worker's objects, in the worker's order. */
+export interface StoryAttributes {
+  /** One group per object: a value of `STORY_GROUP`. */
+  readonly groups: Uint8Array;
+  /** 1 where the catalogue records the object as one of the three junk kinds. */
+  readonly junk: Uint8Array;
+  /** The year each object was launched. */
+  readonly launchYears: Uint16Array;
+  /** Objects of the worker that the file has no row for. */
+  readonly missing: number;
+}
+
+/**
+ * The group, the junk mark and the launch year of each of the worker's
+ * objects, by catalogue number. An object without a row belongs to
+ * "everything else", is not junk, and is given `fallbackYear`; it is counted,
+ * so the page can say so.
+ */
+export function storyAttributesByObject(
+  objectIds: Uint32Array,
+  drawn: DrawnObjects,
+  fallbackYear: number,
+): StoryAttributes {
+  const rowByNumber = new Map<number, number>();
+  for (let row = 0; row < drawn.noradIds.length; row++) rowByNumber.set(drawn.noradIds[row] ?? 0, row);
+  const groups = new Uint8Array(objectIds.length).fill(STORY_GROUP.rest);
+  const junk = new Uint8Array(objectIds.length);
+  const launchYears = new Uint16Array(objectIds.length).fill(fallbackYear);
+  let missing = 0;
+  for (let i = 0; i < objectIds.length; i++) {
+    const row = rowByNumber.get(objectIds[i] ?? 0);
+    if (row === undefined) {
+      missing++;
+      continue;
+    }
+    const code = drawn.classCodes[row] ?? -1;
+    groups[i] = storyGroup(code, drawn.operators[row] ?? '');
+    junk[i] = isJunk(code) ? 1 : 0;
+    launchYears[i] = drawn.launchYears[row] ?? fallbackYear;
+  }
+  return { groups, junk, launchYears, missing };
 }

@@ -8,7 +8,16 @@
  * north pole is +Y.
  */
 import { geodeticToEcef } from '../core/geodesy.ts';
-import { OPENING, SCENE_UNIT_KM, type ViewPoint, type WindowView } from './constants.ts';
+import {
+  HISTORY_TRAVEL,
+  OPENING,
+  SCENE_UNIT_KM,
+  WHOLE_EARTH_FLOAT,
+  WHOLE_EARTH_VIEW,
+  type CameraStep,
+  type ViewPoint,
+  type WindowView,
+} from './constants.ts';
 
 /** Three numbers: x, y, z in the scene frame. */
 export type Triple = readonly [number, number, number];
@@ -89,6 +98,41 @@ export function abovePose(
     shiftX,
     shiftY,
   };
+}
+
+/**
+ * The whole-Earth pose of the story: above the observer, moved on by the
+ * third stop's steps and floating a little about that point.
+ *
+ * `shares` says how far the camera has gone along each step of
+ * `HISTORY_TRAVEL`, 0 to 1; the steps add up. `floatShare` is how much of the
+ * float is applied, 0 to 1 (none for a visitor who asked for reduced motion),
+ * and `seconds` is the clock the float runs on.
+ */
+export function wholeEarthPose(
+  latitudeDeg: number,
+  longitudeDeg: number,
+  shares: { readonly leave: number; readonly dial: number; readonly turn: number },
+  floatShare: number,
+  seconds: number,
+): CameraPose {
+  const step = (of: keyof CameraStep): number =>
+    HISTORY_TRAVEL.leave[of] * shares.leave +
+    HISTORY_TRAVEL.dial[of] * shares.dial +
+    HISTORY_TRAVEL.turn[of] * shares.turn;
+  const float = (degrees: number, periodS: number): number =>
+    floatShare * degrees * Math.sin((2 * Math.PI * seconds) / periodS);
+  return abovePose(
+    latitudeDeg +
+      step('latitudeDeg') +
+      float(WHOLE_EARTH_FLOAT.latitudeDeg, WHOLE_EARTH_FLOAT.latitudePeriodS),
+    longitudeDeg +
+      step('longitudeDeg') +
+      float(WHOLE_EARTH_FLOAT.longitudeDeg, WHOLE_EARTH_FLOAT.longitudePeriodS),
+    WHOLE_EARTH_VIEW.distance + step('distance'),
+    WHOLE_EARTH_VIEW.fovDeg,
+    WHOLE_EARTH_VIEW.shiftX,
+  );
 }
 
 /**

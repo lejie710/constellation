@@ -36,6 +36,11 @@ export async function fetchDrawnCsv(): Promise<string> {
   return (await get(snapshotUrl('drawn'))).text();
 }
 
+/** Payloads and rocket bodies in orbit year by year, as text for `parseHistoryCsv`. */
+export async function fetchHistoryCsv(): Promise<string> {
+  return (await get(snapshotUrl('history'))).text();
+}
+
 /** A picture of the Earth from `earth/<name>` beside the page, decoded and ready to draw. */
 export async function fetchEarthImage(name: string): Promise<HTMLImageElement> {
   const image = new Image();

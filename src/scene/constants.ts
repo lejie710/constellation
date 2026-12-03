@@ -42,6 +42,44 @@ export const REST_POINT_BY_CLASS: Readonly<Record<ObjectClass, PointStyle>> = {
   unknown: { colour: '#6a7f9c', opacity: 0.6, sizePx: REST_POINT_SIZE_PX },
 };
 
+/**
+ * The second stop: colour means whose. One style per value of `STORY_GROUP`:
+ * Starlink in rose, the other working satellites in blue, everything else
+ * receded to faint dust.
+ */
+export const WHOSE_POINTS: readonly [PointStyle, PointStyle, PointStyle] = [
+  { colour: '#ff5c8a', opacity: 1, sizePx: 2.9 },
+  { colour: '#7fb6ee', opacity: 0.9, sizePx: 2.8 },
+  { colour: '#5d6f8a', opacity: 0.2, sizePx: 1.7 },
+];
+
+/** The year dial: one pale tone for every object launched by the dial's year. No categories. */
+export const YEAR_LIT_POINT: PointStyle = { colour: '#ece8df', opacity: 0.8, sizePx: 2.3 };
+
+/** How a point comes up on the year dial. */
+export const YEAR_DIAL_POINTS = {
+  /**
+   * A point comes up over this much of the dial's year. The dial ends one year
+   * past the last, so an object of the last year rests at ten elevenths of its
+   * strength: the settled design's value, kept. With reduced motion it is a cut.
+   */
+  fadeYears: 1.1,
+  /** A point just lit is larger and brighter from the first of these ages to the second, in years. */
+  freshYears: [0.3, 2.4] as const,
+  /** By this share larger, and by this share brighter, at its freshest. */
+  freshSize: 0.7,
+  freshOpacity: 0.5,
+} as const;
+
+/**
+ * The junk: green is debris, rocket bodies and payloads recorded as not
+ * working; everything else recedes. Index 0 is everything else, 1 is junk.
+ */
+export const JUNK_POINTS: readonly [PointStyle, PointStyle] = [
+  { colour: '#5d6f8a', opacity: 0.24, sizePx: 1.7 },
+  { colour: '#62e58c', opacity: 0.95, sizePx: 2.5 },
+];
+
 /** How soft a point is: 0 is a hard disc, 1 a glow that fades to its edge. */
 export const POINT_GLOW = 0.75;
 
@@ -158,6 +196,39 @@ export const WHOLE_EARTH_VIEW = {
   /** The picture moves right by this share of its width. */
   shiftX: 0.195,
 } as const;
+
+/**
+ * At rest on the whole Earth the camera floats a little about the point
+ * above the observer. It is the camera that moves, never the Earth: every
+ * point stays where the data puts it this second. Degrees and seconds.
+ */
+export const WHOLE_EARTH_FLOAT = {
+  longitudeDeg: 1.6,
+  longitudePeriodS: 44,
+  latitudeDeg: 0.7,
+  latitudePeriodS: 61,
+} as const;
+
+/** A step of the camera away from the point above the observer: degrees, and Earth radii further out. */
+export interface CameraStep {
+  readonly latitudeDeg: number;
+  readonly longitudeDeg: number;
+  readonly distance: number;
+}
+
+/**
+ * The third stop keeps the whole-Earth view and travels slowly from it,
+ * stretch by stretch; the steps add up. The Earth steps back to make room
+ * for the dial, and the observer stays on the near side throughout.
+ */
+export const HISTORY_TRAVEL: Readonly<Record<'leave' | 'dial' | 'turn', CameraStep>> = {
+  /** While the second stop's colours go out. */
+  leave: { latitudeDeg: 5, longitudeDeg: -8, distance: 1.3 },
+  /** Across the year dial. */
+  dial: { latitudeDeg: 11, longitudeDeg: -16, distance: 0.4 },
+  /** The turn to the junk. */
+  turn: { latitudeDeg: 10, longitudeDeg: -18, distance: 0.4 },
+};
 
 /** The opening move: the camera settles in from further out, once. */
 export const OPENING = {

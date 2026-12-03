@@ -26,6 +26,21 @@ import {
 } from './core/observer-geometry.ts';
 import { formatCount } from './core/phrases.ts';
 import {
+  catalogueJunk,
+  countDrawn,
+  CURVE_HEADING,
+  dayText,
+  junkOpening,
+  junkSmallLine,
+  sinceOpening,
+  sinceYear,
+  whoseOpening,
+  whoseSmallLine,
+  yearByLine,
+  yearCountLine,
+  type DrawnCounts,
+} from './core/story-words.ts';
+import {
   dataCredit,
   formatClock,
   noObjectsLine,
@@ -37,12 +52,27 @@ import {
 } from './core/stop-one-words.ts';
 import { sunDirectionEcef } from './core/sun.ts';
 import { parseUtcTimestamp } from './core/time.ts';
-import { classesByObject, parseDrawnCsv } from './data/drawn-csv.ts';
+import {
+  CURVE_BOX,
+  curvePath,
+  curveTicks,
+  dialReading,
+  lastYearFrom,
+  markerPlace,
+} from './core/year-dial.ts';
+import {
+  classesByObject,
+  parseDrawnCsv,
+  storyAttributesByObject,
+  type StoryAttributes,
+} from './data/drawn-csv.ts';
+import { parseHistoryCsv, type YearlyHistory } from './data/history-csv.ts';
 import { OrbitClient, type FrameResponse, type OrbitPort } from './data/orbit-client.ts';
 import {
   fetchDrawnCsv,
   fetchEarthImage,
   fetchElementColumns,
+  fetchHistoryCsv,
   fetchMeta,
 } from './data/snapshot-loader.ts';
 import {
@@ -54,11 +84,11 @@ import {
   type TrailBuffers,
 } from './scene/attributes.ts';
 import {
-  abovePose,
   blendPoses,
   openingHeightFactor,
   sceneFromEcefKm,
   sceneFromGeodetic,
+  wholeEarthPose,
   windowPose,
   type CameraPose,
 } from './scene/camera-pose.ts';
@@ -71,24 +101,36 @@ import {
   OPENING,
   STOP_ONE_VIEW,
   TRAILS,
-  WHOLE_EARTH_VIEW,
 } from './scene/constants.ts';
 import { createGlobeScene, type GlobeScene } from './scene/globe-scene.ts';
 import { destination, projectorFor, projectPoint, type Projector } from './scene/projection.ts';
-import { ScrollDriver, smoothBetween } from './story/scroll-driver.ts';
+import { pixelOf, placeOf, ScrollDriver, smoothBetween } from './story/scroll-driver.ts';
+import {
+  cameraShares,
+  colourLook,
+  storyLandmarksPx,
+  storySegments,
+  wordShows,
+  type StoryScroll,
+  type WordShows,
+} from './story/story-plan.ts';
 
-/** The stretch of scroll that leaves the first screen, as a share of the window's height. */
-const TRAVEL_SHARE_OF_HEIGHT = 0.85;
 /** The ring, its label and the trails are gone by this share of that stretch, eased. */
 const LEAVING_DONE = 0.4;
 /** The air at the Earth's edge steps back between these shares of the stretch. */
 const AIR_STEPS_BACK: readonly [number, number] = [0.3, 0.9];
 /**
- * The cue at the foot of the first screen fades between these shares of the
- * stretch, taken as scrolled (not eased): it has done its work as soon as the
- * reader scrolls, and must not ride up across the picture.
+ * The words and colours of the later stops come in over this long once their
+ * numbers are written, in milliseconds: a reader who is already there when
+ * the files arrive sees them come, not switch on.
  */
-const CUE_GONE: readonly [number, number] = [0.02, 0.14];
+const STORY_ARRIVES_MS = 1200;
+/** How fast the marker on the curve goes to the dial's year, per second. */
+const MARKER_FOLLOW_RATE = 16;
+/** Within this many years the marker takes the dial's year exactly. */
+const MARKER_SNAP_YEARS = 0.01;
+/** A window that changed size moves the reader only when their place is further off than this, in pixels. */
+const PLACE_KEPT_WITHIN_PX = 2;
 /** Trail arrays are made for this many objects above the observer, and grow by half when that is too few. */
 const TRAIL_OBJECTS_AT_FIRST = 4096;
 /** The trails come up over this long when they are drawn after there were none, in milliseconds. */
@@ -128,6 +170,45 @@ interface Probe {
   trailEnds: number;
   window: WindowCount | null;
   problems: string[];
+  /** The second and third stops. */
+  story: StoryProbe;
+}
+
+/** What a test may read of the story after the first screen. */
+interface StoryProbe {
+  /** True once the story's files have arrived, its words are written and they have come in. */
+  ready: boolean;
+  /** How far the story's words and colours have come in since they were written, 0 to 1. */
+  arrived: number;
+  /** The scroll position the picture shows, and whether it has caught up with the page's. */
+  scrollPx: number;
+  caught: boolean;
+  /** The page's landmarks in pixels of scroll (see `storyLandmarksPx`). */
+  landmarksPx: number[];
+  /** Each stretch as scrolled, 0 to 1. */
+  travel: number;
+  leave: number;
+  dial: number;
+  turn: number;
+  /** What the colour of a point means, as given to the picture. */
+  look: { whose: number; history: number; junk: number; fresh: number; dialYear: number };
+  /** How strongly each block of words is shown. */
+  shows: WordShows;
+  /** The year on the dial. */
+  year: number;
+  /** The camera, whole: enough to work out where the picture draws any place. */
+  pose: CameraPose;
+  /** The counts behind the words, and the instant they are counted at. */
+  numbers: {
+    timeMs: number;
+    drawn: number;
+    working: number;
+    starlink: number;
+    junk: number;
+    sinceYear: number;
+    since: number;
+    launchedBy: number[];
+  } | null;
 }
 
 declare global {
@@ -148,6 +229,27 @@ function start(): void {
   const elCredit = byId('credit');
   const stage = byId('stage');
   const observer = DEFAULT_OBSERVER;
+  // The second and third stops: their blocks, and each place a word or number is written.
+  const elStopWhose = byId('whose');
+  const elArrive = byId('arrive');
+  const elStopHistory = byId('how');
+  const elMarks = [byId('m-dial0'), byId('m-dial1'), byId('m-junk0'), byId('m-junk1')] as const;
+  const elWhose = byId('whose-pinned');
+  const elFill = byId('beat-fill');
+  const elArrival = byId('fill-arrival');
+  const elDialCount = byId('dial-count');
+  const elJunk = byId('beat-junk');
+  const elYear = byId('dial-year');
+  const elYearCount = byId('year-count');
+  const elYearBy = byId('year-by');
+  const elCurveSvg = byId('curve-svg');
+  const elCurveMark = byId('curve-mark');
+  const elCurveClip = byId('curve-clip-rect');
+  const elCurveValue = byId('curve-value');
+  /** Writes a text only when it changed, so a figure that stands still costs nothing. */
+  const put = (element: HTMLElement, text: string): void => {
+    if (element.textContent !== text) element.textContent = text;
+  };
 
   const probe: Probe = {
     picture: false,
@@ -162,6 +264,22 @@ function start(): void {
     trailEnds: 0,
     window: null,
     problems: [],
+    story: {
+      ready: false,
+      arrived: 0,
+      scrollPx: 0,
+      caught: true,
+      landmarksPx: [],
+      travel: 0,
+      leave: 0,
+      dial: 0,
+      turn: 0,
+      look: { whose: 0, history: 0, junk: 0, fresh: 0, dialYear: 0 },
+      shows: { cue: 1, whose: 0, fill: 0, arrival: 0, count: 1, junk: 0 },
+      year: 0,
+      pose: windowPose(STOP_ONE_VIEW),
+      numbers: null,
+    },
   };
   if (new URLSearchParams(window.location.search).has('probe')) window.__constellationProbe = probe;
   const problem = (what: string, error: unknown): void => {
@@ -213,12 +331,49 @@ function start(): void {
   let height = 1;
   const scroll = new ScrollDriver(window);
   let dirty = true;
+  /** The size of the curve's plot in CSS pixels, for the travelling marker. */
+  let plotWidth = 1;
+  let plotHeight = 1;
+  let markerDirty = true;
+  let landmarksPx: number[] = [];
+  let sizeWas = '';
+  /**
+   * Reads the layout: the window's size and where each stretch of scroll
+   * begins and ends, from the marks the style sheet places. When the window
+   * changed size while the reader was part-way down, the page is scrolled to
+   * the same place in the story, not left at the same pixel.
+   */
   const measure = (): void => {
+    const before = landmarksPx.length > 0 ? placeOf(landmarksPx, scroll.targetPx) : null;
     width = Math.max(1, stage.clientWidth);
     height = Math.max(1, stage.clientHeight);
     scene?.resize(width, height, Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO));
-    scroll.setSegments([{ name: 'travel', startPx: 0, lengthPx: TRAVEL_SHARE_OF_HEIGHT * height }]);
+    const historyTop = elStopHistory.offsetTop;
+    const marks = {
+      travelEndPx: Math.max(1, elStopWhose.offsetTop + elArrive.offsetTop),
+      leaveStartPx: historyTop,
+      dialStartPx: historyTop + elMarks[0].offsetTop,
+      dialEndPx: historyTop + elMarks[1].offsetTop,
+      turnStartPx: historyTop + elMarks[2].offsetTop,
+      turnEndPx: historyTop + elMarks[3].offsetTop,
+      endPx: Math.max(0, document.documentElement.scrollHeight - window.innerHeight),
+    };
+    scroll.setSegments(storySegments(marks));
+    landmarksPx = storyLandmarksPx(marks);
+    probe.story.landmarksPx = landmarksPx;
+    plotWidth = Math.max(1, elCurveSvg.clientWidth);
+    plotHeight = Math.max(1, elCurveSvg.clientHeight);
+    const size = `${String(width)}x${String(height)}`;
+    if (before !== null && sizeWas !== size && (before.stretch > 0 || before.share > 0)) {
+      const kept = pixelOf(landmarksPx, before);
+      if (Math.abs(kept - window.scrollY) > PLACE_KEPT_WITHIN_PX) {
+        window.scrollTo(0, kept);
+        scroll.jumpTo(window.scrollY);
+      }
+    }
+    sizeWas = size;
     dirty = true;
+    markerDirty = true;
   };
   measure();
   new ResizeObserver(measure).observe(stage);
@@ -226,14 +381,34 @@ function start(): void {
     dirty = true;
   });
 
+  // ---- the story after the first screen: what its files say, and the counts of this second
+  let story: {
+    readonly attributes: StoryAttributes;
+    readonly history: YearlyHistory;
+    readonly catalogueDay: string;
+  } | null = null;
+  let counts: DrawnCounts | null = null;
+  /** When the story's words were first written: they and their colours come in from then. */
+  let toldAtMs: number | null = null;
+  let shownYear = -1;
+  let yearDirty = true;
+  /** Where the marker stands on the curve, in years after the first. */
+  let markerAt = 0;
+  const shown: Record<keyof WordShows, number> = {
+    cue: -1,
+    whose: -1,
+    fill: -1,
+    arrival: -1,
+    count: -1,
+    junk: -1,
+  };
+  const fade = (element: HTMLElement, key: keyof WordShows, value: number): void => {
+    if (shown[key] === value) return;
+    shown[key] = value;
+    element.style.opacity = String(value);
+  };
+
   // ---- the frame
-  const wholeEarth = abovePose(
-    observer.latitudeDeg,
-    observer.longitudeDeg,
-    WHOLE_EARTH_VIEW.distance,
-    WHOLE_EARTH_VIEW.fovDeg,
-    WHOLE_EARTH_VIEW.shiftX,
-  );
   let pose: CameraPose = windowPose(STOP_ONE_VIEW, openingHeightFactor(0, reducedMotion.matches));
   let projector: Projector = projectorFor(pose, width, height);
   /** The canvas is on screen: the Earth, with or without its pictures. */
@@ -275,14 +450,52 @@ function start(): void {
           : Math.min(1, (tickMs - trailsShownAtMs) / TRAILS_FADE_MS);
     if (trailsShownAtMs !== null && tickMs - trailsShownAtMs < 2 * TRAILS_FADE_MS) dirty = true;
 
+    // From the second stop on the camera floats, for a visitor who allows motion.
+    if (travel > 0 && !reducedMotion.matches) dirty = true;
+
     if (dirty) {
       dirty = false;
-      const travelNow = scroll.value('travel');
-      travel = travelNow.eased;
-      const first = windowPose(STOP_ONE_VIEW, openingHeightFactor(elapsedS, reducedMotion.matches));
+      const reduced = reducedMotion.matches;
+      const at: StoryScroll = {
+        travel: scroll.value('travel'),
+        travelScrolled: scroll.scrolled('travel'),
+        leave: scroll.value('leave'),
+        dial: scroll.value('dial'),
+        turn: scroll.value('turn'),
+      };
+      travel = at.travel.eased;
+      const first = windowPose(STOP_ONE_VIEW, openingHeightFactor(elapsedS, reduced));
+      const wholeEarth = wholeEarthPose(
+        observer.latitudeDeg,
+        observer.longitudeDeg,
+        cameraShares(at, reduced),
+        reduced ? 0 : travel,
+        tickMs / 1000,
+      );
       pose = blendPoses(first, wholeEarth, travel);
       projector = projectorFor(pose, width, height);
       const leaving = 1 - smoothBetween(0, LEAVING_DONE, travel);
+      // Without the story's files the colours keep the first screen's meaning: nothing is lit by a year it does not have.
+      const colours = colourLook(at, reduced);
+      const reading =
+        story === null
+          ? null
+          : dialReading(at.dial.raw, story.history.firstYear, story.history.lastYear);
+      // The story comes in over a moment when it arrives after the reader, and at once with reduced motion.
+      const arrived =
+        toldAtMs === null
+          ? 0
+          : reduced
+            ? 1
+            : smoothBetween(0, 1, (tickMs - toldAtMs) / STORY_ARRIVES_MS);
+      if (toldAtMs !== null && arrived < 1) dirty = true;
+      const look = {
+        whose: colours.whose * arrived,
+        history: colours.history * arrived,
+        junk: colours.junk,
+        fresh: colours.fresh,
+        dialYear: reading?.yearExact ?? 0,
+      };
       scene?.setLook({
         ring: leaving,
         trails: leaving * trailsIn,
@@ -290,13 +503,73 @@ function start(): void {
           ATMOSPHERE.intensityWindow +
           (ATMOSPHERE.intensityWholeEarth - ATMOSPHERE.intensityWindow) *
             smoothBetween(AIR_STEPS_BACK[0], AIR_STEPS_BACK[1], travel),
+        ...look,
+        yearFade: !reduced,
       });
+      // The words: each block only fades, and none is shown before its numbers exist.
+      const shows = wordShows(
+        at,
+        story === null ? 1 : lastYearFrom(story.history.firstYear, story.history.lastYear),
+      );
+      const told = Math.round(arrived * 100) / 100;
+      fade(elCue, 'cue', shows.cue);
+      fade(elWhose, 'whose', shows.whose * told);
+      fade(elFill, 'fill', shows.fill * told);
+      fade(elArrival, 'arrival', shows.arrival);
+      fade(elDialCount, 'count', shows.count);
+      fade(elJunk, 'junk', shows.junk * told);
+      if (reading !== null && reading.year !== shownYear) {
+        shownYear = reading.year;
+        yearDirty = true;
+      }
+      const seen = probe.story;
+      seen.scrollPx = scroll.shownPx;
+      seen.caught = scroll.shownPx === scroll.targetPx;
+      seen.travel = at.travel.raw;
+      seen.leave = at.leave.raw;
+      seen.dial = at.dial.raw;
+      seen.turn = at.turn.raw;
+      seen.look = look;
+      seen.shows = shows;
+      seen.arrived = arrived;
+      seen.ready = arrived === 1;
+      seen.year = reading?.year ?? 0;
+      seen.pose = pose;
       pin(elPlace, observerAt, OBSERVER_MARKER.labelOffsetPx);
       pin(elRing, ringLabelAt, HORIZON_RING.labelOffsetPx);
       elRing.style.setProperty('--show', String(Math.round(leaving * 100) / 100));
       elPlace.classList.toggle('has-clock', leaving > 0.5);
-      const cue = 1 - smoothBetween(CUE_GONE[0], CUE_GONE[1], travelNow.raw);
-      elCue.style.opacity = String(Math.round(cue * 100) / 100);
+    }
+
+    // ---- the dial's readout: the year, its count line, and the marker on the curve
+    if (story !== null && counts !== null && shownYear >= 0) {
+      const { history, catalogueDay } = story;
+      const yearIndex = shownYear - history.firstYear;
+      if (yearDirty) {
+        yearDirty = false;
+        put(elYear, String(shownYear));
+        put(elYearCount, yearCountLine(counts.launchedBy[yearIndex] ?? 0, counts.drawn));
+        put(elYearBy, yearByLine(shownYear, history.lastYear, catalogueDay));
+        put(elCurveValue, formatCount(history.inOrbit[yearIndex] ?? 0));
+      }
+      if (markerAt !== yearIndex) {
+        // The marker goes to its year quickly but not at once; with reduced motion, at once.
+        const next = reducedMotion.matches
+          ? yearIndex
+          : markerAt + (yearIndex - markerAt) * (1 - Math.exp(-dtS * MARKER_FOLLOW_RATE));
+        markerAt = Math.abs(yearIndex - next) < MARKER_SNAP_YEARS ? yearIndex : next;
+        markerDirty = true;
+      }
+      if (markerDirty) {
+        markerDirty = false;
+        const place = markerPlace(markerAt, history.inOrbit);
+        const x = Math.round(place.xShare * plotWidth * 10) / 10;
+        const y = Math.round(place.yShare * plotHeight * 10) / 10;
+        elCurveMark.style.transform = `translate(${String(x)}px, ${String(y)}px)`;
+        elCurveClip.setAttribute('width', (place.xShare * CURVE_BOX.width).toFixed(1));
+        elCurveMark.classList.toggle('is-early', place.early);
+        elCurveMark.classList.toggle('is-high', place.high);
+      }
     }
 
     const second = Math.floor(nowMs / 1000);
@@ -368,9 +641,10 @@ function start(): void {
   };
 
   // ---- the credit
-  fetchMeta()
-    .then((meta) => {
-      const retrievedMs = parseUtcTimestamp(meta.elements_retrieved_utc);
+  const meta = fetchMeta();
+  meta
+    .then((manifest) => {
+      const retrievedMs = parseUtcTimestamp(manifest.elements_retrieved_utc);
       if (retrievedMs === null) throw new Error('The manifest carries no date for its data');
       elCredit.textContent = dataCredit(retrievedMs);
     })
@@ -453,8 +727,55 @@ function start(): void {
       });
   };
 
+  /**
+   * The counts of the second and third stops, from the objects placed at this
+   * answer, and every word that depends on them.
+   */
+  const tell = (frame: FrameResponse): void => {
+    if (story === null) return;
+    const { attributes, history } = story;
+    const now = countDrawn(
+      frame.placed,
+      attributes.groups,
+      attributes.junk,
+      attributes.launchYears,
+      history.firstYear,
+      history.lastYear,
+    );
+    const rule = sinceYear(now.workingByYear, history.firstYear);
+    put(byId('whose-fraction'), now.working > 0 ? whoseOpening(now.starlink, now.working) : '');
+    put(byId('whose-net'), formatCount(now.starlink));
+    put(byId('whose-other'), formatCount(now.working - now.starlink));
+    put(byId('whose-rest'), formatCount(now.drawn - now.working));
+    put(byId('fill-fraction'), rule === null ? '' : sinceOpening(rule));
+    put(byId('fill-since'), rule === null ? '' : String(rule.year));
+    put(byId('junk-drawn'), formatCount(now.junk));
+    put(byId('junk-other'), formatCount(now.drawn - now.junk));
+    counts = now;
+    // Only now, with every number written, are the blocks given to the reader.
+    if (toldAtMs === null) {
+      toldAtMs = performance.now();
+      elWhose.hidden = false;
+      elFill.hidden = false;
+      elJunk.hidden = false;
+    }
+    yearDirty = true;
+    dirty = true;
+    probe.story.numbers = {
+      timeMs: frame.timeMs,
+      drawn: now.drawn,
+      working: now.working,
+      starlink: now.starlink,
+      junk: now.junk,
+      sinceYear: rule?.year ?? 0,
+      since: rule?.since ?? 0,
+      launchedBy: Array.from(now.launchedBy),
+    };
+  };
+
   const show = (orbit: OrbitClient, frame: FrameResponse): void => {
     scene?.setFrame(frame);
+    tell(frame);
     elCount.textContent = formatCount(frame.aboveCount);
     elCount.removeAttribute('aria-busy');
     // The picture is counted only while it is the first screen's own window, at rest.
@@ -522,14 +843,45 @@ function start(): void {
    * pictures the Earth keeps the small ones.
    */
   const afterFirstPicture = (objectIds: Uint32Array): void => {
-    fetchDrawnCsv()
-      .then((text) => {
-        const classes = classesByObject(objectIds, parseDrawnCsv(text), CLASS_CODE_BEFORE_KNOWN);
-        scene?.setClasses(classes.classCodes);
+    const drawn = fetchDrawnCsv().then((text) => {
+      const rows = parseDrawnCsv(text);
+      scene?.setClasses(classesByObject(objectIds, rows, CLASS_CODE_BEFORE_KNOWN).classCodes);
+      return rows;
+    });
+    // The second and third stops: what each object is, the yearly history and the manifest's counts.
+    // Without the first of them the page has already said what is missing, once.
+    Promise.all([drawn.catch(() => null), fetchHistoryCsv(), meta])
+      .then(([rows, historyText, manifest]) => {
+        if (rows === null) return;
+        const history = parseHistoryCsv(historyText);
+        const attributes = storyAttributesByObject(objectIds, rows, history.firstYear);
+        scene?.setStoryAttributes(attributes.groups, attributes.launchYears, attributes.junk);
+        byId('curve-all').setAttribute('d', curvePath(history.inOrbit));
+        byId('curve-done').setAttribute('d', curvePath(history.inOrbit));
+        const ticks = byId('curve-ticks');
+        ticks.textContent = '';
+        for (const tick of curveTicks(history.firstYear, history.lastYear)) {
+          const label = document.createElement('span');
+          label.className = tick.edge === 'inner' ? 'tick' : `tick tick--${tick.edge}`;
+          label.style.left = `${String(tick.share * 100)}%`;
+          label.textContent = String(tick.year);
+          ticks.appendChild(label);
+        }
+        put(byId('curve-head'), CURVE_HEADING);
+        put(byId('whose-how'), whoseSmallLine());
+        const junk = catalogueJunk(manifest.counts);
+        put(byId('junk-fraction'), junkOpening(junk));
+        put(byId('junk-how'), junkSmallLine(junk));
+        story = { attributes, history, catalogueDay: dayText(history.lastThroughDate) };
+        if (lastFrame !== null) tell(lastFrame);
+        dirty = true;
       })
       .catch((error: unknown) => {
-        problem('What each object is did not arrive', error);
+        problem('The later screens could not be written', error);
       });
+    drawn.catch((error: unknown) => {
+      problem('What each object is did not arrive', error);
+    });
     largerPictures();
   };
 
