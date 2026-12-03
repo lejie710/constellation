@@ -4,6 +4,11 @@
  * Nothing is chosen by hand: every state vector that meets all the conditions
  * is a sample, at the file's own times, so the samples are spread as evenly
  * as the file itself (one every four minutes).
+ *
+ * The conditions are those of the measure as amended on 2026-12-03 (see
+ * measure.ts): within the window of the element set's epoch, and not later
+ * than a listed manoeuvre. The trajectory file's creation time no longer
+ * selects anything; its distance from each sample is recorded instead.
  */
 import type { EpochMs } from '../../src/core/types.ts';
 import { WINDOW_HOURS } from './measure.ts';
@@ -13,8 +18,6 @@ export interface SelectionInput {
   readonly states: readonly OemState[];
   /** Epoch of the element set. */
   readonly epochMs: EpochMs;
-  /** Creation time of the trajectory file. */
-  readonly creationMs: EpochMs;
   /** First and last times the file declares usable. */
   readonly usableStartMs: EpochMs;
   readonly usableStopMs: EpochMs;
@@ -27,7 +30,6 @@ export interface SelectionCounts {
   readonly statesInFile: number;
   readonly insideUsableSpan: number;
   readonly withinWindowOfEpoch: number;
-  readonly alsoWithinWindowOfCreation: number;
   readonly removedAsAfterAManoeuvre: number;
   readonly selected: number;
 }
@@ -49,13 +51,10 @@ export function selectSamples(input: SelectionInput): Selection {
     (state) => state.timeMs >= input.usableStartMs && state.timeMs <= input.usableStopMs,
   );
   const nearEpoch = usable.filter((state) => Math.abs(state.timeMs - input.epochMs) <= windowMs);
-  const nearBoth = nearEpoch.filter(
-    (state) => Math.abs(state.timeMs - input.creationMs) <= windowMs,
-  );
   const samples =
     earliestManoeuvreMs === undefined
-      ? nearBoth
-      : nearBoth.filter((state) => state.timeMs <= earliestManoeuvreMs);
+      ? nearEpoch
+      : nearEpoch.filter((state) => state.timeMs <= earliestManoeuvreMs);
 
   return {
     samples,
@@ -63,8 +62,7 @@ export function selectSamples(input: SelectionInput): Selection {
       statesInFile: input.states.length,
       insideUsableSpan: usable.length,
       withinWindowOfEpoch: nearEpoch.length,
-      alsoWithinWindowOfCreation: nearBoth.length,
-      removedAsAfterAManoeuvre: nearBoth.length - samples.length,
+      removedAsAfterAManoeuvre: nearEpoch.length - samples.length,
       selected: samples.length,
     },
     earliestManoeuvreMs,

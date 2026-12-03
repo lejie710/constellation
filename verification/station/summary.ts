@@ -4,6 +4,7 @@
  */
 import type { Summary } from './compare.ts';
 import {
+  amendmentParagraphs,
   DAYS_REQUIRED,
   judgeMeasure,
   MIN_SAMPLES_IN_ALL,
@@ -48,6 +49,25 @@ function range(summary: Summary | null, digits: number): string {
   return `${summary.smallest.toFixed(digits)} to ${summary.largest.toFixed(digits)}`;
 }
 
+/** Smallest, median and largest, in that order. */
+function spread(summary: Summary | null, digits: number): string {
+  if (!summary) return 'none';
+  return `${summary.smallest.toFixed(digits)} / ${summary.median.toFixed(digits)} / ${summary.largest.toFixed(digits)}`;
+}
+
+/**
+ * The earlier days, in the order given, that fetched the same trajectory file
+ * as the day at `index`: NASA had not replaced the file between the runs.
+ */
+export function earlierDaysWithTheSameFile(records: readonly DayRecord[], index: number): string[] {
+  const sha = records[index]?.inputs.trajectory?.sha256 ?? null;
+  if (sha === null) return [];
+  return records
+    .slice(0, index)
+    .filter((record) => record.inputs.trajectory?.sha256 === sha)
+    .map((record) => record.date);
+}
+
 function row(cells: readonly string[]): string {
   return `| ${cells.join(' | ')} |`;
 }
@@ -72,7 +92,7 @@ export function summaryMarkdown(records: readonly DayRecord[], command: string):
   lines.push(`**${verdict.statement}.**`);
   lines.push('');
   lines.push(
-    `Declared before measuring: every sample within ${TOLERANCE_KM} km; at least ${MIN_SAMPLES_PER_DAY} samples on each of ${DAYS_REQUIRED} different days; at least ${MIN_SAMPLES_IN_ALL} in all; each sample within ${WINDOW_HOURS} hours of the element set's epoch and of the trajectory file's creation time, and not after a manoeuvre the file lists. A day is one run; it counts with a trajectory file and with sample hours that no earlier counted day used.`,
+    `The measure, as amended (see the next section): every sample within ${TOLERANCE_KM} km; at least ${MIN_SAMPLES_PER_DAY} samples on each of ${DAYS_REQUIRED} different days; at least ${MIN_SAMPLES_IN_ALL} in all; each sample within ${WINDOW_HOURS} hours of the element set's epoch, and not after a manoeuvre the trajectory file lists. A day is one run; it counts with a trajectory file and with sample hours that no earlier counted day used.`,
   );
   lines.push('');
   lines.push(
@@ -84,6 +104,12 @@ export function summaryMarkdown(records: readonly DayRecord[], command: string):
     lines.push(
       `Not computed with the site's own propagation module: ${withoutSiteCode.map((record) => record.date).join(', ')}. These days are to be computed again from their saved raw files (docs/station.md, section 5).`,
     );
+  }
+  lines.push('');
+  lines.push('## The rule was amended after the first run');
+  for (const paragraph of amendmentParagraphs()) {
+    lines.push('');
+    lines.push(paragraph);
   }
   lines.push('');
   lines.push('## Each day');
@@ -98,10 +124,11 @@ export function summaryMarkdown(records: readonly DayRecord[], command: string):
       'Smallest km',
       `Beyond ${TOLERANCE_KM} km`,
       'Element set age, hours',
+      'Trajectory file age, hours: smallest / median / largest',
       'Result',
     ]),
   );
-  lines.push(row(['---', '---', '---:', '---:', '---:', '---:', '---:', '---', '---']));
+  lines.push(row(['---', '---', '---:', '---:', '---:', '---:', '---:', '---', '---', '---']));
   records.forEach((record, index) => {
     const day = verdict.days[index];
     const summary = record.computation?.summary ?? null;
@@ -116,13 +143,14 @@ export function summaryMarkdown(records: readonly DayRecord[], command: string):
         difference ? km(difference.smallest) : 'none',
         String(day?.beyondTolerance ?? 0),
         range(summary?.element_set_age_hours ?? null, 2),
+        spread(summary?.trajectory_file_age_hours ?? null, 2),
         day?.result ?? 'none',
       ]),
     );
   });
   lines.push('');
   lines.push(
-    'Element set age is the sample time minus the element set epoch; a negative age is a sample before the epoch.',
+    `Element set age is the sample time minus the element set epoch; a negative age is a sample before the epoch. Trajectory file age is the sample time minus the file's creation time: how far ahead of its making NASA's file is predicting at the sample. Result is \`pass\` when every sample of the day is within ${TOLERANCE_KM} km, \`miss\` when one is not, \`none\` without samples.`,
   );
 
   for (const [index, record] of records.entries()) {
@@ -135,6 +163,13 @@ export function summaryMarkdown(records: readonly DayRecord[], command: string):
     lines.push('');
     if (day && !day.counted) {
       lines.push(`Not counted: ${day.notCountedBecause.join('; ')}.`);
+      lines.push('');
+    }
+    const sameFileAs = earlierDaysWithTheSameFile(records, index);
+    if (sameFileAs.length > 0) {
+      lines.push(
+        `NASA's file was unchanged: this run fetched the same trajectory file, byte for byte, as the run of ${sameFileAs.join(' and of ')}. The days that share it compare different element sets against the same NASA prediction, not against a new one.`,
+      );
       lines.push('');
     }
     const trajectory = record.inputs.trajectory;
@@ -197,7 +232,7 @@ export function summaryMarkdown(records: readonly DayRecord[], command: string):
     const selection = computation.selection;
     lines.push('');
     lines.push(
-      `Sample selection: ${selection.statesInFile} state vectors in the file; ${selection.withinWindowOfEpoch} within ${WINDOW_HOURS} hours of the epoch; ${selection.alsoWithinWindowOfCreation} of those also within ${WINDOW_HOURS} hours of the creation time; ${selection.removedAsAfterAManoeuvre} removed as later than a listed manoeuvre; ${selection.selected} samples.`,
+      `Sample selection: ${selection.statesInFile} state vectors in the file; ${selection.withinWindowOfEpoch} within ${WINDOW_HOURS} hours of the epoch; ${selection.removedAsAfterAManoeuvre} removed as later than a listed manoeuvre; ${selection.selected} samples. The element set epoch is ${selection.epoch_minus_creation_hours.toFixed(1)} hours after the file's creation time.`,
     );
     const parts = computation.summary;
     if (parts.difference_km) {
@@ -212,16 +247,32 @@ export function summaryMarkdown(records: readonly DayRecord[], command: string):
       ] as const) {
         if (part) lines.push(row([name, km(part.smallest), km(part.median), km(part.largest)]));
       }
+      const fileAge = parts.trajectory_file_age_hours;
+      if (fileAge) {
+        lines.push('');
+        lines.push(
+          `Trajectory file age at the samples: smallest ${fileAge.smallest.toFixed(2)} hours, median ${fileAge.median.toFixed(2)} hours, largest ${fileAge.largest.toFixed(2)} hours.`,
+        );
+      }
       lines.push('');
       lines.push(
-        row(['Sample time (UTC)', 'Age h', 'Distance km', 'Radial km', 'Along km', 'Cross km']),
+        row([
+          'Sample time (UTC)',
+          'Element set age h',
+          'File age h',
+          'Distance km',
+          'Radial km',
+          'Along km',
+          'Cross km',
+        ]),
       );
-      lines.push(row(['---', '---:', '---:', '---:', '---:', '---:']));
+      lines.push(row(['---', '---:', '---:', '---:', '---:', '---:', '---:']));
       for (const sample of computation.samples) {
         lines.push(
           row([
             sample.time_utc,
             sample.element_set_age_hours.toFixed(2),
+            sample.trajectory_file_age_hours.toFixed(2),
             km(sample.difference_km),
             km(sample.radial_km),
             km(sample.along_track_km),

@@ -8,7 +8,7 @@
  * class is tested in Node against the worker's own logic without a worker.
  */
 import type { EpochMs, Observer } from '../core/types.ts';
-import type { OrbitRequest, OrbitResponse } from '../orbit/protocol.ts';
+import type { OrbitRequest, OrbitResponse, PassSearchResult } from '../orbit/protocol.ts';
 
 /** The part of a worker this client uses. */
 export interface OrbitPort {
@@ -78,6 +78,32 @@ export class OrbitClient {
   /** Where every object is at an instant. */
   frame(timeMs: EpochMs): Promise<FrameResponse> {
     return this.#ask<FrameResponse>({ type: 'frame', timeMs }, 'frame');
+  }
+
+  /**
+   * One object's path, for drawing its orbit: `steps + 1` Earth-fixed
+   * positions in kilometres over `durationS` seconds from `startMs`.
+   */
+  async path(
+    noradId: number,
+    startMs: EpochMs,
+    durationS: number,
+    steps: number,
+  ): Promise<Float32Array> {
+    const answer = await this.#ask<Extract<OrbitResponse, { type: 'path' }>>(
+      { type: 'path', noradId, startMs, durationS, steps },
+      'path',
+    );
+    return answer.positionsEcefKm;
+  }
+
+  /** One object's next pass over the observer from `fromMs`, or why there is none. */
+  async pass(noradId: number, fromMs: EpochMs): Promise<PassSearchResult> {
+    const answer = await this.#ask<Extract<OrbitResponse, { type: 'pass' }>>(
+      { type: 'pass', noradId, fromMs },
+      'pass',
+    );
+    return answer.result;
   }
 
   /**

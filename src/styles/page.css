@@ -46,6 +46,8 @@
   --s3-hold: 115vh; /* the dial rests at the last year */
   --s3-turn: 70vh; /* colour changes its meaning: the dial's one tone to the junk */
   --s3-hold2: 110vh; /* the junk rests */
+  --s4-in: 70vh; /* the colours go out and the camera returns to the first window */
+  --s4-hold: 100vh; /* the dashboard rests */
 }
 
 html {
@@ -406,6 +408,46 @@ body {
   position: absolute;
   inset: 0;
   opacity: 0;
+}
+
+/* ---------------------------------------------------------------- stop 4: the dashboard */
+
+/* The section begins where the junk's rest ends, so its block is pinned while the camera returns.
+   What the block holds, and its look, arrive with the dashboard's own script and style sheet. */
+.stop--overhead {
+  margin-top: calc(-1 * var(--screen));
+  height: calc(var(--s4-in) + var(--s4-hold) + var(--screen));
+}
+.mark--home1 {
+  top: var(--s4-in);
+}
+/* At the dashboard the ring's label stands inside the ring, clear of the notes in the margin. */
+.pin--ring.is-inside {
+  margin-left: 34px; /* RING_LABEL_CLEAR.insidePx in src/main.ts */
+  text-align: left;
+}
+/* The direct address of the dashboard: the story is not on the page. */
+.is-direct .stop--now,
+.is-direct .stop--whose,
+.is-direct .stop--history {
+  display: none;
+}
+.is-direct .stop--overhead {
+  margin-top: 0;
+  height: calc(var(--s4-hold) + var(--screen));
+}
+.credit a {
+  display: block;
+  color: inherit;
+  pointer-events: auto;
+  text-decoration: underline;
+  text-decoration-color: rgba(169, 180, 196, 0.5);
+  text-underline-offset: 3px;
+}
+.credit a:focus-visible {
+  outline: 1px solid var(--ink);
+  outline-offset: 3px;
+  color: var(--ink);
 }
 .beat--fill::before {
   background:

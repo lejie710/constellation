@@ -15,8 +15,8 @@
  *       Writes the summary again from the evidence files. No request is made.
  *
  *   node verification/station/run.ts --look
- *       Asks only for the headers of the NASA file and prints its age, to
- *       judge whether a run now can give samples. Nothing is saved.
+ *       Asks only for the headers of the NASA file and prints its age and
+ *       whether a run already fetched it. Nothing is saved.
  *
  * How to use it, and what to do when it stops, is in docs/station.md.
  */
@@ -122,10 +122,16 @@ function report(record: DayRecord): void {
   });
   console.log(`selection: ${JSON.stringify(computation.selection)}`);
   const difference = computation.summary.difference_km;
+  const fileAge = computation.summary.trajectory_file_age_hours;
   if (difference) {
     console.log(
       `samples ${difference.count}: largest ${difference.largest} km, median ${difference.median} km, smallest ${difference.smallest} km`,
     );
+    if (fileAge) {
+      console.log(
+        `trajectory file age at the samples: smallest ${fileAge.smallest} h, median ${fileAge.median} h, largest ${fileAge.largest} h`,
+      );
+    }
   } else {
     console.log('samples 0');
   }
@@ -237,7 +243,7 @@ async function look(): Promise<number> {
     const ageHours = (Date.now() - Date.parse(lastModified)) / 3_600_000;
     console.log(`the file was put there ${ageHours.toFixed(1)} hours ago`);
     console.log(
-      'The file is created a little before it is put there. Samples exist only where 12 hours either side of its creation time meet 12 hours either side of the element set epoch, so a file older than about a day rarely gives a day that counts.',
+      'The file is created a little before it is put there. Its age does not decide whether samples exist: they lie within 12 hours of the element set epoch. The older the file, the longer the prediction the element set is compared against; the age at each sample is recorded.',
     );
   }
   const used = readDayRecords()

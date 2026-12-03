@@ -39,6 +39,7 @@ import { OBJECT_CLASSES, type Observer, type Vector3 as Ecef } from '../core/typ
 import { STORY_GROUP } from '../core/story-words.ts';
 import { CLASS_CODE_BEFORE_KNOWN, packStates, type TrailBuffers } from './attributes.ts';
 import { sceneFromGeodetic, type CameraPose } from './camera-pose.ts';
+import { emptyPointLook, pointLookAt } from './dashboard-look.ts';
 import {
   ABOVE_POINT,
   ATMOSPHERE,
@@ -101,6 +102,10 @@ export interface SceneLook {
   readonly fresh: number;
   /** From the dial's one tone (0) to junk in green and the rest receded (1). */
   readonly junk: number;
+  /** Every point's strength multiplied by this: 1 at rest, less while one object is picked. */
+  readonly dim: number;
+  /** From the first screen's dust, ring and trails (0) to the dashboard's quieter ones (1). */
+  readonly dashboard: number;
 }
 
 /** The picture, as the page drives it. */
@@ -235,6 +240,9 @@ export function createGlobeScene(canvas: HTMLCanvasElement): GlobeScene {
   scene.add(atmosphere);
 
   // ---- the objects: one draw call
+  /** The dust, ring and trail values now in use: the first screen's until the page says otherwise. */
+  const pointLook = pointLookAt(0, emptyPointLook());
+  let pointLookShare = 0;
   const pointUniforms = {
     uDt: { value: 0 },
     uScale: { value: 1 / SCENE_UNIT_KM },
@@ -263,6 +271,7 @@ export function createGlobeScene(canvas: HTMLCanvasElement): GlobeScene {
     uJunk: { value: 0 },
     uJunkColour: { value: JUNK_POINTS.map(styleColour) },
     uJunkSize: { value: JUNK_POINTS.map((style) => style.sizePx) },
+    uDim: { value: 1 },
   };
   const pointMaterial = new ShaderMaterial({
     uniforms: pointUniforms,
@@ -501,9 +510,19 @@ export function createGlobeScene(canvas: HTMLCanvasElement): GlobeScene {
     },
 
     setLook(look) {
-      ringMaterial.opacity = HORIZON_RING.opacity * look.ring;
+      if (look.dashboard !== pointLookShare) {
+        pointLookShare = look.dashboard;
+        pointLookAt(pointLookShare, pointLook);
+        for (let i = 0; i < pointLook.restOpacity.length; i++) {
+          const colour = pointUniforms.uRestColour.value[i];
+          if (colour !== undefined) colour.w = pointLook.restOpacity[i] ?? 0;
+          pointUniforms.uRestSize.value[i] = pointLook.restSizePx[i] ?? 0;
+        }
+        pointUniforms.uAboveSize.value = pointLook.aboveSizePx;
+      }
+      ringMaterial.opacity = pointLook.ringOpacity * look.ring;
       ring.visible = marker.visible && ringMaterial.opacity > 0.001;
-      trailUniforms.uOpacity.value = TRAILS.opacity * look.trails;
+      trailUniforms.uOpacity.value = pointLook.trailsOpacity * look.trails;
       atmosphereUniforms.uIntensity.value = look.atmosphereIntensity;
       pointUniforms.uWhose.value = look.whose;
       pointUniforms.uHistory.value = look.history;
@@ -511,6 +530,7 @@ export function createGlobeScene(canvas: HTMLCanvasElement): GlobeScene {
       pointUniforms.uFadeYears.value = look.yearFade ? YEAR_DIAL_POINTS.fadeYears : 0;
       pointUniforms.uFresh.value = look.fresh;
       pointUniforms.uJunk.value = look.junk;
+      pointUniforms.uDim.value = look.dim;
     },
 
     resize(nextWidth, nextHeight, nextPixelRatio) {

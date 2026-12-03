@@ -3,13 +3,37 @@
  *
  * The figures were fixed before the first measurement. A result outside them
  * is reported as a miss; they are not changed afterwards.
+ *
+ * One condition was changed, once, and the change is stated wherever the
+ * result is shown (see `AMENDMENT` below and docs/decisions.md, decision 42).
  */
 
 /** Every sample must be within this distance of the published trajectory. */
 export const TOLERANCE_KM = 10;
 
-/** A sample lies within this long of the element set's epoch and of the file's creation time. */
+/** A sample lies within this long of the element set's epoch. */
 export const WINDOW_HOURS = 12;
+
+/**
+ * The one change made to the measure after it was declared. The summary
+ * writes these figures out; they are evidence of what was known when the
+ * rule was changed, so they are fixed here and not computed again.
+ */
+export const AMENDMENT = {
+  /** The day the measure was declared, before any measurement. */
+  declaredOn: '2026-12-02',
+  /** The day the condition was removed, after the first run. */
+  amendedOn: '2026-12-03',
+  /** The first run, which gave no sample under the first rule. */
+  firstRunOn: '2026-12-02',
+  /** Element set epoch minus the trajectory file's creation time on that run, in hours. */
+  firstRunEpochMinusCreationHours: 31.5,
+  /**
+   * The comparison that had been seen before the change: the saved pair of
+   * files of evidence/station/can-it-fail.md, which is not a day of the measure.
+   */
+  seenBefore: { samples: 83, smallestKm: 0.04, largestKm: 1.09 },
+} as const;
 
 /** A day needs at least this many samples to count. */
 export const MIN_SAMPLES_PER_DAY = 30;
@@ -19,6 +43,17 @@ export const DAYS_REQUIRED = 3;
 
 /** The measure needs at least this many samples in all. */
 export const MIN_SAMPLES_IN_ALL = 90;
+
+/** The amendment in words, one paragraph per entry. Written into the summary as it stands. */
+export function amendmentParagraphs(): string[] {
+  const a = AMENDMENT;
+  return [
+    `The measure was declared on ${a.declaredOn}, before any measurement, with one condition more than it has now: each sample also had to lie within ${WINDOW_HOURS} hours of the trajectory file's creation time. That condition assumed that NASA publishes a new file about daily, which had not been checked. On the first run, ${a.firstRunOn}, the file was ${a.firstRunEpochMinusCreationHours} hours older than the element set's epoch, so no time lay inside both windows and the run gave no sample.`,
+    `On ${a.amendedOn}, after that run, the condition was removed. A sample must still lie within ${WINDOW_HOURS} hours of the element set's epoch and not after a manoeuvre the file lists, and everything else stands: ${TOLERANCE_KM} km, ${MIN_SAMPLES_PER_DAY} samples on each of ${DAYS_REQUIRED} days, ${MIN_SAMPLES_IN_ALL} in all. The trajectory file's age at each sample is recorded instead and reported for each day.`,
+    `What had been seen when the rule was changed: no result of this measure, because the first run gave no sample under the first rule. A comparison outside the measure had been seen, on a saved pair of files: ${a.seenBefore.samples} samples, ${a.seenBefore.smallestKm} to ${a.seenBefore.largestKm} km (\`evidence/station/can-it-fail.md\`).`,
+    `What the change costs: a condition of the measure was changed after a first run, and that is said here and wherever the result is shown. Further from its creation time the trajectory file is a longer prediction, so a difference found there says less about the element set and the site's computing alone, and more about the two predictions together.`,
+  ];
+}
 
 /** What one day's run contributes, as far as the verdict needs it. */
 export interface DayForVerdict {

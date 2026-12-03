@@ -21,6 +21,12 @@ export interface SampleDifference {
   readonly timeMs: EpochMs;
   /** Sample time minus the element set's epoch, in hours. Negative before the epoch. */
   readonly elementSetAgeHours: number;
+  /**
+   * Sample time minus the trajectory file's creation time, in hours: how far
+   * ahead of its making the file is predicting at this sample. Negative for a
+   * sample before the file was made.
+   */
+  readonly trajectoryAgeHours: number;
   /** Distance between the computed and the published position. */
   readonly differenceKm: number;
   /** The same difference along the published position vector (outward positive). */
@@ -52,6 +58,7 @@ export function compareAtSamples(
   samples: readonly OemState[],
   elementSet: LoadedElementSet,
   epochMs: EpochMs,
+  creationMs: EpochMs,
   fault: Fault = 'none',
 ): SampleDifference[] {
   return samples.map((sample) => {
@@ -64,6 +71,7 @@ export function compareAtSamples(
       timeText: sample.timeText,
       timeMs: sample.timeMs,
       elementSetAgeHours: (sample.timeMs - epochMs) / 3_600_000,
+      trajectoryAgeHours: (sample.timeMs - creationMs) / 3_600_000,
       differenceKm: length(differenceKm),
       ...splitDifference(differenceKm, sample.positionKm, sample.velocityKmS),
     };

@@ -28,7 +28,7 @@ from dataclasses import dataclass, field
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 
-from . import accounting_report, files, paths, rawfiles, staging
+from . import accounting_report, files, geography, paths, rawfiles, staging
 
 SCHEMA_VERSION = 1
 
@@ -321,6 +321,13 @@ def build(root: Path, data_root: Path | None = None) -> Build:
     result.snapshot["catalogue.csv"] = files.csv_bytes(CATALOGUE_HEADER, catalogue_rows)
     result.snapshot["drawn.csv"] = files.csv_bytes(DRAWN_HEADER, drawn_rows)
     result.snapshot["history.csv"] = files.csv_bytes(HISTORY_HEADER, history_rows)
+    # The two outputs about places on the Earth: the city list and the place grid.
+    try:
+        places = geography.build(data_root)
+    except geography.GeographyError as error:
+        raise BuildError("a Natural Earth file is not in the expected form", [str(error)]) from error
+    result.snapshot["cities.csv"] = places["cities.csv"]
+    result.snapshot["places.json"] = places["places.json"]
 
     # The answers, from the shipped bytes and nothing else.
     questions = question_database(
@@ -421,6 +428,8 @@ def build(root: Path, data_root: Path | None = None) -> Build:
         "catalogue.csv": len(catalogue_rows),
         "drawn.csv": len(drawn_rows),
         "history.csv": len(history_rows),
+        "cities.csv": places["summary"]["cities"],
+        "places.json": places["summary"]["grid"]["runs"],
         "answers.json": len(answers),
         "accounting.json": len(accounting_rules),
     }
@@ -435,6 +444,7 @@ def build(root: Path, data_root: Path | None = None) -> Build:
             "last_decay": last_decay,
         },
         "inputs": input_list,
+        "geography_inputs": places["summary"]["inputs"],
         "outputs": {
             name: {
                 "bytes": len(data),
@@ -495,6 +505,7 @@ def build(root: Path, data_root: Path | None = None) -> Build:
             )
         },
         "history_first_and_last": [list(history_rows[0]), list(history_rows[-1])],
+        "geography": places["summary"],
     }
     conn.close()
     result.evidence["accounting.json"] = files.json_bytes(accounting_report.as_json(result.summary))

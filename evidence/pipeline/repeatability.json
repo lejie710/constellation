@@ -31,6 +31,15 @@
       "runs_identical": true
     },
     {
+      "bytes": 53473,
+      "data_snapshot_sha256": "83dbd573aafe09ad4a57ccb6a02add277b878296dee00034feffb6626d6e7e26",
+      "file": "cities.csv",
+      "identical_to_data_snapshot": true,
+      "run_1_sha256": "83dbd573aafe09ad4a57ccb6a02add277b878296dee00034feffb6626d6e7e26",
+      "run_2_sha256": "83dbd573aafe09ad4a57ccb6a02add277b878296dee00034feffb6626d6e7e26",
+      "runs_identical": true
+    },
+    {
       "bytes": 811124,
       "data_snapshot_sha256": "197311991cd1f78d19944d758083e2d2759a2b46142f3cf7500879fff6f78f1d",
       "file": "drawn.csv",
@@ -67,18 +76,27 @@
       "runs_identical": true
     },
     {
-      "bytes": 3304,
-      "data_snapshot_sha256": "c448c8ad13dfae8d97bcadd1feb49978ce2094388110644e597d4ff9529e54db",
+      "bytes": 4225,
+      "data_snapshot_sha256": "830233f575a2eb3469e514b0149cc688466e1da2d79303c5630bc2b6cd6c6d3a",
       "file": "meta.json",
       "identical_to_data_snapshot": true,
-      "run_1_sha256": "c448c8ad13dfae8d97bcadd1feb49978ce2094388110644e597d4ff9529e54db",
-      "run_2_sha256": "c448c8ad13dfae8d97bcadd1feb49978ce2094388110644e597d4ff9529e54db",
+      "run_1_sha256": "830233f575a2eb3469e514b0149cc688466e1da2d79303c5630bc2b6cd6c6d3a",
+      "run_2_sha256": "830233f575a2eb3469e514b0149cc688466e1da2d79303c5630bc2b6cd6c6d3a",
+      "runs_identical": true
+    },
+    {
+      "bytes": 444361,
+      "data_snapshot_sha256": "7f3d9b3e15e2911c10784614f00b4d2f7bcfdf043d83f89b88aaa9d381368556",
+      "file": "places.json",
+      "identical_to_data_snapshot": true,
+      "run_1_sha256": "7f3d9b3e15e2911c10784614f00b4d2f7bcfdf043d83f89b88aaa9d381368556",
+      "run_2_sha256": "7f3d9b3e15e2911c10784614f00b4d2f7bcfdf043d83f89b88aaa9d381368556",
       "runs_identical": true
     }
   ],
-  "files_compared": 8,
+  "files_compared": 10,
   "measure": "Two runs on the same raw files give output files with identical SHA-256 hashes, with no difference allowed.",
-  "measured_utc": "2026-12-02T18:57:03Z",
+  "measured_utc": "2026-12-03T06:13:56Z",
   "not_shown_here": "A second operating system and another SQLite version: this run compares two runs on one machine in one working folder. The same command run in a clean copy of the repository is recorded in evidence/clean-copy/report.json.",
   "python": "3.12.10",
   "result": "pass",

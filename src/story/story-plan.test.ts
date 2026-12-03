@@ -19,7 +19,9 @@ const MARKS: StoryMarks = {
   dialEndPx: 4150,
   turnStartPx: 5300,
   turnEndPx: 6000,
-  endPx: 7100,
+  homeStartPx: 7100,
+  homeEndPx: 7800,
+  endPx: 8800,
 };
 const LAST_YEAR_FROM = 69 / 70;
 
@@ -39,13 +41,20 @@ const at = (positionPx: number, reducedMotion = false): StoryScroll => {
     leave: value('leave'),
     dial: value('dial'),
     turn: value('turn'),
+    home: value('home'),
   };
 };
 
 describe('the stretches of the story', () => {
-  it('are four, in scroll order, none overlapping', () => {
+  it('are five, in scroll order, none overlapping', () => {
     const segments = storySegments(MARKS);
-    expect(segments.map((segment) => segment.name)).toEqual(['travel', 'leave', 'dial', 'turn']);
+    expect(segments.map((segment) => segment.name)).toEqual([
+      'travel',
+      'leave',
+      'dial',
+      'turn',
+      'home',
+    ]);
     for (let i = 1; i < segments.length; i++) {
       const before = segments[i - 1];
       const here = segments[i];
@@ -64,7 +73,7 @@ describe('the stretches of the story', () => {
     const landmarks = storyLandmarksPx(MARKS);
     expect(landmarks[0]).toBe(0);
     expect([...landmarks].sort((a, b) => a - b)).toEqual(landmarks);
-    expect(landmarks).toHaveLength(8);
+    expect(landmarks).toHaveLength(10);
   });
 });
 
@@ -77,6 +86,7 @@ describe('the words at each resting place', () => {
       arrival: 0,
       count: 1,
       junk: 0,
+      dash: 0,
     });
   });
 
@@ -87,6 +97,7 @@ describe('the words at each resting place', () => {
         whose: 1,
         fill: 0,
         junk: 0,
+        dash: 0,
       });
     }
   });
@@ -98,6 +109,7 @@ describe('the words at each resting place', () => {
       arrival: 0,
       count: 1,
       junk: 0,
+      dash: 0,
     });
   });
 
@@ -108,6 +120,7 @@ describe('the words at each resting place', () => {
         arrival: 1,
         count: 0,
         junk: 0,
+        dash: 0,
       });
     }
     // Never both in full: the two together are always one line's worth.
@@ -195,5 +208,39 @@ describe('reduced motion', () => {
     expect(cameraShares(at(3150, true), true)).toEqual({ leave: 1, dial: 0, turn: 0 });
     expect(cameraShares(at(6000, true), true)).toEqual({ leave: 1, dial: 1, turn: 1 });
     expect(cameraShares(at(3150, false), false).dial).toBe(0.5);
+  });
+});
+
+describe('the way home to the dashboard', () => {
+  it('lets the junk go first and brings the dashboard once the window is nearly back', () => {
+    expect(wordShows(at(7100), LAST_YEAR_FROM)).toMatchObject({ junk: 1, dash: 0 });
+    expect(wordShows(at(7450), LAST_YEAR_FROM)).toMatchObject({ junk: 0, dash: 0 });
+    expect(wordShows(at(7800), LAST_YEAR_FROM)).toMatchObject({ junk: 0, dash: 1 });
+    expect(wordShows(at(8800), LAST_YEAR_FROM)).toMatchObject({
+      whose: 0,
+      fill: 0,
+      junk: 0,
+      dash: 1,
+    });
+  });
+
+  it('puts the story colours out, so a point means what it meant on the first screen', () => {
+    expect(colourLook(at(7100), false)).toMatchObject({ whose: 1, history: 1 });
+    expect(colourLook(at(7800), false)).toMatchObject({ whose: 0, history: 0 });
+    expect(colourLook(at(8800), false)).toMatchObject({ whose: 0, history: 0 });
+  });
+
+  it('cuts once with reduced motion, words and colours together', () => {
+    const cut = 7100 + 700 * REDUCED_MOTION_CUTS.home;
+    expect(wordShows(at(cut - 1, true), LAST_YEAR_FROM)).toMatchObject({ junk: 1, dash: 0 });
+    expect(wordShows(at(cut + 1, true), LAST_YEAR_FROM)).toMatchObject({ junk: 0, dash: 1 });
+    expect(colourLook(at(cut + 1, true), true)).toMatchObject({ whose: 0, history: 0 });
+  });
+
+  it('never shows the dashboard with another block of words', () => {
+    for (let y = 0; y <= 8800; y += 25) {
+      const shows = wordShows(at(y), LAST_YEAR_FROM);
+      if (shows.dash > 0) expect(shows.whose + shows.fill + shows.junk).toBe(0);
+    }
   });
 });

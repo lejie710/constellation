@@ -8,6 +8,9 @@ export default defineConfig({
   testDir: 'tests/e2e',
   outputDir: 'test-results',
   fullyParallel: true,
+  // Each page places every object once a second and draws without a graphics card here. With
+  // more pages at once than this, the tests that read the picture or wait on the clock begin to miss.
+  workers: 3,
   forbidOnly: true,
   retries: 0,
   // A page computes every object before its first picture; a test may wait for several seconds of it.

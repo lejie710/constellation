@@ -33,6 +33,10 @@ export const SNAPSHOT_FILES = {
   accounting: 'accounting.json',
   /** The answer of each catalogue question as the pipeline computed it. */
   answers: 'answers.json',
+  /** The populated places a visitor's nearest large city is found in. */
+  cities: 'cities.csv',
+  /** A grid over the Earth naming the country or the sea under each cell. */
+  places: 'places.json',
 } as const;
 
 /**
@@ -81,6 +85,30 @@ export const HISTORY_COLUMNS = [
   'rocket_bodies_launched',
 ] as const;
 
+/** Columns of `cities.csv`, in order. Rows are sorted by population, largest first. */
+export const CITIES_COLUMNS = ['name', 'country', 'latitude', 'longitude', 'population'] as const;
+
+/**
+ * `places.json`: a grid of `rows` by `columns` cells, `cell_degrees` on a
+ * side, rows from the north pole down and columns from longitude -180
+ * eastwards. A cell is named by the place its centre lies in: a country, or
+ * else a marine area, the smaller where two overlap.
+ */
+export interface PlaceGridFile {
+  readonly cell_degrees: number;
+  readonly columns: number;
+  readonly rows: number;
+  /** The names as the source writes them; entry 0 is empty and means no name. */
+  readonly names: readonly string[];
+  /** For each name `country` or `marine`; entry 0 is empty. */
+  readonly kinds: readonly string[];
+  /**
+   * One text per row: runs of equal cells, each as the column the run begins
+   * at and the number of its name, all separated by single spaces.
+   */
+  readonly row_runs: readonly string[];
+}
+
 /** One raw input the snapshot was built from. */
 export interface SnapshotInput {
   /** Path inside the repository, with forward slashes. */
@@ -97,7 +125,7 @@ export interface SnapshotInput {
 export interface SnapshotOutput {
   readonly bytes: number;
   readonly sha256: string;
-  /** Data rows of a CSV file; answers in `answers.json`; rules in `accounting.json`. */
+  /** Data rows of a CSV file; answers in `answers.json`; rules in `accounting.json`; runs in `places.json`. */
   readonly rows: number;
 }
 
@@ -121,6 +149,12 @@ export interface SnapshotMeta {
     readonly last_decay: string;
   };
   readonly inputs: readonly SnapshotInput[];
+  /** The Natural Earth files `cities.csv` and `places.json` were made from. */
+  readonly geography_inputs: readonly {
+    readonly path: string;
+    readonly bytes: number;
+    readonly sha256: string;
+  }[];
   /** Every other snapshot file, by file name. */
   readonly outputs: Readonly<Record<string, SnapshotOutput>>;
   readonly counts: {

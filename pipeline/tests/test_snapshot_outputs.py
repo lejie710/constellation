@@ -126,8 +126,8 @@ def test_every_output_is_utf8_with_line_feeds_and_one_final_newline(real_build):
 
 def test_the_snapshot_is_the_agreed_files_and_the_manifest_lists_the_others(real_build):
     assert sorted(real_build.snapshot) == [
-        "accounting.json", "answers.json", "catalogue.csv", "drawn.csv", "elements.columns.txt",
-        "elements.csv", "history.csv", "meta.json",
+        "accounting.json", "answers.json", "catalogue.csv", "cities.csv", "drawn.csv",
+        "elements.columns.txt", "elements.csv", "history.csv", "meta.json", "places.json",
     ]
     meta = json.loads(real_build.snapshot["meta.json"])
     assert sorted(meta["outputs"]) == sorted(set(real_build.snapshot) - {"meta.json"})

@@ -33,6 +33,7 @@ def as_json(summary: dict) -> dict:
         "inputs": summary["meta"]["inputs"],
         "outputs": summary["meta"]["outputs"],
         "history_first_and_last": summary["history_first_and_last"],
+        "geography": summary["geography"],
     }
 
 
@@ -209,9 +210,41 @@ def as_markdown(summary: dict) -> str:
          "Payloads launched", "Rocket bodies launched"],
         [[str(row[0]), *row[1:]] for row in summary["history_first_and_last"]],
     )
+    geography = summary["geography"]
+    grid = geography["grid"]
     lines += [
         "",
-        "## 6. Outputs",
+        "## 6. Places on the Earth",
+        "",
+        "`cities.csv` and `places.json` are made from the Natural Earth files and from nothing "
+        "else (`pipeline/geography.py`). No row is dropped: every populated place of the file "
+        f"is a row of `cities.csv`, {number(geography['cities'])} of them. The grid of "
+        f"`places.json` has one cell every {grid['cell_degrees']} of a degree, "
+        f"{number(grid['cells'])} cells, each named by the place its centre lies in: a country, "
+        "or else a marine area, the smaller where two overlap.",
+        "",
+    ]
+    lines += md_table(
+        ["File", "Bytes", "SHA-256"],
+        [[f"`{i['path']}`", i["bytes"], f"`{i['sha256']}`"] for i in geography["inputs"]],
+    )
+    lines += [""]
+    lines += md_table(
+        ["Of the grid", "Count"],
+        [
+            ["Country outlines read", grid["country_features"]],
+            ["Marine outlines read", grid["marine_features"]],
+            ["Country names in the grid's list", grid["country_names"]],
+            ["Marine names in the grid's list", grid["marine_names"]],
+            ["Cells whose centre is in a country", grid["cells_in_a_country"]],
+            ["Cells whose centre is in a marine area and in no country", grid["cells_in_a_marine_area"]],
+            ["Cells with no name", grid["cells_without_a_name"]],
+            ["Runs of equal cells the file holds", grid["runs"]],
+        ],
+    )
+    lines += [
+        "",
+        "## 7. Outputs",
         "",
     ]
     lines += md_table(

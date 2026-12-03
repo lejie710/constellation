@@ -63,7 +63,9 @@ const MARK = {
   dialEnd: 4,
   turnStart: 5,
   turnEnd: 6,
-  end: 7,
+  homeStart: 7,
+  homeEnd: 8,
+  end: 9,
 } as const;
 
 interface StoryView {
@@ -447,15 +449,15 @@ test.describe('stop 3, the junk', () => {
     ]);
   });
 
-  test('is where the page ends: nothing follows the junk', async ({ page }) => {
+  test('rests until the way home begins: the dashboard follows the junk', async ({ page }) => {
     await open(page);
-    await goTo(page, MARK.end, 0);
+    await goTo(page, MARK.homeStart, 0);
     const seen = await look(page);
-    const end = seen.story.landmarksPx[MARK.end] ?? 0;
-    expect(seen.scrollY).toBe(end);
-    expect(end).toBeGreaterThan(seen.story.landmarksPx[MARK.turnEnd] ?? 0);
+    const rested = seen.story.landmarksPx[MARK.homeStart] ?? 0;
+    expect(seen.scrollY).toBe(rested);
+    expect(rested).toBeGreaterThan(seen.story.landmarksPx[MARK.turnEnd] ?? 0);
     expect(seen.opacity).toMatchObject({ junk: 1, fill: 0, whose: 0, cue: 0 });
-    expect(await page.locator('main > section').count()).toBe(3);
+    expect(await page.locator('main > section').count()).toBe(4);
   });
 });
 
@@ -524,7 +526,8 @@ test.describe('the keyboard', () => {
     test(`${key} lands on words at every press, from the top to the end`, async ({ page }) => {
       await open(page);
       const landed: Look[] = [];
-      for (let presses = 0; presses < 9; presses++) {
+      // Eight presses reach the junk; the ninth goes on to the dashboard, which has its own test.
+      for (let presses = 0; presses < 8; presses++) {
         await press(page, key);
         landed.push(await look(page));
       }
@@ -545,7 +548,7 @@ test.describe('the keyboard', () => {
       ).toBe(true);
       const last = landed[landed.length - 1];
       expect(last?.opacity.junk).toBe(1);
-      expect(last?.scrollY).toBe(last?.story.landmarksPx[MARK.end]);
+      expect(last?.scrollY).toBeLessThan(last?.story.landmarksPx[MARK.homeStart] ?? 0);
     });
   }
 });
@@ -800,7 +803,8 @@ test('a story that arrives after the reader comes in over a moment, and no sente
   const after = await look(page);
   expect(after.opacity.whose).toBe(1);
   expect(after.story.look.whose).toBe(1);
-  await expect(page.getByRole('heading', { level: 2 })).toHaveCount(3);
+  // The story's three; the dashboard's own sentence joins them when its numbers are written.
+  await expect(page.locator('#whose, #how').getByRole('heading', { level: 2 })).toHaveCount(3);
   expect(after.problems).toEqual([]);
 });
 

@@ -1,12 +1,20 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { splitDifference, summarise } from './compare.ts';
 import { computeDay, NO_PERSON_INPUTS } from './day.ts';
 import { elementSetGuard } from './fetch.ts';
 import { fixtureElementSetText, fixtureTrajectoryText } from './fixture.ts';
-import { judgeMeasure, type DayForVerdict } from './measure.ts';
+import { AMENDMENT, judgeMeasure, WINDOW_HOURS, type DayForVerdict } from './measure.ts';
 import type { OemState } from './oem.ts';
 import { createStationPropagator } from './propagator.ts';
-import { orbitLibraryVersion, type DayRecord } from './record.ts';
+import {
+  ELEMENT_SET_FILE_NAME,
+  inRepository,
+  orbitLibraryVersion,
+  RUNS_FOLDER,
+  TRAJECTORY_FILE_NAME,
+  type DayRecord,
+} from './record.ts';
 import { selectSamples } from './selection.ts';
 import { summaryMarkdown } from './summary.ts';
 
@@ -32,26 +40,41 @@ describe('choosing the samples', () => {
   const base = {
     states,
     epochMs: T0 + 20 * HOUR_MS,
-    creationMs: T0 + 10 * HOUR_MS,
     usableStartMs: T0,
     usableStopMs: T0 + 48 * HOUR_MS,
     manoeuvreTimesMs: [],
   };
 
-  it('keeps exactly the state vectors within 12 hours of the epoch and of the creation time', () => {
+  it('keeps exactly the state vectors within 12 hours of the epoch, ends included', () => {
     const { samples, counts } = selectSamples(base);
-    // Epoch window 8 h to 32 h, creation window -2 h to 22 h: together 8 h to 22 h, ends included.
+    // Epoch at 20 h: the window runs from 8 h to 32 h.
     expect(samples[0]?.timeMs).toBe(T0 + 8 * HOUR_MS);
-    expect(samples[samples.length - 1]?.timeMs).toBe(T0 + 22 * HOUR_MS);
-    expect(samples).toHaveLength(14 * 15 + 1);
+    expect(samples[samples.length - 1]?.timeMs).toBe(T0 + 32 * HOUR_MS);
+    expect(samples).toHaveLength(24 * 15 + 1);
     expect(counts).toEqual({
       statesInFile: 48 * 15 + 1,
       insideUsableSpan: 48 * 15 + 1,
       withinWindowOfEpoch: 24 * 15 + 1,
-      alsoWithinWindowOfCreation: 14 * 15 + 1,
       removedAsAfterAManoeuvre: 0,
-      selected: 14 * 15 + 1,
+      selected: 24 * 15 + 1,
     });
+  });
+
+  it('selects by the epoch alone: the file creation time is not among its inputs', () => {
+    // The amended measure: however long before the element set the file was
+    // made, the samples are the state vectors round the epoch. The selection
+    // is not even told the creation time, so it cannot depend on it.
+    const late = selectSamples({ ...base, epochMs: T0 + 36 * HOUR_MS });
+    expect(late.samples[0]?.timeMs).toBe(T0 + 24 * HOUR_MS);
+    expect(late.samples[late.samples.length - 1]?.timeMs).toBe(T0 + 48 * HOUR_MS);
+    expect(late.samples).toHaveLength(24 * 15 + 1);
+    expect(Object.keys(base).sort()).toEqual([
+      'epochMs',
+      'manoeuvreTimesMs',
+      'states',
+      'usableStartMs',
+      'usableStopMs',
+    ]);
   });
 
   it('takes the file own times and nothing between them', () => {
@@ -66,20 +89,18 @@ describe('choosing the samples', () => {
     });
     expect(earliestManoeuvreMs).toBe(T0 + 12 * HOUR_MS + 1);
     expect(samples[samples.length - 1]?.timeMs).toBe(T0 + 12 * HOUR_MS);
-    expect(counts.removedAsAfterAManoeuvre).toBe(10 * 15);
-    expect(counts.selected + counts.removedAsAfterAManoeuvre).toBe(
-      counts.alsoWithinWindowOfCreation,
-    );
+    expect(counts.removedAsAfterAManoeuvre).toBe(20 * 15);
+    expect(counts.selected + counts.removedAsAfterAManoeuvre).toBe(counts.withinWindowOfEpoch);
   });
 
-  it('finds no sample when the file was created long before the element set', () => {
-    const { samples } = selectSamples({ ...base, epochMs: T0 + 47 * HOUR_MS });
+  it('finds no sample when the epoch is more than 12 hours from every state vector', () => {
+    const { samples } = selectSamples({ ...base, epochMs: T0 + 60 * HOUR_MS + 1 });
     expect(samples).toEqual([]);
   });
 
   it('leaves out state vectors outside the span the file declares usable', () => {
     const { counts } = selectSamples({ ...base, usableStartMs: T0 + 9 * HOUR_MS });
-    expect(counts.selected).toBe(13 * 15 + 1);
+    expect(counts.selected).toBe(23 * 15 + 1);
   });
 });
 
@@ -120,6 +141,29 @@ describe('the comparison on the saved pair of files', () => {
     expect(day.held_because).toEqual([]);
     expect(day.trajectory_header.manoeuvres_listed).toBe(0);
     expect(day.summary.difference_km?.largest).toBeLessThan(10);
+  });
+
+  it('records the age of the trajectory file at every sample, and its smallest, median and largest', () => {
+    const day = run('none');
+    // File created 2026-11-30T17:26:38.580; first sample 12:00:00, last 17:28:00, one every four minutes.
+    const first =
+      (Date.UTC(2026, 10, 30, 12, 0, 0) - Date.UTC(2026, 10, 30, 17, 26, 38, 580)) / HOUR_MS;
+    const last =
+      (Date.UTC(2026, 10, 30, 17, 28, 0) - Date.UTC(2026, 10, 30, 17, 26, 38, 580)) / HOUR_MS;
+    expect(day.samples[0]?.trajectory_file_age_hours).toBeCloseTo(first, 6);
+    expect(day.samples[82]?.trajectory_file_age_hours).toBeCloseTo(last, 6);
+    for (const sample of day.samples) {
+      // The two ages differ by the same amount at every sample: epoch minus creation.
+      expect(sample.element_set_age_hours - sample.trajectory_file_age_hours).toBeCloseTo(
+        -day.selection.epoch_minus_creation_hours,
+        5,
+      );
+    }
+    const age = day.summary.trajectory_file_age_hours;
+    expect(age?.count).toBe(83);
+    expect(age?.smallest).toBeCloseTo(first, 6);
+    expect(age?.median).toBeCloseTo((first + last) / 2, 6);
+    expect(age?.largest).toBeCloseTo(last, 6);
   });
 
   it('puts every sample beyond the tolerance when the frame conversion is left out', () => {
@@ -175,6 +219,32 @@ describe('the comparison on the saved pair of files', () => {
         acceptComments: true,
       }),
     ).toThrow(/line 2 was named/);
+  });
+});
+
+describe('the first run, computed from its saved files', () => {
+  const propagator = createStationPropagator(orbitLibraryVersion());
+  const saved = (name: string): string =>
+    readFileSync(inRepository(`${RUNS_FOLDER}/${AMENDMENT.firstRunOn}/${name}`), 'utf8');
+  const day = computeDay(saved(TRAJECTORY_FILE_NAME), saved(ELEMENT_SET_FILE_NAME), propagator);
+
+  it('had no sample under the first rule: every sample is further than 12 hours from the file creation time', () => {
+    // What the amendment states about this run is held to the saved files.
+    expect(day.selection.epoch_minus_creation_hours.toFixed(1)).toBe(
+      AMENDMENT.firstRunEpochMinusCreationHours.toFixed(1),
+    );
+    expect(day.samples.length).toBeGreaterThan(0);
+    for (const sample of day.samples) {
+      expect(sample.trajectory_file_age_hours).toBeGreaterThan(WINDOW_HOURS);
+    }
+  });
+
+  it('takes every state vector within 12 hours of the epoch under the amended rule', () => {
+    expect(day.selection.selected).toBe(day.selection.withinWindowOfEpoch);
+    expect(day.samples).toHaveLength(day.selection.selected);
+    for (const sample of day.samples) {
+      expect(Math.abs(sample.element_set_age_hours)).toBeLessThanOrEqual(WINDOW_HOURS);
+    }
   });
 });
 
@@ -319,6 +389,47 @@ describe('the summary', () => {
     expect(text).toContain('**1 of 3 days collected; not yet complete.**');
     expect(text).toContain('| 2026-11-30 | yes | 83 |');
     expect(text).toContain('lists no event and no manoeuvre');
+  });
+
+  it('states the amendment: the first rule, the run that gave no sample, what had been seen, the cost', () => {
+    for (const text of [summaryMarkdown([], 'test'), summaryMarkdown([record], 'test')]) {
+      expect(text).toContain('## The rule was amended after the first run');
+      expect(text).toContain("within 12 hours of the trajectory file's creation time");
+      expect(text).toContain("the file was 31.5 hours older than the element set's epoch");
+      expect(text).toContain('On 2026-12-03, after that run, the condition was removed');
+      expect(text).toContain('no result of this measure');
+      expect(text).toContain('83 samples, 0.04 to 1.09 km');
+      expect(text).toContain('is a longer prediction');
+      // The reason is given as it was: the dropped condition rested on an assumption nobody had checked.
+      expect(text).toContain('which had not been checked');
+      expect(text).not.toContain('Declared before measuring');
+    }
+  });
+
+  it('reports the trajectory file age of a day: smallest, median and largest', () => {
+    const text = summaryMarkdown([record], 'test');
+    const age = record.computation?.summary.trajectory_file_age_hours;
+    expect(age).not.toBeNull();
+    expect(text).toContain('Trajectory file age, hours: smallest / median / largest');
+    expect(text).toContain(
+      `| ${age?.smallest.toFixed(2)} / ${age?.median.toFixed(2)} / ${age?.largest.toFixed(2)} | pass |`,
+    );
+    expect(text).toContain(
+      `Trajectory file age at the samples: smallest ${age?.smallest.toFixed(2)} hours, median ${age?.median.toFixed(2)} hours, largest ${age?.largest.toFixed(2)} hours.`,
+    );
+  });
+
+  it('says so when two days fetched the same trajectory file', () => {
+    const file = { sha256: 'the same bytes' } as DayRecord['inputs']['trajectory'];
+    const first: DayRecord = { ...record, inputs: { trajectory: file, element_set: null } };
+    const second: DayRecord = { ...first, date: '2026-12-01' };
+    const text = summaryMarkdown([first, second], 'test');
+    expect(text).toContain(
+      "NASA's file was unchanged: this run fetched the same trajectory file, byte for byte, as the run of 2026-11-30.",
+    );
+    expect(text).toContain('compare different element sets against the same NASA prediction');
+    expect(text.split("NASA's file was unchanged")).toHaveLength(2);
+    expect(summaryMarkdown([first], 'test')).not.toContain("NASA's file was unchanged");
   });
 
   it('says so when no day exists', () => {

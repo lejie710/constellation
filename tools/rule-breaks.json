@@ -390,10 +390,46 @@
   {
     "id": "station-sample-window",
     "part": "station",
-    "rule": "A sample lies within 12 hours of the element set epoch and of the trajectory file creation time.",
+    "rule": "A sample lies within 12 hours of the element set epoch; the trajectory file creation time selects nothing (the measure as amended on 2026-12-03).",
     "file": "verification/station/measure.ts",
     "find": "export const WINDOW_HOURS = 12;",
     "replace": "export const WINDOW_HOURS = 24;",
+    "command": "npx vitest run --config vitest.verify.config.ts verification/station"
+  },
+  {
+    "id": "station-trajectory-file-age-recorded",
+    "part": "station",
+    "rule": "The age of the trajectory file at each sample is the sample time minus the file creation time.",
+    "file": "verification/station/compare.ts",
+    "find": "trajectoryAgeHours: (sample.timeMs - creationMs) / 3_600_000,",
+    "replace": "trajectoryAgeHours: (sample.timeMs - epochMs) / 3_600_000,",
+    "command": "npx vitest run --config vitest.verify.config.ts verification/station"
+  },
+  {
+    "id": "station-amendment-admits-the-unchecked-assumption",
+    "part": "station",
+    "rule": "The amendment statement says that the dropped condition rested on an assumption that had not been checked.",
+    "file": "verification/station/measure.ts",
+    "find": "which had not been checked.",
+    "replace": "as expected.",
+    "command": "npx vitest run --config vitest.verify.config.ts verification/station"
+  },
+  {
+    "id": "station-amendment-stated-with-the-result",
+    "part": "station",
+    "rule": "The summary states that the sample rule was amended after the first run, what had been seen, and what the change costs.",
+    "file": "verification/station/summary.ts",
+    "find": "for (const paragraph of amendmentParagraphs()) {",
+    "replace": "for (const paragraph of amendmentParagraphs().slice(0, 0)) {",
+    "command": "npx vitest run --config vitest.verify.config.ts verification/station"
+  },
+  {
+    "id": "station-unchanged-file-is-said",
+    "part": "station",
+    "rule": "When two days fetched the same trajectory file, the summary says that they compare different element sets against the same prediction.",
+    "file": "verification/station/summary.ts",
+    "find": "if (sameFileAs.length > 0) {",
+    "replace": "if (sameFileAs.length > 1000) {",
     "command": "npx vitest run --config vitest.verify.config.ts verification/station"
   },
   {
@@ -410,8 +446,8 @@
     "part": "station",
     "rule": "No sample is later than a manoeuvre the trajectory file lists.",
     "file": "verification/station/selection.ts",
-    "find": ": nearBoth.filter((state) => state.timeMs <= earliestManoeuvreMs);",
-    "replace": ": nearBoth;",
+    "find": ": nearEpoch.filter((state) => state.timeMs <= earliestManoeuvreMs);",
+    "replace": ": nearEpoch;",
     "command": "npx vitest run --config vitest.verify.config.ts verification/station"
   },
   {
@@ -797,7 +833,7 @@
     "part": "story",
     "rule": "Colour comes to mean whose in the middle of the travel to the second stop.",
     "file": "src/story/story-plan.ts",
-    "find": "whose: smoothBetween(COLOUR_TURNS.whose[0], COLOUR_TURNS.whose[1], scroll.travel.eased),",
+    "find": "whose: story * smoothBetween(COLOUR_TURNS.whose[0], COLOUR_TURNS.whose[1], scroll.travel.eased),",
     "replace": "whose: 0,",
     "command": "npm run test"
   },
@@ -944,5 +980,239 @@
     "find": "travelScrolled: scroll.scrolled('travel'),",
     "replace": "travelScrolled: scroll.value('travel').raw,",
     "command": "npm run build && npx playwright test tests/e2e/story.spec.ts"
+  },
+  {
+    "id": "places-smaller-area-wins",
+    "part": "dashboard",
+    "rule": "Where two areas overlap, the smaller names the cell of the place grid.",
+    "file": "pipeline/geography.py",
+    "find": "for area in sorted(areas, key=lambda a: (-a[\"area\"], a[\"name\"])):",
+    "replace": "for area in sorted(areas, key=lambda a: (a[\"area\"], a[\"name\"])):",
+    "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE"
+  },
+  {
+    "id": "places-country-before-sea",
+    "part": "dashboard",
+    "rule": "A cell whose centre is in a country is named by the country, not by the sea around it.",
+    "file": "pipeline/geography.py",
+    "find": "for areas in (marine_areas, country_areas):",
+    "replace": "for areas in (country_areas, marine_areas):",
+    "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE"
+  },
+  {
+    "id": "places-cell-by-its-centre",
+    "part": "dashboard",
+    "rule": "A cell belongs to an area only when its centre is inside the outline.",
+    "file": "pipeline/geography.py",
+    "find": "first = max(math.ceil((start + 180) * CELLS_PER_DEGREE - 0.5), 0)",
+    "replace": "first = max(math.floor((start + 180) * CELLS_PER_DEGREE - 0.5), 0)",
+    "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE"
+  },
+  {
+    "id": "places-corner-on-a-row-centre-counted-once",
+    "part": "dashboard",
+    "rule": "A corner of an outline that lies exactly on a row's centre line is counted once, so every row has an even number of crossings.",
+    "file": "pipeline/geography.py",
+    "find": "first = math.floor((90 - high) * CELLS_PER_DEGREE - 0.5)",
+    "replace": "first = math.floor((90 - high) * CELLS_PER_DEGREE - 0.5) + 1",
+    "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE"
+  },
+  {
+    "id": "picked-sentence-ends-in-one-full-stop",
+    "part": "dashboard",
+    "rule": "A picked object's sentence ends in one full stop, also where the place name ends in its own.",
+    "file": "src/core/dashboard-words.ts",
+    "find": "(sentence.endsWith('.') ? sentence : `${sentence}.`)",
+    "replace": "`${sentence}.`",
+    "command": "npx vitest run src/core/dashboard-words.test.ts"
+  },
+  {
+    "id": "heading-names-a-visitors-location-in-full",
+    "part": "dashboard",
+    "rule": "For a visitor the heading says \"above your location\"; only the smaller lines say \"you\".",
+    "file": "src/core/dashboard-words.ts",
+    "find": "where === 'home' ? HOME_NAME : 'your location';",
+    "replace": "where === 'home' ? HOME_NAME : 'you';",
+    "command": "npx vitest run src/core/dashboard-words.test.ts"
+  },
+  {
+    "id": "dashboard-unreachable-until-at-rest",
+    "part": "dashboard",
+    "rule": "The dashboard's controls cannot take focus until the dashboard is the screen at rest.",
+    "file": "src/dashboard/dashboard.ts",
+    "find": "container.inert = !active;",
+    "replace": "container.inert = false;",
+    "command": "npm run build && npx playwright test tests/e2e/dashboard.spec.ts"
+  },
+  {
+    "id": "ring-label-stays-on-the-ring-or-is-not-shown",
+    "part": "dashboard",
+    "rule": "At the dashboard the ring's label is shown only where it stands within a stated distance of the ring's line.",
+    "file": "src/main.ts",
+    "find": "left - ringX <= RING_LABEL_CLEAR.maxFromRingPx &&",
+    "replace": "left - ringX <= Infinity &&",
+    "command": "npm run build && npx playwright test tests/e2e/dashboard.spec.ts"
+  },
+  {
+    "id": "clock-only-beside-the-pages-own-place",
+    "part": "dashboard",
+    "rule": "The clock beside the place's name is shown only while the sky is observed from Penang.",
+    "file": "src/main.ts",
+    "find": "elPlace.classList.toggle('has-clock', leaving > 0.5 && observerIsHome);",
+    "replace": "elPlace.classList.toggle('has-clock', leaving > 0.5);",
+    "command": "npm run build && npx playwright test tests/e2e/dashboard.spec.ts"
+  },
+  {
+    "id": "dashboard-dust-is-fainter-than-the-first-screens",
+    "part": "dashboard",
+    "rule": "At the dashboard the dust, the ring and the trails have their own quieter values, reached evenly from the first screen's.",
+    "file": "src/scene/dashboard-look.ts",
+    "find": "const t = Math.min(1, Math.max(0, share));",
+    "replace": "const t = 0;",
+    "command": "npx vitest run src/scene/dashboard-look.test.ts"
+  },
+  {
+    "id": "empty-part-of-a-word-block-is-picture",
+    "part": "dashboard",
+    "rule": "The empty part of a block of words is picture: an object seen there is picked by a click, and a click on the words picks nothing.",
+    "file": "src/dashboard/dashboard.ts",
+    "find": "return !onWords(target, x, y);",
+    "replace": "return false;",
+    "command": "npm run build && npx playwright test tests/e2e/dashboard.spec.ts"
+  },
+  {
+    "id": "nearest-object-drawn-larger-and-paler",
+    "part": "dashboard",
+    "rule": "The nearest object is drawn larger and paler over its own point, so it can be told from its neighbours inside its ring.",
+    "file": "src/dashboard/dashboard.ts",
+    "find": "drawMarked(context, nearest);",
+    "replace": "",
+    "command": "npm run build && npx playwright test tests/e2e/dashboard.spec.ts"
+  },
+  {
+    "id": "cities-largest-first",
+    "part": "dashboard",
+    "rule": "The city list is sorted by population, largest first, whatever the order of the source file.",
+    "file": "pipeline/geography.py",
+    "find": "rows.sort(key=lambda row: (-row[4], row[0], row[1], row[2], row[3]))",
+    "replace": "rows.sort(key=lambda row: (row[0], row[1], row[2], row[3]))",
+    "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE"
+  },
+  {
+    "id": "overhead-starlink-by-the-name-rule",
+    "part": "dashboard",
+    "rule": "Of the working satellites overhead, only those the name rule gives to Starlink are counted as Starlink.",
+    "file": "src/core/dashboard-words.ts",
+    "find": "if (groups[i] === STORY_GROUP.starlink) starlink++;",
+    "replace": "if (groups[i] !== STORY_GROUP.rest) starlink++;",
+    "command": "npx vitest run src/core/dashboard-words.test.ts"
+  },
+  {
+    "id": "nearest-is-a-placed-object",
+    "part": "dashboard",
+    "rule": "The nearest object is one the worker could place.",
+    "file": "src/core/dashboard-words.ts",
+    "find": "if (placed[i] === 1 && km < bestKm) {",
+    "replace": "if (km < bestKm) {",
+    "command": "npx vitest run src/core/dashboard-words.test.ts"
+  },
+  {
+    "id": "station-is-not-called-a-satellite",
+    "part": "dashboard",
+    "rule": "A shortcut whose name says what it is has no kind in its sentence: a space station is never called a satellite.",
+    "file": "src/dashboard/dashboard.ts",
+    "find": "kind: shortcut !== null && !shortcut.saysKind ? null : kind,",
+    "replace": "kind,",
+    "command": "npm run build && npx playwright test tests/e2e/dashboard.spec.ts"
+  },
+  {
+    "id": "ticker-one-in-each-gap",
+    "part": "dashboard",
+    "rule": "The ticker shows at most one crossing in each gap.",
+    "file": "src/core/ticker.ts",
+    "find": "timeMs - this.#lastShownMs < TICKER_MIN_GAP_MS) return null;",
+    "replace": "timeMs - this.#lastShownMs < 0) return null;",
+    "command": "npx vitest run src/core/ticker.test.ts"
+  },
+  {
+    "id": "nearest-city-least-distance",
+    "part": "dashboard",
+    "rule": "The nearest city is the one the least distance away along the ground.",
+    "file": "src/core/cities.ts",
+    "find": "if (best === null || distanceKm < best.distanceKm) best = { city, distanceKm };",
+    "replace": "if (best === null || distanceKm > best.distanceKm) best = { city, distanceKm };",
+    "command": "npx vitest run src/core/cities.test.ts"
+  },
+  {
+    "id": "place-lookup-run-at-or-before",
+    "part": "dashboard",
+    "rule": "A lookup in the place grid takes the run that begins at or before the column.",
+    "file": "src/core/places.ts",
+    "find": "if ((grid.runs[middle * 2] ?? 0) <= column) low = middle;",
+    "replace": "if ((grid.runs[middle * 2] ?? 0) < column) low = middle;",
+    "command": "npx vitest run src/core/places.test.ts"
+  },
+  {
+    "id": "pick-never-behind-the-earth",
+    "part": "dashboard",
+    "rule": "An object hidden behind the Earth is never picked.",
+    "file": "src/scene/picking.ts",
+    "find": "if (!projectPoint(projector, sx, sy, sz, scratch).visible) continue;",
+    "replace": "projectPoint(projector, sx, sy, sz, scratch);",
+    "command": "npx vitest run src/scene/picking.test.ts"
+  },
+  {
+    "id": "drag-never-picks",
+    "part": "dashboard",
+    "rule": "A press that travelled is a drag and never a click.",
+    "file": "src/scene/picking.ts",
+    "find": "return travelledPx <= limit && heldMs <= CLICK_WITHIN_MS;",
+    "replace": "return heldMs <= CLICK_WITHIN_MS;",
+    "command": "npx vitest run src/scene/picking.test.ts"
+  },
+  {
+    "id": "drag-stops-short-of-the-poles",
+    "part": "dashboard",
+    "rule": "A drag turns the window north and south only as far as its room: the poles are never crossed.",
+    "file": "src/scene/dashboard-view.ts",
+    "find": "turnedLatitudeDeg: clamp(view.turnedLatitudeDeg + latitudeDeg, min, max),",
+    "replace": "turnedLatitudeDeg: view.turnedLatitudeDeg + latitudeDeg,",
+    "command": "npx vitest run src/scene/dashboard-view.test.ts"
+  },
+  {
+    "id": "both-counts-of-the-same-second",
+    "part": "dashboard",
+    "rule": "A visitor's count and Penang's count are of the same second.",
+    "file": "src/dashboard/dashboard.ts",
+    "find": "const home = orbit.frame(frame.timeMs);",
+    "replace": "const home = orbit.frame(frame.timeMs + 600_000);",
+    "command": "npm run build && npx playwright test tests/e2e/dashboard.spec.ts"
+  },
+  {
+    "id": "dashboard-data-only-when-reached",
+    "part": "dashboard",
+    "rule": "The city list and the place grid are asked for only when the dashboard is reached.",
+    "file": "src/main.ts",
+    "find": "if (direct) dash.reached();",
+    "replace": "dash.reached();",
+    "command": "npm run build && npx playwright test tests/e2e/dashboard.spec.ts"
+  },
+  {
+    "id": "dashboard-hidden-until-its-numbers",
+    "part": "dashboard",
+    "rule": "The dashboard's block is not in the page to be read until its numbers are written.",
+    "file": "index.html",
+    "find": "<div class=\"stop__pinned\" id=\"dash\" hidden></div>",
+    "replace": "<div class=\"stop__pinned\" id=\"dash\"></div>",
+    "command": "npm run build && npx playwright test tests/e2e/dashboard.spec.ts"
+  },
+  {
+    "id": "way-home-puts-the-story-colours-out",
+    "part": "dashboard",
+    "rule": "On the way home the story's colours go out, so a point means what it meant on the first screen.",
+    "file": "src/story/story-plan.ts",
+    "find": "const story = 1 - smoothBetween(COLOUR_TURNS.home[0], COLOUR_TURNS.home[1], scroll.home.eased);",
+    "replace": "const story = 1;",
+    "command": "npx vitest run src/story/story-plan.test.ts"
   }
 ]

@@ -1,0 +1,818 @@
+/* The dashboard. Every selector is under .d-window, or names an element the dashboard itself adds.
+
+   The first screen's picture, annotated: the sentence top left, two one-sentence notes down the
+   left margin, and along the bottom edge the sky dome, the ticker and the strip of what is
+   overhead. The top right is left to the picture. Type as in the story. Amber keeps its one
+   meaning (above the observer) and is used for nothing else.
+
+   This sheet arrives with the dashboard's script, after the first picture. */
+
+.d-window {
+  overflow: hidden;
+  color: var(--ink);
+  --w-read: clamp(11.5px, 0.86vw, 14.5px); /* the small type of the notes */
+  --w-line: calc(clamp(17px, 1.5vw, 27px) * var(--serif-fit)); /* a note's one sentence */
+  /* the credit and the cue sit bottom right; the foot row stops before them */
+  --w-credit: clamp(200px, 15.5vw, 300px);
+  --w-dome: clamp(150px, 22.5vh, 250px);
+  --w-shadow: 0 0 6px rgba(1, 2, 7, 0.95), 0 0 16px rgba(1, 2, 7, 0.9);
+  font-family: var(--sans);
+}
+.d-window p,
+.d-window ol,
+.d-window ul,
+.d-window h2,
+.d-window figure {
+  margin: 0;
+  padding: 0;
+}
+.d-window ol,
+.d-window ul {
+  list-style: none;
+}
+/* The page's words let a press through to the picture; the dashboard's own words and controls
+   take it, so a press on a sentence never picks the object behind it. */
+.d-window :is(h2, p, li, button, figure) {
+  pointer-events: auto;
+}
+
+/* Darkening only where words lie: the top left corner, a narrow left margin, the bottom edge. */
+.d-window.stop__pinned::before {
+  background:
+    radial-gradient(ellipse 48% 42% at 12% 14%, rgba(1, 2, 7, 0.74), rgba(1, 2, 7, 0) 76%),
+    linear-gradient(
+      to right,
+      rgba(1, 2, 7, 0.62),
+      rgba(1, 2, 7, 0.4) 16%,
+      rgba(1, 2, 7, 0.12) 28%,
+      rgba(1, 2, 7, 0) 38%
+    ),
+    linear-gradient(to top, rgba(1, 2, 7, 0.8), rgba(1, 2, 7, 0.44) 15%, rgba(1, 2, 7, 0) 34%);
+}
+
+/* ---------------------------------------------------------------- shared small type */
+.d-window .w-read {
+  font-size: var(--w-read);
+  font-weight: 300;
+  line-height: 1.48;
+  letter-spacing: 0.012em;
+  color: var(--quiet);
+  text-shadow: var(--w-shadow);
+  text-wrap: pretty;
+}
+.d-window .w-read:empty {
+  display: none;
+}
+.d-window .w-line {
+  font-family: var(--serif);
+  font-size: var(--w-line);
+  line-height: 1.18;
+  letter-spacing: -0.004em;
+  font-variant-numeric: lining-nums tabular-nums;
+  text-shadow: var(--w-shadow);
+  text-wrap: balance;
+}
+
+.d-window .w-btn {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+  text-shadow: var(--w-shadow);
+}
+.d-window .w-btn:focus-visible {
+  outline: 1px solid var(--ink);
+  outline-offset: 5px;
+}
+.d-window .w-btn:disabled {
+  cursor: default;
+  color: var(--quiet);
+}
+
+/* ---------------------------------------------------------------- 1 the sentence, top left */
+.d-window .w-left {
+  position: absolute;
+  left: var(--edge);
+  top: var(--top);
+  width: min(40vw, 860px);
+  z-index: 2;
+}
+.d-window .w-sentence {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: var(--size-sentence);
+  line-height: 1.06;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+  text-shadow: 0 0 28px rgba(1, 2, 7, 0.9);
+}
+.d-window .w-n {
+  color: var(--warm);
+  white-space: nowrap;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+/* away from the page's own place only: the visitor's count, the nearest large city, Penang's count */
+.d-window .w-small {
+  margin-top: clamp(12px, 2.2vh, 24px);
+  max-width: 60ch;
+  font-size: var(--size-small);
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: 0.012em;
+  color: var(--ink);
+  text-shadow: var(--shadow-text);
+  font-variant-numeric: tabular-nums;
+}
+.d-window .w-small:empty {
+  display: none;
+}
+
+.d-window .w-loc {
+  margin-top: clamp(12px, 2.2vh, 24px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
+  font-size: var(--size-small);
+  font-weight: 300;
+  letter-spacing: 0.012em;
+  line-height: 1.5;
+}
+.d-window .w-small:not(:empty) + .w-loc {
+  margin-top: clamp(6px, 1vh, 12px);
+}
+.d-window .w-btn--loc {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 400;
+}
+.d-window .w-btn--loc span {
+  border-bottom: 1px solid rgba(244, 238, 227, 0.5);
+  padding-bottom: 1px;
+  transition: border-color 160ms;
+}
+.d-window .w-btn--loc:focus-visible span {
+  border-bottom-color: var(--ink);
+}
+@media (hover: hover) and (pointer: fine) {
+  .d-window .w-btn--loc:hover span {
+    border-bottom-color: var(--ink);
+  }
+}
+.d-window .w-btn--loc:disabled span {
+  border-bottom-color: transparent;
+}
+/* the observer's mark, as on the picture: the button moves that mark */
+.d-window .w-btn--loc i,
+.w-back i {
+  position: relative;
+  width: 11px;
+  height: 11px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  flex: none;
+}
+.d-window .w-btn--loc i::after,
+.w-back i::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.d-window .w-locnote {
+  color: var(--quiet);
+  text-shadow: var(--shadow-text);
+}
+.d-window[data-status='asking'] .w-btn--loc i {
+  animation: w-ask 1.4s ease-in-out infinite;
+}
+@keyframes w-ask {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+/* while the sky is counted again for a new place, the numbers of the old place are held back */
+.d-window .w-notes,
+.d-window .w-foot {
+  transition: opacity 240ms ease-out;
+}
+.d-window.is-settling .w-notes,
+.d-window.is-settling .w-foot {
+  opacity: 0.22;
+}
+
+/* ---------------------------------------------------------------- the row of four names */
+.d-window .w-go {
+  margin-top: clamp(8px, 1.5vh, 16px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px clamp(12px, 1.25vw, 22px);
+  font-size: var(--size-small);
+  font-weight: 300;
+  letter-spacing: 0.012em;
+  line-height: 1.5;
+  color: var(--quiet);
+  text-shadow: var(--shadow-text);
+}
+.d-window .w-go__btn {
+  color: var(--quiet);
+  font-weight: 300;
+}
+.d-window .w-go__btn span {
+  border-bottom: 1px solid var(--hair);
+  padding-bottom: 1px;
+  transition:
+    color 160ms,
+    border-color 160ms;
+}
+.d-window .w-go__btn:focus-visible span,
+.d-window .w-go__btn[aria-pressed='true'] span {
+  color: var(--ink);
+  border-bottom-color: currentColor;
+}
+@media (hover: hover) and (pointer: fine) {
+  .d-window .w-go__btn:hover span {
+    color: var(--ink);
+    border-bottom-color: currentColor;
+  }
+}
+
+/* ---------------------------------------------------------------- 5 and 4: two notes, one sentence each */
+.d-window .w-notes {
+  margin-top: clamp(18px, 4.6vh, 50px);
+  width: clamp(340px, 30vw, 560px);
+  display: grid;
+  gap: clamp(12px, 2.6vh, 28px);
+}
+.d-window .w-note {
+  padding-top: clamp(7px, 1.3vh, 13px);
+  border-top: 1px solid var(--hair);
+}
+.d-window .w-note .w-read {
+  margin-top: 5px;
+}
+.d-window .w-name,
+.d-window .w-km {
+  white-space: nowrap;
+}
+/* the name and the distance each stay whole, and the line breaks between them */
+.d-window .w-note--nearest .w-line {
+  text-wrap: pretty;
+}
+
+/* the leader from the nearest note to the object in the picture */
+.d-window .w-leader,
+.d-window .w-path {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+.d-window .w-leader {
+  transition: opacity 300ms;
+}
+.d-window .w-leader__line {
+  fill: none;
+  stroke: rgba(214, 220, 230, 0.46);
+  stroke-width: 1;
+}
+.d-window .w-leader__ring {
+  fill: none;
+  stroke: rgba(255, 246, 226, 0.9);
+  stroke-width: 1;
+}
+.d-window .w-leader.is-new .w-leader__line {
+  stroke-dasharray: 1400;
+  animation: w-draw 900ms cubic-bezier(0.3, 0, 0.2, 1) both;
+}
+.d-window .w-leader.is-new .w-leader__ring {
+  animation: w-in 900ms ease-out both;
+}
+@keyframes w-draw {
+  from {
+    stroke-dashoffset: 1400;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes w-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* notes pinned to the picture by the script (transform only) */
+.d-window .w-pin {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  z-index: 1;
+  will-change: transform;
+  font-size: clamp(11px, 0.8vw, 13.5px);
+  font-weight: 300;
+  line-height: 1.35;
+  letter-spacing: 0.02em;
+  text-shadow:
+    0 0 5px #010207,
+    0 0 12px #010207,
+    0 0 20px #010207;
+  transition: opacity 300ms;
+}
+.d-window .w-pin--station {
+  white-space: nowrap;
+  color: #fff6e2;
+}
+
+/* ---------------------------------------------------------------- the picked object: ring, sentence */
+.d-window .w-ring,
+.d-window .w-hover {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform;
+  z-index: 1;
+}
+.d-window .w-ring.is-on,
+.d-window .w-hover.is-on {
+  opacity: 1;
+}
+/* a fine ring, a little larger than the nearest object's, with four short ticks */
+.d-window .w-ring b {
+  position: absolute;
+  left: -15px;
+  top: -15px;
+  width: 30px;
+  height: 30px;
+  box-sizing: border-box;
+  border: 1px solid #fff6e2;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1px rgba(1, 2, 7, 0.35),
+    0 0 14px rgba(255, 231, 189, 0.28);
+}
+.d-window .w-ring b::before,
+.d-window .w-ring b::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  background:
+    linear-gradient(#fff6e2, #fff6e2) 0 50% / 6px 1px no-repeat,
+    linear-gradient(#fff6e2, #fff6e2) 100% 50% / 6px 1px no-repeat;
+  width: 44px;
+  height: 1px;
+  margin: -0.5px 0 0 -22px;
+}
+.d-window .w-ring b::after {
+  transform: rotate(90deg);
+}
+.d-window .w-ring.is-new b {
+  animation: w-ring-in 520ms cubic-bezier(0.16, 0.9, 0.24, 1) both;
+}
+@keyframes w-ring-in {
+  from {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+/* under the pointer: which object a click would pick */
+.d-window .w-hover::before {
+  content: '';
+  position: absolute;
+  left: -10px;
+  top: -10px;
+  width: 20px;
+  height: 20px;
+  box-sizing: border-box;
+  border: 1px solid rgba(255, 246, 226, 0.7);
+  border-radius: 50%;
+}
+
+/* the pointer says what a press will do: take hold of the globe, or pick the object under it */
+html[data-cursor='grab'] .stage {
+  cursor: grab;
+}
+html[data-cursor='pointer'] .stage {
+  cursor: pointer;
+}
+html[data-cursor='grabbing'],
+html[data-cursor='grabbing'] * {
+  cursor: grabbing !important;
+}
+html.is-dragging {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.w-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.d-window .w-pick {
+  margin-top: clamp(18px, 4.6vh, 50px);
+  width: clamp(340px, 31vw, 580px);
+  padding-top: clamp(9px, 1.5vh, 15px);
+  border-top: 1px solid rgba(255, 246, 226, 0.55);
+}
+.d-window .w-pick[hidden] {
+  display: none;
+}
+.d-window .w-pick__line {
+  font-family: var(--serif);
+  font-size: calc(clamp(20px, 1.86vw, 34px) * var(--serif-fit));
+  line-height: 1.16;
+  letter-spacing: -0.006em;
+  font-variant-numeric: lining-nums tabular-nums;
+  text-shadow: var(--w-shadow);
+  text-wrap: pretty;
+}
+.d-window .w-pick__line .t-name {
+  color: #fff6e2;
+}
+.d-window .w-pick__line .t-km {
+  white-space: nowrap;
+}
+.d-window .w-pick__path {
+  margin-top: clamp(8px, 1.4vh, 14px);
+  max-width: 52ch;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.7em;
+}
+.d-window .w-link {
+  display: inline;
+  margin-left: 0;
+  white-space: nowrap;
+  color: var(--quiet);
+  border-bottom: 1px solid var(--hair);
+  padding-bottom: 1px;
+  font-weight: 300;
+}
+.d-window .w-link:focus-visible {
+  color: var(--ink);
+  border-bottom-color: currentColor;
+}
+@media (hover: hover) and (pointer: fine) {
+  .d-window .w-link:hover {
+    color: var(--ink);
+    border-bottom-color: currentColor;
+  }
+}
+.d-window.has-pick .w-pick {
+  animation: w-in 420ms ease-out both;
+}
+/* while an object is picked the other notes recede: the two notes give their place to the
+   sentence, their leader goes with them, and the bottom row steps back */
+.d-window.has-pick .w-notes {
+  display: none;
+}
+.d-window.has-pick .w-leader {
+  opacity: 0 !important;
+}
+.d-window.has-pick .w-foot {
+  opacity: 0.34;
+}
+.d-window.has-pick .w-more {
+  opacity: 0.5;
+}
+.d-window .w-more {
+  transition: opacity 240ms ease-out;
+}
+
+/* the keyboard's way into the picture: an outline of the picture and one line, only while it has the focus */
+.d-window .w-keys {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  outline: none;
+  z-index: 1;
+}
+.d-window .w-keys__hint {
+  position: absolute;
+  left: 50%;
+  top: clamp(14px, 2.4vh, 26px);
+  transform: translateX(-50%);
+  opacity: 0;
+  width: max-content;
+  max-width: calc(100% - 2 * var(--edge));
+  box-sizing: border-box;
+  white-space: normal;
+  text-align: center;
+  font-size: var(--size-key);
+  font-weight: 300;
+  letter-spacing: 0.015em;
+  color: var(--ink);
+  text-shadow: var(--shadow-text);
+}
+.d-window .w-keys:focus-visible {
+  box-shadow: inset 0 0 0 1px rgba(244, 238, 227, 0.75);
+  margin: 6px;
+}
+.d-window .w-keys:focus-visible .w-keys__hint {
+  opacity: 1;
+}
+
+/* ---------------------------------------------------------------- the way home, after a drag or a flight */
+.w-back {
+  position: fixed;
+  z-index: 3;
+  right: var(--edge);
+  top: var(--top);
+  margin: 0;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font: 400 var(--size-small) / 1.5 var(--sans);
+  letter-spacing: 0.012em;
+  color: var(--ink);
+  text-shadow: var(--shadow-text);
+  animation: w-in 300ms ease-out both;
+}
+.w-back[hidden] {
+  display: none;
+}
+.w-back span {
+  border-bottom: 1px solid rgba(244, 238, 227, 0.5);
+  padding-bottom: 1px;
+  transition: border-color 160ms;
+}
+.w-back:focus-visible {
+  outline: 1px solid var(--ink);
+  outline-offset: 5px;
+}
+.w-back:focus-visible span {
+  border-bottom-color: var(--ink);
+}
+@media (hover: hover) and (pointer: fine) {
+  .w-back:hover span {
+    border-bottom-color: var(--ink);
+  }
+}
+
+/* ---------------------------------------------------------------- the bottom edge */
+.d-window .w-foot {
+  position: absolute;
+  left: var(--edge);
+  bottom: var(--foot);
+  right: calc(var(--edge) + var(--w-credit));
+  display: flex;
+  align-items: flex-end;
+  gap: clamp(18px, 2.4vw, 44px);
+  z-index: 2;
+}
+
+/* 2 the sky as seen looking up: small and fine, not a second picture */
+.d-window .w-dome {
+  flex: none;
+  width: var(--w-dome);
+  height: var(--w-dome);
+  margin: 0 0 -6px -8px;
+}
+.d-window .w-dome__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* 3 rises and sets: the dome's one caption, then three lines */
+.d-window .w-ticker {
+  flex: 0 1 clamp(260px, 21vw, 350px);
+  min-width: 0;
+}
+.d-window .w-ticker__list {
+  margin-top: clamp(8px, 1.3vh, 13px);
+  padding-top: clamp(7px, 1.1vh, 11px);
+  border-top: 1px solid var(--hair);
+  min-height: calc(var(--w-read) * 1.6 * 3);
+}
+.d-window .w-tick {
+  display: grid;
+  grid-template-columns: auto 9px minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: 8px;
+  font-size: var(--w-read);
+  font-weight: 300;
+  line-height: 1.6;
+  letter-spacing: 0.012em;
+  font-variant-numeric: tabular-nums;
+  text-shadow: var(--w-shadow);
+}
+.d-window .w-tick time {
+  color: var(--quiet);
+}
+.d-window .w-tick__name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 400;
+}
+.d-window .w-tick__dir {
+  color: var(--quiet);
+  white-space: nowrap;
+}
+.d-window .w-tick i {
+  width: 0;
+  height: 0;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  align-self: center;
+}
+.d-window .w-tick[data-t='rise'] i {
+  border-bottom: 6px solid var(--warm);
+}
+.d-window .w-tick[data-t='set'] i {
+  border-top: 6px solid rgba(169, 180, 196, 0.8);
+}
+.d-window .w-tick:nth-child(2) {
+  opacity: 0.72;
+}
+.d-window .w-tick:nth-child(3) {
+  opacity: 0.48;
+}
+.d-window .w-tick--wait {
+  display: block;
+  color: var(--quiet);
+}
+.d-window .w-tick.is-new {
+  animation: w-in 700ms ease-out both;
+}
+
+/* 6 what is overhead: one thin strip as long as the count, a word and a number for each kind.
+   All of it is amber, because all of it is above the observer; the kinds differ by strength. */
+.d-window .w-kinds {
+  flex: 1 1 18rem;
+  min-width: 0;
+  max-width: 46rem;
+}
+.d-window .w-kinds__strip {
+  margin-top: clamp(8px, 1.3vh, 13px);
+  display: flex;
+  gap: 2px;
+  height: 3px;
+}
+.d-window .w-kinds__strip i {
+  display: block;
+  min-width: 2px;
+  background: var(--warm);
+}
+/* The kinds are set like words in a line and the lines are balanced, so when a fourth kind is
+   overhead the list breaks two and two and no kind is left alone on a row. */
+.d-window .w-kinds__list {
+  margin-top: clamp(7px, 1.1vh, 11px);
+  display: block;
+  text-wrap: balance;
+  font-size: var(--w-read);
+  font-weight: 300;
+  line-height: 1.6;
+  letter-spacing: 0.012em;
+  color: var(--quiet);
+  text-shadow: var(--w-shadow);
+}
+.d-window .w-kinds__list li {
+  display: inline-block;
+  white-space: nowrap;
+  margin-right: clamp(14px, 1.5vw, 26px);
+}
+.d-window .w-kinds__list li:last-child {
+  margin-right: 0;
+}
+.d-window .w-kinds__list li::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 7px;
+  vertical-align: 0.04em;
+  background: var(--warm);
+}
+.d-window .w-kinds__list b {
+  font-weight: 400;
+  color: var(--ink);
+}
+.d-window [data-kind='starlink'] {
+  --w-o: 1;
+}
+/* the working satellites that are not Starlink; the label's mark is the whole kind, at full strength */
+.d-window .w-kinds__strip [data-kind='payload_working'] {
+  --w-o: 0.62;
+}
+.d-window [data-kind='rocket_body'] {
+  --w-o: 0.42;
+}
+.d-window [data-kind='debris'] {
+  --w-o: 0.26;
+}
+.d-window .w-kinds__strip i,
+.d-window .w-kinds__list li::before {
+  opacity: var(--w-o, 1);
+}
+/* whatever else is overhead is named, and drawn in the quiet tone */
+.d-window .w-kinds__strip [data-kind='payload_not_working'],
+.d-window .w-kinds__strip [data-kind='payload_status_not_recorded'],
+.d-window .w-kinds__strip [data-kind='unknown'],
+.d-window li[data-kind='payload_not_working']::before,
+.d-window li[data-kind='payload_status_not_recorded']::before,
+.d-window li[data-kind='unknown']::before {
+  background: var(--quiet);
+  --w-o: 0.5;
+}
+
+/* the cue: the page continues below. The first screen's falling line, mirrored to sit above the credit. */
+.d-window .w-more {
+  position: absolute;
+  right: var(--edge);
+  bottom: calc(var(--foot) + var(--size-key) * 4.2);
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  z-index: 2;
+  pointer-events: none;
+  font-size: clamp(13px, 0.98vw, 16px);
+  font-weight: 300;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  color: var(--quiet);
+  text-shadow: var(--shadow-text);
+}
+.d-window .w-more__line {
+  position: relative;
+  display: block;
+  width: 1px;
+  height: clamp(34px, 5.5vh, 56px);
+  background: rgba(169, 180, 196, 0.28);
+  overflow: hidden;
+}
+.d-window .w-more__line::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 45%;
+  background: var(--ink);
+  animation: fall 2.8s cubic-bezier(0.6, 0, 0.3, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .d-window .w-leader,
+  .d-window .w-pin,
+  .d-window .w-btn--loc span,
+  .d-window .w-notes,
+  .d-window .w-foot,
+  .d-window .w-more,
+  .d-window .w-go__btn span,
+  .w-back span {
+    transition: none;
+  }
+  .d-window .w-leader.is-new .w-leader__line,
+  .d-window .w-leader.is-new .w-leader__ring,
+  .d-window .w-tick.is-new,
+  .d-window[data-status='asking'] .w-btn--loc i,
+  .d-window .w-ring.is-new b,
+  .d-window.has-pick .w-pick,
+  .w-back {
+    animation: none;
+  }
+  .d-window .w-more__line::after {
+    animation: none;
+    transform: translateY(60%);
+  }
+}

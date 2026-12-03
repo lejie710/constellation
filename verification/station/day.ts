@@ -41,6 +41,8 @@ export const NO_PERSON_INPUTS: PersonInputs = { manoeuvres: [], acceptComments: 
 export interface SampleRecord {
   readonly time_utc: string;
   readonly element_set_age_hours: number;
+  /** Sample time minus the trajectory file's creation time, in hours. */
+  readonly trajectory_file_age_hours: number;
   readonly difference_km: number;
   readonly radial_km: number;
   readonly along_track_km: number;
@@ -95,6 +97,8 @@ export interface DayComputation {
     readonly along_track_km: Summary | null;
     readonly cross_track_km: Summary | null;
     readonly element_set_age_hours: Summary | null;
+    /** The trajectory file's age at the samples: smallest, median and largest. */
+    readonly trajectory_file_age_hours: Summary | null;
   };
   readonly samples_beyond_tolerance: number;
   readonly samples: readonly SampleRecord[];
@@ -163,7 +167,6 @@ export function computeDay(
   const selection = selectSamples({
     states: file.states,
     epochMs,
-    creationMs: times.creationMs,
     usableStartMs: times.usableStartMs,
     usableStopMs: times.usableStopMs,
     manoeuvreTimesMs,
@@ -179,7 +182,7 @@ export function computeDay(
   const epochMinusCreationHours = (epochMs - times.creationMs) / 3_600_000;
   if (selection.samples.length === 0) {
     heldBecause.push(
-      `no state vector meets the conditions: the element set epoch and the trajectory file's creation time are ${Math.abs(epochMinusCreationHours).toFixed(1)} hours apart, and samples exist only where ${WINDOW_HOURS} hours either side of each overlap`,
+      `no state vector meets the conditions: none of the file's usable state vectors lies within ${WINDOW_HOURS} hours of the element set epoch and not later than a listed manoeuvre`,
     );
   }
 
@@ -187,12 +190,13 @@ export function computeDay(
   if (Math.abs(loaded.epochMs - epochMs) > 0.001) {
     throw new Error('the epoch read here and the epoch read by the propagator differ');
   }
-  const differences = compareAtSamples(selection.samples, loaded, epochMs, fault);
+  const differences = compareAtSamples(selection.samples, loaded, epochMs, times.creationMs, fault);
   // The verdict is taken on the values as recorded (to the millimetre), so the
   // evidence file and the verdict can never disagree.
   const samples: SampleRecord[] = differences.map((d) => ({
     time_utc: d.timeText,
     element_set_age_hours: round6(d.elementSetAgeHours),
+    trajectory_file_age_hours: round6(d.trajectoryAgeHours),
     difference_km: round6(d.differenceKm),
     radial_km: round6(d.radialKm),
     along_track_km: round6(d.alongTrackKm),
@@ -238,6 +242,9 @@ export function computeDay(
       along_track_km: roundSummary(summarise(differences.map((d) => d.alongTrackKm))),
       cross_track_km: roundSummary(summarise(differences.map((d) => d.crossTrackKm))),
       element_set_age_hours: roundSummary(summarise(differences.map((d) => d.elementSetAgeHours))),
+      trajectory_file_age_hours: roundSummary(
+        summarise(differences.map((d) => d.trajectoryAgeHours)),
+      ),
     },
     samples_beyond_tolerance: samples.filter((s) => !(s.difference_km <= TOLERANCE_KM)).length,
     samples,

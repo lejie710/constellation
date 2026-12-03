@@ -17,6 +17,8 @@
  * | (rest)   | The dial rests on the last year, with its sentence                         |
  * | `turn`   | The dial's one tone becomes junk in green and the rest receded             |
  * | (rest)   | The junk                                                                   |
+ * | `home`   | The story's colours go out and the camera returns to the first window      |
+ * | (rest)   | The dashboard                                                              |
  */
 import { smoothBetween, type ScrollSegment, type SegmentValue } from './scroll-driver.ts';
 
@@ -30,6 +32,9 @@ export interface StoryMarks {
   readonly dialEndPx: number;
   readonly turnStartPx: number;
   readonly turnEndPx: number;
+  /** Where the return to the first screen's window begins and ends: the dashboard rests after it. */
+  readonly homeStartPx: number;
+  readonly homeEndPx: number;
   /** The furthest the page scrolls. */
   readonly endPx: number;
 }
@@ -40,7 +45,7 @@ export interface StoryMarks {
  * are on the screen. The dial is the exception: there scrolling is the
  * control, so the year still follows the scroll.
  */
-export const REDUCED_MOTION_CUTS = { leave: 0.3, turn: 0.5 } as const;
+export const REDUCED_MOTION_CUTS = { leave: 0.3, turn: 0.5, home: 0.5 } as const;
 
 /** The stretches for the scroll driver. */
 export function storySegments(marks: StoryMarks): ScrollSegment[] {
@@ -64,6 +69,12 @@ export function storySegments(marks: StoryMarks): ScrollSegment[] {
       lengthPx: marks.turnEndPx - marks.turnStartPx,
       reducedMotion: { cutAt: REDUCED_MOTION_CUTS.turn },
     },
+    {
+      name: 'home',
+      startPx: marks.homeStartPx,
+      lengthPx: marks.homeEndPx - marks.homeStartPx,
+      reducedMotion: { cutAt: REDUCED_MOTION_CUTS.home },
+    },
   ];
 }
 
@@ -77,11 +88,13 @@ export function storyLandmarksPx(marks: StoryMarks): number[] {
     marks.dialEndPx,
     marks.turnStartPx,
     marks.turnEndPx,
+    marks.homeStartPx,
+    marks.homeEndPx,
     marks.endPx,
   ];
 }
 
-/** The four stretches' values at one moment. */
+/** The stretches' values at one moment. */
 export interface StoryScroll {
   readonly travel: SegmentValue;
   /**
@@ -92,7 +105,21 @@ export interface StoryScroll {
   readonly leave: SegmentValue;
   readonly dial: SegmentValue;
   readonly turn: SegmentValue;
+  readonly home: SegmentValue;
 }
+
+/**
+ * The stretches as they stand when the story is skipped (the direct address
+ * of the dashboard): every one of them complete.
+ */
+export const STORY_COMPLETE: StoryScroll = {
+  travel: { raw: 1, eased: 1 },
+  travelScrolled: 1,
+  leave: { raw: 1, eased: 1 },
+  dial: { raw: 1, eased: 1 },
+  turn: { raw: 1, eased: 1 },
+  home: { raw: 1, eased: 1 },
+};
 
 /**
  * Where in its stretch each change of meaning happens, as a pair of shares:
@@ -107,6 +134,8 @@ export const COLOUR_TURNS = {
   junk: [0.1, 0.48],
   /** Points just lit stop standing out as the dial reaches its end. */
   freshEnds: [0.975, 1],
+  /** The story's colours go out on the way home: a point means again what it meant on the first screen. */
+  home: [0.15, 0.6],
 } as const;
 
 /** What the colour of a point means, as the scene's look takes it. */
@@ -119,9 +148,11 @@ export interface ColourLook {
 
 /** The colours at a scroll position. With reduced motion nothing just lit stands out. */
 export function colourLook(scroll: StoryScroll, reducedMotion: boolean): ColourLook {
+  const story = 1 - smoothBetween(COLOUR_TURNS.home[0], COLOUR_TURNS.home[1], scroll.home.eased);
   return {
-    whose: smoothBetween(COLOUR_TURNS.whose[0], COLOUR_TURNS.whose[1], scroll.travel.eased),
-    history: smoothBetween(COLOUR_TURNS.history[0], COLOUR_TURNS.history[1], scroll.leave.eased),
+    whose: story * smoothBetween(COLOUR_TURNS.whose[0], COLOUR_TURNS.whose[1], scroll.travel.eased),
+    history:
+      story * smoothBetween(COLOUR_TURNS.history[0], COLOUR_TURNS.history[1], scroll.leave.eased),
     fresh: reducedMotion
       ? 0
       : 1 - smoothBetween(COLOUR_TURNS.freshEnds[0], COLOUR_TURNS.freshEnds[1], scroll.dial.raw),
@@ -169,6 +200,9 @@ export const WORD_FADES = {
   fillIn: [0.35, 0.5],
   fillOut: [0, 0.3],
   junkIn: [0.32, 0.48],
+  /** The junk's words go as the way home begins; the dashboard comes once the window is nearly back. */
+  junkOut: [0, 0.3],
+  dashIn: [0.8, 0.97],
 } as const;
 
 /** How strongly each block of words is shown, 0 to 1, to two decimal places. */
@@ -182,6 +216,8 @@ export interface WordShows {
   /** The dial's count line, which gives way to that sentence. */
   readonly count: number;
   readonly junk: number;
+  /** The dashboard. */
+  readonly dash: number;
 }
 
 const round2 = (x: number): number => Math.round(x * 100) / 100;
@@ -208,6 +244,10 @@ export function wordShows(scroll: StoryScroll, lastYearFrom: number): WordShows 
     ),
     arrival,
     count: round2(1 - arrival),
-    junk: round2(between(WORD_FADES.junkIn, scroll.turn.raw)),
+    junk: round2(
+      between(WORD_FADES.junkIn, scroll.turn.raw) *
+        (1 - between(WORD_FADES.junkOut, scroll.home.raw)),
+    ),
+    dash: round2(between(WORD_FADES.dashIn, scroll.home.eased)),
   };
 }

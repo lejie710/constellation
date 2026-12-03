@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pytest
 
-from pipeline import paths, snapshot, staging
+from pipeline import geography, paths, snapshot, staging
 
 REPO_ROOT = paths.REPO_ROOT
 
@@ -79,6 +79,57 @@ def csv_text(header: tuple[str, ...], rows: list) -> bytes:
     return buffer.getvalue().encode("utf-8")
 
 
+def square(west: float, south: float, east: float, north: float) -> list:
+    """The outline of a box of longitudes and latitudes, closed, as a GeoJSON ring."""
+    return [[west, south], [east, south], [east, north], [west, north], [west, south]]
+
+
+def area(name_field: str, name: str, *rings: list) -> dict:
+    """One Natural Earth area: the first ring is its outline, any others are holes."""
+    return {
+        "type": "Feature",
+        "properties": {name_field: name},
+        "geometry": {"type": "Polygon", "coordinates": list(rings)},
+    }
+
+
+def place(name: str, country: str, latitude: float, longitude: float, population: int) -> dict:
+    """One Natural Earth populated place."""
+    return {
+        "type": "Feature",
+        "properties": {
+            "name": name,
+            "adm0name": country,
+            "latitude": latitude,
+            "longitude": longitude,
+            "pop_max": population,
+        },
+        "geometry": {"type": "Point", "coordinates": [longitude, latitude]},
+    }
+
+
+def feature_collection(features: list) -> bytes:
+    return json.dumps({"type": "FeatureCollection", "features": features}).encode("utf-8")
+
+
+# A small Earth for the builds from hand-made rows: one country in one sea, and two towns.
+SMALL_COUNTRIES = (area("ADMIN", "Northland", square(0, 0, 10, 10)),)
+SMALL_SEAS = (area("name", "Wide Sea", square(-20, -20, 30, 30)),)
+SMALL_PLACES = (place("Alpha", "Northland", 5, 5, 1000), place("Beta", "Northland", 2, 2, 5000))
+
+
+def geography_files(
+    folder: Path, *, countries=SMALL_COUNTRIES, seas=SMALL_SEAS, places=SMALL_PLACES
+) -> Path:
+    """Writes the three Natural Earth files of a raw folder and returns the data root."""
+    raw = folder / paths.RAW_DIR
+    (raw / "naturalearth").mkdir(parents=True, exist_ok=True)
+    (raw / geography.COUNTRIES_FILE).write_bytes(feature_collection(list(countries)))
+    (raw / geography.MARINE_FILE).write_bytes(feature_collection(list(seas)))
+    (raw / geography.PLACES_FILE).write_bytes(feature_collection(list(places)))
+    return folder
+
+
 def raw_folder(
     folder: Path,
     *,
@@ -90,6 +141,7 @@ def raw_folder(
     """Writes a small raw folder under ``folder`` and returns ``folder`` as the data root."""
     raw = folder / paths.RAW_DIR
     (raw / "celestrak").mkdir(parents=True)
+    geography_files(folder)
     contents = dict(zip(staging.ELEMENT_FILES, (active, debris_search, rocket_body_search)))
     entries = []
     for name, rows in contents.items():

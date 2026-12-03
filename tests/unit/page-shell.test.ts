@@ -27,7 +27,7 @@ describe('the page shell', () => {
 
   it('states the sentence in the page itself, with a place for the number', () => {
     expect(html.replace(/\s+/g, ' ')).toContain(
-      'Right now, <span class="num num--above" id="count" aria-busy="true"></span> objects are above Penang.',
+      'Right now, <span class="num num--above" id="count" aria-busy="true"></span> objects are above <span id="where">Penang</span>.',
     );
   });
 

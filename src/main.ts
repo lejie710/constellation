@@ -16,12 +16,17 @@
  * The opening camera move begins with the first points, so that it carries
  * them. When a step fails the page says what is missing and keeps the rest.
  *
+ * The dashboard, the last stop, is not part of this file's load: its script,
+ * its style sheet and its data are asked for after the first picture, and it
+ * builds its own part of the page (`src/dashboard`).
+ *
  * Everything that changes with time or scroll happens in one animation frame.
  */
 import { WGS84_SEMI_MAJOR_AXIS_KM } from './core/geodesy.ts';
 import {
   DEFAULT_OBSERVER,
   footprintAngleDeg,
+  isValidObserver,
   MIN_ELEVATION_DEG,
 } from './core/observer-geometry.ts';
 import { formatCount } from './core/phrases.ts';
@@ -52,6 +57,7 @@ import {
 } from './core/stop-one-words.ts';
 import { sunDirectionEcef } from './core/sun.ts';
 import { parseUtcTimestamp } from './core/time.ts';
+import type { Observer } from './core/types.ts';
 import {
   CURVE_BOX,
   curvePath,
@@ -90,6 +96,7 @@ import {
   sceneFromGeodetic,
   wholeEarthPose,
   windowPose,
+  windowViewOver,
   type CameraPose,
 } from './scene/camera-pose.ts';
 import {
@@ -102,12 +109,14 @@ import {
   STOP_ONE_VIEW,
   TRAILS,
 } from './scene/constants.ts';
+import type { Dashboard, DashboardProbe } from './dashboard/dashboard.ts';
 import { createGlobeScene, type GlobeScene } from './scene/globe-scene.ts';
 import { destination, projectorFor, projectPoint, type Projector } from './scene/projection.ts';
 import { pixelOf, placeOf, ScrollDriver, smoothBetween } from './story/scroll-driver.ts';
 import {
   cameraShares,
   colourLook,
+  STORY_COMPLETE,
   storyLandmarksPx,
   storySegments,
   wordShows,
@@ -117,6 +126,37 @@ import {
 
 /** The ring, its label and the trails are gone by this share of that stretch, eased. */
 const LEAVING_DONE = 0.4;
+/** On the way home the ring, its label, the trails and the air return between these shares of that stretch, eased. */
+const HOME_RETURNS: readonly [number, number] = [0.55, 0.95];
+/**
+ * At the dashboard the ring's label is shown only clear of the words: not in
+ * the left margin above this share of the height, not below the second share
+ * (the row at the foot), and not within so many pixels of the place's label.
+ */
+const RING_LABEL_CLEAR = {
+  left: 0.345,
+  top: 0.53,
+  bottom: 0.72,
+  fromPlacePx: 260,
+  /** Nearer the ring's edge than this, the place's own name is not shown either. */
+  nameFromRingPx: 130,
+  /** The label begins at least this far right of the notes, in pixels. */
+  fromNotesPx: 22,
+  /** Where the style sheet puts the label when it stands inside the ring: this far right of its point. */
+  insidePx: 34,
+  /**
+   * The label belongs to the ring's line. Kept clear of the notes it may begin up to this far
+   * inside the ring (at rest it is about 80); pushed further it would read as a label of
+   * something else, and is not shown.
+   */
+  maxFromRingPx: 140,
+  /** The bearing the label takes first at the dashboard, in degrees; it leaves it only for a clearly better one. */
+  firstBearingDeg: 258,
+  /** The ring's leftmost point on screen is looked for at bearings this far apart, in degrees. */
+  searchStepDeg: 12,
+  /** The label moves to another bearing only for a point this much further left, so it does not flicker. */
+  searchKeepPx: 4,
+} as const;
 /** The air at the Earth's edge steps back between these shares of the stretch. */
 const AIR_STEPS_BACK: readonly [number, number] = [0.3, 0.9];
 /**
@@ -135,6 +175,8 @@ const PLACE_KEPT_WITHIN_PX = 2;
 const TRAIL_OBJECTS_AT_FIRST = 4096;
 /** The trails come up over this long when they are drawn after there were none, in milliseconds. */
 const TRAILS_FADE_MS = 600;
+/** The address that opens on the dashboard, with the story skipped: `?view=dashboard`. */
+const DIRECT_VIEW = 'dashboard';
 /** The pinned labels fade in over this long with the picture: the `.pin` transition in `page.css`. */
 const LABELS_FADE_MS = 1200;
 /**
@@ -172,6 +214,10 @@ interface Probe {
   problems: string[];
   /** The second and third stops. */
   story: StoryProbe;
+  /** True when the page was opened on the dashboard, with the story skipped. */
+  direct: boolean;
+  /** The dashboard, once its script has arrived and it has built itself. */
+  dash: DashboardProbe | null;
 }
 
 /** What a test may read of the story after the first screen. */
@@ -190,10 +236,16 @@ interface StoryProbe {
   leave: number;
   dial: number;
   turn: number;
+  home: number;
   /** What the colour of a point means, as given to the picture. */
   look: { whose: number; history: number; junk: number; fresh: number; dialYear: number };
   /** How strongly each block of words is shown. */
   shows: WordShows;
+  /**
+   * The horizon ring's label at the dashboard: whether it is shown, and how far right of the
+   * ring's own line it begins, in pixels. Null away from the dashboard.
+   */
+  ringLabel: { shown: boolean; fromRingPx: number } | null;
   /** The year on the dial. */
   year: number;
   /** The camera, whole: enough to work out where the picture draws any place. */
@@ -228,7 +280,13 @@ function start(): void {
   const elCue = byId('cue');
   const elCredit = byId('credit');
   const stage = byId('stage');
-  const observer = DEFAULT_OBSERVER;
+  let observer: Observer = DEFAULT_OBSERVER;
+  const direct = new URLSearchParams(window.location.search).get('view') === DIRECT_VIEW;
+  if (direct) root.classList.add('is-direct');
+  // The dashboard: its section, the mark where the way home ends, and the block it builds itself in.
+  const elStopOverhead = byId('overhead');
+  const elHomeMark = byId('m-home1');
+  const elDash = byId('dash');
   // The second and third stops: their blocks, and each place a word or number is written.
   const elStopWhose = byId('whose');
   const elArrive = byId('arrive');
@@ -274,12 +332,16 @@ function start(): void {
       leave: 0,
       dial: 0,
       turn: 0,
+      home: 0,
       look: { whose: 0, history: 0, junk: 0, fresh: 0, dialYear: 0 },
-      shows: { cue: 1, whose: 0, fill: 0, arrival: 0, count: 1, junk: 0 },
+      shows: { cue: 1, whose: 0, fill: 0, arrival: 0, count: 1, junk: 0, dash: 0 },
+      ringLabel: null,
       year: 0,
       pose: windowPose(STOP_ONE_VIEW),
       numbers: null,
     },
+    direct,
+    dash: null,
   };
   if (new URLSearchParams(window.location.search).has('probe')) window.__constellationProbe = probe;
   const problem = (what: string, error: unknown): void => {
@@ -315,16 +377,38 @@ function start(): void {
     WGS84_SEMI_MAJOR_AXIS_KM,
     MIN_ELEVATION_DEG,
   );
-  scene?.setObserver(observer, ringAngleDeg);
   scene?.setSun(sunDirectionEcef(Date.now()));
-  const observerAt = sceneFromGeodetic(observer.latitudeDeg, observer.longitudeDeg, 0);
-  const ringLabelPlace = destination(
-    observer.latitudeDeg,
-    observer.longitudeDeg,
-    HORIZON_RING.labelBearingDeg,
-    ringAngleDeg,
-  );
-  const ringLabelAt = sceneFromGeodetic(ringLabelPlace.latitudeDeg, ringLabelPlace.longitudeDeg, 0);
+  let observerAt = sceneFromGeodetic(observer.latitudeDeg, observer.longitudeDeg, 0);
+  let ringLabelAt = observerAt;
+  /** At the dashboard: the bearing at which the ring's label now stands. */
+  let ringLabelBearingDeg: number = RING_LABEL_CLEAR.firstBearingDeg;
+  /** True while the sky is observed from the page's own place: only then is its clock shown. */
+  let observerIsHome = true;
+  /** The first screen's window over the observer. */
+  let firstView = STOP_ONE_VIEW;
+  /** Everything of the picture that is placed by the observer: the mark, the ring, the two labels, the window. */
+  const placeObserver = (): void => {
+    scene?.setObserver(observer, ringAngleDeg);
+    observerAt = sceneFromGeodetic(observer.latitudeDeg, observer.longitudeDeg, 0);
+    const ringLabelPlace = destination(
+      observer.latitudeDeg,
+      observer.longitudeDeg,
+      HORIZON_RING.labelBearingDeg,
+      ringAngleDeg,
+    );
+    ringLabelAt = sceneFromGeodetic(ringLabelPlace.latitudeDeg, ringLabelPlace.longitudeDeg, 0);
+    firstView = windowViewOver(STOP_ONE_VIEW, observer.latitudeDeg, observer.longitudeDeg);
+  };
+  placeObserver();
+
+  /** The dashboard, once its script has arrived. */
+  let dash: Dashboard | null = null;
+  /** Every point's strength: less than 1 while the visitor has picked an object. */
+  let dim = 1;
+  /** True once the dashboard has been told it is on its way into view. */
+  let dashReached = false;
+  /** When the place observed from last changed: an answer asked for before then is another sky's. */
+  let observerChangedAtMs = -Infinity;
 
   // ---- size: read when the window changes, never per frame
   let width = 1;
@@ -349,6 +433,7 @@ function start(): void {
     height = Math.max(1, stage.clientHeight);
     scene?.resize(width, height, Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO));
     const historyTop = elStopHistory.offsetTop;
+    const overheadTop = elStopOverhead.offsetTop;
     const marks = {
       travelEndPx: Math.max(1, elStopWhose.offsetTop + elArrive.offsetTop),
       leaveStartPx: historyTop,
@@ -356,13 +441,17 @@ function start(): void {
       dialEndPx: historyTop + elMarks[1].offsetTop,
       turnStartPx: historyTop + elMarks[2].offsetTop,
       turnEndPx: historyTop + elMarks[3].offsetTop,
+      homeStartPx: overheadTop,
+      homeEndPx: overheadTop + elHomeMark.offsetTop,
       endPx: Math.max(0, document.documentElement.scrollHeight - window.innerHeight),
     };
-    scroll.setSegments(storySegments(marks));
-    landmarksPx = storyLandmarksPx(marks);
+    // On the direct address the story is not on the page: there is nothing to measure or to keep a place in.
+    scroll.setSegments(direct ? [] : storySegments(marks));
+    landmarksPx = direct ? [] : storyLandmarksPx(marks);
     probe.story.landmarksPx = landmarksPx;
     plotWidth = Math.max(1, elCurveSvg.clientWidth);
     plotHeight = Math.max(1, elCurveSvg.clientHeight);
+    dash?.resize(width, height);
     const size = `${String(width)}x${String(height)}`;
     if (before !== null && sizeWas !== size && (before.stretch > 0 || before.share > 0)) {
       const kept = pixelOf(landmarksPx, before);
@@ -401,6 +490,7 @@ function start(): void {
     arrival: -1,
     count: -1,
     junk: -1,
+    dash: -1,
   };
   const fade = (element: HTMLElement, key: keyof WordShows, value: number): void => {
     if (shown[key] === value) return;
@@ -409,7 +499,7 @@ function start(): void {
   };
 
   // ---- the frame
-  let pose: CameraPose = windowPose(STOP_ONE_VIEW, openingHeightFactor(0, reducedMotion.matches));
+  let pose: CameraPose = windowPose(firstView, openingHeightFactor(0, reducedMotion.matches));
   let projector: Projector = projectorFor(pose, width, height);
   /** The canvas is on screen: the Earth, with or without its pictures. */
   let stageUp = false;
@@ -419,7 +509,11 @@ function start(): void {
   let trailsShownAtMs: number | null = null;
   let lastTickMs = performance.now();
   let lastSecond = -1;
+  /** The observer's own time of day, as hours from UTC: Penang's, or a visitor's as their browser has it. */
+  let clockOffsetHours = PENANG_UTC_OFFSET_HOURS;
   let travel = 0;
+  /** How far the camera has come home to the first window, 0 to 1. */
+  let homeShare = direct ? 1 : 0;
   const point = { x: 0, y: 0, visible: false };
   const pin = (element: HTMLElement, at: readonly [number, number, number], dx: number): void => {
     projectPoint(projector, at[0], at[1], at[2], point);
@@ -427,6 +521,22 @@ function start(): void {
       element.style.transform = `translate(${String(Math.round(point.x + dx))}px, ${String(Math.round(point.y))}px)`;
     }
     element.classList.toggle('is-off', !point.visible);
+  };
+
+  /**
+   * Where the ring's point at a compass bearing is on screen: its x, or Infinity where it is
+   * not seen. The point itself is left in `point`.
+   */
+  const ringEdgeX = (bearingDeg: number): number => {
+    const place = destination(
+      observer.latitudeDeg,
+      observer.longitudeDeg,
+      bearingDeg,
+      ringAngleDeg,
+    );
+    const at = sceneFromGeodetic(place.latitudeDeg, place.longitudeDeg, 0);
+    projectPoint(projector, at[0], at[1], at[2], point);
+    return point.visible ? point.x : Infinity;
   };
 
   const tick = (tickMs: number): void => {
@@ -452,19 +562,31 @@ function start(): void {
 
     // From the second stop on the camera floats, for a visitor who allows motion.
     if (travel > 0 && !reducedMotion.matches) dirty = true;
+    // The dashboard is alive every frame: what is pinned to the picture follows the moving points.
+    if (dash !== null && homeShare > 0) dirty = true;
+    const drawnMs =
+      probe.frameTimeMs === 0 ? nowMs : Math.min(nowMs, probe.frameTimeMs + MAX_COAST_MS);
 
     if (dirty) {
       dirty = false;
       const reduced = reducedMotion.matches;
-      const at: StoryScroll = {
-        travel: scroll.value('travel'),
-        travelScrolled: scroll.scrolled('travel'),
-        leave: scroll.value('leave'),
-        dial: scroll.value('dial'),
-        turn: scroll.value('turn'),
-      };
+      const at: StoryScroll = direct
+        ? STORY_COMPLETE
+        : {
+            travel: scroll.value('travel'),
+            travelScrolled: scroll.scrolled('travel'),
+            leave: scroll.value('leave'),
+            dial: scroll.value('dial'),
+            turn: scroll.value('turn'),
+            home: scroll.value('home'),
+          };
       travel = at.travel.eased;
-      const first = windowPose(STOP_ONE_VIEW, openingHeightFactor(elapsedS, reduced));
+      homeShare = at.home.eased;
+      if (homeShare > 0 && !dashReached && dash !== null) {
+        dashReached = true;
+        dash.reached();
+      }
+      const first = windowPose(firstView, openingHeightFactor(elapsedS, reduced));
       const wholeEarth = wholeEarthPose(
         observer.latitudeDeg,
         observer.longitudeDeg,
@@ -472,9 +594,20 @@ function start(): void {
         reduced ? 0 : travel,
         tickMs / 1000,
       );
-      pose = blendPoses(first, wholeEarth, travel);
+      // The way home: from the whole Earth back to the first window, as the dashboard holds it.
+      // Without the dashboard's script the first window itself stands in.
+      // At rest once the way home is complete: scrolling on within the dashboard's rest changes nothing.
+      const atRest = homeShare === 1;
+      // A reader who leaves the dashboard in one jump still leaves it: what was picked is let go.
+      if (homeShare === 0 && dash?.probe.active === true) dash.pose(dtS, width / height, false);
+      const home =
+        homeShare === 0 ? null : (dash?.pose(dtS, width / height, atRest) ?? windowPose(firstView));
+      const storyPose = blendPoses(first, wholeEarth, travel);
+      pose = home === null ? storyPose : blendPoses(storyPose, home, homeShare);
       projector = projectorFor(pose, width, height);
-      const leaving = 1 - smoothBetween(0, LEAVING_DONE, travel);
+      // The ring, its label and the trails go with the travel and come back on the way home.
+      const back = smoothBetween(HOME_RETURNS[0], HOME_RETURNS[1], homeShare);
+      const leaving = Math.max(1 - smoothBetween(0, LEAVING_DONE, travel), back);
       // Without the story's files the colours keep the first screen's meaning: nothing is lit by a year it does not have.
       const colours = colourLook(at, reduced);
       const reading =
@@ -502,9 +635,13 @@ function start(): void {
         atmosphereIntensity:
           ATMOSPHERE.intensityWindow +
           (ATMOSPHERE.intensityWholeEarth - ATMOSPHERE.intensityWindow) *
-            smoothBetween(AIR_STEPS_BACK[0], AIR_STEPS_BACK[1], travel),
+            smoothBetween(AIR_STEPS_BACK[0], AIR_STEPS_BACK[1], travel) *
+            (1 - back),
         ...look,
         yearFade: !reduced,
+        dim,
+        // The dust, the ring and the trails take the dashboard's quieter values as they return.
+        dashboard: back,
       });
       // The words: each block only fades, and none is shown before its numbers exist.
       const shows = wordShows(
@@ -518,6 +655,9 @@ function start(): void {
       fade(elArrival, 'arrival', shows.arrival);
       fade(elDialCount, 'count', shows.count);
       fade(elJunk, 'junk', shows.junk * told);
+      fade(elDash, 'dash', shows.dash);
+      elRing.classList.toggle('is-inside', homeShare > 0.5);
+      dash?.draw(projector, drawnMs, tickMs, shows.dash);
       if (reading !== null && reading.year !== shownYear) {
         shownYear = reading.year;
         yearDirty = true;
@@ -529,6 +669,7 @@ function start(): void {
       seen.leave = at.leave.raw;
       seen.dial = at.dial.raw;
       seen.turn = at.turn.raw;
+      seen.home = at.home.raw;
       seen.look = look;
       seen.shows = shows;
       seen.arrived = arrived;
@@ -536,9 +677,60 @@ function start(): void {
       seen.year = reading?.year ?? 0;
       seen.pose = pose;
       pin(elPlace, observerAt, OBSERVER_MARKER.labelOffsetPx);
-      pin(elRing, ringLabelAt, HORIZON_RING.labelOffsetPx);
+      const placeSeen = point.visible;
+      const placeX = point.x;
+      const placeY = point.y;
+      if (homeShare > 0.5) {
+        // At the dashboard the view can be turned or far out. The label stands just inside the
+        // ring at the ring's leftmost point on screen, level with it; which compass bearing
+        // that is depends on the view.
+        let pick = ringLabelBearingDeg;
+        let best = ringEdgeX(pick) - RING_LABEL_CLEAR.searchKeepPx;
+        for (let bearing = 0; bearing < 360; bearing += RING_LABEL_CLEAR.searchStepDeg) {
+          const x = ringEdgeX(bearing);
+          if (x < best) {
+            best = x;
+            pick = bearing;
+          }
+        }
+        ringLabelBearingDeg = pick;
+        const ringX = ringEdgeX(pick);
+        const ringY = point.y;
+        // It begins a little inside the ring, and never on the notes in the left margin.
+        const inside = HORIZON_RING.labelOffsetPx + RING_LABEL_CLEAR.insidePx;
+        const left = Math.max(
+          ringX + inside,
+          (dash?.notesEndPx ?? 0) + RING_LABEL_CLEAR.fromNotesPx,
+        );
+        const fromPlace = placeSeen ? Math.hypot(ringX - placeX, ringY - placeY) : Infinity;
+        // It gives way to the words above and at the foot and to the place's own label, and it
+        // is not shown where keeping clear of the notes would take it away from the ring's line.
+        const shownHere =
+          Number.isFinite(ringX) &&
+          left - ringX <= RING_LABEL_CLEAR.maxFromRingPx &&
+          !(left < width * RING_LABEL_CLEAR.left && ringY < height * RING_LABEL_CLEAR.top) &&
+          ringY <= height * RING_LABEL_CLEAR.bottom &&
+          fromPlace >= RING_LABEL_CLEAR.fromPlacePx;
+        elRing.classList.toggle('is-off', !shownHere);
+        if (shownHere) {
+          elRing.style.transform = `translate(${String(Math.round(left - RING_LABEL_CLEAR.insidePx))}px, ${String(Math.round(ringY))}px)`;
+        }
+        seen.ringLabel = { shown: shownHere, fromRingPx: left - ringX };
+        // From far out the ring is a few pixels across: the place's name would lie on the
+        // objects in it. And a turned view can put the place under the notes: its name steps out.
+        if (
+          fromPlace < RING_LABEL_CLEAR.nameFromRingPx ||
+          (placeSeen && placeX < (dash?.notesEndPx ?? 0) + RING_LABEL_CLEAR.fromNotesPx)
+        ) {
+          elPlace.classList.add('is-off');
+        }
+      } else {
+        pin(elRing, ringLabelAt, HORIZON_RING.labelOffsetPx);
+        seen.ringLabel = null;
+      }
       elRing.style.setProperty('--show', String(Math.round(leaving * 100) / 100));
-      elPlace.classList.toggle('has-clock', leaving > 0.5);
+      // The clock is the page's own place's: a visitor's label is the one word.
+      elPlace.classList.toggle('has-clock', leaving > 0.5 && observerIsHome);
     }
 
     // ---- the dial's readout: the year, its count line, and the marker on the curve
@@ -575,14 +767,13 @@ function start(): void {
     const second = Math.floor(nowMs / 1000);
     if (second !== lastSecond) {
       lastSecond = second;
-      elClock.textContent = formatClock(nowMs, PENANG_UTC_OFFSET_HOURS);
+      elClock.textContent = formatClock(nowMs, clockOffsetHours);
       elClock.dateTime = new Date(second * 1000).toISOString();
       scene?.setSun(sunDirectionEcef(nowMs));
     }
 
     if (scene !== null) {
-      const answeredMs = probe.frameTimeMs;
-      scene.render(pose, answeredMs === 0 ? nowMs : Math.min(nowMs, answeredMs + MAX_COAST_MS));
+      scene.render(pose, drawnMs);
       probe.pictures++;
     }
   };
@@ -776,6 +967,7 @@ function start(): void {
   const show = (orbit: OrbitClient, frame: FrameResponse): void => {
     scene?.setFrame(frame);
     tell(frame);
+    dash?.frame(frame);
     elCount.textContent = formatCount(frame.aboveCount);
     elCount.removeAttribute('aria-busy');
     // The picture is counted only while it is the first screen's own window, at rest.
@@ -806,6 +998,36 @@ function start(): void {
     }
   };
 
+  /** Asks the worker for an answer at once; set when the worker is answering. */
+  let askNow: () => void = () => undefined;
+
+  /**
+   * Changes the place the sky is observed from, everywhere at once: the
+   * worker, the mark and the ring, the window, the label and the first
+   * screen's sentence. The next answer is asked for at once.
+   */
+  const observe =
+    (orbit: OrbitClient) =>
+    (next: Observer, label: string, above: string, utcOffsetHours: number): void => {
+      if (!isValidObserver(next)) return;
+      observer = next;
+      observerIsHome =
+        next.latitudeDeg === DEFAULT_OBSERVER.latitudeDeg &&
+        next.longitudeDeg === DEFAULT_OBSERVER.longitudeDeg;
+      ringLabelBearingDeg = RING_LABEL_CLEAR.firstBearingDeg;
+      clockOffsetHours = utcOffsetHours;
+      lastSecond = -1;
+      orbit.setObserver(next);
+      observerChangedAtMs = performance.now();
+      placeObserver();
+      put(byId('pin-name'), label);
+      put(byId('where'), above);
+      probe.window = null;
+      history.clear();
+      dirty = true;
+      askNow();
+    };
+
   /** The first picture's own steps. Whatever fails here leaves the page without objects. */
   const live = async (orbit: OrbitClient): Promise<Uint32Array> => {
     const loaded = await orbit.loadColumns(await elementColumns);
@@ -823,10 +1045,12 @@ function start(): void {
         return;
       }
       if (orbit.pending > 0 || document.hidden) return;
+      const askedAtMs = performance.now();
       orbit
         .frame(Date.now())
         .then((frame) => {
-          show(orbit, frame);
+          // An answer asked for before the observer changed is the old place's sky.
+          if (askedAtMs >= observerChangedAtMs) show(orbit, frame);
         })
         .catch((error: unknown) => {
           problem('The orbit worker did not answer', error);
@@ -834,6 +1058,7 @@ function start(): void {
     };
     const timer = window.setInterval(ask, FRAME_INTERVAL_MS);
     document.addEventListener('visibilitychange', ask);
+    askNow = ask;
     return loaded.noradIds;
   };
 
@@ -842,10 +1067,12 @@ function start(): void {
    * the classes every point keeps the faintest tone, and without the larger
    * pictures the Earth keeps the small ones.
    */
-  const afterFirstPicture = (objectIds: Uint32Array): void => {
+  const afterFirstPicture = (orbit: OrbitClient, objectIds: Uint32Array): void => {
+    let classCodes: Uint8Array = new Uint8Array(objectIds.length);
     const drawn = fetchDrawnCsv().then((text) => {
       const rows = parseDrawnCsv(text);
-      scene?.setClasses(classesByObject(objectIds, rows, CLASS_CODE_BEFORE_KNOWN).classCodes);
+      classCodes = classesByObject(objectIds, rows, CLASS_CODE_BEFORE_KNOWN).classCodes;
+      scene?.setClasses(classCodes);
       return rows;
     });
     // The second and third stops: what each object is, the yearly history and the manifest's counts.
@@ -875,6 +1102,35 @@ function start(): void {
         story = { attributes, history, catalogueDay: dayText(history.lastThroughDate) };
         if (lastFrame !== null) tell(lastFrame);
         dirty = true;
+        // The dashboard: its script and its style sheet are asked for only now, after the first
+        // picture and with what each object is in hand.
+        return Promise.all([import('./dashboard/dashboard.ts'), elementColumns]).then(
+          ([module, columns]) => {
+            dash = module.mountDashboard({
+              container: elDash,
+              credit: elCredit,
+              orbit,
+              objectIds,
+              elementColumns: columns,
+              classCodes,
+              groups: attributes.groups,
+              launchYears: attributes.launchYears,
+              reducedMotion,
+              direct,
+              setObserver: observe(orbit),
+              setDim: (share) => {
+                dim = share;
+                dirty = true;
+              },
+              problem,
+            });
+            probe.dash = dash.probe;
+            dash.resize(width, height);
+            if (lastFrame !== null) dash.frame(lastFrame);
+            if (direct) dash.reached();
+            dirty = true;
+          },
+        );
       })
       .catch((error: unknown) => {
         problem('The later screens could not be written', error);
@@ -894,9 +1150,14 @@ function start(): void {
     worker.addEventListener('error', (event) => {
       withoutObjects('The orbit worker stopped', event.message || 'its script did not load');
     });
-    live(orbit).then(afterFirstPicture, (error: unknown) => {
-      withoutObjects('The objects could not be computed', error);
-    });
+    live(orbit).then(
+      (objectIds) => {
+        afterFirstPicture(orbit, objectIds);
+      },
+      (error: unknown) => {
+        withoutObjects('The objects could not be computed', error);
+      },
+    );
   } catch (error) {
     withoutObjects('The orbit worker could not be started', error);
   }

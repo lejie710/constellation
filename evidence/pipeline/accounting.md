@@ -133,16 +133,39 @@ The operator rule (`pipeline/sql/reports/operator_starlink.sql`): of 17,482 work
 | 1957 | 1957-12-31 | 2 | 0 | 2 | 1 |
 | 2026 | 2026-11-30 | 20,439 | 2,307 | 3,847 | 130 |
 
-## 6. Outputs
+## 6. Places on the Earth
+
+`cities.csv` and `places.json` are made from the Natural Earth files and from nothing else (`pipeline/geography.py`). No row is dropped: every populated place of the file is a row of `cities.csv`, 1,251 of them. The grid of `places.json` has one cell every 0.1 of a degree, 6,480,000 cells, each named by the place its centre lies in: a country, or else a marine area, the smaller where two overlap.
+
+| File | Bytes | SHA-256 |
+|---|---|---|
+| `data/raw/naturalearth/ne_50m_populated_places_simple.geojson` | 850,767 | `8e70756b39fae9bcdc1e332bfc510c024c5edd3a13203ffd20092ee37b61d978` |
+| `data/raw/naturalearth/ne_50m_admin_0_countries.geojson` | 3,083,490 | `3e458fc036ad0a66411f2c1e6cac49c5d7bfb81cb1123bc513b22511a2b7fdeb` |
+| `data/raw/naturalearth/ne_50m_geography_marine_polys.geojson` | 1,163,418 | `6fe58083e0cc5c7fad9e396970e28a8580bbd8770cfa4d1d7b5a34423e912f97` |
+
+| Of the grid | Count |
+|---|---|
+| Country outlines read | 242 |
+| Marine outlines read | 118 |
+| Country names in the grid's list | 242 |
+| Marine names in the grid's list | 117 |
+| Cells whose centre is in a country | 2,141,862 |
+| Cells whose centre is in a marine area and in no country | 4,259,404 |
+| Cells with no name | 78,734 |
+| Runs of equal cells the file holds | 50,665 |
+
+## 7. Outputs
 
 | File in `data/snapshot` | Rows or entries | Bytes | SHA-256 |
 |---|---|---|---|
 | `accounting.json` | 8 | 3,307 | `9625d62096dec16f37c1d26e513d8dd60238d6c370bf10cd1068fc72888d29ac` |
 | `answers.json` | 7 | 3,105 | `8d02545eac4efb4d0e7481e9ac1df084fa70895ee6a1880e74c547e69e9391ed` |
 | `catalogue.csv` | 71,478 | 5,922,160 | `b064a4f08b4e93335e01704c45b93bb466bd8e2eb4ca5bf4ffcaaa4b18e6556d` |
+| `cities.csv` | 1,251 | 53,473 | `83dbd573aafe09ad4a57ccb6a02add277b878296dee00034feffb6626d6e7e26` |
 | `drawn.csv` | 29,401 | 811,124 | `197311991cd1f78d19944d758083e2d2759a2b46142f3cf7500879fff6f78f1d` |
 | `elements.columns.txt` | 29,401 | 4,350,154 | `f5e8309ea091e22d12e735c686f6f96897cdc11a68662fddeb1271e134f38005` |
 | `elements.csv` | 29,401 | 4,350,154 | `f2b6fa3a150b7dda0c51139cd2608da14e4dbdb4de8ae374615b9d4fba958e39` |
 | `history.csv` | 70 | 2,380 | `09b048059b9554222a8b822a9bf445383303776e6112a9fc633b5e23d1b2c85d` |
+| `places.json` | 50,665 | 444,361 | `7f3d9b3e15e2911c10784614f00b4d2f7bcfdf043d83f89b88aaa9d381368556` |
 
 `meta.json` holds the same checksums and is therefore not in its own list.

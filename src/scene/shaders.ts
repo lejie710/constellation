@@ -89,7 +89,9 @@ void main() {
  * uniforms say which meaning is shown. `uWhose` blends from the first
  * screen's colours to the groups; `uHistory` blends from there to the year
  * dial, where a point is lit once `uYear` has reached its launch year;
- * `uJunk` blends the dial's one tone into junk and the rest.
+ * `uJunk` blends the dial's one tone into junk and the rest. `uDim`
+ * multiplies every point's strength: the points step back while a visitor
+ * has picked one of them.
  */
 export const POINT_VERTEX = /* glsl */ `
 attribute vec3 aVelocity;
@@ -120,6 +122,7 @@ uniform float uLitSize;
 uniform float uJunk;
 uniform vec4 uJunkColour[2];
 uniform float uJunkSize[2];
+uniform float uDim;
 varying vec4 vColour;
 void main() {
   vec3 ecef = (position + aVelocity * uDt) * uScale;
@@ -152,7 +155,7 @@ void main() {
     gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
     gl_PointSize = 0.0;
   }
-  vColour = vec4(colour.rgb, min(colour.a, 1.0));
+  vColour = vec4(colour.rgb, min(colour.a, 1.0) * uDim);
 }`;
 
 export const POINT_FRAGMENT = /* glsl */ `

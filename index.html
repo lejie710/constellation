@@ -50,7 +50,7 @@
       <canvas class="stage__picture" id="picture"></canvas>
       <div class="stage__shade"></div>
       <p class="pin pin--place" id="pin-place">
-        <span>Penang</span><time class="pin__clock" id="clock"></time>
+        <span id="pin-name">Penang</span><time class="pin__clock" id="clock"></time>
       </p>
       <p class="pin pin--ring" id="pin-ring">
         <span id="ring-rule"></span><span id="ring-height"></span>
@@ -63,7 +63,7 @@
         <div class="words">
           <h1 class="sentence" id="s1">
             Right now, <span class="num num--above" id="count" aria-busy="true"></span> objects are
-            above Penang.
+            above <span id="where">Penang</span>.
           </h1>
           <p class="small" id="rule"></p>
           <noscript>
@@ -184,6 +184,14 @@
             </div>
           </div>
         </div>
+      </section>
+
+      <!-- Stop 4: the dashboard. The section begins where the junk's rest ends. Its block is built
+           by a script that is loaded after the first picture, and stays hidden until its numbers
+           are written. The mark is where the return to the first screen's window ends. -->
+      <section class="stop stop--overhead" id="overhead" aria-label="What is overhead now">
+        <span class="mark mark--home1" id="m-home1" aria-hidden="true"></span>
+        <div class="stop__pinned" id="dash" hidden></div>
       </section>
     </main>
 

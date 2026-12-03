@@ -8,6 +8,7 @@
  * north pole is +Y.
  */
 import { geodeticToEcef } from '../core/geodesy.ts';
+import { DEFAULT_OBSERVER } from '../core/observer-geometry.ts';
 import {
   HISTORY_TRAVEL,
   OPENING,
@@ -70,6 +71,51 @@ export function windowPose(view: WindowView, heightFactor = 1): CameraPose {
     shiftX: 0,
     shiftY: 0,
   };
+}
+
+/** No camera and no ground it looks at goes nearer a pole than this latitude, in degrees. */
+const WINDOW_POLE_LATITUDE_DEG = 85;
+
+/**
+ * A window's view as offsets from the page's own place: how far north and
+ * east of the observer the camera stands and looks. The first screen's view
+ * is settled as a view of Penang; over any other observer the same window is
+ * these offsets from that observer.
+ */
+export function windowOffsets(view: WindowView): WindowView {
+  const from = (p: ViewPoint): ViewPoint => ({
+    latitudeDeg: p.latitudeDeg - DEFAULT_OBSERVER.latitudeDeg,
+    longitudeDeg: p.longitudeDeg - DEFAULT_OBSERVER.longitudeDeg,
+    heightKm: p.heightKm,
+  });
+  return { position: from(view.position), target: from(view.target), fovDeg: view.fovDeg };
+}
+
+/**
+ * The same window over another observer. Over the page's own place it is
+ * the view itself, to the last digit.
+ */
+export function windowViewOver(
+  view: WindowView,
+  latitudeDeg: number,
+  longitudeDeg: number,
+): WindowView {
+  if (
+    latitudeDeg === DEFAULT_OBSERVER.latitudeDeg &&
+    longitudeDeg === DEFAULT_OBSERVER.longitudeDeg
+  ) {
+    return view;
+  }
+  const offsets = windowOffsets(view);
+  const over = (p: ViewPoint): ViewPoint => ({
+    latitudeDeg: Math.max(
+      -WINDOW_POLE_LATITUDE_DEG,
+      Math.min(WINDOW_POLE_LATITUDE_DEG, latitudeDeg + p.latitudeDeg),
+    ),
+    longitudeDeg: longitudeDeg + p.longitudeDeg,
+    heightKm: p.heightKm,
+  });
+  return { position: over(offsets.position), target: over(offsets.target), fovDeg: view.fovDeg };
 }
 
 /**
