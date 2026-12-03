@@ -121,7 +121,7 @@ The layout facts are the approved design's values, held within a pixel. No test 
 
 - Whether the picture holds its place when the browser's bar hides and shows, and whether the small and large viewport units behave as written.
 - The real safe areas, in a browser tab and as a full-screen page.
-- The frame rate of the lighter picture, and the heat and battery of it. The figures in `evidence/phone/frame-rate.md` slow the processor only.
+- The frame rate of the lighter picture, and the heat and battery of it. The figures in `evidence/phone/frame-rate.md` slow the processor only. Its declared case is the processor slowed four times, where every figure is within the target of 30 pictures a second; slowed six times, a harsher case than the declared one, three scrolling figures are under it and are written as misses.
 - Whether two 4096 px pictures of the Earth are too much memory for an older phone.
 - Touch itself: the flick of the scroll over the pinned picture, the press feedback, the rubber band at the ends of the page, a tap's delay.
 - The typefaces as a phone's browser draws them, and where the sentences break.

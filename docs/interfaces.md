@@ -160,13 +160,13 @@ A question the page offers has a second file of the same name in `pipeline/sql/l
 
 These values are settled by the design. Each is written once, in `src/core`, as a named constant or a function with a test, and nowhere else:
 
-| Value             | Setting                                                                                                                     |
-| ----------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| Default observer  | George Town, Penang: latitude 5.4141 north, longitude 100.3288 east, height 0 km                                            |
-| Above the horizon | Elevation greater than 10 degrees                                                                                           |
-| Live refresh      | At most once every 6 hours per visitor; CSV format; no retry; any response other than success stops fetching for that visit |
-| Time              | UTC, as milliseconds since 1970 (`EpochMs`)                                                                                 |
-| A count in text   | `formatCount` in `src/core/phrases.ts`: commas between groups of three digits, whatever the visitor's locale                |
+| Value             | Setting                                                                                                                                                         |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Default observer  | George Town, Penang: latitude 5.4141 north, longitude 100.3288 east, height 0 km                                                                                |
+| Above the horizon | Elevation greater than 10 degrees                                                                                                                               |
+| Live refresh      | The rule, not yet used by the page: at most once every 6 hours per visitor; CSV format; no retry; any response other than success stops fetching for that visit |
+| Time              | UTC, as milliseconds since 1970 (`EpochMs`)                                                                                                                     |
+| A count in text   | `formatCount` in `src/core/phrases.ts`: commas between groups of three digits, whatever the visitor's locale                                                    |
 
 ## 7. Evidence
 
@@ -188,6 +188,7 @@ Each measured or verified claim has a file in `evidence/<topic>/`, written by a 
 | `downloads`      | `fonts.json`                                                          | `node tools/record-fonts.mjs`                                                         |
 | `first-paint`    | `report.md`, `report.json`                                            | `node tools/measure-first-paint.mjs`, after `npm run build`                           |
 | `first-paint`    | `phone.md`, `phone.json`                                              | `node tools/measure-first-paint.mjs --phone`, after `npm run build`                   |
+| `frame-rate`     | `desktop.md`, `desktop.json`                                          | `node tools/measure-desktop-frames.mjs`, after `npm run build`                        |
 | `phone`          | `frame-rate.md`, `frame-rate.json`                                    | `node tools/measure-phone-frames.mjs`, after `npm run build`                          |
 
 ## 8. The picture

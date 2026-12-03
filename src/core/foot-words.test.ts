@@ -252,11 +252,12 @@ describe('location, questions and sources', () => {
 
   it('names the database only once it exists', () => {
     expect(questionsParagraph(null, 1000)).toContain(
-      'from the public catalogue. There is no text box and no language model.',
+      'from the public catalogue. Where a sentence of the story counts drawn objects',
     );
     expect(
       questionsParagraph({ engine: 'SQLite', version: '3.50.0', catalogueRows: 71_478 }, 1000),
-    ).toContain('from the public catalogue: 71,478 rows, SQLite 3.50.0. There is no text box');
+    ).toContain('from the public catalogue: 71,478 rows, SQLite 3.50.0. Where a sentence');
+    expect(questionsParagraph(null, 1000)).not.toContain('There is no');
     expect(questionsParagraph(null, 1000)).toContain('computing each orbit every second');
   });
 

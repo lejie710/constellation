@@ -10,7 +10,7 @@ Each decision: the context, the choice, the alternatives weighed, and the conseq
 
 **Alternatives.** A small server that computes positions or proxies the publisher's data: simpler browser code and one place to cache, but a running cost and something to keep alive. A scheduled job that refreshes the data: fresher snapshots, but it is upkeep and it needs credentials.
 
-**Consequences.** Nothing can break after release except the browser and the publisher's address. The cost: the shipped snapshot ages, so positions drift as weeks pass; the page therefore shows the date of its data and tries one live refresh. All computing happens on the visitor's device, so a weak phone has to be planned for.
+**Consequences.** Nothing can break after release except the browser and the publisher's address. The cost: the shipped snapshot ages, so positions drift as weeks pass; the page therefore shows the date of its data. A live refresh was intended; its rule is written and tested, and the page as built does not send the request. All computing happens on the visitor's device, so a weak phone has to be planned for.
 
 ## 2. TypeScript, strict, built with Vite, no interface framework
 

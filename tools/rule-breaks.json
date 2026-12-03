@@ -2006,5 +2006,14 @@
     "find": "    touch-action: pan-y pinch-zoom;",
     "replace": "    touch-action: auto;",
     "command": "npx vitest run tests/unit/phone-sheet.test.ts"
+  },
+  {
+    "id": "readme-figures-are-the-sources",
+    "part": "readme",
+    "rule": "A figure the README states is the one its source file gives: a number typed differently fails the check.",
+    "file": "README.md",
+    "find": "32 of 33 published cases",
+    "replace": "33 of 33 published cases",
+    "command": "node tools/readme-figures.mjs"
   }
 ]

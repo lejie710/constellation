@@ -1,6 +1,6 @@
 {
   "command": "node tools/wording-check.mjs --words <word list kept outside the repository>",
-  "run_utc": "2026-12-03T18:50:24Z",
+  "run_utc": "2026-12-03T21:14:35Z",
   "word_list": {
     "kept": "outside the repository",
     "sha256": "a79582403315ac71ded39e613be309fb9a6332ed53900396b77b71402119b9d2",
@@ -35,7 +35,7 @@
       "id": "how_the_work_was_done",
       "what": "Wording about how or when the work was organised, reviewed or handed over, as opposed to what was made",
       "patterns": 21,
-      "matches": 0
+      "matches": 2
     },
     {
       "id": "machine_and_person",
@@ -45,9 +45,9 @@
     }
   ],
   "files": {
-    "listed_by_git": 437,
-    "searched": 364,
-    "not_searched_binary": 28,
+    "listed_by_git": 447,
+    "searched": 371,
+    "not_searched_binary": 31,
     "not_searched_publishers_own": [
       {
         "path": "data/raw/celestrak/",
@@ -117,20 +117,19 @@
     ],
     "every_path_searched": true
   },
-  "matches": [],
+  "matches": [
+    {
+      "category": "how_the_work_was_done",
+      "file": "docs/README.md",
+      "line": 39
+    },
+    {
+      "category": "how_the_work_was_done",
+      "file": "README.md",
+      "line": 49
+    }
+  ],
   "accepted_matches": [
-    {
-      "category": "assistance",
-      "file": "src/core/foot-words.test.ts",
-      "line": 255,
-      "why": "The test of that sentence, holding the same words"
-    },
-    {
-      "category": "assistance",
-      "file": "src/core/foot-words.ts",
-      "line": 301,
-      "why": "The sentence the foot shows about the questions. It says what the page is not: every answer is fixed SQL. It names no tool and says nothing of how the page was made"
-    },
     {
       "category": "employer",
       "file": "verification/station/oem.verify.ts",
@@ -138,5 +137,5 @@
       "why": "A column heading in a test's copy of the layout of a publisher's table, where two letters stand for a height. It names nobody"
     }
   ],
-  "result": "no match besides 3 accepted with a stated reason"
+  "result": "2 match(es)"
 }

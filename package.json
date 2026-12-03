@@ -24,7 +24,8 @@
     "pipeline:repeat": "node tools/py.mjs -m pipeline repeat",
     "verify": "vitest run --config vitest.verify.config.ts",
     "prove": "node tools/prove-tests-fail.mjs",
-    "check": "npm run typecheck && npm run lint && npm run test && npm run test:pipeline && npm run pipeline:check && npm run verify && npm run test:e2e"
+    "readme": "node tools/readme-figures.mjs",
+    "check": "npm run typecheck && npm run lint && npm run readme && npm run test && npm run test:pipeline && npm run pipeline:check && npm run verify && npm run test:e2e"
   },
   "dependencies": {
     "satellite.js": "7.2.0",

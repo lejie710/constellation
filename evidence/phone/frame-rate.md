@@ -28,4 +28,6 @@ The whole page once more, by a longer and quicker drag, in the same visit and af
 
 **Under the target:** 6x, whole page by touch, down: 27.4; 6x, whole page by touch, up: 29.3; 6x, quicker drag, down: 29.8.
 
+**The declared case is 4x**, the processor slowed 4 times. As it measured: every figure is within the target, at rest and while scrolling; the lowest is 39.6 pictures a second (quicker drag, down). **6x is a harsher case than the declared one**, measured to see where the lighter picture gives way. Its figures under the target (6x, whole page by touch, down: 27.4; 6x, whole page by touch, up: 29.3; 6x, quicker drag, down: 29.8) are misses, in that harsher case: they are reported as misses and are not a miss of the declared case.
+
 "At rest" is 5 seconds. "By touch" is a finger put on the picture, dragged 500 pixels and lifted, again and again, from the top of the page to its foot and back, with 16 milliseconds between its 12 steps. The quicker drag is 600 pixels with 8 milliseconds between its 12 steps. Following a picked object and scrolling the notes with an object picked are not measured here. Where the picture at the end differs from the picture at the start, the page measured itself under its own limit and stepped down while it was being measured.

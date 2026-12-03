@@ -1,10 +1,10 @@
 {
   "command": "node tools/clean-copy-check.mjs",
-  "run_utc": "2026-12-02T18:10:05.804Z",
+  "run_utc": "2026-12-03T21:12:03.701Z",
   "platform": "win32-x64",
   "copied": {
-    "files": 247,
-    "bytes": 42011987,
+    "files": 447,
+    "bytes": 56570447,
     "without": [
       "node_modules",
       ".venv",
@@ -12,7 +12,7 @@
       "build",
       ".git"
     ],
-    "lockfile_sha256": "86c8a3dfa3c2535a8db18fcac5acbfbef3af7666ac99f36e5c3d13d36c57e325"
+    "lockfile_sha256": "c637c322dee8565b6fdc6508722c01290b34fb4d3a12377d8b9c34a70523c120"
   },
   "limit": "Files were copied from the working folder, not checked out by git; the line-ending rules of .gitattributes were not exercised.",
   "passed": true,
@@ -36,7 +36,7 @@
     "system": "Windows 11, x86-64",
     "python": "3.12.10",
     "sqlite": "3.49.1",
-    "files_compared": 7,
+    "files_compared": 10,
     "differences_between_runs": 0,
     "differences_from_data_snapshot_of_the_copy": 0,
     "files": [
@@ -48,7 +48,7 @@
       },
       {
         "file": "answers.json",
-        "sha256_built_in_the_copy": "8d02545eac4efb4d0e7481e9ac1df084fa70895ee6a1880e74c547e69e9391ed",
+        "sha256_built_in_the_copy": "604ff1abde26a9e1158bc1b92fbf174e65dacb503c46a572ea29f407b0ea6628",
         "same_in_the_second_run": true,
         "same_as_data_snapshot_of_this_repository": true
       },
@@ -59,8 +59,20 @@
         "same_as_data_snapshot_of_this_repository": true
       },
       {
+        "file": "cities.csv",
+        "sha256_built_in_the_copy": "83dbd573aafe09ad4a57ccb6a02add277b878296dee00034feffb6626d6e7e26",
+        "same_in_the_second_run": true,
+        "same_as_data_snapshot_of_this_repository": true
+      },
+      {
         "file": "drawn.csv",
         "sha256_built_in_the_copy": "197311991cd1f78d19944d758083e2d2759a2b46142f3cf7500879fff6f78f1d",
+        "same_in_the_second_run": true,
+        "same_as_data_snapshot_of_this_repository": true
+      },
+      {
+        "file": "elements.columns.txt",
+        "sha256_built_in_the_copy": "f5e8309ea091e22d12e735c686f6f96897cdc11a68662fddeb1271e134f38005",
         "same_in_the_second_run": true,
         "same_as_data_snapshot_of_this_repository": true
       },
@@ -78,7 +90,13 @@
       },
       {
         "file": "meta.json",
-        "sha256_built_in_the_copy": "0f82e60ba72b20f41c0cb3fb3d533d443c4dabadbb357fd053f0e844deb2cb47",
+        "sha256_built_in_the_copy": "6aba83d9b6a525446e965c529a067cb2b8592b62d40a648056afee53106d2ffa",
+        "same_in_the_second_run": true,
+        "same_as_data_snapshot_of_this_repository": true
+      },
+      {
+        "file": "places.json",
+        "sha256_built_in_the_copy": "7f3d9b3e15e2911c10784614f00b4d2f7bcfdf043d83f89b88aaa9d381368556",
         "same_in_the_second_run": true,
         "same_as_data_snapshot_of_this_repository": true
       }
@@ -88,9 +106,9 @@
     {
       "command": "npm ci",
       "exit_status": 0,
-      "seconds": 20.6,
+      "seconds": 19.9,
       "last_lines": [
-        "added 144 packages, and audited 145 packages in 19s",
+        "added 151 packages, and audited 152 packages in 18s",
         "41 packages are looking for funding",
         "  run `npm fund` for details",
         "found 0 vulnerabilities"
@@ -99,7 +117,7 @@
     {
       "command": "npm run setup:python",
       "exit_status": 0,
-      "seconds": 27.9,
+      "seconds": 25.8,
       "last_lines": [
         "Collecting iniconfig==2.3.1 (from -r requirements-dev.txt (line 4))",
         "  Using cached iniconfig-2.3.1-py3-none-any.whl (7.6 kB)",
@@ -118,7 +136,7 @@
     {
       "command": "npm run pipeline:repeat",
       "exit_status": 0,
-      "seconds": 31.9,
+      "seconds": 28.8,
       "last_lines": [
         "> constellation@0.0.0 pipeline:repeat",
         "> node tools/py.mjs -m pipeline repeat",
@@ -131,20 +149,20 @@
     {
       "command": "npm run check",
       "exit_status": 0,
-      "seconds": 126.3,
+      "seconds": 522.8,
       "last_lines": [
-        "vite v8.4.1 building client environment for production...",
-        "transforming...",
-        "✓ 5 modules transformed.",
-        "rendering chunks...",
-        "computing gzip size...",
-        "dist/index.html                0.43 kB │ gzip: 0.29 kB",
-        "dist/assets/index-BZwwLaQi.js  1.04 kB │ gzip: 0.62 kB │ map: 9.20 kB",
-        "✓ built in 89ms",
-        "Running 2 tests using 2 workers",
-        "  ok 1 tests\\e2e\\toolchain.spec.ts:19:1 › the page asks for nothing outside its own address (2.4s)",
-        "  ok 2 tests\\e2e\\toolchain.spec.ts:3:1 › the built page loads, runs its script and asks the question (2.4s)",
-        "  2 passed (11.0s)"
+        "  ok 124 tests\\e2e\\story.spec.ts:565:3 › with reduced motion › each change is one cut where no words show, and the camera does not float (5.4s)",
+        "  ok 125 tests\\e2e\\story.spec.ts:620:3 › with reduced motion › the dial still follows the scroll, and nothing just lit stands out (3.6s)",
+        "  ok 122 tests\\e2e\\story.spec.ts:527:5 › the keyboard › Space lands on words at every press, from the top to the end (17.1s)",
+        "  ok 123 tests\\e2e\\story.spec.ts:527:5 › the keyboard › PageDown lands on words at every press, from the top to the end (17.4s)",
+        "  ok 128 tests\\e2e\\story.spec.ts:711:1 › without the yearly history the first screen stays whole, the later words stay away and the page says why (3.9s)",
+        "  ok 126 tests\\e2e\\story.spec.ts:638:1 › a window that changes size keeps the reader’s place in the story (11.1s)",
+        "  ok 130 tests\\e2e\\story.spec.ts:848:3 › the layout of both stops stands where the design puts it at 1440x900 (6.3s)",
+        "  ok 127 tests\\e2e\\story.spec.ts:667:1 › a scroll through both stops and back makes no error and asks for nothing outside the page’s own address (15.0s)",
+        "  ok 129 tests\\e2e\\story.spec.ts:751:1 › a story that arrives after the reader comes in over a moment, and no sentence stands before its number (11.3s)",
+        "  ok 131 tests\\e2e\\story.spec.ts:848:3 › the layout of both stops stands where the design puts it at 1280x720 (6.1s)",
+        "  ok 132 tests\\e2e\\story.spec.ts:848:3 › the layout of both stops stands where the design puts it at 1920x1080 (6.1s)",
+        "  132 passed (5.6m)"
       ]
     }
   ]

@@ -298,7 +298,7 @@ export function questionsParagraph(database: QuestionsDatabase | null, intervalM
     (database === null
       ? '. '
       : `: ${formatCount(database.catalogueRows)} rows, ${database.engine} ${database.version}. `) +
-    'There is no text box and no language model. Where a sentence of the story counts drawn objects, its query does too, so the numbers are equal. ' +
+    'Where a sentence of the story counts drawn objects, its query does too, so the numbers are equal. ' +
     'Debris is grouped by its name and the launch date the catalogue gives it. ' +
     `The count over ${HOME_NAME} is not a query: it comes from computing each orbit ${everyWords(intervalMs)}, not from the catalogue.`
   );

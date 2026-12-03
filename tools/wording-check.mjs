@@ -97,18 +97,6 @@ const ACCEPTED = [
     line_holds: '|       EVENT        |       TIG        |',
     why: "A column heading in a test's copy of the layout of a publisher's table, where two letters stand for a height. It names nobody",
   },
-  {
-    file: 'src/core/foot-words.ts',
-    category: 'assistance',
-    line_holds: 'There is no text box and no',
-    why: 'The sentence the foot shows about the questions. It says what the page is not: every answer is fixed SQL. It names no tool and says nothing of how the page was made',
-  },
-  {
-    file: 'src/core/foot-words.test.ts',
-    category: 'assistance',
-    line_holds: 'There is no text box and no',
-    why: 'The test of that sentence, holding the same words',
-  },
 ];
 
 const wordsAt = process.argv.indexOf('--words');

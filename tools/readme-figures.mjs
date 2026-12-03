@@ -1,0 +1,227 @@
+// Holds the README's figures to the files they come from.
+//
+//   node tools/readme-figures.mjs
+//
+// Each figure the README states is worked out here from its source: the
+// snapshot's record (data/snapshot/meta.json), the answers the pipeline wrote
+// (data/snapshot/answers.json), the figures of "How we know it is right"
+// (src/generated/proof.json, itself held to the evidence by
+// tools/write-proof.mjs --check) and the evidence files of the measurements.
+// The figure is written as the words the README uses, and the README must
+// contain those words exactly. A figure typed differently in the README, or
+// left there after its source has changed, is then a missing phrase: the
+// script prints a line beginning with FAILED for it and exits 1.
+//
+// What this does not do: it does not find a number the README states that is
+// not in the list below. A new figure in the README needs a new entry here.
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+const ROOT = resolve(import.meta.dirname, '..');
+const text = (path) => readFileSync(resolve(ROOT, path), 'utf8');
+const json = (path) => JSON.parse(text(path));
+
+/** A whole number with commas between its thousands: 29401 gives "29,401". */
+const count = (value) => {
+  if (!Number.isInteger(value)) throw new Error(`not a whole number: ${String(value)}`);
+  return String(value).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+};
+/** A share as a percentage with one decimal place: "66.1". */
+const percent = (part, whole) => ((100 * part) / whole).toFixed(1);
+/** A day as the README writes it: "1 December 2026". */
+const MONTHS =
+  'January February March April May June July August September October November December'.split(
+    ' ',
+  );
+const day = (iso) =>
+  `${String(Number(iso.slice(8, 10)))} ${MONTHS[Number(iso.slice(5, 7)) - 1]} ${iso.slice(0, 4)}`;
+
+const META = 'data/snapshot/meta.json';
+const ANSWERS = 'data/snapshot/answers.json';
+const PROOF = 'src/generated/proof.json';
+const ACCOUNTING = 'data/snapshot/accounting.json';
+const PAINT = 'evidence/first-paint/report.json';
+const DESK = 'evidence/frame-rate/desktop.json';
+const PHONE = 'evidence/phone/frame-rate.json';
+const PROVED = 'evidence/tests-can-fail/report.json';
+const RULES = 'tools/rule-breaks.json';
+
+const meta = json(META);
+const counts = meta.counts;
+const answers = Object.fromEntries(
+  json(ANSWERS).answers.map((answer) => [
+    answer.id,
+    Object.fromEntries(answer.columns.map((column, at) => [column, answer.rows[0][at]])),
+  ]),
+);
+const proof = json(PROOF);
+const accounting = json(ACCOUNTING);
+const paint = json(PAINT);
+const desk = json(DESK);
+const phone = json(PHONE);
+
+const figures = [];
+const figure = (source, phrase) => figures.push({ source, phrase });
+
+// ---- what is in orbit and what is drawn
+figure(META, `${count(counts.catalogued)} objects have been catalogued`);
+figure(META, `${count(counts.in_earth_orbit)} are still in Earth orbit`);
+figure(META, `The page draws ${count(counts.drawn)} of them`);
+figure(META, `The other ${count(counts.in_earth_orbit - counts.drawn)} are counted`);
+figure(
+  META,
+  `${count(counts.not_drawn_by_class.payload_not_working)} satellites recorded as not working`,
+);
+figure(
+  META,
+  `${count(counts.not_drawn_by_class.payload_status_not_recorded)} with no status recorded`,
+);
+figure(META, `${count(counts.not_drawn_by_class.debris)} pieces of debris`);
+figure(META, `${count(counts.not_drawn_by_class.rocket_body)} rocket bodies`);
+figure(META, `${count(counts.not_drawn_by_class.payload_working)} working satellites`);
+figure(META, `${count(counts.not_drawn_by_class.unknown)} objects of unknown type`);
+figure(META, `downloaded on ${day(meta.elements_retrieved_utc)}`);
+figure(META, `catalogue's last day is ${day(meta.catalogue_dates.last_decay)}`);
+
+// ---- whose they are, how recent, how much is junk
+const starlink = answers.starlink_share;
+figure(
+  ANSWERS,
+  `${count(starlink.starlink_drawn)} of the ${count(starlink.working_drawn)} working satellites drawn (${percent(starlink.starlink_drawn, starlink.working_drawn)} percent)`,
+);
+figure(
+  ANSWERS,
+  `${count(starlink.starlink_catalogued)} of ${count(starlink.working_catalogued)} (${percent(starlink.starlink_catalogued, starlink.working_catalogued)} percent)`,
+);
+const since = answers.working_launched_since;
+figure(
+  ANSWERS,
+  `${count(since.launched_since)} of those ${count(since.working_drawn)} (${percent(since.launched_since, since.working_drawn)} percent) were launched in ${String(since.since_year)} or later`,
+);
+const junk = answers.junk_share;
+figure(
+  ANSWERS,
+  `${count(junk.junk)} of the ${count(junk.in_earth_orbit)} (${percent(junk.junk, junk.in_earth_orbit)} percent)`,
+);
+figure(
+  ANSWERS,
+  `${count(junk.debris)} pieces of debris, ${count(junk.rocket_bodies)} rocket bodies and ${count(junk.not_working)} satellites recorded as not working`,
+);
+
+// ---- how we know it is right
+figure(PROOF, `${String(proof.orbit.passed)} of ${String(proof.orbit.cases)} published cases`);
+figure(PROOF, `case ${proof.orbit.missedCases.join(', ')}`);
+const station = proof.station;
+figure(
+  PROOF,
+  `${String(station.daysCounted)} of ${String(station.daysRequired)} days, not complete`,
+);
+figure(
+  PROOF,
+  `${count(station.samplesCounted)} samples, the largest difference ${station.largestKm.toFixed(2)} km against a limit of ${String(station.toleranceKm)} km`,
+);
+const notCounted = station.days.filter((one) => !one.counted);
+for (const one of notCounted) {
+  figure(
+    PROOF,
+    `${count(one.samples)} samples, largest ${one.largestKm.toFixed(2)} km, on ${day(one.date)}`,
+  );
+}
+figure(PROOF, `amended on ${day(station.amendedOn)}`);
+figure(
+  PROOF,
+  `${String(proof.pipeline.filesCompared)} output files, ${String(proof.pipeline.filesDifferent)} different`,
+);
+const rule = (id) => accounting.rules.find((one) => one.id === id).rows;
+figure(
+  ACCOUNTING,
+  `${count(accounting.rows_read)} element sets read, ${count(accounting.rows_kept)} kept, ${count(rule('duplicate'))} merged as second copies, ${count(rule('docked'))} dropped as docked, ${count(accounting.unaccounted)} unaccounted`,
+);
+figure(
+  ACCOUNTING,
+  `${count(accounting.catalogue.rows_read)} catalogue rows read and ${count(accounting.catalogue.rows_kept)} kept`,
+);
+figure(
+  PROOF,
+  `${(100 * proof.grid.surfaceWithoutNameShare).toFixed(1)} percent of the Earth's surface`,
+);
+
+// ---- frame rate
+const deskCases = desk.runs.flatMap((run) => Object.values(run.cases));
+const lowest = Math.min(...deskCases.map((one) => one.picturesPerSecond));
+const highest = Math.max(...deskCases.map((one) => one.picturesPerSecond));
+const longest = Math.max(...deskCases.map((one) => one.longestFrameMs));
+figure(
+  DESK,
+  `${String(lowest)} to ${String(highest)} pictures a second in every case of ${String(desk.runs.length)} runs, the longest frame ${String(longest)} ms, with ${count(desk.objects)} objects drawn`,
+);
+figure(DESK, desk.passes ? 'met, headless' : 'missed, headless');
+const PHONE_PARTS = [
+  'firstScreen',
+  'dashboard',
+  'answerLit',
+  'scrollDown',
+  'scrollUp',
+  'quickDown',
+  'quickUp',
+];
+const phoneAt = (rate) => {
+  const found = phone.cases.find((one) => one.rate === rate);
+  return PHONE_PARTS.map((part) => found[part].picturesPerSecond);
+};
+const target = phone.target_pictures_per_second;
+figure(
+  PHONE,
+  `slowed four times, the lowest figure is ${String(Math.min(...phoneAt(4)))} pictures a second`,
+);
+const under = phoneAt(6).filter((value) => value < target);
+figure(
+  PHONE,
+  `slowed six times, ${String(under.length)} scrolling figures are under ${String(target)} (${[...under].sort((a, b) => a - b).join(', ')})`,
+);
+
+// ---- first paint
+const paintCase = (compression, throttled) =>
+  paint.cases.find((one) => one.compression === compression && one.throttled === throttled);
+const gzip = paintCase('gzip, level 6', true);
+const brotli = paintCase('brotli, quality 11', true);
+const none = paintCase('none', true);
+const open = paintCase('gzip, level 6', false);
+figure(
+  PAINT,
+  `the Earth fully shown at ${count(gzip.worstEarthMs)} ms against ${count(paint.limits.throttled.earthMs)}, and the points moving at ${count(gzip.worstPointsMs)} ms against ${count(paint.limits.throttled.pointsMs)}`,
+);
+figure(PAINT, `${count(brotli.worstEarthMs)} and ${count(brotli.worstPointsMs)} ms with brotli`);
+figure(
+  PAINT,
+  `${count(none.worstEarthMs)} and ${count(none.worstPointsMs)} ms with no compression`,
+);
+figure(PAINT, `${count(open.worstPointsMs)} ms on an unthrottled connection`);
+figure(
+  PAINT,
+  `${String(paint.throttle.megabitsPerSecond)} megabits a second with ${String(paint.throttle.delayMs)} ms of delay`,
+);
+figure(
+  PAINT,
+  `${count(gzip.bytesBeforePoints)} bytes with gzip, ${count(brotli.bytesBeforePoints)} with brotli, ${count(none.bytesBeforePoints)} uncompressed`,
+);
+
+// ---- the tests can fail
+const proved = json(PROVED);
+figure(PROVED, `${String(proved.results.length)} rules, each broken once with a test failing`);
+figure(RULES, `${String(json(RULES).length)} rules are listed`);
+
+const readme = text('README.md').replace(/\r\n/g, '\n');
+let missing = 0;
+for (const { source, phrase } of figures) {
+  const there = readme.includes(phrase);
+  if (!there) missing += 1;
+  console.log(`${there ? 'ok    ' : 'FAILED'} readme-figures: "${phrase}" (${source})`);
+}
+if (missing > 0) {
+  console.error(
+    `${String(missing)} of ${String(figures.length)} figures are not in README.md as their sources give them`,
+  );
+  process.exit(1);
+}
+console.log(`ok    README.md states ${String(figures.length)} figures as their sources give them`);

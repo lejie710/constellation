@@ -1,0 +1,386 @@
+{
+  "made_by": "node tools/measure-desktop-frames.mjs --runs 3",
+  "measured_utc": "2026-12-03T19:21:06Z",
+  "system": "Windows_NT 10.0.26100, x64, 16 logical processors",
+  "browser": "Chrome 158.0.8127.89, headless, a window of 1440 by 900, one device pixel for each CSS pixel",
+  "graphics": "the machine’s graphics processor, through Direct3D 11",
+  "headless": true,
+  "headed_run": "not taken",
+  "objects": 29397,
+  "page_height_px": 12153,
+  "scroll_step_px_per_frame": 24,
+  "rest_seconds": 5,
+  "passes_when": {
+    "pictures_per_second_at_least": 50,
+    "percent_of_frames_no_longer_than_limit_at_least": 95,
+    "frame_limit_ms": 34,
+    "in": "every case of every run"
+  },
+  "passes": true,
+  "misses": [],
+  "runs": [
+    {
+      "run": 1,
+      "startedAs": "full",
+      "canvas": "1440 x 900",
+      "cases": {
+        "first": {
+          "seconds": 5,
+          "frames": 301,
+          "framesPerSecond": 60,
+          "picturesPerSecond": 60,
+          "framesWithinLimit": 301,
+          "withinSharePercent": 100,
+          "longestFrameMs": 17.5,
+          "level": "full",
+          "passes": true
+        },
+        "whose": {
+          "seconds": 5,
+          "frames": 300,
+          "framesPerSecond": 59.9,
+          "picturesPerSecond": 59.9,
+          "framesWithinLimit": 300,
+          "withinSharePercent": 100,
+          "longestFrameMs": 17.6,
+          "level": "full",
+          "passes": true
+        },
+        "dial": {
+          "seconds": 5,
+          "frames": 300,
+          "framesPerSecond": 60,
+          "picturesPerSecond": 60,
+          "framesWithinLimit": 300,
+          "withinSharePercent": 100,
+          "longestFrameMs": 17.5,
+          "level": "full",
+          "passes": true
+        },
+        "today": {
+          "seconds": 5,
+          "frames": 300,
+          "framesPerSecond": 59.9,
+          "picturesPerSecond": 59.9,
+          "framesWithinLimit": 300,
+          "withinSharePercent": 100,
+          "longestFrameMs": 17.5,
+          "level": "full",
+          "passes": true
+        },
+        "junk": {
+          "seconds": 5,
+          "frames": 300,
+          "framesPerSecond": 59.8,
+          "picturesPerSecond": 59.8,
+          "framesWithinLimit": 300,
+          "withinSharePercent": 100,
+          "longestFrameMs": 17.7,
+          "level": "full",
+          "passes": true
+        },
+        "dashboard": {
+          "seconds": 5,
+          "frames": 301,
+          "framesPerSecond": 60,
+          "picturesPerSecond": 60,
+          "framesWithinLimit": 301,
+          "withinSharePercent": 100,
+          "longestFrameMs": 17.3,
+          "level": "full",
+          "passes": true
+        },
+        "answer": {
+          "seconds": 5,
+          "frames": 300,
+          "framesPerSecond": 59.9,
+          "picturesPerSecond": 59.9,
+          "framesWithinLimit": 300,
+          "withinSharePercent": 100,
+          "longestFrameMs": 19.3,
+          "level": "full",
+          "passes": true
+        },
+        "foot": {
+          "seconds": 5,
+          "frames": 301,
+          "framesPerSecond": 60,
+          "picturesPerSecond": 60,
+          "framesWithinLimit": 301,
+          "withinSharePercent": 100,
+          "longestFrameMs": 17.5,
+          "level": "full",
+          "passes": true
+        },
+        "scrollDown": {
+          "seconds": 7.8,
+          "frames": 469,
+          "framesPerSecond": 59.9,
+          "picturesPerSecond": 59.9,
+          "framesWithinLimit": 469,
+          "withinSharePercent": 100,
+          "longestFrameMs": 17.7,
+          "level": "full",
+          "passes": true,
+          "reachedPx": 11253
+        },
+        "scrollUp": {
+          "seconds": 7.8,
+          "frames": 469,
+          "framesPerSecond": 60,
+          "picturesPerSecond": 60,
+          "framesWithinLimit": 469,
+          "withinSharePercent": 100,
+          "longestFrameMs": 17.6,
+          "level": "full",
+          "passes": true,
+          "reachedPx": 0
+        }
+      },
+      "endedAs": "full",
+      "passes": true
+    },
+    {
+      "run": 2,
+      "startedAs": "full",
+      "canvas": "1440 x 900",
+      "cases": {
+        "first": {
+          "seconds": 5,
+          "frames": 300,
+          "framesPerSecond": 59.8,
+          "picturesPerSecond": 59.8,
+          "framesWithinLimit": 300,
+          "withinSharePercent": 100,
+          "longestFrameMs": 17.6,
+          "level": "full",
+          "passes": true
+        },
+        "whose": {
+          "seconds": 5,
+          "frames": 300,
+          "framesPerSecond": 59.8,
+          "picturesPerSecond": 59.8,
+          "framesWithinLimit": 300,
+          "withinSharePercent": 100,
+          "longestFrameMs": 17.7,
+          "level": "full",
+          "passes": true
+        },
+        "dial": {
+          "seconds": 5,
+          "frames": 301,
+          "framesPerSecond": 60,
+          "picturesPerSecond": 60,
+          "framesWithinLimit": 301,
+          "withinSharePercent": 100,
+          "longestFrameMs": 17.5,
+          "level": "full",
+          "passes": true
+        },
+        "today": {
+          "seconds": 5,
+          "frames": 300,
+          "framesPerSecond": 59.9,
+          "picturesPerSecond": 59.9,
+          "framesWithinLimit": 300,
+          "withinSharePercent": 100,
+          "longestFrameMs": 17.6,
+          "level": "full",
+          "passes": true
+        },
+        "junk": {
+          "seconds": 5,
+          "frames": 300,
+          "framesPerSecond": 59.9,
+          "picturesPerSecond": 59.9,
+          "framesWithinLimit": 300,
+          "withinSharePercent": 100,
+          "longestFrameMs": 17.7,
+          "level": "full",
+          "passes": true
+        },
+        "dashboard": {
+          "seconds": 5,
+          "frames": 300,
+          "framesPerSecond": 59.8,
+          "picturesPerSecond": 59.8,
+          "framesWithinLimit": 300,
+          "withinSharePercent": 100,
+          "longestFrameMs": 17.6,
+          "level": "full",
+          "passes": true
+        },
+        "answer": {
+          "seconds": 5,
+          "frames": 300,
+          "framesPerSecond": 59.9,
+          "picturesPerSecond": 59.9,
+          "framesWithinLimit": 300,
+          "withinSharePercent": 100,
+          "longestFrameMs": 17.5,
+          "level": "full",
+          "passes": true
+        },
+        "foot": {
+          "seconds": 5,
+          "frames": 300,
+          "framesPerSecond": 59.9,
+          "picturesPerSecond": 59.9,
+          "framesWithinLimit": 300,
+          "withinSharePercent": 100,
+          "longestFrameMs": 17.6,
+          "level": "full",
+          "passes": true
+        },
+        "scrollDown": {
+          "seconds": 7.8,
+          "frames": 469,
+          "framesPerSecond": 59.9,
+          "picturesPerSecond": 59.9,
+          "framesWithinLimit": 469,
+          "withinSharePercent": 100,
+          "longestFrameMs": 17.7,
+          "level": "full",
+          "passes": true,
+          "reachedPx": 11253
+        },
+        "scrollUp": {
+          "seconds": 7.8,
+          "frames": 469,
+          "framesPerSecond": 60,
+          "picturesPerSecond": 60,
+          "framesWithinLimit": 469,
+          "withinSharePercent": 100,
+          "longestFrameMs": 17.6,
+          "level": "full",
+          "passes": true,
+          "reachedPx": 0
+        }
+      },
+      "endedAs": "full",
+      "passes": true
+    },
+    {
+      "run": 3,
+      "startedAs": "full",
+      "canvas": "1440 x 900",
+      "cases": {
+        "first": {
+          "seconds": 5,
+          "frames": 300,
+          "framesPerSecond": 59.8,
+          "picturesPerSecond": 59.8,
+          "framesWithinLimit": 300,
+          "withinSharePercent": 100,
+          "longestFrameMs": 17.6,
+          "level": "full",
+          "passes": true
+        },
+        "whose": {
+          "seconds": 5,
+          "frames": 301,
+          "framesPerSecond": 60,
+          "picturesPerSecond": 60,
+          "framesWithinLimit": 301,
+          "withinSharePercent": 100,
+          "longestFrameMs": 17.7,
+          "level": "full",
+          "passes": true
+        },
+        "dial": {
+          "seconds": 5,
+          "frames": 301,
+          "framesPerSecond": 60,
+          "picturesPerSecond": 60,
+          "framesWithinLimit": 301,
+          "withinSharePercent": 100,
+          "longestFrameMs": 17.6,
+          "level": "full",
+          "passes": true
+        },
+        "today": {
+          "seconds": 5,
+          "frames": 300,
+          "framesPerSecond": 60,
+          "picturesPerSecond": 60,
+          "framesWithinLimit": 300,
+          "withinSharePercent": 100,
+          "longestFrameMs": 17.6,
+          "level": "full",
+          "passes": true
+        },
+        "junk": {
+          "seconds": 5,
+          "frames": 300,
+          "framesPerSecond": 59.8,
+          "picturesPerSecond": 59.8,
+          "framesWithinLimit": 300,
+          "withinSharePercent": 100,
+          "longestFrameMs": 17.8,
+          "level": "full",
+          "passes": true
+        },
+        "dashboard": {
+          "seconds": 5,
+          "frames": 300,
+          "framesPerSecond": 59.9,
+          "picturesPerSecond": 59.9,
+          "framesWithinLimit": 300,
+          "withinSharePercent": 100,
+          "longestFrameMs": 17.7,
+          "level": "full",
+          "passes": true
+        },
+        "answer": {
+          "seconds": 5,
+          "frames": 300,
+          "framesPerSecond": 60,
+          "picturesPerSecond": 60,
+          "framesWithinLimit": 300,
+          "withinSharePercent": 100,
+          "longestFrameMs": 17.7,
+          "level": "full",
+          "passes": true
+        },
+        "foot": {
+          "seconds": 5,
+          "frames": 300,
+          "framesPerSecond": 59.9,
+          "picturesPerSecond": 59.9,
+          "framesWithinLimit": 300,
+          "withinSharePercent": 100,
+          "longestFrameMs": 17.5,
+          "level": "full",
+          "passes": true
+        },
+        "scrollDown": {
+          "seconds": 7.8,
+          "frames": 470,
+          "framesPerSecond": 60,
+          "picturesPerSecond": 60,
+          "framesWithinLimit": 470,
+          "withinSharePercent": 100,
+          "longestFrameMs": 17.5,
+          "level": "full",
+          "passes": true,
+          "reachedPx": 11253
+        },
+        "scrollUp": {
+          "seconds": 7.8,
+          "frames": 469,
+          "framesPerSecond": 60,
+          "picturesPerSecond": 60,
+          "framesWithinLimit": 469,
+          "withinSharePercent": 100,
+          "longestFrameMs": 17.6,
+          "level": "full",
+          "passes": true,
+          "reachedPx": 0
+        }
+      },
+      "endedAs": "full",
+      "passes": true
+    }
+  ]
+}

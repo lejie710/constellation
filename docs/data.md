@@ -175,7 +175,7 @@ The first three are compared with a fresh build by `python -m pipeline check`, s
 
 The publisher's rules are strict and a mistake is paid for by everyone behind the same network address: one download of each file per data update, only the data needed, and an address that keeps asking is refused and then blocked. Orbit data changes two or three times a day and the catalogue once or twice. So a refresh is done by hand, rarely, and exactly like this.
 
-1. Decide that a refresh is needed. The site shows its data date and asks the publisher for newer orbit data by itself, so the snapshot only needs replacing when its figures or its catalogue are to be brought up to date.
+1. Decide that a refresh is needed. The site shows its data date and does not ask the publisher for newer orbit data, so its positions are as old as the snapshot: replace the snapshot when the positions, the figures or the catalogue are to be brought up to date.
 2. Make sure nobody else on the same network has fetched the same files in the last few hours. All users behind one address count as one client.
 3. Request each of the four addresses in `data/raw/sources.json` once, one after another, by hand: no loop, no script that retries, no second attempt. Save the response headers beside each file, for example `curl -sS -D gp_active.headers.txt -o gp_active.csv "<address>"`. Fetch the catalogue and the three element files in the same sitting, so that an object new in one is in the other.
 4. After each request read the first line of the saved headers. If it is not `200`, stop: do not request the remaining files and do not try again that day. A file that is not a complete `200` response is not put into `data/raw/`.
