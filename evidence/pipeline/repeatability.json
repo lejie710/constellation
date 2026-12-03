@@ -13,12 +13,12 @@
       "runs_identical": true
     },
     {
-      "bytes": 3105,
-      "data_snapshot_sha256": "8d02545eac4efb4d0e7481e9ac1df084fa70895ee6a1880e74c547e69e9391ed",
+      "bytes": 4701,
+      "data_snapshot_sha256": "604ff1abde26a9e1158bc1b92fbf174e65dacb503c46a572ea29f407b0ea6628",
       "file": "answers.json",
       "identical_to_data_snapshot": true,
-      "run_1_sha256": "8d02545eac4efb4d0e7481e9ac1df084fa70895ee6a1880e74c547e69e9391ed",
-      "run_2_sha256": "8d02545eac4efb4d0e7481e9ac1df084fa70895ee6a1880e74c547e69e9391ed",
+      "run_1_sha256": "604ff1abde26a9e1158bc1b92fbf174e65dacb503c46a572ea29f407b0ea6628",
+      "run_2_sha256": "604ff1abde26a9e1158bc1b92fbf174e65dacb503c46a572ea29f407b0ea6628",
       "runs_identical": true
     },
     {
@@ -77,11 +77,11 @@
     },
     {
       "bytes": 4225,
-      "data_snapshot_sha256": "830233f575a2eb3469e514b0149cc688466e1da2d79303c5630bc2b6cd6c6d3a",
+      "data_snapshot_sha256": "6aba83d9b6a525446e965c529a067cb2b8592b62d40a648056afee53106d2ffa",
       "file": "meta.json",
       "identical_to_data_snapshot": true,
-      "run_1_sha256": "830233f575a2eb3469e514b0149cc688466e1da2d79303c5630bc2b6cd6c6d3a",
-      "run_2_sha256": "830233f575a2eb3469e514b0149cc688466e1da2d79303c5630bc2b6cd6c6d3a",
+      "run_1_sha256": "6aba83d9b6a525446e965c529a067cb2b8592b62d40a648056afee53106d2ffa",
+      "run_2_sha256": "6aba83d9b6a525446e965c529a067cb2b8592b62d40a648056afee53106d2ffa",
       "runs_identical": true
     },
     {
@@ -96,7 +96,7 @@
   ],
   "files_compared": 10,
   "measure": "Two runs on the same raw files give output files with identical SHA-256 hashes, with no difference allowed.",
-  "measured_utc": "2026-12-03T06:13:56Z",
+  "measured_utc": "2026-12-03T13:07:02Z",
   "not_shown_here": "A second operating system and another SQLite version: this run compares two runs on one machine in one working folder. The same command run in a clean copy of the repository is recorded in evidence/clean-copy/report.json.",
   "python": "3.12.10",
   "result": "pass",

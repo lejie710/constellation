@@ -1,9 +1,10 @@
 -- The latest year such that at least half of the working satellites drawn were
--- launched in that year or later, with how many that is.
+-- launched in that year or later, with how many that is. `drawn` is what the
+-- picture shows this second (see schema.sql).
 WITH per_year AS (
     SELECT launch_year, count(*) AS launched
     FROM catalogue
-    WHERE object_class = 'payload_working' AND has_elements = 1
+    WHERE object_class = 'payload_working' AND drawn = 1
     GROUP BY launch_year
 ),
 running AS (

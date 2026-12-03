@@ -57,13 +57,38 @@ const REACH_PX = 2;
 /** At least this many samples of each colour, and this share of them must show it. */
 const SAMPLES_AT_LEAST = 12;
 const SHARE_AT_LEAST = 0.9;
+/**
+ * The least red a single Starlink point shows in its brightest pixel. A point
+ * is 2.9 pixels across and soft (`WHOSE_POINTS`, `POINT_GLOW`, the point
+ * fragment program), so its brightest pixel depends on where its centre falls
+ * among the pixels: full strength on a pixel's centre, and 0.60 of it at the
+ * corner of four pixels, the worst place. 0.60 of 255 is 153. Measured over
+ * 40 pictures, about one Starlink point in fourteen showed between 157 and
+ * 200, every one of them rose.
+ */
+const PINK_RED_AT_LEAST = 150;
+/** Red from here up is a point at full strength: one whose centre is near a pixel's centre. */
+const PINK_RED_FULL = 200;
+/**
+ * This share of the Starlink samples must be at full strength. Where a centre
+ * falls among the pixels is chance, and about nine in ten reach it; none
+ * would if Starlink were drawn weaker than the design says.
+ */
+const FULL_SHARE_AT_LEAST = 0.7;
 
 type Rgb = readonly [number, number, number];
+/** A colour whose samples must also, most of them, be at full strength. */
+const IS_FULL: Record<string, (c: Rgb) => boolean> = {
+  pink: ([r]) => r > PINK_RED_FULL,
+};
 /** What each colour of the design looks like in a pixel. */
 const IS: Record<string, (c: Rgb) => boolean> = {
   green: ([r, g, b]) => g > 90 && g > r * 1.25 && g > b * 1.25,
-  // One Starlink, or two that overlap: red full, never less than blue, and not yet white.
-  pink: ([r, g, b]) => r > 200 && r >= b && g < 245 && r > g * 1.1,
+  // Two Starlinks that overlap: red full, never less than blue, and not yet white. Or one
+  // alone, wherever its centre falls among the pixels: rose, at no less than its least strength.
+  pink: ([r, g, b]) =>
+    (r > PINK_RED_FULL && r >= b && g < 245 && r > g * 1.1) ||
+    (r >= PINK_RED_AT_LEAST && r > g * 1.5 && r > b * 1.15),
   blue: ([r, g, b]) => b > 100 && b > r * 1.3 && b > g,
   pale: ([r, g, b]) => Math.min(r, g, b) > 100 && Math.max(r, g, b) - Math.min(r, g, b) < 60,
   faint: ([r, g, b]) => Math.max(r, g, b) < 80,
@@ -93,7 +118,7 @@ async function coloursAt(
   landmark: number,
   share: number,
   expects: (what: { kind: string; operator: string; year: number }) => string | null,
-): Promise<{ name: string; samples: number; right: number; wrong: string[] }[]> {
+): Promise<{ name: string; samples: number; right: number; full: number; wrong: string[] }[]> {
   const context = await browser.newContext({ reducedMotion: 'reduce' });
   const page: Page = await context.newPage();
   await page.goto('./?probe');
@@ -250,17 +275,19 @@ async function coloursAt(
     const wrong: string[] = [];
     let count = 0;
     let right = 0;
+    let full = 0;
     samples.forEach((sample, index) => {
       if (sample.colour !== name) return;
       count++;
       const pixel = pixels[index] ?? [0, 0, 0];
+      if (IS_FULL[name]?.(pixel) !== false) full++;
       if (IS[name]?.(pixel) === true) right++;
       else if (wrong.length < 5)
         wrong.push(
           `${String(Math.round(sample.x))},${String(Math.round(sample.y))}: ${pixel.join(' ')}`,
         );
     });
-    return { name, samples: count, right, wrong };
+    return { name, samples: count, right, full, wrong };
   });
 }
 
@@ -276,6 +303,10 @@ const expectColours = (
       colour.right / colour.samples,
       `${colour.name}: ${String(colour.right)} of ${String(colour.samples)}; not: ${colour.wrong.join(' | ')}`,
     ).toBeGreaterThanOrEqual(SHARE_AT_LEAST);
+    expect(
+      colour.full / colour.samples,
+      `${colour.name} at full strength: ${String(colour.full)} of ${String(colour.samples)}`,
+    ).toBeGreaterThanOrEqual(FULL_SHARE_AT_LEAST);
   }
 };
 

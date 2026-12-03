@@ -22,6 +22,9 @@
  *
  * Everything that changes with time or scroll happens in one animation frame.
  */
+import { mountChrome, type ChromeProbe } from './chrome/chrome.ts';
+import type { Foot } from './chrome/foot.ts';
+import type { QuestionsDatabase } from './core/foot-words.ts';
 import { WGS84_SEMI_MAJOR_AXIS_KM } from './core/geodesy.ts';
 import {
   DEFAULT_OBSERVER,
@@ -29,7 +32,7 @@ import {
   isValidObserver,
   MIN_ELEVATION_DEG,
 } from './core/observer-geometry.ts';
-import { formatCount } from './core/phrases.ts';
+import { formatCount, formatUtcDate } from './core/phrases.ts';
 import {
   catalogueJunk,
   countDrawn,
@@ -56,6 +59,7 @@ import {
   type WindowCount,
 } from './core/stop-one-words.ts';
 import { sunDirectionEcef } from './core/sun.ts';
+import { TICKER_MIN_GAP_MS } from './core/ticker.ts';
 import { parseUtcTimestamp } from './core/time.ts';
 import type { Observer } from './core/types.ts';
 import {
@@ -90,6 +94,7 @@ import {
   type TrailBuffers,
 } from './scene/attributes.ts';
 import {
+  askPose,
   blendPoses,
   openingHeightFactor,
   sceneFromEcefKm,
@@ -109,6 +114,9 @@ import {
   STOP_ONE_VIEW,
   TRAILS,
 } from './scene/constants.ts';
+import { ASK_SEGMENT, askSegment, askShares, NO_EMPHASIS } from './ask/ask-plan.ts';
+import type { Ask, AskProbe } from './ask/ask.ts';
+import type { QuestionId } from './core/answer-words.ts';
 import type { Dashboard, DashboardProbe } from './dashboard/dashboard.ts';
 import { createGlobeScene, type GlobeScene } from './scene/globe-scene.ts';
 import { destination, projectorFor, projectPoint, type Projector } from './scene/projection.ts';
@@ -218,6 +226,11 @@ interface Probe {
   direct: boolean;
   /** The dashboard, once its script has arrived and it has built itself. */
   dash: DashboardProbe | null;
+  /** "Ask the catalogue", once its script has arrived, and how far the hand-over to it has gone. */
+  ask: AskProbe | null;
+  askHand: number;
+  /** The marker of places: the current place and where each place rests. */
+  chrome: ChromeProbe | null;
 }
 
 /** What a test may read of the story after the first screen. */
@@ -287,6 +300,16 @@ function start(): void {
   const elStopOverhead = byId('overhead');
   const elHomeMark = byId('m-home1');
   const elDash = byId('dash');
+  // Ask the catalogue: its section, the mark where the hand-over to it ends, and the block it builds itself in.
+  const elStopAsk = byId('ask');
+  const elAskMark = byId('m-ask1');
+  const elAsk = byId('ask-block');
+  /** The story's sentences that are also questions, by the element that holds each. */
+  const storySentenceIds: Partial<Record<QuestionId, string>> = {
+    starlink_share: 's2',
+    working_launched_since: 's3a',
+    junk_share: 's3b',
+  };
   // The second and third stops: their blocks, and each place a word or number is written.
   const elStopWhose = byId('whose');
   const elArrive = byId('arrive');
@@ -342,6 +365,9 @@ function start(): void {
     },
     direct,
     dash: null,
+    ask: null,
+    askHand: 0,
+    chrome: null,
   };
   if (new URLSearchParams(window.location.search).has('probe')) window.__constellationProbe = probe;
   const problem = (what: string, error: unknown): void => {
@@ -403,6 +429,13 @@ function start(): void {
 
   /** The dashboard, once its script has arrived. */
   let dash: Dashboard | null = null;
+  /** "Ask the catalogue", once its script has arrived. */
+  let ask: Ask | null = null;
+  /** True once that section has been told it is on its way into view. */
+  let askReached = false;
+  /** How far the hand-over to it has gone, and how strongly its block was last shown. */
+  let askHand = 0;
+  let askShown = -1;
   /** Every point's strength: less than 1 while the visitor has picked an object. */
   let dim = 1;
   /** True once the dashboard has been told it is on its way into view. */
@@ -415,11 +448,29 @@ function start(): void {
   let height = 1;
   const scroll = new ScrollDriver(window);
   let dirty = true;
+  // The name and the marker of places. A place is gone to at once by putting the page and the picture there together.
+  const chrome = mountChrome({
+    direct,
+    reducedMotion,
+    jump: (positionPx) => {
+      window.scrollTo(0, positionPx);
+      scroll.jumpTo(window.scrollY);
+      dirty = true;
+    },
+  });
+  probe.chrome = chrome.probe;
+  /** The foot of the page, once its script has arrived. */
+  let foot: Foot | null = null;
+  /** The questions' database, once it is built: the foot states it. */
+  let askDatabase: QuestionsDatabase | null = null;
+  const elFoot = byId('foot');
   /** The size of the curve's plot in CSS pixels, for the travelling marker. */
   let plotWidth = 1;
   let plotHeight = 1;
   let markerDirty = true;
   let landmarksPx: number[] = [];
+  /** The scroll position at which the dashboard's rest ends and its block begins to scroll away. */
+  let dashRestEndPx = Infinity;
   let sizeWas = '';
   /**
    * Reads the layout: the window's size and where each stretch of scroll
@@ -446,9 +497,14 @@ function start(): void {
       endPx: Math.max(0, document.documentElement.scrollHeight - window.innerHeight),
     };
     // On the direct address the story is not on the page: there is nothing to measure or to keep a place in.
-    scroll.setSegments(direct ? [] : storySegments(marks));
+    scroll.setSegments([
+      ...(direct ? [] : storySegments(marks)),
+      askSegment(elStopAsk.offsetTop, elAskMark.offsetTop),
+    ]);
     landmarksPx = direct ? [] : storyLandmarksPx(marks);
     probe.story.landmarksPx = landmarksPx;
+    dashRestEndPx = overheadTop + elStopOverhead.offsetHeight - height;
+    chrome.measure(marks);
     plotWidth = Math.max(1, elCurveSvg.clientWidth);
     plotHeight = Math.max(1, elCurveSvg.clientHeight);
     dash?.resize(width, height);
@@ -465,7 +521,10 @@ function start(): void {
     markerDirty = true;
   };
   measure();
-  new ResizeObserver(measure).observe(stage);
+  // The foot takes its room when it is written: the page's end is measured again then.
+  const sizes = new ResizeObserver(measure);
+  sizes.observe(stage);
+  sizes.observe(elFoot);
   reducedMotion.addEventListener('change', () => {
     dirty = true;
   });
@@ -477,6 +536,12 @@ function start(): void {
     readonly catalogueDay: string;
   } | null = null;
   let counts: DrawnCounts | null = null;
+  /** What the foot takes from the manifest: its counts and its three dates as written days. */
+  let footDays: Pick<
+    Parameters<Foot['write']>[0],
+    'counts' | 'cities' | 'catalogueDay' | 'lastLaunchDay' | 'dataDay'
+  > | null = null;
+  let footAbove: typeof import('./chrome/foot.ts').aboveNow | null = null;
   /** When the story's words were first written: they and their colours come in from then. */
   let toldAtMs: number | null = null;
   let shownYear = -1;
@@ -546,6 +611,7 @@ function start(): void {
     const nowMs = Date.now();
 
     if (scroll.step(dtS, reducedMotion.matches)) dirty = true;
+    chrome.frame(scroll.shownPx);
     const elapsedS = moveStartedAtMs === null ? 0 : (tickMs - moveStartedAtMs) / 1000;
     const settled =
       stageUp &&
@@ -564,6 +630,8 @@ function start(): void {
     if (travel > 0 && !reducedMotion.matches) dirty = true;
     // The dashboard is alive every frame: what is pinned to the picture follows the moving points.
     if (dash !== null && homeShare > 0) dirty = true;
+    // So is the whole Earth of the questions: it floats, and an answer's emphasis comes and goes.
+    if (askHand > 0) dirty = true;
     const drawnMs =
       probe.frameTimeMs === 0 ? nowMs : Math.min(nowMs, probe.frameTimeMs + MAX_COAST_MS);
 
@@ -582,6 +650,14 @@ function start(): void {
           };
       travel = at.travel.eased;
       homeShare = at.home.eased;
+      // The hand-over from the dashboard to the questions.
+      const asked = askShares(scroll.value(ASK_SEGMENT).raw, reduced);
+      askHand = asked.hand;
+      probe.askHand = asked.hand;
+      if (asked.hand > 0 && !askReached && ask !== null) {
+        askReached = true;
+        ask.reached();
+      }
       if (homeShare > 0 && !dashReached && dash !== null) {
         dashReached = true;
         dash.reached();
@@ -597,17 +673,29 @@ function start(): void {
       // The way home: from the whole Earth back to the first window, as the dashboard holds it.
       // Without the dashboard's script the first window itself stands in.
       // At rest once the way home is complete: scrolling on within the dashboard's rest changes nothing.
-      const atRest = homeShare === 1;
+      // And only while its block is still pinned: once the page scrolls on below it, the
+      // dashboard is left, as it is left upwards, and what was picked is let go.
+      const atRest = homeShare === 1 && scroll.shownPx <= dashRestEndPx + PLACE_KEPT_WITHIN_PX;
       // A reader who leaves the dashboard in one jump still leaves it: what was picked is let go.
       if (homeShare === 0 && dash?.probe.active === true) dash.pose(dtS, width / height, false);
       const home =
         homeShare === 0 ? null : (dash?.pose(dtS, width / height, atRest) ?? windowPose(firstView));
       const storyPose = blendPoses(first, wholeEarth, travel);
       pose = home === null ? storyPose : blendPoses(storyPose, home, homeShare);
+      // Out to the whole Earth again, beside the questions.
+      if (asked.camera > 0) {
+        pose = blendPoses(
+          pose,
+          askPose(observer.latitudeDeg, observer.longitudeDeg, reduced ? 0 : 1, tickMs / 1000),
+          asked.camera,
+        );
+      }
       projector = projectorFor(pose, width, height);
       // The ring, its label and the trails go with the travel and come back on the way home.
       const back = smoothBetween(HOME_RETURNS[0], HOME_RETURNS[1], homeShare);
-      const leaving = Math.max(1 - smoothBetween(0, LEAVING_DONE, travel), back);
+      // At the questions they go with the camera's way out, not with the points' change of meaning.
+      const leaving =
+        Math.max(1 - smoothBetween(0, LEAVING_DONE, travel), back) * (1 - asked.leaves);
       // Without the story's files the colours keep the first screen's meaning: nothing is lit by a year it does not have.
       const colours = colourLook(at, reduced);
       const reading =
@@ -629,6 +717,7 @@ function start(): void {
         fresh: colours.fresh,
         dialYear: reading?.yearExact ?? 0,
       };
+      const answered = ask?.emphasis(dtS) ?? NO_EMPHASIS;
       scene?.setLook({
         ring: leaving,
         trails: leaving * trailsIn,
@@ -636,12 +725,16 @@ function start(): void {
           ATMOSPHERE.intensityWindow +
           (ATMOSPHERE.intensityWholeEarth - ATMOSPHERE.intensityWindow) *
             smoothBetween(AIR_STEPS_BACK[0], AIR_STEPS_BACK[1], travel) *
-            (1 - back),
+            (1 - back * (1 - asked.leaves)),
         ...look,
         yearFade: !reduced,
         dim,
         // The dust, the ring and the trails take the dashboard's quieter values as they return.
         dashboard: back,
+        // The questions: every point dust, an answer's objects lit.
+        ask: asked.look,
+        emphasisDim: answered.dim,
+        emphasisPulse: answered.pulse,
       });
       // The words: each block only fades, and none is shown before its numbers exist.
       const shows = wordShows(
@@ -655,9 +748,16 @@ function start(): void {
       fade(elArrival, 'arrival', shows.arrival);
       fade(elDialCount, 'count', shows.count);
       fade(elJunk, 'junk', shows.junk * told);
-      fade(elDash, 'dash', shows.dash);
+      // The dashboard's words go as the questions arrive.
+      const dashShow = Math.round(shows.dash * asked.dashboardKeeps * 100) / 100;
+      fade(elDash, 'dash', dashShow);
+      if (askShown !== asked.show) {
+        askShown = asked.show;
+        elAsk.style.opacity = String(asked.show);
+      }
+      ask?.setShown(asked.show);
       elRing.classList.toggle('is-inside', homeShare > 0.5);
-      dash?.draw(projector, drawnMs, tickMs, shows.dash);
+      dash?.draw(projector, drawnMs, tickMs, dashShow);
       if (reading !== null && reading.year !== shownYear) {
         shownYear = reading.year;
         yearDirty = true;
@@ -719,7 +819,8 @@ function start(): void {
         // From far out the ring is a few pixels across: the place's name would lie on the
         // objects in it. And a turned view can put the place under the notes: its name steps out.
         if (
-          fromPlace < RING_LABEL_CLEAR.nameFromRingPx ||
+          // (Not at the questions: the ring is gone there, and the name stands by its mark.)
+          (fromPlace < RING_LABEL_CLEAR.nameFromRingPx && asked.look < 0.5) ||
           (placeSeen && placeX < (dash?.notesEndPx ?? 0) + RING_LABEL_CLEAR.fromNotesPx)
         ) {
           elPlace.classList.add('is-off');
@@ -942,6 +1043,8 @@ function start(): void {
     put(byId('fill-since'), rule === null ? '' : String(rule.year));
     put(byId('junk-drawn'), formatCount(now.junk));
     put(byId('junk-other'), formatCount(now.drawn - now.junk));
+    // The story's sentences are also the questions' buttons: they follow the numbers.
+    ask?.labels();
     counts = now;
     // Only now, with every number written, are the blocks given to the reader.
     if (toldAtMs === null) {
@@ -952,6 +1055,24 @@ function start(): void {
     }
     yearDirty = true;
     dirty = true;
+    // The foot states the same counts, the second they are counted.
+    if (foot !== null && footDays !== null) {
+      foot.write({
+        ...footDays,
+        now,
+        inFile: frame.placed.length,
+        since: rule,
+        lastYear: history.lastYear,
+        minElevationDeg: MIN_ELEVATION_DEG,
+        ringAltitudeKm: HORIZON_RING.altitudeKm,
+        intervalMs: FRAME_INTERVAL_MS,
+        tickerMinGapMs: TICKER_MIN_GAP_MS,
+        where: observerIsHome ? 'home' : 'visitor',
+        above:
+          footAbove === null ? null : footAbove(frame.above, frame.altitudeKm, frame.aboveCount),
+        hasPicture: scene !== null,
+      });
+    }
     probe.story.numbers = {
       timeMs: frame.timeMs,
       drawn: now.drawn,
@@ -1102,6 +1223,68 @@ function start(): void {
         story = { attributes, history, catalogueDay: dayText(history.lastThroughDate) };
         if (lastFrame !== null) tell(lastFrame);
         dirty = true;
+        // The foot: its script is asked for only now, like the dashboard's, and it is written from
+        // the same manifest and the same counts as the screens above it.
+        const retrievedMs = parseUtcTimestamp(manifest.elements_retrieved_utc);
+        footDays = {
+          counts: manifest.counts,
+          cities: manifest.outputs['cities.csv']?.rows ?? 0,
+          catalogueDay: dayText(history.lastThroughDate),
+          lastLaunchDay: dayText(manifest.catalogue_dates.last_launch),
+          dataDay: retrievedMs === null ? '' : formatUtcDate(retrievedMs),
+        };
+        // Ask the catalogue: its script, its style sheet and the database's own are asked for only
+        // now. The database itself is built later still, when the reader reaches the section.
+        const picture = scene;
+        Promise.all([import('./ask/ask.ts'), import('./db/open-catalogue-db.ts')])
+          .then(([module, database]) => {
+            ask = module.mountAsk({
+              container: elAsk,
+              objectIds,
+              openDb: database.openCatalogueDb,
+              placed: () => lastFrame?.placed ?? null,
+              storySentence: (id) => {
+                const holder = storySentenceIds[id];
+                if (holder === undefined || counts === null) return '';
+                return (byId(holder).textContent ?? '').replace(/\s+/g, ' ').trim();
+              },
+              where: () => byId('where').textContent ?? '',
+              intervalMs: FRAME_INTERVAL_MS,
+              emphasise:
+                picture === null
+                  ? null
+                  : (indices, style) => {
+                      picture.setEmphasis(indices, style);
+                      dirty = true;
+                    },
+              opened: (info) => {
+                // The foot states the database it was told of, whichever of the two arrives first.
+                askDatabase = {
+                  engine: info.engine,
+                  version: info.version,
+                  catalogueRows: info.catalogueRows,
+                };
+                foot?.setDatabase(askDatabase);
+              },
+              reducedMotion,
+              problem,
+            });
+            probe.ask = ask.probe;
+            dirty = true;
+          })
+          .catch((error: unknown) => {
+            problem('The questions could not be written', error);
+          });
+        import('./chrome/foot.ts')
+          .then((module) => {
+            footAbove = module.aboveNow;
+            foot = module.mountFoot(elFoot, measure);
+            if (askDatabase !== null) foot.setDatabase(askDatabase);
+            if (lastFrame !== null) tell(lastFrame);
+          })
+          .catch((error: unknown) => {
+            problem('The foot of the page could not be written', error);
+          });
         // The dashboard: its script and its style sheet are asked for only now, after the first
         // picture and with what each object is in hand.
         return Promise.all([import('./dashboard/dashboard.ts'), elementColumns]).then(

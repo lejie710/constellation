@@ -10,6 +10,7 @@
 import { geodeticToEcef } from '../core/geodesy.ts';
 import { DEFAULT_OBSERVER } from '../core/observer-geometry.ts';
 import {
+  ASK_VIEW,
   HISTORY_TRAVEL,
   OPENING,
   SCENE_UNIT_KM,
@@ -180,6 +181,37 @@ export function wholeEarthPose(
     WHOLE_EARTH_VIEW.shiftX,
   );
 }
+
+/**
+ * The whole Earth of "Ask the catalogue": `ASK_VIEW`'s offsets from the
+ * observer, floating like the story's whole Earth. The camera stays clear of
+ * the poles.
+ */
+export function askPose(
+  latitudeDeg: number,
+  longitudeDeg: number,
+  floatShare: number,
+  seconds: number,
+): CameraPose {
+  const float = (degrees: number, periodS: number): number =>
+    floatShare * degrees * Math.sin((2 * Math.PI * seconds) / periodS);
+  const latitude =
+    latitudeDeg +
+    ASK_VIEW.latitudeDeg +
+    float(WHOLE_EARTH_FLOAT.latitudeDeg, WHOLE_EARTH_FLOAT.latitudePeriodS);
+  return abovePose(
+    Math.max(-ASK_POLE_LATITUDE_DEG, Math.min(ASK_POLE_LATITUDE_DEG, latitude)),
+    longitudeDeg +
+      ASK_VIEW.longitudeDeg +
+      float(WHOLE_EARTH_FLOAT.longitudeDeg, WHOLE_EARTH_FLOAT.longitudePeriodS),
+    ASK_VIEW.distance,
+    ASK_VIEW.fovDeg,
+    ASK_VIEW.shiftX,
+  );
+}
+
+/** The camera of "Ask the catalogue" stands no nearer a pole than this latitude, in degrees. */
+export const ASK_POLE_LATITUDE_DEG = 80;
 
 /**
  * The height factor of the opening move, `elapsedS` seconds after the picture

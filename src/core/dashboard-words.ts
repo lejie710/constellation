@@ -347,11 +347,29 @@ export const KIND_WORDS: Readonly<Record<ObjectClass, string>> = {
   unknown: 'an object of no identified type',
 };
 
+/**
+ * How a picked object is named, and whether its kind is said. An object whose
+ * plain name says what it is (the two space stations) reads by that name and
+ * without a kind however it was reached: by its shortcut, by a click or with
+ * the keyboard. Any other object reads by its shortcut's plain name only when
+ * the shortcut picked it, and otherwise by the catalogue's name.
+ */
+export function pickedIdentity(
+  noradId: number,
+  catalogueName: string,
+  kind: ObjectClass | null,
+  reachedBy: Shortcut | null,
+): { readonly name: string; readonly kind: ObjectClass | null } {
+  const unsaid = SHORTCUTS.find((shortcut) => shortcut.noradId === noradId && !shortcut.saysKind);
+  if (unsaid !== undefined) return { name: unsaid.plainName ?? catalogueName, kind: null };
+  return { name: reachedBy?.plainName ?? catalogueName, kind };
+}
+
 /** The facts of a picked object, each from the snapshot or the worker. */
 export interface PickedFacts {
-  /** The catalogue's name, or a shortcut's plain name. */
+  /** The catalogue's name, or a plain name (`pickedIdentity`). */
   readonly name: string;
-  /** `null` leaves the kind unsaid (a shortcut whose name says what it is). */
+  /** `null` leaves the kind unsaid (an object whose plain name says what it is). */
   readonly kind: ObjectClass | null;
   /** 0 when the snapshot gives none. */
   readonly launchYear: number;

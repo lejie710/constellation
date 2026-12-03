@@ -2,14 +2,16 @@
  * The contract between the page and the database that runs in the browser.
  * Types only.
  *
- * Which engine stands behind this interface is decided by measurement, not
- * here. Everything outside `src/db/` talks to the database through this
- * interface and never imports an engine, so the engine can be replaced without
- * touching the page.
+ * Everything outside `src/db/` talks to the database through this interface
+ * and never imports an engine, so the engine can be replaced without
+ * touching the page. The engine was chosen by measurement
+ * (`evidence/database-choice/report.md`).
  *
- * The tables are the same in every engine and are named after the snapshot
- * files they are loaded from: `catalogue` (the columns of `catalogue.csv`) and
- * `elements` (the columns of `elements.csv`).
+ * The tables are those of `pipeline/sql/schema.sql`. `catalogue` holds the
+ * columns of `catalogue.csv` and one more, `drawn`, which the page keeps
+ * equal to what its picture shows (see {@link CatalogueDb.setNotDrawn}).
+ * `elements` is created and left empty: no question on the page reads it,
+ * and filling it would send the visitor four megabytes for nothing.
  */
 
 /** A value a query can return. */
@@ -27,20 +29,25 @@ export interface CatalogueDbInfo {
   readonly engine: string;
   /** Version the engine reports about itself. */
   readonly version: string;
-  /** Rows loaded into each table. */
-  readonly rows: { readonly catalogue: number; readonly elements: number };
+  /** Rows loaded into the catalogue table. */
+  readonly catalogueRows: number;
+  /** Time from starting the worker to the table being filled, in milliseconds. */
+  readonly buildMs: number;
 }
 
 export interface CatalogueDb {
   readonly info: CatalogueDbInfo;
   /** Runs one read-only statement. Rejects on any statement that would change the data. */
   query(sql: string): Promise<QueryResult>;
+  /**
+   * Says which objects that have an element set are not drawn this second,
+   * by catalogue number. Afterwards `drawn` is 1 for exactly the objects on
+   * the globe. The same list as last time costs nothing.
+   */
+  setNotDrawn(noradIds: readonly number[]): Promise<void>;
   /** Releases the engine's memory. The object cannot be used afterwards. */
   close(): Promise<void>;
 }
 
-/** Opens a database and loads the two snapshot files into it. */
-export type OpenCatalogueDb = (files: {
-  readonly catalogueCsv: string;
-  readonly elementsCsv: string;
-}) => Promise<CatalogueDb>;
+/** Starts the database's worker and fills the catalogue table from the snapshot. */
+export type OpenCatalogueDb = () => Promise<CatalogueDb>;

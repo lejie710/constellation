@@ -219,9 +219,9 @@
       "sha256": "9625d62096dec16f37c1d26e513d8dd60238d6c370bf10cd1068fc72888d29ac"
     },
     "answers.json": {
-      "bytes": 3105,
+      "bytes": 4701,
       "rows": 7,
-      "sha256": "8d02545eac4efb4d0e7481e9ac1df084fa70895ee6a1880e74c547e69e9391ed"
+      "sha256": "604ff1abde26a9e1158bc1b92fbf174e65dacb503c46a572ea29f407b0ea6628"
     },
     "catalogue.csv": {
       "bytes": 5922160,

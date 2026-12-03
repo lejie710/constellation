@@ -5,6 +5,13 @@
 --
 -- An empty field stays empty text, never NULL: a question asks
 -- `decay_date = ''`, not `decay_date IS NULL`.
+--
+-- `drawn` is the one column that is not in the file. After loading,
+-- drawn/reset.sql makes it equal to `has_elements`, and there the pipeline
+-- leaves it. The page keeps it equal to what its picture shows that second:
+-- before a question runs it resets the column and then clears it, with
+-- drawn/clear.sql, for each object whose position could not be computed. A
+-- question that says "drawn" therefore counts exactly the points on the globe.
 CREATE TABLE catalogue (
     norad_cat_id INTEGER PRIMARY KEY,
     object_name TEXT NOT NULL,
@@ -21,7 +28,8 @@ CREATE TABLE catalogue (
     object_class TEXT NOT NULL,
     operator TEXT NOT NULL,
     has_elements INTEGER NOT NULL,
-    launch_year INTEGER NOT NULL
+    launch_year INTEGER NOT NULL,
+    drawn INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE TABLE elements (

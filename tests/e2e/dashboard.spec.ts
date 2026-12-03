@@ -143,7 +143,11 @@ const open = async (page: Page, address = DIRECT): Promise<void> => {
   );
   if (!address.includes('view=dashboard')) {
     await page.evaluate(() => {
-      window.scrollTo(0, document.documentElement.scrollHeight);
+      // The dashboard at rest is where the way home ends: the page goes on below it.
+      window.scrollTo(
+        0,
+        (window as unknown as Probed).__constellationProbe.story.landmarksPx[8] ?? 0,
+      );
     });
   }
   await page.waitForFunction(
@@ -649,6 +653,38 @@ test.describe('the dashboard', () => {
     }
   });
 
+  test('a space station picked by a click reads by its plain name, never as a working satellite', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await open(page);
+    const plain = ['The space station', 'China’s space station'];
+    for (const [at, label] of plain.entries()) {
+      const noradId = SHORTCUTS[at]?.noradId ?? 0;
+      // The shortcut brings the station into view; the click on its point then picks it with no shortcut.
+      await page.getByRole('button', { name: label, exact: true }).click();
+      await picked(page);
+      await page.waitForTimeout(450);
+      const point = await page.evaluate((id) => {
+        const dash = (window as unknown as Probed).__constellationProbe.dash;
+        return dash === null ? null : dash.screenOf(dash.indexOf(id));
+      }, noradId);
+      if (point === null || !point.visible) throw new Error('The station is not on the picture');
+      await page.mouse.click(point.x, point.y);
+      await page.waitForFunction((id) => {
+        const now = (window as unknown as Probed).__constellationProbe.dash?.picked;
+        return now?.noradId === id && now.shortcut === null && now.facts != null;
+      }, noradId);
+      const seen = await look(page);
+      expect(seen.dash.picked?.facts?.kind).toBeNull();
+      expect(seen.pick.startsWith(`${label}, launched in `)).toBe(true);
+      expect(seen.pick).not.toContain('satellite');
+      await page.keyboard.press('Escape');
+      await expect(page.locator('.w-pick')).toBeHidden();
+    }
+  });
+
   test('cuts a flight for a visitor who asked for reduced motion', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await open(page);
@@ -729,7 +765,11 @@ test.describe('the dashboard', () => {
     await expect(page.locator('.w-back')).toBeHidden();
 
     await page.evaluate(() => {
-      window.scrollTo(0, document.documentElement.scrollHeight);
+      // The dashboard at rest is where the way home ends: the page goes on below it.
+      window.scrollTo(
+        0,
+        (window as unknown as Probed).__constellationProbe.story.landmarksPx[8] ?? 0,
+      );
     });
     await page.waitForFunction(
       () => (window as unknown as Probed).__constellationProbe.dash?.active === true,
@@ -743,7 +783,14 @@ test.describe('the dashboard', () => {
       expect(back.pose.position[axis]).toBeCloseTo(rest.pose.position[axis] ?? NaN, 9);
       expect(back.pose.target[axis]).toBeCloseTo(rest.pose.target[axis] ?? NaN, 9);
     }
-    expect(back.boxes).toEqual(rest.boxes);
+    // The same blocks in the same places. The notes are live text of two different seconds and
+    // may take another line, so their bottom edge, and their column's, is not compared.
+    const placed = (boxes: Look['boxes']): unknown => ({
+      ...boxes,
+      left: boxes.left.slice(0, 3),
+      notes: boxes.notes.slice(0, 3),
+    });
+    expect(placed(back.boxes)).toEqual(placed(rest.boxes));
     await expect(page.locator('#dash')).toHaveCSS('opacity', '1');
 
     // From the junk's rest, one press of Space lands on the dashboard in full.
@@ -936,7 +983,11 @@ test.describe('the dashboard', () => {
     }
     // At rest the same controls take focus.
     await page.evaluate(() => {
-      window.scrollTo(0, document.documentElement.scrollHeight);
+      // The dashboard at rest is where the way home ends: the page goes on below it.
+      window.scrollTo(
+        0,
+        (window as unknown as Probed).__constellationProbe.story.landmarksPx[8] ?? 0,
+      );
     });
     await page.waitForFunction(
       () => (window as unknown as Probed).__constellationProbe.dash?.active === true,
@@ -1008,7 +1059,11 @@ test.describe('the dashboard', () => {
       asked.filter((url) => /data\/(cities\.csv|places\.json)/.test(url));
     expect(data()).toEqual([]);
     await page.evaluate(() => {
-      window.scrollTo(0, document.documentElement.scrollHeight);
+      // The dashboard at rest is where the way home ends: the page goes on below it.
+      window.scrollTo(
+        0,
+        (window as unknown as Probed).__constellationProbe.story.landmarksPx[8] ?? 0,
+      );
     });
     await page.waitForFunction(
       () => {

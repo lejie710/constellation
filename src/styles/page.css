@@ -47,7 +47,7 @@
   --s3-turn: 70vh; /* colour changes its meaning: the dial's one tone to the junk */
   --s3-hold2: 110vh; /* the junk rests */
   --s4-in: 70vh; /* the colours go out and the camera returns to the first window */
-  --s4-hold: 100vh; /* the dashboard rests */
+  --s4-hold: 55vh; /* the dashboard rests, then hands over to the questions */
 }
 
 html {
@@ -421,6 +421,41 @@ body {
 .mark--home1 {
   top: var(--s4-in);
 }
+/* ---------------------------------------------------------------- Ask the catalogue */
+
+/* The section begins where the dashboard's rest ends, so its block is pinned while the camera
+   pulls back to the whole Earth; the script fades it in. The empty block after it is the scroll
+   it stays pinned for: a sticky block may only move inside its parent's content box, so that
+   scroll is real content, not padding. If an opened SQL text makes the block taller than the
+   window, its lower part comes into view as the section ends: nothing is clipped. What the
+   block holds, and its look, arrive with the section's own script and style sheet. */
+.stop--ask {
+  --s5-in: 70vh; /* the dashboard hands over to Ask; done by 55 percent of this */
+  --s5-hold: 60vh; /* Ask rests, then scrolls away as the foot arrives */
+  margin-top: calc(-1 * var(--screen));
+  height: auto;
+  min-height: 0;
+}
+.stop--ask::after {
+  content: '';
+  display: block;
+  height: calc(var(--s5-in) + var(--s5-hold));
+}
+.mark--ask1 {
+  top: var(--s5-in);
+}
+.ask {
+  position: sticky;
+  top: 0;
+  min-height: var(--screen);
+  opacity: 0;
+  display: flex;
+}
+.ask[hidden] {
+  display: flex;
+  visibility: hidden;
+}
+
 /* At the dashboard the ring's label stands inside the ring, clear of the notes in the margin. */
 .pin--ring.is-inside {
   margin-left: 34px; /* RING_LABEL_CLEAR.insidePx in src/main.ts */

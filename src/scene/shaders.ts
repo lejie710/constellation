@@ -92,6 +92,12 @@ void main() {
  * `uJunk` blends the dial's one tone into junk and the rest. `uDim`
  * multiplies every point's strength: the points step back while a visitor
  * has picked one of them.
+ *
+ * Last, `uAsk` blends all of that into the look of "Ask the catalogue":
+ * every point faint dust, except the objects an answer is about (`aAsk`),
+ * which take the answer's colour. `uAskDim` lets the dust recede further
+ * under an answer, and `uAskPulse` makes an answer's points larger for a
+ * moment as they arrive.
  */
 export const POINT_VERTEX = /* glsl */ `
 attribute vec3 aVelocity;
@@ -100,6 +106,7 @@ attribute float aState;
 attribute float aGroup;
 attribute float aYear;
 attribute float aJunk;
+attribute float aAsk;
 uniform float uDt;
 uniform float uScale;
 uniform float uPixelRatio;
@@ -123,6 +130,14 @@ uniform float uJunk;
 uniform vec4 uJunkColour[2];
 uniform float uJunkSize[2];
 uniform float uDim;
+uniform float uAsk;
+uniform vec4 uAskRest;
+uniform float uAskRestSize;
+uniform vec4 uAskLit;
+uniform float uAskLitSize;
+uniform float uAskDim;
+uniform float uAskPulse;
+uniform float uAskPulseSize;
 varying vec4 vColour;
 void main() {
   vec3 ecef = (position + aVelocity * uDt) * uScale;
@@ -149,6 +164,17 @@ void main() {
     told.a *= lit * (1.0 + uFreshOpacity * fresh);
     colour = mix(colour, told, uHistory);
     size = mix(size, toldSize, uHistory);
+  }
+  if (uAsk > 0.0) {
+    vec4 asked = uAskRest;
+    float askedSize = uAskRestSize;
+    asked.a *= uAskDim;
+    if (aAsk > 0.5) {
+      asked = uAskLit;
+      askedSize = uAskLitSize * (1.0 + uAskPulseSize * uAskPulse);
+    }
+    colour = mix(colour, asked, uAsk);
+    size = mix(size, askedSize, uAsk);
   }
   gl_PointSize = max(size * uPixelRatio, 0.0);
   if (aState > 1.5 || colour.a <= 0.0 || size <= 0.0) {

@@ -37,6 +37,7 @@ import {
   pickedParts,
   SEE_THE_STORY,
   SHORTCUTS,
+  pickedIdentity,
   SHORTCUTS_LEAD,
   skyDomePoint,
   STATION_NORAD_ID,
@@ -805,11 +806,15 @@ export function mountDashboard(host: DashboardHost): Dashboard {
     if (at === null) return null;
     const here = geodeticToEcef(observer.latitudeDeg, observer.longitudeDeg, observer.heightKm);
     const ground = ecefToGeodetic(at[0], at[1], at[2]);
-    const shortcut = picked.shortcut;
-    const kind = OBJECT_CLASSES[host.classCodes[picked.index] ?? -1] ?? null;
+    const identity = pickedIdentity(
+      objectIds[picked.index] ?? 0,
+      names[picked.index] ?? '',
+      OBJECT_CLASSES[host.classCodes[picked.index] ?? -1] ?? null,
+      picked.shortcut,
+    );
     return {
-      name: shortcut?.plainName ?? names[picked.index] ?? '',
-      kind: shortcut !== null && !shortcut.saysKind ? null : kind,
+      name: identity.name,
+      kind: identity.kind,
       launchYear: host.launchYears[picked.index] ?? 0,
       rangeKm: Math.hypot(at[0] - here.x, at[1] - here.y, at[2] - here.z),
       // The horizon rule is the worker's, decided in double precision at its last answer.

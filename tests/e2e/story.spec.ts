@@ -457,7 +457,8 @@ test.describe('stop 3, the junk', () => {
     expect(seen.scrollY).toBe(rested);
     expect(rested).toBeGreaterThan(seen.story.landmarksPx[MARK.turnEnd] ?? 0);
     expect(seen.opacity).toMatchObject({ junk: 1, fill: 0, whose: 0, cue: 0 });
-    expect(await page.locator('main > section').count()).toBe(4);
+    // The dashboard's section is the next one after the third stop's; the page goes on below it.
+    expect(await page.locator('#how + section').getAttribute('id')).toBe('overhead');
   });
 });
 
@@ -857,7 +858,11 @@ for (const [size, design] of Object.entries(DESIGN)) {
     await page.evaluate(() => document.fonts.ready);
 
     // The lengths of scroll are the design's, to the pixel.
-    expect((await look(page)).story.landmarksPx).toEqual(design.landmarksPx);
+    // The last landmark is the page's end, which is not the story's: what follows the dashboard
+    // is as long as its own text.
+    expect((await look(page)).story.landmarksPx.slice(0, MARK.end)).toEqual(
+      design.landmarksPx.slice(0, MARK.end),
+    );
 
     for (const [place, boxes] of Object.entries(design.places)) {
       const [landmark, share] = DESIGN_PLACES[place] ?? [0, 0];

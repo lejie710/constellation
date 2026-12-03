@@ -25,6 +25,9 @@ Every downloaded file is kept unchanged in `data/raw/` with its address, time, s
 | ------------ | ------- | ------- | ------------------------------------------------------------------------ |
 | three        | 0.187.0 | MIT     | Copyright 2010-2026 three.js authors                                     |
 | satellite.js | 7.2.0   | MIT     | Copyright 2013 Shashwat Kandadai, UCSC Jack Baskin School of Engineering |
+| sql.js       | 1.17.0  | MIT     | Copyright 2017 sql.js authors                                            |
+
+sql.js is SQLite compiled to WebAssembly; SQLite itself is in the public domain (sqlite.org/copyright.html). Its file `sql-wasm-browser.wasm` is served unchanged, under a name the build gives it. The archive's size, SHA-256 and time of download are in `evidence/downloads/npm-packages.json`.
 
 The versions are those pinned in `package.json`; `verification/sgp4/library.verify.ts` fails if the installed orbit library is a different one.
 
@@ -40,13 +43,11 @@ In `public/fonts/`, as Latin subsets in WOFF2 form, one file per weight the page
 | Sofia Sans    | `sofia-sans-latin-300-normal.woff2`, `-400-`, `-600-` | SIL Open Font Licence 1.1, `LICENSE-SofiaSans.txt`    | Copyright 2019 The Sofia Sans Project Authors (github.com/lettersoup/Sofia-Sans)                                                                                                                                                                                               |
 | Cascadia Mono | `cascadia-mono-latin-400-normal.woff2`                | SIL Open Font Licence 1.1, `LICENSE-CascadiaMono.txt` | Not confirmed. The licence text shipped with this file opens with a line that does not name the typeface's authors. The upstream project is github.com/microsoft/cascadia-code; its copyright line is to be put here, and its own licence text beside the file, before release |
 
-The drawing of the name in `src/assets/wordmark.svg` is made of outlines of Newsreader's letters and is used under the same licence.
+The drawing of the name in `src/assets/wordmark.svg` and the icons (`public/favicon.svg`, `public/favicon-16.png`, `public/favicon-32.png`, `public/apple-touch-icon.png`, `public/icon-512.png`, `src/assets/icon-large.svg`, `src/assets/icon-touch.svg`) are made of outlines of Newsreader's letters by `tools/draw-logo.mjs` and `tools/draw-icons.mjs`, and are used under the same licence.
 
-## To be listed when added
+## The link-preview picture
 
-Nothing below is in the repository yet. Each is added to the tables above, with its licence file, in the same change that adds it.
-
-- The database engine that runs in the browser.
+`public/card.png` (1200 by 627 pixels, 556,933 bytes, SHA-256 `d1a62e43e2a683811bdef8e58e2b385cc37d33815ab0aa816022de3682df265d`) is this project's own picture: the first screen's window as the application drew it on 2 December 2026 at 13:20 UTC, with the page's question and the name set over it in Newsreader. The Earth in it is drawn from the NASA Earth Observatory imagery credited above and the points from CelesTrak's data; the terms and credits of those sources apply to it as they do to the page.
 
 ## Software used to build and test, not shipped
 

@@ -1,0 +1,852 @@
+{
+ "measuredUtc": "2026-12-03T09:38:24.622Z",
+ "system": "Windows_NT 10.0.26100, x64, 16 logical processors",
+ "browser": "Chrome 158.0.8127.89, headless",
+ "runs": 3,
+ "repeats": 9,
+ "packages": {
+  "sql.js": "1.17.0",
+  "@duckdb/duckdb-wasm": "1.33.1-dev57.0",
+  "apache-arrow": "17.0.0"
+ },
+ "catalogue": {
+  "raw": 5922160,
+  "gzip": 801861,
+  "brotli": 524069
+ },
+ "engines": [
+  {
+   "which": "sqljs",
+   "engine": "SQLite 3.54.1",
+   "openMs": 482.7999999523163,
+   "loadMs": 1909.8999999761581,
+   "slowestOpenAndLoadMs": 2665.1999999284744,
+   "rows": 71478,
+   "memoryBytes": 22151168,
+   "ownBytes": null,
+   "isolated": false,
+   "answers": [
+    {
+     "id": "junk_share",
+     "firstMs": 92.10000002384186,
+     "medianMs": 92.5,
+     "equal": true
+    },
+    {
+     "id": "largest_debris_cloud",
+     "firstMs": 119.79999995231628,
+     "medianMs": 102.20000004768372,
+     "equal": true
+    },
+    {
+     "id": "objects_by_kind",
+     "firstMs": 85.79999995231628,
+     "medianMs": 93.39999997615814,
+     "equal": true
+    },
+    {
+     "id": "oldest_in_orbit",
+     "firstMs": 128.5,
+     "medianMs": 86.10000002384186,
+     "equal": true
+    },
+    {
+     "id": "starlink_share",
+     "firstMs": 43.40000009536743,
+     "medianMs": 42.700000047683716,
+     "equal": true
+    },
+    {
+     "id": "this_year_up_and_down",
+     "firstMs": 204.89999997615814,
+     "medianMs": 178,
+     "equal": true
+    },
+    {
+     "id": "working_launched_since",
+     "firstMs": 52.700000047683716,
+     "medianMs": 46.800000071525574,
+     "equal": true
+    }
+   ],
+   "files": {
+    "/m/sql.js/dist/sql-wasm.js": {
+     "raw": 63692,
+     "gzip": 22446,
+     "brotli": 19475
+    },
+    "/m/sql.js/dist/sql-wasm.wasm": {
+     "raw": 688280,
+     "gzip": 337829,
+     "brotli": 290779
+    },
+    "/catalogue.csv": {
+     "raw": 5922160,
+     "gzip": 801861,
+     "brotli": 524069
+    }
+   },
+   "outside": [],
+   "failedRuns": 0
+  },
+  {
+   "which": "duckdb",
+   "engine": "DuckDB v1.5.4",
+   "openMs": 2123.899999976158,
+   "loadMs": 438.7000000476837,
+   "slowestOpenAndLoadMs": 2785.2000000476837,
+   "rows": 71478,
+   "memoryBytes": 0,
+   "ownBytes": 18556928,
+   "isolated": false,
+   "answers": [
+    {
+     "id": "junk_share",
+     "firstMs": 26.5,
+     "medianMs": 7.600000023841858,
+     "equal": true
+    },
+    {
+     "id": "largest_debris_cloud",
+     "firstMs": 79.60000002384186,
+     "medianMs": 13.699999928474426,
+     "equal": true
+    },
+    {
+     "id": "objects_by_kind",
+     "firstMs": 21.5,
+     "medianMs": 6.400000095367432,
+     "equal": true
+    },
+    {
+     "id": "oldest_in_orbit",
+     "firstMs": 35.10000002384186,
+     "medianMs": 19.600000023841858,
+     "equal": true
+    },
+    {
+     "id": "starlink_share",
+     "firstMs": 7.399999976158142,
+     "medianMs": 6.200000047683716,
+     "equal": true
+    },
+    {
+     "id": "this_year_up_and_down",
+     "firstMs": 52.300000071525574,
+     "medianMs": 21.699999928474426,
+     "equal": true
+    },
+    {
+     "id": "working_launched_since",
+     "firstMs": 28,
+     "medianMs": 7.300000071525574,
+     "equal": true
+    }
+   ],
+   "files": {
+    "/m/@duckdb/duckdb-wasm/dist/duckdb-browser.mjs": {
+     "raw": 32000,
+     "gzip": 8359,
+     "brotli": 7398
+    },
+    "/m/apache-arrow/Arrow.dom.mjs": {
+     "raw": 4210,
+     "gzip": 1325,
+     "brotli": 1083
+    },
+    "/m/apache-arrow/io/adapters.mjs": {
+     "raw": 13349,
+     "gzip": 3156,
+     "brotli": 2650
+    },
+    "/m/apache-arrow/builder.mjs": {
+     "raw": 13534,
+     "gzip": 3942,
+     "brotli": 3319
+    },
+    "/m/apache-arrow/ipc/reader.mjs": {
+     "raw": 26497,
+     "gzip": 5007,
+     "brotli": 4299
+    },
+    "/m/apache-arrow/ipc/writer.mjs": {
+     "raw": 17185,
+     "gzip": 4036,
+     "brotli": 3501
+    },
+    "/m/apache-arrow/io/whatwg/iterable.mjs": {
+     "raw": 4340,
+     "gzip": 1297,
+     "brotli": 1068
+    },
+    "/m/apache-arrow/io/whatwg/builder.mjs": {
+     "raw": 4224,
+     "gzip": 1389,
+     "brotli": 1148
+    },
+    "/m/apache-arrow/io/whatwg/reader.mjs": {
+     "raw": 2418,
+     "gzip": 991,
+     "brotli": 776
+    },
+    "/m/apache-arrow/io/whatwg/writer.mjs": {
+     "raw": 2193,
+     "gzip": 950,
+     "brotli": 743
+    },
+    "/m/apache-arrow/Arrow.mjs": {
+     "raw": 5256,
+     "gzip": 1569,
+     "brotli": 1309
+    },
+    "/m/tslib/tslib.es6.mjs": {
+     "raw": 18116,
+     "gzip": 5528,
+     "brotli": 4865
+    },
+    "/m/apache-arrow/util/buffer.mjs": {
+     "raw": 12253,
+     "gzip": 2952,
+     "brotli": 2532
+    },
+    "/m/apache-arrow/row/map.mjs": {
+     "raw": 4647,
+     "gzip": 1553,
+     "brotli": 1297
+    },
+    "/m/apache-arrow/data.mjs": {
+     "raw": 19496,
+     "gzip": 3380,
+     "brotli": 2911
+    },
+    "/m/apache-arrow/vector.mjs": {
+     "raw": 15959,
+     "gzip": 4249,
+     "brotli": 3618
+    },
+    "/m/apache-arrow/type.mjs": {
+     "raw": 21632,
+     "gzip": 4241,
+     "brotli": 3534
+    },
+    "/m/apache-arrow/builder/buffer.mjs": {
+     "raw": 4872,
+     "gzip": 1632,
+     "brotli": 1375
+    },
+    "/m/apache-arrow/builder/valid.mjs": {
+     "raw": 2295,
+     "gzip": 1122,
+     "brotli": 860
+    },
+    "/m/apache-arrow/table.mjs": {
+     "raw": 13558,
+     "gzip": 3791,
+     "brotli": 3274
+    },
+    "/m/apache-arrow/ipc/message.mjs": {
+     "raw": 11832,
+     "gzip": 2666,
+     "brotli": 2276
+    },
+    "/m/apache-arrow/ipc/metadata/message.mjs": {
+     "raw": 20144,
+     "gzip": 4607,
+     "brotli": 4054
+    },
+    "/m/apache-arrow/ipc/metadata/file.mjs": {
+     "raw": 5397,
+     "gzip": 1564,
+     "brotli": 1347
+    },
+    "/m/apache-arrow/enum.mjs": {
+     "raw": 5635,
+     "gzip": 1999,
+     "brotli": 1618
+    },
+    "/m/apache-arrow/visitor/typecomparator.mjs": {
+     "raw": 7953,
+     "gzip": 1488,
+     "brotli": 1227
+    },
+    "/m/apache-arrow/io/stream.mjs": {
+     "raw": 6767,
+     "gzip": 1696,
+     "brotli": 1418
+    },
+    "/m/apache-arrow/visitor/vectorassembler.mjs": {
+     "raw": 9564,
+     "gzip": 2858,
+     "brotli": 2422
+    },
+    "/m/apache-arrow/visitor/jsontypeassembler.mjs": {
+     "raw": 3818,
+     "gzip": 1079,
+     "brotli": 867
+    },
+    "/m/apache-arrow/visitor/jsonvectorassembler.mjs": {
+     "raw": 5421,
+     "gzip": 1636,
+     "brotli": 1376
+    },
+    "/m/apache-arrow/recordbatch.mjs": {
+     "raw": 12455,
+     "gzip": 3482,
+     "brotli": 2970
+    },
+    "/m/apache-arrow/util/compat.mjs": {
+     "raw": 3772,
+     "gzip": 1077,
+     "brotli": 862
+    },
+    "/m/apache-arrow/io/interfaces.mjs": {
+     "raw": 4735,
+     "gzip": 1418,
+     "brotli": 1156
+    },
+    "/m/apache-arrow/io/file.mjs": {
+     "raw": 5217,
+     "gzip": 1439,
+     "brotli": 1171
+    },
+    "/m/apache-arrow/visitor/vectorloader.mjs": {
+     "raw": 10141,
+     "gzip": 1907,
+     "brotli": 1596
+    },
+    "/m/apache-arrow/factories.mjs": {
+     "raw": 10752,
+     "gzip": 2975,
+     "brotli": 2511
+    },
+    "/m/apache-arrow/fb/message-header.mjs": {
+     "raw": 2287,
+     "gzip": 685,
+     "brotli": 551
+    },
+    "/m/apache-arrow/visitor.mjs": {
+     "raw": 13711,
+     "gzip": 2314,
+     "brotli": 1939
+    },
+    "/m/apache-arrow/schema.mjs": {
+     "raw": 5767,
+     "gzip": 1868,
+     "brotli": 1557
+    },
+    "/m/apache-arrow/row/struct.mjs": {
+     "raw": 4526,
+     "gzip": 1528,
+     "brotli": 1270
+    },
+    "/m/apache-arrow/builder/bool.mjs": {
+     "raw": 1173,
+     "gzip": 648,
+     "brotli": 476
+    },
+    "/m/apache-arrow/builder/null.mjs": {
+     "raw": 1100,
+     "gzip": 635,
+     "brotli": 454
+    },
+    "/m/apache-arrow/builder/date.mjs": {
+     "raw": 1335,
+     "gzip": 653,
+     "brotli": 475
+    },
+    "/m/apache-arrow/builder/decimal.mjs": {
+     "raw": 1062,
+     "gzip": 608,
+     "brotli": 433
+    },
+    "/m/apache-arrow/builder/dictionary.mjs": {
+     "raw": 3493,
+     "gzip": 1225,
+     "brotli": 986
+    },
+    "/m/apache-arrow/builder/fixedsizebinary.mjs": {
+     "raw": 1102,
+     "gzip": 618,
+     "brotli": 449
+    },
+    "/m/apache-arrow/builder/float.mjs": {
+     "raw": 1423,
+     "gzip": 688,
+     "brotli": 502
+    },
+    "/m/apache-arrow/builder/int.mjs": {
+     "raw": 1545,
+     "gzip": 651,
+     "brotli": 472
+    },
+    "/m/apache-arrow/builder/time.mjs": {
+     "raw": 1663,
+     "gzip": 689,
+     "brotli": 496
+    },
+    "/m/apache-arrow/builder/timestamp.mjs": {
+     "raw": 1788,
+     "gzip": 695,
+     "brotli": 500
+    },
+    "/m/apache-arrow/builder/interval.mjs": {
+     "raw": 1413,
+     "gzip": 661,
+     "brotli": 463
+    },
+    "/m/apache-arrow/builder/duration.mjs": {
+     "raw": 1763,
+     "gzip": 693,
+     "brotli": 503
+    },
+    "/m/apache-arrow/builder/utf8.mjs": {
+     "raw": 1728,
+     "gzip": 826,
+     "brotli": 629
+    },
+    "/m/apache-arrow/builder/largeutf8.mjs": {
+     "raw": 1758,
+     "gzip": 838,
+     "brotli": 647
+    },
+    "/m/apache-arrow/builder/binary.mjs": {
+     "raw": 2076,
+     "gzip": 909,
+     "brotli": 738
+    },
+    "/m/apache-arrow/builder/largebinary.mjs": {
+     "raw": 2102,
+     "gzip": 924,
+     "brotli": 720
+    },
+    "/m/apache-arrow/builder/list.mjs": {
+     "raw": 2062,
+     "gzip": 949,
+     "brotli": 732
+    },
+    "/m/apache-arrow/builder/fixedsizelist.mjs": {
+     "raw": 1605,
+     "gzip": 828,
+     "brotli": 662
+    },
+    "/m/apache-arrow/builder/map.mjs": {
+     "raw": 2392,
+     "gzip": 1059,
+     "brotli": 828
+    },
+    "/m/apache-arrow/builder/struct.mjs": {
+     "raw": 1957,
+     "gzip": 909,
+     "brotli": 713
+    },
+    "/m/apache-arrow/builder/union.mjs": {
+     "raw": 3350,
+     "gzip": 1225,
+     "brotli": 975
+    },
+    "/m/apache-arrow/ipc/serialization.mjs": {
+     "raw": 1890,
+     "gzip": 892,
+     "brotli": 697
+    },
+    "/m/apache-arrow/util/bn.mjs": {
+     "raw": 7007,
+     "gzip": 2161,
+     "brotli": 1826
+    },
+    "/m/apache-arrow/util/int.mjs": {
+     "raw": 13439,
+     "gzip": 2557,
+     "brotli": 2109
+    },
+    "/m/apache-arrow/util/bit.mjs": {
+     "raw": 5286,
+     "gzip": 1873,
+     "brotli": 1585
+    },
+    "/m/apache-arrow/util/math.mjs": {
+     "raw": 4215,
+     "gzip": 1655,
+     "brotli": 1384
+    },
+    "/m/apache-arrow/util/vector.mjs": {
+     "raw": 6402,
+     "gzip": 1928,
+     "brotli": 1639
+    },
+    "/m/apache-arrow/util/pretty.mjs": {
+     "raw": 1808,
+     "gzip": 900,
+     "brotli": 684
+    },
+    "/m/apache-arrow/util/utf8.mjs": {
+     "raw": 1065,
+     "gzip": 598,
+     "brotli": 428
+    },
+    "/m/apache-arrow/visitor/get.mjs": {
+     "raw": 11321,
+     "gzip": 2343,
+     "brotli": 2035
+    },
+    "/m/apache-arrow/visitor/set.mjs": {
+     "raw": 13349,
+     "gzip": 2656,
+     "brotli": 2298
+    },
+    "/m/apache-arrow/util/chunk.mjs": {
+     "raw": 5017,
+     "gzip": 1653,
+     "brotli": 1377
+    },
+    "/m/apache-arrow/visitor/indexof.mjs": {
+     "raw": 6228,
+     "gzip": 1566,
+     "brotli": 1283
+    },
+    "/m/apache-arrow/util/bigint.mjs": {
+     "raw": 1779,
+     "gzip": 884,
+     "brotli": 698
+    },
+    "/m/apache-arrow/visitor/iterator.mjs": {
+     "raw": 5608,
+     "gzip": 1377,
+     "brotli": 1139
+    },
+    "/m/apache-arrow/util/recordbatch.mjs": {
+     "raw": 3534,
+     "gzip": 1340,
+     "brotli": 1120
+    },
+    "/m/apache-arrow/fb/block.mjs": {
+     "raw": 1228,
+     "gzip": 493,
+     "brotli": 402
+    },
+    "/m/apache-arrow/fb/footer.mjs": {
+     "raw": 4103,
+     "gzip": 963,
+     "brotli": 848
+    },
+    "/m/flatbuffers/mjs/flatbuffers.js": {
+     "raw": 401,
+     "gzip": 190,
+     "brotli": 155
+    },
+    "/m/apache-arrow/fb/schema.mjs": {
+     "raw": 4794,
+     "gzip": 1084,
+     "brotli": 939
+    },
+    "/m/apache-arrow/fb/int.mjs": {
+     "raw": 1572,
+     "gzip": 543,
+     "brotli": 475
+    },
+    "/m/apache-arrow/fb/record-batch.mjs": {
+     "raw": 3604,
+     "gzip": 1081,
+     "brotli": 905
+    },
+    "/m/apache-arrow/fb/dictionary-batch.mjs": {
+     "raw": 2329,
+     "gzip": 845,
+     "brotli": 706
+    },
+    "/m/apache-arrow/fb/buffer.mjs": {
+     "raw": 1398,
+     "gzip": 594,
+     "brotli": 489
+    },
+    "/m/apache-arrow/fb/field.mjs": {
+     "raw": 4759,
+     "gzip": 1178,
+     "brotli": 998
+    },
+    "/m/apache-arrow/fb/field-node.mjs": {
+     "raw": 1647,
+     "gzip": 744,
+     "brotli": 592
+    },
+    "/m/apache-arrow/fb/type.mjs": {
+     "raw": 5295,
+     "gzip": 1111,
+     "brotli": 965
+    },
+    "/m/apache-arrow/fb/key-value.mjs": {
+     "raw": 1903,
+     "gzip": 624,
+     "brotli": 527
+    },
+    "/m/apache-arrow/fb/endianness.mjs": {
+     "raw": 427,
+     "gzip": 239,
+     "brotli": 182
+    },
+    "/m/apache-arrow/fb/floating-point.mjs": {
+     "raw": 1481,
+     "gzip": 525,
+     "brotli": 484
+    },
+    "/m/apache-arrow/fb/decimal.mjs": {
+     "raw": 2419,
+     "gzip": 807,
+     "brotli": 681
+    },
+    "/m/apache-arrow/fb/date.mjs": {
+     "raw": 1680,
+     "gzip": 716,
+     "brotli": 601
+    },
+    "/m/apache-arrow/fb/time.mjs": {
+     "raw": 2401,
+     "gzip": 956,
+     "brotli": 795
+    },
+    "/m/apache-arrow/fb/interval.mjs": {
+     "raw": 1400,
+     "gzip": 527,
+     "brotli": 452
+    },
+    "/m/apache-arrow/fb/timestamp.mjs": {
+     "raw": 7404,
+     "gzip": 2439,
+     "brotli": 1952
+    },
+    "/m/apache-arrow/fb/duration.mjs": {
+     "raw": 1386,
+     "gzip": 523,
+     "brotli": 452
+    },
+    "/m/apache-arrow/fb/union.mjs": {
+     "raw": 2751,
+     "gzip": 868,
+     "brotli": 753
+    },
+    "/m/apache-arrow/fb/fixed-size-binary.mjs": {
+     "raw": 1488,
+     "gzip": 535,
+     "brotli": 458
+    },
+    "/m/apache-arrow/fb/fixed-size-list.mjs": {
+     "raw": 1458,
+     "gzip": 532,
+     "brotli": 478
+    },
+    "/m/apache-arrow/fb/map.mjs": {
+     "raw": 2399,
+     "gzip": 1011,
+     "brotli": 836
+    },
+    "/m/apache-arrow/fb/message.mjs": {
+     "raw": 3699,
+     "gzip": 943,
+     "brotli": 833
+    },
+    "/m/apache-arrow/fb/metadata-version.mjs": {
+     "raw": 1458,
+     "gzip": 645,
+     "brotli": 496
+    },
+    "/m/apache-arrow/visitor/typeassembler.mjs": {
+     "raw": 5719,
+     "gzip": 1643,
+     "brotli": 1364
+    },
+    "/m/apache-arrow/ipc/metadata/json.mjs": {
+     "raw": 7660,
+     "gzip": 2194,
+     "brotli": 1865
+    },
+    "/m/apache-arrow/fb/union-mode.mjs": {
+     "raw": 292,
+     "gzip": 208,
+     "brotli": 164
+    },
+    "/m/apache-arrow/fb/date-unit.mjs": {
+     "raw": 289,
+     "gzip": 215,
+     "brotli": 163
+    },
+    "/m/apache-arrow/fb/precision.mjs": {
+     "raw": 340,
+     "gzip": 223,
+     "brotli": 171
+    },
+    "/m/apache-arrow/fb/time-unit.mjs": {
+     "raw": 411,
+     "gzip": 235,
+     "brotli": 184
+    },
+    "/m/apache-arrow/fb/interval-unit.mjs": {
+     "raw": 406,
+     "gzip": 238,
+     "brotli": 193
+    },
+    "/m/apache-arrow/visitor/builderctor.mjs": {
+     "raw": 5349,
+     "gzip": 1346,
+     "brotli": 1083
+    },
+    "/m/apache-arrow/fb/sparse-tensor.mjs": {
+     "raw": 4448,
+     "gzip": 1152,
+     "brotli": 992
+    },
+    "/m/apache-arrow/fb/tensor.mjs": {
+     "raw": 4208,
+     "gzip": 1142,
+     "brotli": 981
+    },
+    "/m/flatbuffers/mjs/constants.js": {
+     "raw": 138,
+     "gzip": 96,
+     "brotli": 82
+    },
+    "/m/flatbuffers/mjs/utils.js": {
+     "raw": 237,
+     "gzip": 140,
+     "brotli": 124
+    },
+    "/m/flatbuffers/mjs/encoding.js": {
+     "raw": 195,
+     "gzip": 126,
+     "brotli": 113
+    },
+    "/m/flatbuffers/mjs/builder.js": {
+     "raw": 18501,
+     "gzip": 4415,
+     "brotli": 3808
+    },
+    "/m/flatbuffers/mjs/byte-buffer.js": {
+     "raw": 8265,
+     "gzip": 2081,
+     "brotli": 1780
+    },
+    "/m/apache-arrow/fb/body-compression.mjs": {
+     "raw": 2303,
+     "gzip": 770,
+     "brotli": 654
+    },
+    "/m/apache-arrow/fb/dictionary-encoding.mjs": {
+     "raw": 3076,
+     "gzip": 1064,
+     "brotli": 862
+    },
+    "/m/apache-arrow/fb/binary.mjs": {
+     "raw": 1031,
+     "gzip": 434,
+     "brotli": 360
+    },
+    "/m/apache-arrow/fb/bool.mjs": {
+     "raw": 975,
+     "gzip": 408,
+     "brotli": 350
+    },
+    "/m/apache-arrow/fb/large-binary.mjs": {
+     "raw": 1173,
+     "gzip": 487,
+     "brotli": 395
+    },
+    "/m/apache-arrow/fb/large-list.mjs": {
+     "raw": 1145,
+     "gzip": 485,
+     "brotli": 404
+    },
+    "/m/apache-arrow/fb/large-utf8.mjs": {
+     "raw": 1145,
+     "gzip": 487,
+     "brotli": 408
+    },
+    "/m/apache-arrow/fb/list.mjs": {
+     "raw": 975,
+     "gzip": 408,
+     "brotli": 346
+    },
+    "/m/apache-arrow/fb/run-end-encoded.mjs": {
+     "raw": 1405,
+     "gzip": 577,
+     "brotli": 479
+    },
+    "/m/apache-arrow/fb/null.mjs": {
+     "raw": 1045,
+     "gzip": 449,
+     "brotli": 367
+    },
+    "/m/apache-arrow/fb/struct-.mjs": {
+     "raw": 1207,
+     "gzip": 509,
+     "brotli": 423
+    },
+    "/m/apache-arrow/fb/utf8.mjs": {
+     "raw": 1014,
+     "gzip": 442,
+     "brotli": 364
+    },
+    "/m/apache-arrow/fb/sparse-tensor-index.mjs": {
+     "raw": 1655,
+     "gzip": 430,
+     "brotli": 375
+    },
+    "/m/apache-arrow/fb/tensor-dim.mjs": {
+     "raw": 1884,
+     "gzip": 649,
+     "brotli": 559
+    },
+    "/m/apache-arrow/fb/body-compression-method.mjs": {
+     "raw": 1053,
+     "gzip": 547,
+     "brotli": 402
+    },
+    "/m/apache-arrow/fb/compression-type.mjs": {
+     "raw": 350,
+     "gzip": 221,
+     "brotli": 161
+    },
+    "/m/apache-arrow/fb/dictionary-kind.mjs": {
+     "raw": 567,
+     "gzip": 313,
+     "brotli": 255
+    },
+    "/m/apache-arrow/fb/sparse-matrix-index-csx.mjs": {
+     "raw": 4387,
+     "gzip": 1230,
+     "brotli": 1041
+    },
+    "/m/apache-arrow/fb/sparse-tensor-index-coo.mjs": {
+     "raw": 4751,
+     "gzip": 1531,
+     "brotli": 1294
+    },
+    "/m/apache-arrow/fb/sparse-tensor-index-csf.mjs": {
+     "raw": 6864,
+     "gzip": 1707,
+     "brotli": 1474
+    },
+    "/m/apache-arrow/fb/sparse-matrix-compressed-axis.mjs": {
+     "raw": 443,
+     "gzip": 229,
+     "brotli": 180
+    },
+    "/m/@duckdb/duckdb-wasm/dist/duckdb-browser-eh.worker.js": {
+     "raw": 773223,
+     "gzip": 188713,
+     "brotli": 155857
+    },
+    "/m/@duckdb/duckdb-wasm/dist/duckdb-eh.wasm": {
+     "raw": 35913747,
+     "gzip": 8090177,
+     "brotli": 5452859
+    },
+    "/catalogue.csv": {
+     "raw": 5922160,
+     "gzip": 801861,
+     "brotli": 524069
+    }
+   },
+   "outside": [],
+   "failedRuns": 0
+  }
+ ]
+}

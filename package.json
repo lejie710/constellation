@@ -28,6 +28,7 @@
   },
   "dependencies": {
     "satellite.js": "7.2.0",
+    "sql.js": "1.17.0",
     "three": "0.187.0"
   },
   "devDependencies": {
@@ -36,6 +37,7 @@
     "@types/node": "24.19.4",
     "@types/three": "0.187.0",
     "eslint": "10.16.0",
+    "fontkit": "3.0.0",
     "prettier": "3.10.1",
     "typescript": "6.0.3",
     "typescript-eslint": "8.74.0",

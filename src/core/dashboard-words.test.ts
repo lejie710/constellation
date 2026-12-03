@@ -11,6 +11,7 @@ import {
   overheadLabel,
   pathLine,
   pathStays,
+  pickedIdentity,
   pickedParts,
   pickedSentence,
   SHORTCUTS,
@@ -242,6 +243,63 @@ describe('the four shortcuts', () => {
       null,
     ]);
     expect(SHORTCUTS.map((shortcut) => shortcut.saysKind)).toEqual([false, false, true, true]);
+  });
+});
+
+describe('how a picked object is named', () => {
+  const [station, chinese, hubble, measat] = SHORTCUTS;
+
+  it('names a space station plainly and without a kind, however it was reached', () => {
+    for (const reachedBy of [null, station ?? null, hubble ?? null]) {
+      expect(pickedIdentity(25544, 'ISS (ZARYA)', 'payload_working', reachedBy)).toEqual({
+        name: 'The space station',
+        kind: null,
+      });
+      expect(pickedIdentity(48274, 'CSS (TIANHE)', 'payload_working', reachedBy)).toEqual({
+        name: 'China’s space station',
+        kind: null,
+      });
+    }
+    expect(chinese?.noradId).toBe(48274);
+  });
+
+  it('never has a station read "a working satellite" when picked by a click', () => {
+    const { name, kind } = pickedIdentity(25544, 'ISS (ZARYA)', 'payload_working', null);
+    const sentence = pickedSentence({
+      name,
+      kind,
+      launchYear: 1998,
+      rangeKm: 420,
+      above: true,
+      where: 'home',
+      place: null,
+      groundLatitudeDeg: 5.4,
+      groundLongitudeDeg: 100.3,
+      stays: false,
+    });
+    expect(sentence.startsWith('The space station, launched in 1998, is 420 km from Penang.')).toBe(
+      true,
+    );
+    expect(sentence).not.toContain('satellite');
+  });
+
+  it('gives any other object its kind, and its plain name only through its shortcut', () => {
+    expect(pickedIdentity(20580, 'HST', 'payload_working', null)).toEqual({
+      name: 'HST',
+      kind: 'payload_working',
+    });
+    expect(pickedIdentity(20580, 'HST', 'payload_working', hubble ?? null)).toEqual({
+      name: 'Hubble',
+      kind: 'payload_working',
+    });
+    expect(pickedIdentity(52904, 'MEASAT-3D', 'payload_working', measat ?? null)).toEqual({
+      name: 'MEASAT-3D',
+      kind: 'payload_working',
+    });
+    expect(pickedIdentity(7, 'DELTA 1 DEB', 'debris', null)).toEqual({
+      name: 'DELTA 1 DEB',
+      kind: 'debris',
+    });
   });
 });
 

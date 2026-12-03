@@ -209,9 +209,9 @@
   {
     "id": "question-starlink-share-of-the-drawn",
     "part": "pipeline",
-    "rule": "The question starlink_share counts as drawn only the Starlink satellites that have an element set.",
+    "rule": "The question starlink_share counts as drawn only the Starlink satellites that are drawn.",
     "file": "pipeline/sql/questions/starlink_share.sql",
-    "find": "WHEN has_elements = 1 AND operator = 'Starlink'",
+    "find": "WHEN drawn = 1 AND operator = 'Starlink'",
     "replace": "WHEN operator = 'Starlink'",
     "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE"
   },
@@ -1120,10 +1120,10 @@
     "id": "station-is-not-called-a-satellite",
     "part": "dashboard",
     "rule": "A shortcut whose name says what it is has no kind in its sentence: a space station is never called a satellite.",
-    "file": "src/dashboard/dashboard.ts",
-    "find": "kind: shortcut !== null && !shortcut.saysKind ? null : kind,",
-    "replace": "kind,",
-    "command": "npm run build && npx playwright test tests/e2e/dashboard.spec.ts"
+    "file": "src/core/dashboard-words.ts",
+    "find": "return { name: unsaid.plainName ?? catalogueName, kind: null };",
+    "replace": "return { name: unsaid.plainName ?? catalogueName, kind };",
+    "command": "npx vitest run src/core/dashboard-words.test.ts"
   },
   {
     "id": "ticker-one-in-each-gap",
@@ -1214,5 +1214,392 @@
     "find": "const story = 1 - smoothBetween(COLOUR_TURNS.home[0], COLOUR_TURNS.home[1], scroll.home.eased);",
     "replace": "const story = 1;",
     "command": "npx vitest run src/story/story-plan.test.ts"
+  },
+  {
+    "id": "picture-starlink-is-rose",
+    "part": "settled",
+    "rule": "At stop 2 a Starlink point is rose wherever its centre falls among the pixels; another colour is not taken for it.",
+    "file": "src/scene/constants.ts",
+    "find": "{ colour: '#ff5c8a', opacity: 1, sizePx: 2.9 },",
+    "replace": "{ colour: '#5cff8a', opacity: 1, sizePx: 2.9 },",
+    "command": "npm run build && npx playwright test tests/e2e/story-colours.spec.ts"
+  },
+  {
+    "id": "picture-starlink-at-full-strength",
+    "part": "settled",
+    "rule": "At stop 2 Starlink is drawn at full strength: most of its points reach it in their brightest pixel.",
+    "file": "src/scene/constants.ts",
+    "find": "{ colour: '#ff5c8a', opacity: 1, sizePx: 2.9 },",
+    "replace": "{ colour: '#ff5c8a', opacity: 0.7, sizePx: 2.9 },",
+    "command": "npm run build && npx playwright test tests/e2e/story-colours.spec.ts"
+  },
+  {
+    "id": "station-never-called-a-satellite",
+    "part": "settled",
+    "rule": "A space station reads by its plain name and without a kind, also when picked by a click or with the keyboard.",
+    "file": "src/core/dashboard-words.ts",
+    "find": "if (unsaid !== undefined) return",
+    "replace": "if (unsaid !== undefined && reachedBy !== null) return",
+    "command": "npx vitest run src/core/dashboard-words.test.ts"
+  },
+  {
+    "id": "station-plain-name-reaches-the-page",
+    "part": "settled",
+    "rule": "The dashboard names a picked object through the one naming rule, so a clicked space station reads by its plain name on the page.",
+    "file": "src/dashboard/dashboard.ts",
+    "find": "      OBJECT_CLASSES[host.classCodes[picked.index] ?? -1] ?? null,\n      picked.shortcut,",
+    "replace": "      OBJECT_CLASSES[host.classCodes[picked.index] ?? -1] ?? null,\n      null,",
+    "command": "npm run build && npx playwright test tests/e2e/dashboard.spec.ts"
+  },
+  {
+    "id": "unnamed-place-reads-as-coordinates",
+    "part": "settled",
+    "rule": "Where the grid names no place under a picked object, the sentence gives latitude and longitude.",
+    "file": "src/core/dashboard-words.ts",
+    "find": "? coordinateWords(facts.groundLatitudeDeg, facts.groundLongitudeDeg)",
+    "replace": "? 'open water'",
+    "command": "npx vitest run src/core/dashboard-words.test.ts"
+  },
+  {
+    "id": "proof-miss-worded-as-miss",
+    "part": "chrome",
+    "rule": "A measure that missed is worded as a miss on the page.",
+    "file": "src/core/proof-words.ts",
+    "find": "? `One is a miss: ${named}`",
+    "replace": "? `One differs: ${named}`",
+    "command": "npx vitest run src/core/proof-words.test.ts"
+  },
+  {
+    "id": "proof-incomplete-says-so",
+    "part": "chrome",
+    "rule": "A measure that is not complete says not complete, with the days so far.",
+    "file": "src/core/proof-words.ts",
+    "find": "days so far: not complete.`",
+    "replace": "days so far.`",
+    "command": "npx vitest run src/core/proof-words.test.ts"
+  },
+  {
+    "id": "proof-amendment-always-said",
+    "part": "chrome",
+    "rule": "The station's line always says that one condition of its rule was amended after the first run.",
+    "file": "src/core/proof-words.ts",
+    "find": "  text += amendmentWords(proof);",
+    "replace": "  text += '';",
+    "command": "npx vitest run src/core/proof-words.test.ts"
+  },
+  {
+    "id": "proof-figures-are-the-evidence",
+    "part": "chrome",
+    "rule": "The figures of the proof section are what the evidence files give, not typed in.",
+    "file": "tools/write-proof.mjs",
+    "find": "  passed: totals.passed,",
+    "replace": "  passed: totals.cases,",
+    "command": "npx vitest run tests/unit/generated-files.test.ts"
+  },
+  {
+    "id": "evidence-named-not-linked-while-unset",
+    "part": "chrome",
+    "rule": "An evidence file has no link until the repository has a public address.",
+    "file": "src/core/published.ts",
+    "find": "return published.repositoryFilesUrl === null ? null : published.repositoryFilesUrl + path;",
+    "replace": "return String(published.repositoryFilesUrl) + path;",
+    "command": "npx vitest run src/core/published.test.ts src/core/proof-words.test.ts"
+  },
+  {
+    "id": "link-preview-needs-the-site-address",
+    "part": "chrome",
+    "rule": "The page carries no address of a link-preview picture while the site has none.",
+    "file": "src/core/published.ts",
+    "find": "if (published.siteUrl === null) return '';",
+    "replace": "if (published.siteUrl === '') return '';",
+    "command": "npx vitest run src/core/published.test.ts"
+  },
+  {
+    "id": "place-begins-with-its-words",
+    "part": "chrome",
+    "rule": "A scroll position belongs to the next place once that place's words have arrived.",
+    "file": "src/core/page-places.ts",
+    "find": "whose: 0.6,",
+    "replace": "whose: 0.9,",
+    "command": "npx vitest run src/core/page-places.test.ts"
+  },
+  {
+    "id": "place-far-way-is-cut",
+    "part": "chrome",
+    "rule": "A way of more than 1.6 windows between two places is cut, not scrolled.",
+    "file": "src/core/page-places.ts",
+    "find": "export const NEAR_WINDOWS = 1.6;",
+    "replace": "export const NEAR_WINDOWS = 16;",
+    "command": "npx vitest run src/core/page-places.test.ts"
+  },
+  {
+    "id": "foot-states-the-horizon-rule",
+    "part": "chrome",
+    "rule": "The foot states the horizon rule from the page's own constant.",
+    "file": "src/core/foot-words.ts",
+    "find": "`An object is above a place when it is more than ${String(minElevationDeg)}° above that place’s horizon. `",
+    "replace": "`An object is above a place when it is more than 10° above that place’s horizon. `",
+    "command": "npx vitest run src/core/foot-words.test.ts"
+  },
+  {
+    "id": "foot-unnamed-share-is-of-the-surface",
+    "part": "chrome",
+    "rule": "The share of the place grid without a name is stated as a share of the Earth's surface.",
+    "file": "src/core/foot-words.ts",
+    "find": "percentWords(grid.surfaceWithoutNameShare, 1)",
+    "replace": "percentWords(grid.cellsWithoutName, grid.cells)",
+    "command": "npx vitest run src/core/foot-words.test.ts"
+  },
+  {
+    "id": "logo-is-drawn-from-the-typeface",
+    "part": "chrome",
+    "rule": "The drawing of the name is what the script gives from the shipped typeface.",
+    "file": "tools/draw-logo.mjs",
+    "find": "const POINT_SCALE = 1.14;",
+    "replace": "const POINT_SCALE = 1.5;",
+    "command": "npx vitest run tests/unit/generated-files.test.ts"
+  },
+  {
+    "id": "address-follows-without-history",
+    "part": "chrome",
+    "rule": "The address follows the reader's place without adding to the history.",
+    "file": "src/chrome/chrome.ts",
+    "find": "window.history.replaceState(",
+    "replace": "window.history.pushState(",
+    "command": "npm run build && npx playwright test tests/e2e/chrome.spec.ts"
+  },
+  {
+    "id": "marker-marks-the-current-place",
+    "part": "chrome",
+    "rule": "The marker distinguishes the place the reader is at.",
+    "file": "src/chrome/chrome.ts",
+    "find": "if (key === place) link.setAttribute('aria-current', 'location');",
+    "replace": "if (key === place) link.setAttribute('data-current', 'location');",
+    "command": "npm run build && npx playwright test tests/e2e/chrome.spec.ts"
+  },
+  {
+    "id": "address-with-a-place-opens-there",
+    "part": "chrome",
+    "rule": "A page opened with a place in its address goes to that place.",
+    "file": "src/chrome/chrome.ts",
+    "find": "    held = first;\n",
+    "replace": "    held = null;\n",
+    "command": "npm run build && npx playwright test tests/e2e/chrome.spec.ts"
+  },
+  {
+    "id": "foot-covers-the-picture",
+    "part": "chrome",
+    "rule": "Under the foot the credit and the pinned labels step out.",
+    "file": "src/chrome/chrome.ts",
+    "find": "root.classList.toggle('is-foot', covered);",
+    "replace": "root.classList.toggle('is-foot', false);",
+    "command": "npm run build && npx playwright test tests/e2e/chrome.spec.ts"
+  },
+  {
+    "id": "dashboard-left-below",
+    "part": "chrome",
+    "rule": "Scrolling on below the dashboard leaves it: what was picked is let go and its controls are out of reach under the foot.",
+    "file": "src/main.ts",
+    "find": "const atRest = homeShare === 1 && scroll.shownPx <= dashRestEndPx + PLACE_KEPT_WITHIN_PX;",
+    "replace": "const atRest = homeShare === 1;",
+    "command": "npm run build && npx playwright test tests/e2e/chrome.spec.ts"
+  },
+  {
+    "id": "answer-debris-parent-name",
+    "part": "questions",
+    "rule": "The largest debris cloud is named by its parent: the catalogue's ending for a piece of debris is taken off.",
+    "file": "src/core/answer-words.ts",
+    "find": "name.endsWith(DEBRIS_NAME_ENDING)",
+    "replace": "name.endsWith('no such ending')",
+    "command": "npx vitest run src/core/answer-words.test.ts"
+  },
+  {
+    "id": "answer-lit-line-reasons",
+    "part": "questions",
+    "rule": "The line under an answer gives each reason an object is not drawn its own count.",
+    "file": "src/core/answer-words.ts",
+    "find": "const absent = total - lit - noPosition;",
+    "replace": "const absent = total - lit;",
+    "command": "npx vitest run src/core/answer-words.test.ts"
+  },
+  {
+    "id": "answer-lit-only-placed",
+    "part": "questions",
+    "rule": "Only an object placed this second is lit; one with an element set and no position is counted as such.",
+    "file": "src/ask/ask-plan.ts",
+    "find": "if (placed !== null && placed[index] === 1) indices.push(index);",
+    "replace": "if (placed !== null) indices.push(index);",
+    "command": "npx vitest run src/ask/ask-plan.test.ts"
+  },
+  {
+    "id": "database-drawn-follows-picture",
+    "part": "questions",
+    "rule": "Before a question runs, drawn is cleared for every object the picture could not place.",
+    "file": "src/db/sqlite-catalogue.ts",
+    "find": "for (const noradId of noradIds) clear.run([noradId]);",
+    "replace": "for (const noradId of noradIds.slice(0, 0)) clear.run([noradId]);",
+    "command": "npx vitest run tests/unit/catalogue-questions.test.ts"
+  },
+  {
+    "id": "database-reads-only",
+    "part": "questions",
+    "rule": "The page's database runs a single statement that reads and nothing else.",
+    "file": "src/db/sqlite-catalogue.ts",
+    "find": "return READS.test(statement) && !statement.includes(';');",
+    "replace": "return READS.test(statement);",
+    "command": "npx vitest run tests/unit/catalogue-questions.test.ts"
+  },
+  {
+    "id": "question-starlink-counts-drawn",
+    "part": "questions",
+    "rule": "The Starlink share counts the working satellites drawn that second, not every one with an element set.",
+    "file": "pipeline/sql/questions/starlink_share.sql",
+    "find": "sum(drawn) AS working_drawn",
+    "replace": "sum(has_elements) AS working_drawn",
+    "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE"
+  },
+  {
+    "id": "lights-junk-three-kinds",
+    "part": "questions",
+    "rule": "The junk answer lights all three kinds of junk.",
+    "file": "pipeline/sql/lights/junk_share.sql",
+    "find": "'debris', 'rocket_body', 'payload_not_working'",
+    "replace": "'debris', 'rocket_body'",
+    "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE"
+  },
+  {
+    "id": "lights-debris-one-launch",
+    "part": "questions",
+    "rule": "The largest debris cloud is one name from one launch: pieces of the same name from another launch are not lit.",
+    "file": "pipeline/sql/lights/largest_debris_cloud.sql",
+    "find": "  AND c.launch_date = largest.launch_date\n",
+    "replace": "",
+    "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE"
+  },
+  {
+    "id": "database-built-when-reached",
+    "part": "questions",
+    "rule": "The database is built when the reader reaches the questions, not before.",
+    "file": "src/main.ts",
+    "find": "if (asked.hand > 0 && !askReached && ask !== null) {",
+    "replace": "if (!askReached && ask !== null) {",
+    "command": "npm run build && npx playwright test tests/e2e/ask.spec.ts"
+  },
+  {
+    "id": "answer-let-go-on-leaving",
+    "part": "questions",
+    "rule": "Leaving the questions lets the open answer go.",
+    "file": "src/ask/ask.ts",
+    "find": "if (show === 0 && openId !== null) clear();",
+    "replace": "if (show === 0 && openId === null) clear();",
+    "command": "npm run build && npx playwright test tests/e2e/ask.spec.ts"
+  },
+  {
+    "id": "ask-column-width",
+    "part": "questions",
+    "rule": "The questions' column is as wide as the design states.",
+    "file": "src/ask/ask.css",
+    "find": "width: min(41vw, 800px);",
+    "replace": "width: min(46vw, 800px);",
+    "command": "npm run build && npx playwright test tests/e2e/ask.spec.ts"
+  },
+  {
+    "id": "answer-sentence-from-pipeline-row",
+    "part": "questions",
+    "rule": "An answer's sentence on the page is the one composed from the pipeline's row.",
+    "file": "src/core/answer-words.ts",
+    "find": "figure(text(row, 'object_name')),",
+    "replace": "figure(text(row, 'object_class')),",
+    "command": "npm run build && npx playwright test tests/e2e/ask.spec.ts"
+  },
+  {
+    "id": "dashboard-rest-length",
+    "part": "joined",
+    "rule": "The dashboard rests for 55 percent of a window, so that one press of Space or Page Down from it lands on the questions complete.",
+    "file": "src/styles/page.css",
+    "find": "--s4-hold: 55vh;",
+    "replace": "--s4-hold: 100vh;",
+    "command": "npm run build && npx playwright test tests/e2e/ask.spec.ts"
+  },
+  {
+    "id": "foot-told-of-database",
+    "part": "joined",
+    "rule": "Once the questions' database is built, the foot states its rows, its engine and the engine's version.",
+    "file": "src/ask/ask.ts",
+    "find": "host.opened?.(opened.info);",
+    "replace": "",
+    "command": "npm run build && npx playwright test tests/e2e/ask.spec.ts"
+  },
+  {
+    "id": "credits-name-database-library",
+    "part": "joined",
+    "rule": "The credits name the library the questions' database runs on, from the start.",
+    "file": "src/chrome/foot.ts",
+    "find": "['three.js', 'satellite.js', 'sql.js (SQLite)']",
+    "replace": "['three.js', 'satellite.js']",
+    "command": "npm run build && npx playwright test tests/e2e/ask.spec.ts"
+  },
+  {
+    "id": "ring-leaves-with-camera",
+    "part": "joined",
+    "rule": "At the hand-over to the questions the ring, its label and the trails go with the camera, not with the points' change of meaning.",
+    "file": "src/ask/ask-plan.ts",
+    "find": "leaves: smoothBetween(0, 1, hand),",
+    "replace": "leaves: between(ASK_HAND_OVER.look),",
+    "command": "npx vitest run src/ask/ask-plan.test.ts"
+  },
+  {
+    "id": "foot-device-line-apart",
+    "part": "joined",
+    "rule": "The foot's last line stands apart under a hairline with room above it.",
+    "file": "src/chrome/foot.css",
+    "find": "font-size: clamp(13px, 0.92vw, 15px);",
+    "replace": "font-size: clamp(13px, 0.92vw, 15px); border-top-width: 0;",
+    "command": "npm run build && npx playwright test tests/e2e/chrome.spec.ts"
+  },
+  {
+    "id": "station-first-run-judged-again",
+    "part": "joined",
+    "rule": "Where the station's result is shown, a counted day that is the first run is said to be that run judged again under the amended rule.",
+    "file": "src/core/proof-words.ts",
+    "find": "day.counted && day.date === firstRunOn",
+    "replace": "day.counted && day.date !== firstRunOn",
+    "command": "npx vitest run src/core/proof-words.test.ts"
+  },
+  {
+    "id": "station-file-age-stated",
+    "part": "joined",
+    "rule": "Where the station's result is shown, the age of NASA's file at the counted samples is stated.",
+    "file": "src/core/proof-words.ts",
+    "find": "if (fileAgeHours !== null)",
+    "replace": "if (fileAgeHours === null)",
+    "command": "npx vitest run src/core/proof-words.test.ts"
+  },
+  {
+    "id": "station-file-age-from-evidence",
+    "part": "joined",
+    "rule": "The file age the page states is the one the station's evidence files give.",
+    "file": "src/generated/proof.json",
+    "find": "\"smallest\": 19.539283,",
+    "replace": "\"smallest\": 9.539283,",
+    "command": "npx vitest run tests/unit/generated-files.test.ts"
+  },
+  {
+    "id": "page-working-codes-are-pipelines",
+    "part": "joined",
+    "rule": "The status codes the foot names for a working satellite are exactly those of the pipeline's rule.",
+    "file": "src/core/foot-words.ts",
+    "find": "WORKING_STATUS_CODES = ['+', 'P', 'B', 'S', 'X']",
+    "replace": "WORKING_STATUS_CODES = ['+', 'P', 'B', 'S']",
+    "command": "npx vitest run tests/unit/page-states-pipeline-rules.test.ts"
+  },
+  {
+    "id": "page-starlink-prefix-is-pipelines",
+    "part": "joined",
+    "rule": "The name prefix the page states for Starlink is the one the pipeline's rule counts.",
+    "file": "src/core/story-words.ts",
+    "find": "STARLINK_NAME_PREFIX = 'STARLINK'",
+    "replace": "STARLINK_NAME_PREFIX = 'STARLINK-'",
+    "command": "npx vitest run tests/unit/page-states-pipeline-rules.test.ts"
   }
 ]

@@ -94,7 +94,8 @@ async function open(context, address) {
 /** Scrolls to the dashboard and waits until it is the screen at rest. */
 async function toDashboard(page) {
   await page.evaluate(() => {
-    window.scrollTo(0, document.documentElement.scrollHeight);
+    // The dashboard at rest is where the way home ends: the page goes on below it.
+    window.scrollTo(0, window.__constellationProbe.story.landmarksPx[8] ?? 0);
   });
   await page.waitForFunction(() => window.__constellationProbe.dash.active === true, null, {
     timeout: 60_000,

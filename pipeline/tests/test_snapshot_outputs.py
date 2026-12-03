@@ -219,7 +219,9 @@ def test_the_question_database_has_the_columns_of_the_shipped_files(real_build):
     )
     catalogue = [row[1] for row in conn.execute("PRAGMA table_info(catalogue)")]
     elements = [row[1] for row in conn.execute("PRAGMA table_info(elements)")]
-    assert tuple(catalogue) == snapshot.CATALOGUE_HEADER
+    # The file's columns, then the one column that follows the picture.
+    assert tuple(catalogue) == (*snapshot.CATALOGUE_HEADER, "drawn")
+    assert conn.execute("SELECT count(*) FROM catalogue WHERE drawn <> has_elements").fetchone() == (0,)
     assert tuple(elements) == staging.ELEMENT_COLUMNS
     assert conn.execute("SELECT count(*) FROM catalogue WHERE decay_date IS NULL").fetchone() == (0,)
     conn.close()

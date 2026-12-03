@@ -32,15 +32,20 @@ The picked object gets a fine ring that follows it, its path over the next revol
 
 > DELTA 1 DEB, a piece of debris from a launch in 1973, is 1,719 km from Penang. It is in Penang's sky now, and over Indonesia.
 
-| Part                          | From                                                                                                                                                                                 |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| The name                      | `OBJECT_NAME` of the element sets, or a shortcut's plain name                                                                                                                        |
-| The kind                      | `object_class` of `drawn.csv`, in plain words, the three payload states each said exactly. A shortcut whose name says what it is has none: a space station is not called a satellite |
-| The launch year               | `launch_year` of `drawn.csv`. For debris the words are "from a launch in": the catalogue gives debris the date of the launch it came from                                            |
-| The distance                  | The straight line from the observer to the object where the picture draws it now: the worker's last answer moved on along the object's own velocity                                  |
-| "in Penang's sky" or "not in" | The worker's own mark for the horizon rule at its last answer                                                                                                                        |
-| "over Indonesia"              | The point on the ground under the object, looked up in the place grid (`src/core/places.ts`). Where the grid names nothing: latitude and longitude                                   |
-| ", where it stays"            | Only when the path over one revolution keeps within 1 degree of where the object is now and ends within 0.2 degrees of where it began, seen from the Earth's centre                  |
+| Part                          | From                                                                                                                                                                                              |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The name                      | `OBJECT_NAME` of the element sets, or a plain name (`pickedIdentity`): the two space stations always read by theirs, Hubble by its own only through its shortcut                                  |
+| The kind                      | `object_class` of `drawn.csv`, in plain words, the three payload states each said exactly. The two space stations have none, however they were reached: a space station is not called a satellite |
+| The launch year               | `launch_year` of `drawn.csv`. For debris the words are "from a launch in": the catalogue gives debris the date of the launch it came from                                                         |
+| The distance                  | The straight line from the observer to the object where the picture draws it now: the worker's last answer moved on along the object's own velocity                                               |
+| "in Penang's sky" or "not in" | The worker's own mark for the horizon rule at its last answer                                                                                                                                     |
+| "over Indonesia"              | The point on the ground under the object, looked up in the place grid (`src/core/places.ts`). Where the grid names nothing: latitude and longitude                                                |
+| ", where it stays"            | Only when the path over one revolution keeps within 1 degree of where the object is now and ends within 0.2 degrees of where it began, seen from the Earth's centre                               |
+
+Two decisions about these words were made by the owner of the project and are held by tests:
+
+1. The space station and China's space station are never called "a working satellite", whether reached by their shortcut, by a click on the picture or with the arrow keys. Their sentence opens with the plain name and leaves the kind out: "The space station, launched in 1998, is ...". The plain names are defined once, in `SHORTCUTS` of `src/core/dashboard-words.ts`, and `pickedIdentity` there decides the name and the kind of every picked object; `src/core/dashboard-words.test.ts` and "a space station picked by a click" in `tests/e2e/dashboard.spec.ts` hold it.
+2. A place with no name stays as it is: where the grid names nothing under the object, the sentence gives latitude and longitude ("over 10.1° S, 142.4° E"), and no nearest name is looked for.
 
 The two facts of the second sentence are said side by side on purpose. "In Penang's sky" is the horizon rule; "over Indonesia" is the ground under the object. An object can be over another country and still be in the observer's sky, and joined in one clause the two read as a contradiction.
 
@@ -92,7 +97,7 @@ The direct address `?view=dashboard` opens on the dashboard: the story's section
 
 ## 5. The scroll
 
-The dashboard follows the junk's rest. Over the stretch `home` (70 percent of the window's height) the junk's words go, the story's colours go out so that a point means again what it meant on the first screen, the camera returns from the whole Earth to the first window, and the ring, its label and the trails come back. The dashboard then rests for one window. With reduced motion the stretch is one cut at its middle. From the junk's rest one press of Space lands on the dashboard in full.
+The dashboard follows the junk's rest. Over the stretch `home` (70 percent of the window's height) the junk's words go, the story's colours go out so that a point means again what it meant on the first screen, the camera returns from the whole Earth to the first window, and the ring, its label and the trails come back. The dashboard then rests for 55 percent of a window, so that from its rest one press of Space or Page Down lands on the questions complete. With reduced motion the stretch is one cut at its middle. From the junk's rest one press of Space lands on the dashboard in full.
 
 ## 6. What is not done, and what is not verified
 
@@ -102,7 +107,6 @@ The dashboard follows the junk's rest. Over the stretch `home` (70 percent of th
 - The layout is held by an end-to-end test against the settled design's values at three window sizes, and no picture comparison is recorded in the repository: `tools/capture-dashboard.mjs` writes pictures of every state into the git-ignored `captures/` for reading by eye. No test compares pictures.
 - The picked object's place is looked up in a grid of a tenth of a degree: within a tenth of a degree of a border it can name the neighbour. About 0.8 percent of the Earth's surface (78,734 cells, mostly water along coasts and in narrow straits, which lies between the land outlines and the marine areas) has no name in the grid; an object over such a cell is given by latitude and longitude.
 - The dashboard's listeners on the window (pointer and key) and its size observer are added once and stay for the life of the page; away from the dashboard each returns at once, and leaving it resets the press, the hover, the pick and the cursor. No test presses or drags on the picture of the earlier stops to hold that nothing changes there.
-- An object picked by a click or with the arrow keys is described by its kind in the catalogue, so the space station picked that way reads "a working satellite"; only its shortcut leaves the kind out.
 - The frame rate was measured by `tools/capture-dashboard.mjs` on one machine with an integrated graphics card; the figures are in `captures/dashboard-report.json`, which is not committed and is not evidence.
 - Not run in a browser other than Chrome, and not on a touch screen: the rule that a finger does not drag is in the code and has no end-to-end test.
 - A visitor far to the north or south gets the first window clamped at 85 degrees of latitude; this view was not looked at.

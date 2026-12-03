@@ -202,8 +202,43 @@ def question_database(root: Path, catalogue_csv: bytes, elements_csv: bytes) -> 
         header = next(rows)
         marks = ", ".join("?" * len(header))
         conn.executemany(f"INSERT INTO {name} ({', '.join(header)}) VALUES ({marks})", rows)
+    # The one column that is not in the file: drawn, here equal to has_elements.
+    conn.execute(read_sql(root / paths.SQL_DIR / "drawn" / "reset.sql"))
     conn.commit()
     return conn
+
+
+def lit_objects(root: Path, conn: sqlite3.Connection, question: str) -> dict | None:
+    """What a question's file in ``lights/`` returns: the objects its answer is about.
+
+    The catalogue numbers themselves are many, so the answers file carries
+    their count, how many of them have an element set, and a SHA-256 of the
+    numbers as decimal text, one to a line, in the order returned.
+    """
+    path = root / paths.SQL_DIR / "lights" / f"{question}.sql"
+    if not path.exists():
+        return None
+    text = read_sql(path)
+    columns, rows = table(conn, text)
+    if columns != ["norad_cat_id"]:
+        raise BuildError(
+            "a file in lights/ must return the one column norad_cat_id",
+            [f"{path.name}: {columns!r}"],
+        )
+    numbers = [row[0] for row in rows]
+    if len(set(numbers)) != len(numbers):
+        raise BuildError("a file in lights/ returned an object twice", [path.name])
+    with_elements = {
+        row[0] for row in conn.execute("SELECT norad_cat_id FROM catalogue WHERE has_elements = 1")
+    }
+    return {
+        "sql_sha256": files.sha256_bytes(text.encode(files.ENCODING)),
+        "objects": len(numbers),
+        "with_elements": sum(1 for number in numbers if number in with_elements),
+        "numbers_sha256": files.sha256_bytes(
+            "".join(f"{number}\n" for number in numbers).encode(files.ENCODING)
+        ),
+    }
 
 
 def answer_questions(root: Path, conn: sqlite3.Connection) -> list[dict]:
@@ -219,14 +254,23 @@ def answer_questions(root: Path, conn: sqlite3.Connection) -> list[dict]:
                         [f"{path.name}: {value!r}; return whole numbers and text only, so that "
                          "every database engine prints the same answer"],
                     )
-        answers.append(
-            {
-                "id": path.stem,
-                "sql_sha256": files.sha256_bytes(text.encode(files.ENCODING)),
-                "columns": columns,
-                "rows": [list(row) for row in rows],
-            }
-        )
+        answer = {
+            "id": path.stem,
+            "sql_sha256": files.sha256_bytes(text.encode(files.ENCODING)),
+            "columns": columns,
+            "rows": [list(row) for row in rows],
+        }
+        lights = lit_objects(root, conn, path.stem)
+        if lights is not None:
+            answer["lights"] = lights
+        answers.append(answer)
+    stray = sorted(
+        path.name
+        for path in sql_files(root, "lights")
+        if not (root / paths.SQL_DIR / "questions" / path.name).exists()
+    )
+    if stray:
+        raise BuildError("a file in lights/ has no question of the same name", stray)
     return answers
 
 

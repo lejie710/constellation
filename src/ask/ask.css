@@ -1,0 +1,205 @@
+/* "Ask the catalogue". Composed like a stop of the story: one serif sentence top left (first the
+   invitation, then the answer), the buttons bottom left, the Earth to the right, lit by the
+   answer. Where the section sits in the scroll is in page.css, beside the other stops. */
+
+.ask::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 50% 50% at 12% 22%, rgba(1, 2, 7, 0.82), rgba(1, 2, 7, 0) 76%),
+    radial-gradient(ellipse 44% 46% at 12% 88%, rgba(1, 2, 7, 0.82), rgba(1, 2, 7, 0) 78%);
+}
+.ask.is-on {
+  pointer-events: auto;
+}
+.ask__col {
+  position: relative;
+  box-sizing: border-box;
+  margin-left: var(--edge);
+  width: min(41vw, 800px);
+  padding: var(--top) 0 var(--foot);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(18px, 3vh, 32px);
+}
+/* Resets without weight, so each part's own margin below still applies. */
+:where(.ask__col) :where(p, ul, h2, pre) {
+  margin: 0;
+  padding: 0;
+}
+.ask__col ul {
+  list-style: none;
+}
+
+/* The section's name: small, like a caption; the serif line under it is the screen's sentence. */
+.ask__title {
+  font-family: var(--sans);
+  font-size: var(--size-small);
+  font-weight: 400;
+  letter-spacing: 0.012em;
+  line-height: 1.5;
+  color: var(--ink);
+  text-shadow: var(--shadow-text);
+}
+.ask__lead,
+.ask__sentence {
+  margin-top: clamp(10px, 1.8vh, 18px);
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: calc(clamp(27px, 2.95vw, 56px) * var(--serif-fit));
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  font-variant-numeric: lining-nums;
+  text-wrap: balance;
+  text-shadow: 0 0 28px rgba(1, 2, 7, 0.9);
+}
+.ask__n {
+  white-space: nowrap;
+}
+/* One sentence at a time: the invitation gives way to the answer. */
+.ask.has-answer .ask__lead {
+  display: none;
+}
+.ask__answer[hidden] {
+  display: none;
+}
+.ask__drawn {
+  margin-top: clamp(12px, 2vh, 20px);
+  max-width: 46ch;
+  font-size: var(--size-small);
+  font-weight: 300;
+  line-height: 1.5;
+  letter-spacing: 0.012em;
+  color: var(--quiet);
+  text-shadow: var(--shadow-text);
+  text-wrap: balance;
+}
+.ask__drawn:empty {
+  display: none;
+}
+.ask__ctl {
+  margin-top: clamp(10px, 1.6vh, 16px);
+  display: flex;
+  gap: 22px;
+}
+.ask__link {
+  margin: 0;
+  padding: 0 0 1px;
+  border: 0;
+  border-bottom: 1px solid var(--hair);
+  background: none;
+  cursor: pointer;
+  font: 300 var(--size-key) / 1.5 var(--sans);
+  letter-spacing: 0.015em;
+  color: var(--quiet);
+  text-shadow: var(--shadow-text);
+  transition:
+    color 160ms,
+    border-color 160ms;
+}
+.ask__link:focus-visible {
+  color: var(--ink);
+  border-bottom-color: currentColor;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ask__link:hover {
+    color: var(--ink);
+    border-bottom-color: currentColor;
+  }
+}
+.ask__link:focus-visible,
+.ask__q:focus-visible {
+  outline: 1px solid var(--ink);
+  outline-offset: 4px;
+}
+.ask__sql {
+  margin-top: clamp(10px, 1.6vh, 16px);
+}
+.ask__sql[hidden] {
+  display: none;
+}
+.ask__sql pre {
+  padding-left: 12px;
+  border-left: 1px solid var(--hair);
+  font-family: var(--mono);
+  font-size: clamp(10px, 0.74vw, 12px);
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: rgba(169, 180, 196, 0.82);
+  text-shadow: var(--shadow-text);
+}
+.ask__meta {
+  margin-top: 8px;
+  font-size: clamp(11px, 0.78vw, 13px);
+  font-weight: 300;
+  letter-spacing: 0.012em;
+  color: rgba(169, 180, 196, 0.72);
+  text-shadow: var(--shadow-text);
+}
+
+/* The buttons: the story's sentences, one line about the first screen, then the further questions. */
+.ask__list li {
+  border-top: 1px solid var(--hair);
+}
+.ask__q {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: clamp(6px, 1.05vh, 10px) 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  text-align: left;
+  text-wrap: pretty;
+  font-family: var(--serif);
+  font-size: calc(clamp(15px, 1.22vw, 22px) * var(--serif-fit));
+  line-height: 1.22;
+  letter-spacing: -0.002em;
+  color: rgba(244, 238, 227, 0.86);
+  text-shadow: var(--shadow-text);
+  transition: color 160ms;
+}
+.ask__q:focus-visible,
+.ask__q[aria-pressed='true'] {
+  color: #fff;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ask__q:hover {
+    color: #fff;
+  }
+}
+.ask.has-answer .ask__q:not([aria-pressed='true']) {
+  color: rgba(169, 180, 196, 0.82);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ask.has-answer .ask__q:not([aria-pressed='true']):hover {
+    color: #fff;
+  }
+}
+/* While the SQL is read, the other questions and the line about the first screen step out, so
+   the block never grows taller than the window; "Hide the SQL" or "Clear" brings them back. */
+.ask.is-sql .ask__list li:not(:has([aria-pressed='true'])),
+.ask.is-sql .ask__note {
+  display: none;
+}
+.ask__note {
+  padding: clamp(7px, 1.2vh, 11px) 0 clamp(10px, 1.8vh, 18px);
+  border-top: 1px solid var(--hair);
+  font-size: var(--size-key);
+  font-weight: 300;
+  line-height: 1.5;
+  letter-spacing: 0.015em;
+  color: var(--quiet);
+  text-shadow: var(--shadow-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ask__link,
+  .ask__q {
+    transition: none;
+  }
+}

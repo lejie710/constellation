@@ -3,10 +3,10 @@
   "registry": "https://registry.npmjs.org/",
   "node": "v24.22.0",
   "platform": "win32-x64",
-  "lockfile_sha256": "86c8a3dfa3c2535a8db18fcac5acbfbef3af7666ac99f36e5c3d13d36c57e325",
-  "packages_in_lockfile": 170,
-  "packages_downloaded_here": 144,
-  "bytes_downloaded_here": 39283059,
+  "lockfile_sha256": "c637c322dee8565b6fdc6508722c01290b34fb4d3a12377d8b9c34a70523c120",
+  "packages_in_lockfile": 177,
+  "packages_downloaded_here": 151,
+  "bytes_downloaded_here": 54068412,
   "packages": [
     {
       "name": "@cacheable/memory",
@@ -654,6 +654,16 @@
       "cached_utc": "2026-12-02T14:58:30.221Z"
     },
     {
+      "name": "brotli",
+      "version": "2.2.0",
+      "url": "https://registry.npmjs.org/brotli/-/brotli-2.2.0.tgz",
+      "integrity": "sha512-rgAdFn9g2B2bY1zSaojrjamA6aa7zrt8iFfGr4rziJv6aCg2CT5beDXo15vXv+tM3qRI6kiOPfZOUtfaLCK/8w==",
+      "downloaded": true,
+      "bytes": 581039,
+      "sha256": "79a09770b46793c1057b19d861299b804558bf898ed1206b3fd3d191decc49a0",
+      "cached_utc": "2026-12-03T09:00:01.305Z"
+    },
+    {
       "name": "cacheable",
       "version": "2.5.0",
       "url": "https://registry.npmjs.org/cacheable/-/cacheable-2.5.0.tgz",
@@ -712,6 +722,16 @@
       "bytes": 7776,
       "sha256": "270dec0fc06cff86481da8af2dd8f18dee6b602790b14ef0e1c2c18d7da39427",
       "cached_utc": "2026-11-16T14:38:42.848Z"
+    },
+    {
+      "name": "dfa",
+      "version": "2.0.0",
+      "url": "https://registry.npmjs.org/dfa/-/dfa-2.0.0.tgz",
+      "integrity": "sha512-4Z/ig4JY/6CyXaPvkjuJu7q5+6SikugixA/1wf/52A9Z+WOJr8NFKd60pv6KCwsdVdDmCCE3JrGwPFYxNcw8xw==",
+      "downloaded": true,
+      "bytes": 23326,
+      "sha256": "66a7a27f4efb42e6296d2e9fbccfd3adbe5b9f0ff2f42d96ba24ccd40bbd9e67",
+      "cached_utc": "2026-12-03T09:00:01.090Z"
     },
     {
       "name": "es-module-lexer",
@@ -932,6 +952,16 @@
       "bytes": 19301,
       "sha256": "8c00febba5290db58c51b6b3b06aa5f83dcaf440c524dcdbdf50ebb7b354e809",
       "cached_utc": "2026-12-02T14:58:30.676Z"
+    },
+    {
+      "name": "fontkit",
+      "version": "3.0.0",
+      "url": "https://registry.npmjs.org/fontkit/-/fontkit-3.0.0.tgz",
+      "integrity": "sha512-sjSkmtEw6RYJcvEbd+LHHLp2HFDaXdAia2RTbaGcBu/5QaDhxz35249eH9G07E0PzrtlkPF9FYXHF6YXxcAa1w==",
+      "downloaded": true,
+      "bytes": 183925,
+      "sha256": "12d95f7b1785a224e2d44067c297d512c1577544455f5ac8b1a8f4746d6f8e23",
+      "cached_utc": "2026-12-03T09:00:01.509Z"
     },
     {
       "name": "fsevents",
@@ -1401,6 +1431,16 @@
       "cached_utc": "2026-12-02T14:58:30.596Z"
     },
     {
+      "name": "restructure",
+      "version": "3.0.2",
+      "url": "https://registry.npmjs.org/restructure/-/restructure-3.0.2.tgz",
+      "integrity": "sha512-gSfoiOEA0VPE6Tukkrr7I0RBdE0s7H1eFCDBk05l1KIQT1UIKNc5JZy6jdyW6eYH3aR3g5b3PuL77rq0hvwtAw==",
+      "downloaded": true,
+      "bytes": 35779,
+      "sha256": "11c295b72e9326606649d26bde924942dd560183e0d6395564dbb54254134b41",
+      "cached_utc": "2026-12-03T09:00:01.301Z"
+    },
+    {
       "name": "rolldown",
       "version": "1.3.4",
       "url": "https://registry.npmjs.org/rolldown/-/rolldown-1.3.4.tgz",
@@ -1459,6 +1499,16 @@
       "bytes": 42223,
       "sha256": "93b42c8ee33df072842141fa9218dbf264646db91290fba0cec6b4401aeee08d",
       "cached_utc": "2026-12-02T14:58:29.643Z"
+    },
+    {
+      "name": "sql.js",
+      "version": "1.17.0",
+      "url": "https://registry.npmjs.org/sql.js/-/sql.js-1.17.0.tgz",
+      "integrity": "sha512-HNdo5+2eSTEm7iLcfXUd2mjZX3Oe+5mJ0uDgIpirS7gSLHhZIw9kWDWxNcDVeFGEIBxJlkgo525g0CZJoH8GgA==",
+      "downloaded": true,
+      "bytes": 13917701,
+      "sha256": "0764479cba502816fe07510a9499a941899fe3bd71c51ccf56bb8a7afdc293bc",
+      "cached_utc": "2026-12-01T08:57:25.115Z"
     },
     {
       "name": "std-env",
@@ -1559,6 +1609,26 @@
       "bytes": 28510,
       "sha256": "2abf595a86b87dd22951218848ec4ad89c018db0e656716dc04b8b2f9290a0f4",
       "cached_utc": "2026-12-02T14:58:32.308Z"
+    },
+    {
+      "name": "unicode-properties",
+      "version": "2.0.2",
+      "url": "https://registry.npmjs.org/unicode-properties/-/unicode-properties-2.0.2.tgz",
+      "integrity": "sha512-7MWOxBC6aT/+xeMKjdnp3GEuAMLmu0uRGD3jAN3PrGnjKynnellVkvQ6OYdeSIBwSdo67+zvgs1//7Qenb9iSA==",
+      "downloaded": true,
+      "bytes": 30428,
+      "sha256": "192cb988d6f58a5fb4f2c59a38ce25af011561ab2e7fb3c1ac98af4d31a9fffc",
+      "cached_utc": "2026-12-03T09:00:01.066Z"
+    },
+    {
+      "name": "unicode-trie",
+      "version": "3.0.0",
+      "url": "https://registry.npmjs.org/unicode-trie/-/unicode-trie-3.0.0.tgz",
+      "integrity": "sha512-Cy+7EIpopVQ7ZCVZ8dFo1fmTk1lHMNxY62SeEhxsVEmISZEryEGgKSLzz6z6pquJXXopamfpi2AzsDCJ7KmAOA==",
+      "downloaded": true,
+      "bytes": 13155,
+      "sha256": "51805452fe01c5156b5422363efaf0d9451804b0bad6fa729cd0d7f3da112c59",
+      "cached_utc": "2026-12-03T09:00:01.051Z"
     },
     {
       "name": "uri-js",

@@ -230,6 +230,58 @@ export const HISTORY_TRAVEL: Readonly<Record<'leave' | 'dial' | 'turn', CameraSt
   turn: { latitudeDeg: 10, longitudeDeg: -18, distance: 0.4 },
 };
 
+/**
+ * "Ask the catalogue": the whole Earth again, to the right of the questions,
+ * so that an answer's objects can be seen wherever they are. Degrees north
+ * and east of the observer, the camera's distance from the Earth's centre in
+ * Earth radii, and the share of its width the picture moves right.
+ */
+export const ASK_VIEW = {
+  latitudeDeg: 12,
+  longitudeDeg: -24,
+  distance: 9,
+  fovDeg: 19,
+  shiftX: 0.21,
+} as const;
+
+/**
+ * The points of "Ask the catalogue". With no answer shown every point is
+ * faint dust, as "everything else drawn" is in the story, so that any answer
+ * is seen to light up.
+ */
+export const ASK_REST_POINT: PointStyle = { colour: '#6f819d', opacity: 0.34, sizePx: 1.8 };
+
+/** How an answer's objects are drawn, and what the rest do meanwhile. */
+export const ASK_ANSWER = {
+  /** Diameter of an answer's point, in CSS pixels. */
+  sizePx: 3.1,
+  /** An answer of at most this many objects is drawn larger, so that a single object is found. */
+  fewAtMost: 12,
+  fewSizePx: 9,
+  opacity: 0.95,
+  /** Under an answer the dust's opacity is multiplied by this. */
+  dimOthers: 0.42,
+  /** How fast the dust goes to that strength and back, per second, and how near counts as there. */
+  dimRate: 7,
+  dimSnap: 0.004,
+  /** As an answer arrives its points are larger by this share, which falls away at this rate per second. */
+  pulseSize: 0.9,
+  pulseRate: 1.6,
+  /** Below this the pulse has ended. */
+  pulseEnds: 0.01,
+} as const;
+
+/**
+ * The colour an answer lights its objects in: a story sentence takes the
+ * colour its stop gave those objects, a further question a warm white.
+ */
+export const ASK_COLOURS = {
+  starlink_share: '#ff5c8a',
+  working_launched_since: '#ece8df',
+  junk_share: '#62e58c',
+  further: '#fff1cf',
+} as const;
+
 /** The opening move: the camera settles in from further out, once. */
 export const OPENING = {
   /** The camera starts at this multiple of its height above the ground. */

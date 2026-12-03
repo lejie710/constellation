@@ -57,6 +57,8 @@ import {
   TRAILS,
   WHOSE_POINTS,
   YEAR_DIAL_POINTS,
+  ASK_ANSWER,
+  ASK_REST_POINT,
   YEAR_LIT_POINT,
   type PointStyle,
 } from './constants.ts';
@@ -106,6 +108,12 @@ export interface SceneLook {
   readonly dim: number;
   /** From the first screen's dust, ring and trails (0) to the dashboard's quieter ones (1). */
   readonly dashboard: number;
+  /** From all of the above (0) to the look of "Ask the catalogue" (1): dust, and an answer's objects lit. */
+  readonly ask: number;
+  /** There, the dust's opacity multiplied by this: 1 with no answer, less under one. */
+  readonly emphasisDim: number;
+  /** There, how much larger an answer's points are as they arrive, 1 falling to 0. */
+  readonly emphasisPulse: number;
 }
 
 /** The picture, as the page drives it. */
@@ -132,6 +140,12 @@ export interface GlobeScene {
   /** The direction of the Sun, Earth-fixed: sets the line between day and night. */
   setSun(direction: Ecef): void;
   setLook(look: SceneLook): void;
+  /**
+   * The objects an answer is about, by index, drawn in `colour` at `sizePx`
+   * where the look's `ask` shows them; null for none. One unsigned byte per
+   * object, 1 for the objects named.
+   */
+  setEmphasis(indices: Iterable<number> | null, style: PointStyle): void;
   /** The size of the picture in CSS pixels and the canvas pixels drawn for each. */
   resize(width: number, height: number, pixelRatio: number): void;
   /** Draws one picture: the camera at `pose`, the objects moved on to `nowMs`. */
@@ -272,6 +286,14 @@ export function createGlobeScene(canvas: HTMLCanvasElement): GlobeScene {
     uJunkColour: { value: JUNK_POINTS.map(styleColour) },
     uJunkSize: { value: JUNK_POINTS.map((style) => style.sizePx) },
     uDim: { value: 1 },
+    uAsk: { value: 0 },
+    uAskRest: { value: styleColour(ASK_REST_POINT) },
+    uAskRestSize: { value: ASK_REST_POINT.sizePx },
+    uAskLit: { value: styleColour({ ...ASK_REST_POINT, opacity: ASK_ANSWER.opacity }) },
+    uAskLitSize: { value: ASK_ANSWER.sizePx as number },
+    uAskDim: { value: 1 },
+    uAskPulse: { value: 0 },
+    uAskPulseSize: { value: ASK_ANSWER.pulseSize },
   };
   const pointMaterial = new ShaderMaterial({
     uniforms: pointUniforms,
@@ -295,6 +317,7 @@ export function createGlobeScene(canvas: HTMLCanvasElement): GlobeScene {
   standInGeometry.setAttribute('aGroup', new BufferAttribute(new Uint8Array(1), 1));
   standInGeometry.setAttribute('aYear', new BufferAttribute(new Uint16Array(1), 1));
   standInGeometry.setAttribute('aJunk', new BufferAttribute(new Uint8Array(1), 1));
+  standInGeometry.setAttribute('aAsk', new BufferAttribute(new Uint8Array(1), 1));
   const standIn = new Points(standInGeometry, pointMaterial);
   standIn.frustumCulled = false;
   standIn.renderOrder = DRAW_ORDER.points;
@@ -307,6 +330,7 @@ export function createGlobeScene(canvas: HTMLCanvasElement): GlobeScene {
   let pointGroups: BufferAttribute | null = null;
   let pointYears: BufferAttribute | null = null;
   let pointJunk: BufferAttribute | null = null;
+  let pointEmphasis: BufferAttribute | null = null;
   let frameTimeMs = 0;
 
   // ---- the trails
@@ -410,6 +434,8 @@ export function createGlobeScene(canvas: HTMLCanvasElement): GlobeScene {
       pointGeometry.setAttribute('aGroup', pointGroups);
       pointGeometry.setAttribute('aYear', pointYears);
       pointGeometry.setAttribute('aJunk', pointJunk);
+      pointEmphasis = new BufferAttribute(new Uint8Array(count), 1);
+      pointGeometry.setAttribute('aAsk', pointEmphasis);
       points = new Points(pointGeometry, pointMaterial);
       points.frustumCulled = false;
       points.renderOrder = DRAW_ORDER.points;
@@ -531,6 +557,21 @@ export function createGlobeScene(canvas: HTMLCanvasElement): GlobeScene {
       pointUniforms.uFresh.value = look.fresh;
       pointUniforms.uJunk.value = look.junk;
       pointUniforms.uDim.value = look.dim;
+      pointUniforms.uAsk.value = look.ask;
+      pointUniforms.uAskDim.value = look.emphasisDim;
+      pointUniforms.uAskPulse.value = look.emphasisPulse;
+    },
+
+    setEmphasis(indices, style) {
+      if (pointEmphasis === null) return;
+      const marks = pointEmphasis.array as Uint8Array;
+      marks.fill(0);
+      if (indices !== null) {
+        for (const index of indices) if (index >= 0 && index < marks.length) marks[index] = 1;
+      }
+      pointEmphasis.needsUpdate = true;
+      pointUniforms.uAskLit.value.copy(styleColour(style));
+      pointUniforms.uAskLitSize.value = style.sizePx;
     },
 
     resize(nextWidth, nextHeight, nextPixelRatio) {

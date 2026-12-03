@@ -18,7 +18,15 @@
     />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Constellation" />
+    <!-- The link-preview picture needs the site's whole address. The build writes its tags here once
+         that address is set (src/core/published.ts); until then there is none to give. -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <!--LINK_PREVIEW-->
+    <!-- The tab icon: a serif C with an amber point (tools/draw-logo.mjs, tools/draw-icons.mjs). -->
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="icon" href="/favicon-16.png" type="image/png" sizes="16x16" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
     <!-- The two typefaces of the first screen are asked for before the style sheet is read. -->
     <link
       rel="preload"
@@ -36,14 +44,20 @@
     />
     <link rel="stylesheet" href="/src/styles/fonts.css" />
     <link rel="stylesheet" href="/src/styles/page.css" />
+    <!-- The marker of places, "How we know it is right" and the foot. -->
+    <link rel="stylesheet" href="/src/styles/chrome.css" />
   </head>
   <body>
-    <!-- The name, top left: drawn as paths, so it is there before any typeface or script. -->
-    <header class="chrome">
-      <a class="chrome__name" href="#now" aria-label="Constellation, back to the top">
+    <!-- The name, top left: drawn as paths, so it is there before any typeface or script. The
+         marker of places on the right edge is built into this header by the script, from the list
+         of places (src/core/page-places.ts). -->
+    <header class="chrome" id="chrome">
+      <a class="chrome__name" id="wordmark" href="#now" aria-label="Constellation, back to the top">
         <!--WORDMARK-->
       </a>
     </header>
+    <!-- A long way between two places is not travelled: the page goes dark for a moment. -->
+    <div class="chrome__veil" id="veil" aria-hidden="true"></div>
 
     <!-- The picture, pinned behind the page for its whole length. Its labels repeat nothing a reader needs. -->
     <div class="stage" id="stage" aria-hidden="true">
@@ -193,6 +207,20 @@
         <span class="mark mark--home1" id="m-home1" aria-hidden="true"></span>
         <div class="stop__pinned" id="dash" hidden></div>
       </section>
+
+      <!-- Ask the catalogue: the story's sentences as SQL queries, and three more. The section
+           begins where the dashboard's rest ends, so its block is pinned while the camera pulls
+           back to the whole Earth. The mark is where that hand-over ends and the section rests.
+           The block is built by a script that is loaded after the first picture (src/ask). -->
+      <section class="stop stop--ask" id="ask" aria-labelledby="ask-title">
+        <span class="mark mark--ask1" id="m-ask1" aria-hidden="true"></span>
+        <div class="ask" id="ask-block" hidden></div>
+      </section>
+
+      <!-- The foot: "How we know it is right" and "How these numbers are counted". Built by a
+           script that is loaded after the first picture (src/chrome/foot.ts), from the evidence
+           files' figures and the same counts the screens show; hidden until it is written. -->
+      <section class="foot" id="foot" aria-labelledby="foot-title" hidden></section>
     </main>
 
     <!-- Where the data is from, and its date. -->
