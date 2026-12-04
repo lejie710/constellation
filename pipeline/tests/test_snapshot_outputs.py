@@ -127,7 +127,8 @@ def test_every_output_is_utf8_with_line_feeds_and_one_final_newline(real_build):
 def test_the_snapshot_is_the_agreed_files_and_the_manifest_lists_the_others(real_build):
     assert sorted(real_build.snapshot) == [
         "accounting.json", "answers.json", "catalogue.csv", "cities.csv", "drawn.csv",
-        "elements.columns.txt", "elements.csv", "history.csv", "meta.json", "places.json",
+        "elements.csv", "elements.orbit.txt", "elements.other.txt", "history.csv", "meta.json",
+        "places.json",
     ]
     meta = json.loads(real_build.snapshot["meta.json"])
     assert sorted(meta["outputs"]) == sorted(set(real_build.snapshot) - {"meta.json"})
@@ -241,20 +242,51 @@ def test_the_drawn_file_describes_the_elements_file_row_for_row(real_build):
         assert row["object_class"] in snapshot.OBJECT_CLASSES
 
 
-def test_the_element_sets_column_by_column_are_the_rows_of_the_csv(real_build):
-    """The second form of the element sets holds the same fields: the CSV is rebuilt from it."""
-    lines = real_build.snapshot[snapshot.ELEMENT_COLUMNS_FILE].decode("utf-8").split("\n")
+def columns_of(data: bytes) -> dict[str, list[str]]:
+    """A column-by-column file as its columns, by name."""
+    lines = data.decode("utf-8").split("\n")
     assert lines[-1] == ""
     names = lines[0].split(",")
-    assert tuple(names) == tuple(staging.ELEMENT_COLUMNS)
     columns = [line.split(files.UNIT_SEPARATOR) for line in lines[1:-1]]
     assert len(columns) == len(names)
-    assert {len(column) for column in columns} == {len(columns[0])}
-    rebuilt = files.csv_bytes(names, zip(*columns))
+    return dict(zip(names, columns, strict=True))
+
+
+def test_the_two_element_files_together_are_the_rows_of_the_csv(real_build):
+    """The two column-by-column files share no column, and the CSV is rebuilt from them."""
+    orbit = columns_of(real_build.snapshot[snapshot.ELEMENT_ORBIT_FILE])
+    other = columns_of(real_build.snapshot[snapshot.ELEMENT_OTHER_FILE])
+    assert tuple(orbit) == tuple(
+        name for name in staging.ELEMENT_COLUMNS if name in snapshot.ELEMENT_ORBIT_COLUMNS
+    )
+    assert tuple(other) == tuple(
+        name for name in staging.ELEMENT_COLUMNS if name not in snapshot.ELEMENT_ORBIT_COLUMNS
+    )
+    assert set(orbit).isdisjoint(other)
+    together = {**orbit, **other}
+    assert {len(column) for column in together.values()} == {len(orbit["NORAD_CAT_ID"])}
+    rebuilt = files.csv_bytes(
+        staging.ELEMENT_COLUMNS, zip(*(together[name] for name in staging.ELEMENT_COLUMNS))
+    )
     assert rebuilt == real_build.snapshot["elements.csv"]
     meta = json.loads(real_build.snapshot["meta.json"])
     assert (
-        meta["outputs"][snapshot.ELEMENT_COLUMNS_FILE]["rows"]
+        meta["outputs"][snapshot.ELEMENT_ORBIT_FILE]["rows"]
+        == meta["outputs"][snapshot.ELEMENT_OTHER_FILE]["rows"]
         == meta["outputs"]["elements.csv"]["rows"]
-        == len(columns[0])
+        == len(orbit["NORAD_CAT_ID"])
     )
+
+
+def test_the_first_element_file_holds_what_an_orbit_is_computed_from(real_build):
+    """The columns the first picture waits for are the ones the orbit model reads, and no name."""
+    assert set(snapshot.ELEMENT_ORBIT_COLUMNS) <= set(staging.ELEMENT_COLUMNS)
+    assert len(set(snapshot.ELEMENT_ORBIT_COLUMNS)) == len(snapshot.ELEMENT_ORBIT_COLUMNS)
+    orbit = columns_of(real_build.snapshot[snapshot.ELEMENT_ORBIT_FILE])
+    for name in (
+        "NORAD_CAT_ID", "EPOCH", "MEAN_MOTION", "ECCENTRICITY", "INCLINATION", "RA_OF_ASC_NODE",
+        "ARG_OF_PERICENTER", "MEAN_ANOMALY", "BSTAR", "MEAN_MOTION_DOT", "MEAN_MOTION_DDOT",
+        "EPHEMERIS_TYPE",
+    ):
+        assert name in orbit, name
+    assert "OBJECT_NAME" not in orbit

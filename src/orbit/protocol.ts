@@ -89,9 +89,11 @@ export type OrbitRequest =
   /** Replace the element sets with the rows of an element-set CSV text. */
   | { readonly type: 'load'; readonly elementsCsv: string }
   /**
-   * The same, from the element sets written column by column
-   * (`elements.columns.txt`): the worker rebuilds the CSV text and reads it
-   * with the same reader. The answer is a `loaded` message.
+   * The same, from the element sets written column by column: the text of
+   * `elements.orbit.txt`, which holds the columns an orbit is computed from.
+   * The worker rebuilds the CSV text, with the columns the file does not
+   * hold left empty, and reads it with the same reader. The answer is a
+   * `loaded` message, the same as from `elements.csv`.
    */
   | { readonly type: 'loadColumns'; readonly elementColumns: string }
   /**

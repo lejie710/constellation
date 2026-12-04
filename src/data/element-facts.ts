@@ -3,11 +3,21 @@
  * the time of one revolution, for the sentences about a single object. The
  * orbit itself stays the worker's business; nothing here is propagated.
  *
- * The text is `elements.columns.txt`, which the first picture has already
- * loaded: one line per column. The values are matched to the worker's
- * objects by catalogue number and never assumed to line up.
+ * The texts are the two column-by-column files: `elements.orbit.txt`, which
+ * the first picture has already loaded, for the catalogue numbers and the
+ * mean motions, and `elements.other.txt`, which follows the first points, for
+ * the names. The two hold the same rows in the same order, and nothing in the
+ * second says which row is which: a name is found by its row's place in the
+ * first. `checkElementFiles` is therefore run before the names are used, so
+ * that two files of different snapshots never give a name to another object.
+ * The values are matched to the worker's objects by catalogue number and
+ * never assumed to line up with them.
  */
-import { ELEMENT_COLUMNS_SEPARATOR } from '../core/snapshot.ts';
+import {
+  ELEMENT_COLUMNS_SEPARATOR,
+  SNAPSHOT_FILES,
+  type SnapshotOutput,
+} from '../core/snapshot.ts';
 import { MINUTES_PER_DAY } from '../core/time.ts';
 import { ELEMENT_SET_COLUMNS } from '../core/types.ts';
 
@@ -19,7 +29,7 @@ export interface ElementFacts {
   readonly periodMinutes: Float64Array;
 }
 
-/** One column of the file as its fields, by the column's published name. */
+/** One column of a file as its fields, by the column's published name. */
 function column(lines: readonly string[], name: (typeof ELEMENT_SET_COLUMNS)[number]): string[] {
   const at = (lines[0] ?? '').split(',').indexOf(name);
   const line = at < 0 ? undefined : lines[at + 1];
@@ -27,12 +37,72 @@ function column(lines: readonly string[], name: (typeof ELEMENT_SET_COLUMNS)[num
   return line.split(ELEMENT_COLUMNS_SEPARATOR);
 }
 
-/** Reads names and periods for the objects whose catalogue numbers are `objectIds`. */
-export function elementFacts(elementColumns: string, objectIds: Uint32Array): ElementFacts {
-  const lines = elementColumns.split('\n');
-  const ids = column(lines, 'NORAD_CAT_ID');
-  const objectNames = column(lines, 'OBJECT_NAME');
-  const meanMotions = column(lines, 'MEAN_MOTION');
+/** Refuses two columns of different lengths: the two files then do not hold the same rows. */
+function sameRows(ids: readonly string[], objectNames: readonly string[]): void {
+  if (objectNames.length !== ids.length) {
+    throw new Error(
+      `The two element files do not hold the same rows: ${String(ids.length)} catalogue numbers, ${String(objectNames.length)} names`,
+    );
+  }
+}
+
+/** The SHA-256 of a text's UTF-8 bytes, in lower-case hexadecimal, as the manifest writes it. */
+async function sha256Hex(text: string): Promise<string> {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+/**
+ * Holds the two element files to each other and to the manifest, before a
+ * name is read from the second: both have their columns, both hold the same
+ * number of rows, and each is byte for byte the file the manifest lists.
+ * Rejects with what is wrong otherwise. The two files are asked for seconds
+ * apart, so a snapshot published between the two requests, or a cache that
+ * kept one of them, could hand the page one file of each; the row count alone
+ * would not notice two snapshots of equal length.
+ *
+ * Where the browser offers no digest (a page not served over a secure
+ * connection), the comparison with the manifest is left out and the rest
+ * still holds.
+ */
+export async function checkElementFiles(
+  elementOrbit: string,
+  elementOther: string,
+  outputs: Readonly<Record<string, SnapshotOutput>>,
+): Promise<void> {
+  const ids = column(elementOrbit.split('\n'), 'NORAD_CAT_ID');
+  const objectNames = column(elementOther.split('\n'), 'OBJECT_NAME');
+  sameRows(ids, objectNames);
+  if (typeof crypto === 'undefined' || typeof crypto.subtle === 'undefined') return;
+  const files = [
+    [SNAPSHOT_FILES.elementOrbit, elementOrbit],
+    [SNAPSHOT_FILES.elementOther, elementOther],
+  ] as const;
+  for (const [name, text] of files) {
+    const listed = outputs[name]?.sha256;
+    if (listed === undefined) throw new Error(`The manifest does not list ${name}`);
+    if ((await sha256Hex(text)) !== listed) {
+      throw new Error(`${name} is not the file the manifest lists`);
+    }
+  }
+}
+
+/**
+ * Reads names and periods for the objects whose catalogue numbers are
+ * `objectIds`. Throws when a text lacks its column, or when the two texts do
+ * not hold the same number of rows: a name is then never given to another
+ * row's object.
+ */
+export function elementFacts(
+  elementOrbit: string,
+  elementOther: string,
+  objectIds: Uint32Array,
+): ElementFacts {
+  const orbitLines = elementOrbit.split('\n');
+  const ids = column(orbitLines, 'NORAD_CAT_ID');
+  const meanMotions = column(orbitLines, 'MEAN_MOTION');
+  const objectNames = column(elementOther.split('\n'), 'OBJECT_NAME');
+  sameRows(ids, objectNames);
   const rowOf = new Map<number, number>();
   // The worker uses the first row of a catalogue number; so does this.
   for (let row = ids.length - 1; row >= 0; row--) rowOf.set(Number(ids[row]), row);

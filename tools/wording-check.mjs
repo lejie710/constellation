@@ -71,8 +71,12 @@ const NOT_SEARCHED = [
   { path: 'data/raw/naturalearth/', why: "the publisher's map data" },
   { path: 'data/snapshot/elements.csv', why: "lines of the publisher's files, unchanged" },
   {
-    path: 'data/snapshot/elements.columns.txt',
-    why: "the same lines of the publisher's files, column by column",
+    path: 'data/snapshot/elements.orbit.txt',
+    why: "fields of the same lines of the publisher's files, column by column",
+  },
+  {
+    path: 'data/snapshot/elements.other.txt',
+    why: 'the other fields of the same lines, column by column',
   },
   { path: 'data/snapshot/catalogue.csv', why: "the publisher's catalogue with derived columns" },
   { path: 'verification/sgp4/reference/SGP4-VER.TLE', why: 'published test data' },

@@ -33,7 +33,7 @@ All four CelesTrak files end their lines with a carriage return and a line feed.
 
 ## 2. The snapshot
 
-`python -m pipeline build` writes exactly these ten files into `data/snapshot/`: `elements.csv`, `elements.columns.txt`, `drawn.csv`, `catalogue.csv`, `history.csv`, `cities.csv`, `places.json`, `meta.json`, `accounting.json` and `answers.json`. The site reads them from `data/<name>` beside the page. Rules for all of them: UTF-8 without a byte order mark, a single line feed as the line ending, one final newline, written through `pipeline/files.py`; no time of building anywhere, so the same raw files give the same bytes.
+`python -m pipeline build` writes exactly these eleven files into `data/snapshot/`: `elements.csv`, `elements.orbit.txt`, `elements.other.txt`, `drawn.csv`, `catalogue.csv`, `history.csv`, `cities.csv`, `places.json`, `meta.json`, `accounting.json` and `answers.json`. The site reads them from `data/<name>` beside the page. Rules for all of them: UTF-8 without a byte order mark, a single line feed as the line ending, one final newline, written through `pipeline/files.py`; no time of building anywhere, so the same raw files give the same bytes.
 
 ### 2.1 `elements.csv`
 
@@ -47,9 +47,9 @@ The orbit element sets of the objects the site draws.
 
 Because the format is the publisher's own, the site reads the snapshot and a live refresh with one parser. The tests of `src/orbit` that need real objects read this file, so the orbit code is tested on what the page loads.
 
-`elements.columns.txt` holds the same rows once more, written column by column. Its first line is the seventeen column names with commas between them; each of the seventeen lines after it is one column: the field of every row, in the order of `elements.csv`, with the ASCII unit separator (U+001F) between them. Every field is the same text as in `elements.csv`, so that file is rebuilt from this one exactly; a test in the pipeline and one in the site hold that. It exists because it is smaller once a server has compressed it. `elements.csv` is the canonical file: the one to read, the one the questions and the tests use, and the form a live refresh arrives in.
+`elements.orbit.txt` and `elements.other.txt` hold the same rows once more, written column by column and shared out between the two. The first holds the twelve columns an orbit is computed from, with the catalogue number and the kind of model the set is for: `EPOCH`, `MEAN_MOTION`, `ECCENTRICITY`, `INCLINATION`, `RA_OF_ASC_NODE`, `ARG_OF_PERICENTER`, `MEAN_ANOMALY`, `EPHEMERIS_TYPE`, `NORAD_CAT_ID`, `BSTAR`, `MEAN_MOTION_DOT` and `MEAN_MOTION_DDOT` (`ELEMENT_ORBIT_COLUMNS`, written once in `pipeline/snapshot.py` and once in `src/core/snapshot.ts`; the contract test holds the second to the file the first wrote). The second holds the other five: `OBJECT_NAME`, `OBJECT_ID`, `CLASSIFICATION_TYPE`, `ELEMENT_SET_NO` and `REV_AT_EPOCH`. In each file the first line is its column names with commas between them, in the order of the published header, and each line after it is one column: the field of every row, in the order of `elements.csv`, with the ASCII unit separator (U+001F) between them. Every field is the same text as in `elements.csv`, the two files share no column, and together they rebuild that file exactly; a test in the pipeline and one in the site hold that. They exist because the first picture then waits for fewer bytes: the columns are smaller once a server has compressed them, and the names are not among what the points need. `elements.csv` is the canonical file: the one to read, the one the questions and the tests use, and the form a live refresh arrives in.
 
-The first picture needs `elements.columns.txt` only. `drawn.csv` follows it, for the classes of the points.
+The first picture needs `elements.orbit.txt` only. `drawn.csv` follows it, for the classes of the points, and `elements.other.txt` follows that, for the names. Nothing in `elements.other.txt` says which row is which: a name belongs to the row at the same place in `elements.orbit.txt`. A reader therefore holds both files to the sizes of each other and to their SHA-256 in `meta.json` before it reads a name (`checkElementFiles` in `src/data/element-facts.ts`), and treats a file that is not the listed one as a file that did not arrive.
 
 ### 2.2 `catalogue.csv`
 
@@ -115,7 +115,7 @@ Their fields are the interfaces `SnapshotMeta`, `SnapshotAccounting` and `Snapsh
 
 ### 2.7 Changing the snapshot
 
-Adding a column at the end or a field is allowed without notice to readers that ignore what they do not know. Anything else (renaming, removing, changing meaning or order) raises `SNAPSHOT_SCHEMA_VERSION` and `schema_version` in the three JSON files.
+Adding a column at the end or a field is allowed without notice to readers that ignore what they do not know. Anything else (renaming, removing, changing meaning or order) raises `SNAPSHOT_SCHEMA_VERSION` and `schema_version` in the three JSON files. The version is 2: it was raised when `elements.columns.txt` was replaced by `elements.orbit.txt` and `elements.other.txt` (decision 61).
 
 ## 3. The SQL questions
 
@@ -131,7 +131,7 @@ A question the page offers has a second file of the same name in `pipeline/sql/l
 
 `OrbitRequest` and `OrbitResponse` in `src/orbit/protocol.ts`. The points behind the types:
 
-- The page sends the element-set CSV text (`load`), or the text of `elements.columns.txt` (`loadColumns`), from which the worker rebuilds the CSV text and reads it with the same reader. Either is answered with `loaded`. The page never builds an orbit record.
+- The page sends the element-set CSV text (`load`), or the text of `elements.orbit.txt` (`loadColumns`), from which the worker rebuilds the CSV text, with the five columns that file does not hold left empty, and reads it with the same reader. Either is answered with `loaded`, and the records and every position are the same from both, bit for bit; a test holds that. Loaded this way the worker holds no name, which it never reads. The page never builds an orbit record.
 - Every array in a response is indexed like `noradIds` of the last `loaded` message and is transferred, not copied.
 - Positions are Earth-fixed (the frame that turns with the Earth), in kilometres, origin at the Earth's centre, z through the north pole, x through latitude 0 longitude 0. The orbit model's own frame does not leave the worker.
 - An object that cannot be placed is marked, not dropped: `placed` is `0` and its angles are `NaN`. The page counts such objects and says so.

@@ -99,7 +99,8 @@ import { OrbitClient, type FrameResponse, type OrbitPort } from './data/orbit-cl
 import {
   fetchDrawnCsv,
   fetchEarthImage,
-  fetchElementColumns,
+  fetchElementOrbit,
+  fetchElementOther,
   fetchHistoryCsv,
   fetchMeta,
 } from './data/snapshot-loader.ts';
@@ -523,6 +524,12 @@ function start(): void {
 
   // ---- words that need no data. The small line is written before anything slower is begun.
   elRule.textContent = ruleLine(MIN_ELEVATION_DEG, null);
+
+  // ---- the largest file the first picture waits for is asked for before the picture is set
+  // up, so the connection is not idle while the drawing code is made ready. The small pictures
+  // of the Earth are already under way: the page itself asks for them (index.html).
+  const elementOrbit = fetchElementOrbit();
+  elementOrbit.catch(() => undefined);
 
   // ---- the picture
   let scene: GlobeScene | null = null;
@@ -1346,11 +1353,6 @@ function start(): void {
     dirty = true;
   };
 
-  // ---- the largest file the first picture waits for is asked for at once, beside the small
-  // pictures of the Earth, so the connection is never idle between the two.
-  const elementColumns = fetchElementColumns();
-  elementColumns.catch(() => undefined);
-
   // ---- the Earth: small pictures first, the large ones once the points are moving
   const earth = async (size: number): Promise<void> => {
     const [day, night] = await Promise.all([
@@ -1600,7 +1602,7 @@ function start(): void {
 
   /** The first picture's own steps. Whatever fails here leaves the page without objects. */
   const live = async (orbit: OrbitClient): Promise<Uint32Array> => {
-    const loaded = await orbit.loadColumns(await elementColumns);
+    const loaded = await orbit.loadColumns(await elementOrbit);
     probe.objects = loaded.noradIds.length;
     scene?.setObjectCount(loaded.noradIds.length);
     show(orbit, await orbit.frame(Date.now()));
@@ -1634,8 +1636,9 @@ function start(): void {
 
   /**
    * What the first picture does not wait for. Each has its own outcome: without
-   * the classes every point keeps the faintest tone, and without the larger
-   * pictures the Earth keeps the small ones.
+   * the classes every point keeps the faintest tone, without the names the parts
+   * that name an object (the dashboard and the touch of the questions' globe) are
+   * not written, and without the larger pictures the Earth keeps the small ones.
    */
   const afterFirstPicture = (orbit: OrbitClient, objectIds: Uint32Array): void => {
     let classCodes: Uint8Array = new Uint8Array(objectIds.length);
@@ -1645,6 +1648,33 @@ function start(): void {
       scene?.setClasses(classCodes);
       return rows;
     });
+    // The names of the objects: asked for once the classes have arrived or failed, so that the
+    // tones of the first screen do not share a slow connection with them, and held to the
+    // manifest before any part reads a name. Whatever is wrong is said once, here; the parts
+    // that name an object get `null` and are not written.
+    const elementOther = drawn
+      .then(
+        () => fetchElementOther(),
+        () => fetchElementOther(),
+      )
+      .catch((error: unknown) => {
+        problem('The names of the objects did not arrive', error);
+        return null;
+      })
+      .then(async (otherText) => {
+        if (otherText === null) return null;
+        // Without the manifest nothing below is written, and that has been said already.
+        const manifest = await meta.catch(() => null);
+        if (manifest === null) return null;
+        // The check comes with the code that reads the names, not with the first script.
+        const { checkElementFiles } = await import('./data/element-facts.ts');
+        await checkElementFiles(await elementOrbit, otherText, manifest.outputs);
+        return otherText;
+      })
+      .catch((error: unknown) => {
+        problem('The names of the objects are not those of the objects drawn', error);
+        return null;
+      });
     // The second and third stops: what each object is, the yearly history and the manifest's counts.
     // Without the first of them the page has already said what is missing, once.
     Promise.all([drawn.catch(() => null), fetchHistoryCsv(), meta])
@@ -1690,19 +1720,23 @@ function start(): void {
           // What lets the questions' globe be touched, where there is a picture to touch.
           picture === null
             ? null
-            : Promise.all([import('./touch/questions-touch.ts'), elementColumns]).catch(
-                (error: unknown) => {
+            : Promise.all([import('./touch/questions-touch.ts'), elementOrbit, elementOther])
+                // Without the names the globe is not touched: a picked object could not be named.
+                .then(([touch, orbitText, otherText]) =>
+                  otherText === null ? null : ([touch, orbitText, otherText] as const),
+                )
+                .catch((error: unknown) => {
                   problem('The globe of the questions cannot be touched', error);
                   return null;
-                },
-              ),
+                }),
         ])
           .then(([module, database, touching]) => {
             if (touching !== null) {
               askTouch = touching[0].mountQuestionsTouch({
                 orbit,
                 objectIds,
-                elementColumns: touching[1],
+                elementOrbit: touching[1],
+                elementOther: touching[2],
                 classCodes,
                 launchYears: attributes.launchYears,
                 reducedMotion,
@@ -1756,14 +1790,17 @@ function start(): void {
           });
         // The dashboard: its script and its style sheet are asked for only now, after the first
         // picture and with what each object is in hand.
-        return Promise.all([import('./dashboard/dashboard.ts'), elementColumns]).then(
-          ([module, columns]) => {
+        return Promise.all([import('./dashboard/dashboard.ts'), elementOrbit, elementOther]).then(
+          ([module, orbitText, otherText]) => {
+            // Without the names the dashboard is not written: its sentences name single objects.
+            if (otherText === null) return;
             dash = module.mountDashboard({
               container: elDash,
               credit: elCredit,
               orbit,
               objectIds,
-              elementColumns: columns,
+              elementOrbit: orbitText,
+              elementOther: otherText,
               classCodes,
               groups: attributes.groups,
               launchYears: attributes.launchYears,

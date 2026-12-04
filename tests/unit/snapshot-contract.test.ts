@@ -10,6 +10,7 @@ import { describe, expect, it } from 'vitest';
 import {
   CATALOGUE_COLUMNS,
   DRAWN_COLUMNS,
+  ELEMENT_ORBIT_COLUMNS,
   HISTORY_COLUMNS,
   SNAPSHOT_FILES,
   SNAPSHOT_SCHEMA_VERSION,
@@ -42,7 +43,14 @@ describe('the snapshot contract', () => {
 
   it('gives each table the columns its file has, in order', () => {
     expect(headerOf(SNAPSHOT_FILES.elements)).toEqual([...ELEMENT_SET_COLUMNS]);
-    expect(headerOf(SNAPSHOT_FILES.elementColumns)).toEqual([...ELEMENT_SET_COLUMNS]);
+    // The two column-by-column files: the orbit columns in the first, every other in the second.
+    const inOrbitFile = (name: string): boolean =>
+      (ELEMENT_ORBIT_COLUMNS as readonly string[]).includes(name);
+    expect(headerOf(SNAPSHOT_FILES.elementOrbit)).toEqual(ELEMENT_SET_COLUMNS.filter(inOrbitFile));
+    expect(headerOf(SNAPSHOT_FILES.elementOther)).toEqual(
+      ELEMENT_SET_COLUMNS.filter((name) => !inOrbitFile(name)),
+    );
+    expect(new Set(ELEMENT_ORBIT_COLUMNS).size).toBe(ELEMENT_ORBIT_COLUMNS.length);
     expect(headerOf(SNAPSHOT_FILES.catalogue)).toEqual([...CATALOGUE_COLUMNS]);
     expect(headerOf(SNAPSHOT_FILES.drawn)).toEqual([...DRAWN_COLUMNS]);
     expect(headerOf(SNAPSHOT_FILES.history)).toEqual([...HISTORY_COLUMNS]);

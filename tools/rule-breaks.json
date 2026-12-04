@@ -2546,5 +2546,95 @@
     "find": ", or from newer orbit data once the page has fetched some, and drift as that ages.`",
     "replace": ", and drift as that ages.`",
     "command": "npx vitest run src/core/method-words.test.ts"
+  },
+  {
+    "id": "element-files-together-are-the-csv",
+    "part": "first-paint",
+    "rule": "The two column-by-column element files share no column and together hold exactly the fields of elements.csv.",
+    "file": "pipeline/snapshot.py",
+    "find": "(ELEMENT_OTHER_FILE, False),",
+    "replace": "(ELEMENT_OTHER_FILE, True),",
+    "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE"
+  },
+  {
+    "id": "first-element-file-holds-what-the-orbit-model-reads",
+    "part": "first-paint",
+    "rule": "The element file the first picture waits for holds every column an orbit is computed from.",
+    "file": "pipeline/snapshot.py",
+    "find": "    \"MEAN_MOTION_DDOT\",\n)",
+    "replace": ")",
+    "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE"
+  },
+  {
+    "id": "element-column-held-twice-is-refused",
+    "part": "first-paint",
+    "rule": "A column that two column-by-column files both hold is refused, never read from one of them silently.",
+    "file": "src/orbit/element-columns.ts",
+    "find": "if (held.has(name)) throw",
+    "replace": "if (held.size < 0) throw",
+    "command": "npx vitest run src/orbit/element-columns.test.ts"
+  },
+  {
+    "id": "first-element-file-alone-gives-the-same-orbits",
+    "part": "first-paint",
+    "rule": "The records built from the first element file alone, and every position computed from them, are those built from elements.csv, bit for bit.",
+    "file": "src/orbit/element-columns.ts",
+    "find": "fields[at] = csvField(ordered[at]?.[row] ?? '');",
+    "replace": "fields[at] = csvField(ordered[at]?.[at === 3 ? rows - 1 - row : row] ?? '');",
+    "command": "npx vitest run src/orbit/element-columns.test.ts"
+  },
+  {
+    "id": "names-go-to-their-own-rows",
+    "part": "first-paint",
+    "rule": "Two element files that do not hold the same rows are refused, so a name is never given to another row's object.",
+    "file": "src/data/element-facts.ts",
+    "find": "if (objectNames.length !== ids.length) {",
+    "replace": "if (objectNames.length < 0) {",
+    "command": "npx vitest run src/data/element-facts.test.ts"
+  },
+  {
+    "id": "first-points-do-not-wait-for-the-names",
+    "part": "first-paint",
+    "rule": "The first points wait for the orbit columns alone: the second element file is asked for only after them.",
+    "file": "src/main.ts",
+    "find": "const loaded = await orbit.loadColumns(await elementOrbit);",
+    "replace": "await fetchElementOther();\n    const loaded = await orbit.loadColumns(await elementOrbit);",
+    "command": "npm run build && npx playwright test tests/e2e/first-screen.spec.ts -g \"wait for the orbit columns alone\""
+  },
+  {
+    "id": "missing-names-are-said-once",
+    "part": "first-paint",
+    "rule": "When the names of the objects do not arrive the page stays live, says so once and writes no part that names an object.",
+    "file": "src/main.ts",
+    "find": "            if (otherText === null) return;",
+    "replace": "            if (otherText === null) throw new Error('no names');",
+    "command": "npm run build && npx playwright test tests/e2e/first-screen.spec.ts -g \"names of the objects\""
+  },
+  {
+    "id": "small-earth-pictures-are-asked-for-by-the-page",
+    "part": "first-paint",
+    "rule": "The two small pictures of the Earth are asked for by the page itself, before its first script has arrived.",
+    "file": "index.html",
+    "find": "    <link rel=\"preload\" href=\"/earth/night-1024.jpg\" as=\"image\" />\n",
+    "replace": "",
+    "command": "npm run build && npx playwright test tests/e2e/first-screen.spec.ts -g \"asked for by the page itself\""
+  },
+  {
+    "id": "names-are-held-to-the-manifest",
+    "part": "first-paint",
+    "rule": "Before a name is read, each of the two element files is held to the SHA-256 the manifest lists for it, so files of two snapshots with equally many rows never give a name to another object.",
+    "file": "src/data/element-facts.ts",
+    "find": "if ((await sha256Hex(text)) !== listed) {",
+    "replace": "if (listed.length < 0) {",
+    "command": "npx vitest run src/data/element-facts.test.ts"
+  },
+  {
+    "id": "names-that-do-not-fit-are-the-missing-names",
+    "part": "first-paint",
+    "rule": "A names file that arrives but is not the one the manifest lists, or holds other rows, has the outcome of names that did not arrive: said once, the questions still written, no part that names an object.",
+    "file": "src/main.ts",
+    "find": "        await checkElementFiles(await elementOrbit, otherText, manifest.outputs);\n",
+    "replace": "        if (otherText.length < 0) await checkElementFiles(await elementOrbit, otherText, manifest.outputs);\n",
+    "command": "npm run build && npx playwright test tests/e2e/first-screen.spec.ts -g \"not those of the manifest|holds fewer rows\""
   }
 ]

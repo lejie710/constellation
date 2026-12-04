@@ -1,4 +1,4 @@
-/* global window, document, performance, MutationObserver */
+/* global window, document, performance, MutationObserver, URL */
 // Measures the first paint of the built site as the declared measure states it
 // and writes evidence/first-paint/report.md and report.json.
 //
@@ -199,17 +199,28 @@ async function run(browser, site, encoding, throttled) {
           earthBeginsMs: Math.round(window.__firstPaint.earthBegins),
           earthMs: Math.round(window.__firstPaint.earth),
           pointsMs: Math.round(window.__firstPaint.points),
+          askedBeforePoints: performance
+            .getEntriesByType('resource')
+            .filter((entry) => entry.startTime < window.__firstPaint.points)
+            .map((entry) => new URL(entry.name).pathname),
           objects: window.__constellationProbe.objects,
           graphics,
         });
       }),
   );
-  const firstPicture = sent.filter(
-    (file) =>
-      !file.path.includes('4096') &&
-      !file.path.endsWith('drawn.csv') &&
-      !file.path.endsWith('.map'),
-  );
+  /** What the page is known to ask for after the points, and so is left out of the bytes before them. */
+  const later = (path) =>
+    path.includes('4096') || path.endsWith('drawn.csv') || path.endsWith('elements.other.txt');
+  // The figure is only true while those files really are asked for afterwards: the browser's own
+  // record of when each request began is held against the moment of the points.
+  const early = result.askedBeforePoints.filter(later);
+  delete result.askedBeforePoints;
+  if (early.length > 0) {
+    throw new Error(
+      `Asked for before the points, and counted as after them: ${early.join(', ')}. The bytes before the points would be understated.`,
+    );
+  }
+  const firstPicture = sent.filter((file) => !later(file.path) && !file.path.endsWith('.map'));
   result.bytesBeforePoints = firstPicture.reduce((sum, file) => sum + file.bytes, 0);
   await context.close();
   await new Promise((done) => server.close(done));
@@ -330,7 +341,7 @@ The limits, written down before the measurement: throttled, the sentence and the
 |---|---|---|---|---|---|---|---|---|
 ${cases.map(line).join('\n')}
 
-Times are from the start of the navigation. "Sentence" is the browser's first contentful paint; the sentence is in the page itself. "Earth begins to show" is the moment the page has drawn the Earth from its pictures and starts to fade the canvas in; "Earth fully shown" is the moment that fade has ended, and it is the one judged. Gzip at level 6 is what a host does when it compresses as it serves; level 9 and brotli at quality 11 need files compressed ahead of time. "Points" is the moment the first answer of the orbit worker has been handed to the picture. "Bytes sent before the points" leaves out what the page asks for afterwards: the large pictures of the Earth and \`drawn.csv\`.
+Times are from the start of the navigation. "Sentence" is the browser's first contentful paint; the sentence is in the page itself. "Earth begins to show" is the moment the page has drawn the Earth from its pictures and starts to fade the canvas in; "Earth fully shown" is the moment that fade has ended, and it is the one judged. Gzip at level 6 is what a host does when it compresses as it serves; level 9 and brotli at quality 11 need files compressed ahead of time. "Points" is the moment the first answer of the orbit worker has been handed to the picture. "Bytes sent before the points" leaves out what the page asks for afterwards: the large pictures of the Earth, \`drawn.csv\` and \`elements.other.txt\`.
 
 ${
   PHONE

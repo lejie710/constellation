@@ -69,8 +69,10 @@ export interface QuestionsPicture {
 export interface QuestionsTouchHost {
   readonly orbit: OrbitClient;
   readonly objectIds: Uint32Array;
-  /** The element sets written column by column, as the first picture loaded them. */
-  readonly elementColumns: string;
+  /** The columns of the element sets an orbit is computed from, as the first picture loaded them. */
+  readonly elementOrbit: string;
+  /** The other columns of the element sets, for the objects' names. */
+  readonly elementOther: string;
   readonly classCodes: Uint8Array;
   readonly launchYears: Uint16Array;
   readonly reducedMotion: MediaQueryList;
@@ -118,7 +120,7 @@ export interface QuestionsTouch {
 
 export function mountQuestionsTouch(host: QuestionsTouchHost): QuestionsTouch {
   const { objectIds } = host;
-  const { names, periodMinutes } = elementFacts(host.elementColumns, objectIds);
+  const { names, periodMinutes } = elementFacts(host.elementOrbit, host.elementOther, objectIds);
   const indexByNumber = new Map<number, number>();
   for (let i = 0; i < objectIds.length; i++) indexByNumber.set(objectIds[i] ?? 0, i);
 
