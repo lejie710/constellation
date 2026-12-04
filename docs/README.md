@@ -158,8 +158,8 @@ For each rule: one edit that breaks it, the tests required to fail, the file put
 - The orbit model: 32 of 33 published cases; the miss is named in `orbit.md` section 5.5.
 - The tests can fail: shown for each of the 292 rules listed, by one edit each; a different edit to the same rule is not shown to be noticed.
 - The request for newer orbit data is built and is tested only against answers made from the repository’s own files: no request has been sent to the publisher, so whether the publisher lets a browser read each of the three answers is not shown (`data.md` section 8). Until it is, risk 1 of section 4 is reduced on paper only.
-- A real phone, a browser engine other than Chrome's, Linux, a second machine, a real slow connection.
-- The hosted workflow and any deployment.
+- A real phone, a browser engine other than Chrome's, a second machine, a real slow connection. On Linux only the hosted workflow has run: the checks that need no graphics processor passed there (4 December 2026), the tests that draw the globe did not and are not run there (decision 60).
+- The hosted workflow's runs are kept on the hosted repository's page and by no evidence file here. No deployment has been made.
 - The Earth-fixed positions against an outside reference.
 - `NOTICE.md` names one typeface whose copyright line is to be confirmed before release.
 
