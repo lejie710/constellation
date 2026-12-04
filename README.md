@@ -127,12 +127,12 @@ It runs, in order and stopping at the first failure: the type check, the lint an
 ```
 ok    README.md states 39 figures as their sources give them
  Test Files  64 passed (64)
-      Tests  793 passed (793)
-173 passed
+      Tests  805 passed (805)
+174 passed
 ok    snapshot and accounting are what a fresh build writes
  Test Files  6 passed (6)
       Tests  121 passed (121)
-  165 passed
+  171 passed
 ```
 
 The outputs above are from runs on Windows 11 (10.0.26100, x64) with Node 24.22.0, npm 11.19.1, Python 3.12.10 and Chrome 158. The install lines are those of a copy of the repository without `node_modules`, `.venv` or build output, which installed and passed every check (`evidence/clean-copy/report.json`).
