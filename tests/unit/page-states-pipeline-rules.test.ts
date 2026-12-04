@@ -1,4 +1,4 @@
-// The foot states two of the pipeline's rules in words: which status codes
+// The method page states two of the pipeline's rules in words: which status codes
 // make a satellite a working one, and which name prefix counts an object for
 // Starlink. The rules themselves are the pipeline's SQL. These tests read
 // that SQL and hold the page's constants to it, so a change of a rule cannot
@@ -6,7 +6,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { NOT_WORKING_STATUS_CODE, WORKING_STATUS_CODES } from '../../src/core/foot-words.ts';
+import { NOT_WORKING_STATUS_CODE, WORKING_STATUS_CODES } from '../../src/core/method-words.ts';
 import { STARLINK_NAME_PREFIX } from '../../src/core/story-words.ts';
 
 const rule = (name: string): string =>
@@ -21,7 +21,7 @@ const quotedListAfter = (sql: string, after: string): string[] => {
   return [...(list[1] ?? '').matchAll(/'([^']*)'/g)].map((match) => match[1] ?? '');
 };
 
-describe('the rules the foot states are the pipeline’s own', () => {
+describe('the rules the method page states are the pipeline’s own', () => {
   it('names exactly the status codes the pipeline takes for a working satellite', () => {
     const sql = rule('object_class.sql');
     expect([...WORKING_STATUS_CODES]).toEqual(quotedListAfter(sql, 'upper(c.OPS_STATUS_CODE)'));

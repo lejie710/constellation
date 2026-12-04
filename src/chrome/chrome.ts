@@ -88,6 +88,10 @@ export function mountChrome(options: ChromeOptions): Chrome {
     askRestPx: null,
   };
   let footTopPx = Infinity;
+  // The foot's links take focus only while the foot is on screen, like every control of the page:
+  // Tab from another screen never moves the page under the reader.
+  if (foot !== null) foot.inert = true;
+  let footShown = false;
   const probe: ChromeProbe = { current: null, targetsPx: {}, held: false };
 
   // ---- the marker, from the list of places
@@ -249,6 +253,11 @@ export function mountChrome(options: ChromeOptions): Chrome {
         else if (Math.abs(to - window.scrollY) > 2) jump(to);
       }
       probe.held = held !== null;
+      const shown = window.scrollY + window.innerHeight > footTopPx;
+      if (shown !== footShown) {
+        footShown = shown;
+        if (foot !== null) foot.inert = !shown;
+      }
       // The foot's reading text passes under the name's row: the row then stands on a ground of its own.
       const reading = scrollPx > footTopPx + FOOT_UNDER_NAME_AT * window.innerHeight;
       if (reading !== wasReading) {

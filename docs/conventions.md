@@ -9,7 +9,8 @@ The rules for anyone who changes this repository. The project's claim is that ev
 - No employer or client is named anywhere, and no other repository or planning document of the project.
 - No account name, no path of a particular machine and no address for electronic mail.
 - A date appears only where it is evidence: when a file was downloaded, when a measurement was taken.
-- The site has no analytics, no cookies and no tracker. A visitor's location is used in the browser and is never sent or stored. A change that would break either is not made.
+- The site has no analytics, no cookies and no tracker. A visitor's location is used in the browser and is never sent or stored. The one thing the site stores in a browser is public orbit data it fetched from the publisher and the time it fetched it (`data.md`, section 8); nothing about the visitor is stored. A change that would break any of these is not made.
+- A page served from the loopback address, from an address of a private network or by the development server does not ask the publisher for anything unless its address carries `data=live`. No test, tool or measurement of this repository sends a request to the publisher: a test of the refresh intercepts the three addresses and answers from files in the repository.
 - The site is served during development on `127.0.0.1` only.
 
 The first four points are searched for: `node tools/wording-check.mjs --words <list>` reads a word list that is kept outside the repository, so that the repository does not carry the words it must not contain, and writes where it found a match, as file and line, to `evidence/repository/wording-check.md`. Run it before anything is published. Files that are a publisher's own are not searched; the evidence names them.

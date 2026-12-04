@@ -44,7 +44,7 @@
     />
     <link rel="stylesheet" href="/src/styles/fonts.css" />
     <link rel="stylesheet" href="/src/styles/page.css" />
-    <!-- The marker of places, "How we know it is right" and the foot. -->
+    <!-- The marker of places. -->
     <link rel="stylesheet" href="/src/styles/chrome.css" />
     <!-- The phone layout's sheet is asked for only by a window it applies to. -->
     <script>
@@ -216,9 +216,10 @@
         <div class="ask" id="ask-block" hidden></div>
       </section>
 
-      <!-- The foot: "How we know it is right" and "How these numbers are counted". Built by a
-           script that is loaded after the first picture (src/chrome/foot.ts), from the evidence
-           files' figures and the same counts the screens show; hidden until it is written. -->
+      <!-- The foot: "How we know it is right" in three short lines, the link to the method page
+           (method.html), a short credit and what this device is showing. Built by a script that
+           is loaded after the first picture (src/chrome/foot.ts), from the evidence files'
+           figures; hidden until it is written. -->
       <section class="foot" id="foot" aria-labelledby="foot-title" hidden></section>
     </main>
 
@@ -226,8 +227,9 @@
     <p class="credit" id="credit"></p>
 
     <!-- Without JavaScript nothing can be computed, so no number is shown: a still picture of the
-         first screen and one sentence, never a blank page. The story's own words, which would
-         stand there with their numbers missing, are taken out of the page. -->
+         first screen, one sentence and the link to the method page, never a blank page. The
+         story's own words, which would stand there with their numbers missing, are taken out of
+         the page. -->
     <noscript>
       <style>
         body > :not(noscript) {
@@ -272,6 +274,25 @@
           "
         >
           With JavaScript switched off, only this still picture can be shown.
+        </p>
+        <!-- The method page is text and needs no script. -->
+        <p
+          style="
+            position: absolute;
+            left: 6vw;
+            bottom: 6vh;
+            margin: 0;
+            font:
+              400 16px/1.5 'Sofia Sans',
+              'Segoe UI',
+              system-ui,
+              sans-serif;
+            text-shadow: 0 0 14px #010207;
+          "
+        >
+          <a id="without-script-method" href="method.html" style="color: #f4eee3"
+            >How these numbers are counted</a
+          >
         </p>
       </div>
     </noscript>

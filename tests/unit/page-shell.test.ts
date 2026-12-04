@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { PHONE_QUERY, SIDEWAYS_QUERY } from '../../src/core/device-level.ts';
+import { METHOD_HEADING, METHOD_PAGE } from '../../src/core/foot-words.ts';
 import { WITHOUT_SCRIPT_LINE } from '../../src/core/stop-one-words.ts';
 
 const ROOT = resolve(import.meta.dirname, '../..');
@@ -42,6 +43,14 @@ describe('the page shell', () => {
     expect(words).toBe(WITHOUT_SCRIPT_LINE);
     expect(words).not.toMatch(/\d/);
     expect(html.split('<noscript>')).toHaveLength(2);
+  });
+
+  it('offers a browser without JavaScript the method page, which needs none, in that page’s own words', () => {
+    const without = /<noscript>(.*)<\/noscript>/s.exec(html)?.[1] ?? '';
+    const link = /<a id="without-script-method" href="([^"]*)"[^>]*>(.*?)<\/a\s*>/s.exec(without);
+    expect(link?.[1]).toBe(METHOD_PAGE);
+    expect((link?.[2] ?? '').replace(/\s+/g, ' ').trim()).toBe(METHOD_HEADING);
+    expect(without.match(/<a /g)).toHaveLength(1);
   });
 
   it('lets a visitor zoom, and lays the page out to the edges of a phone', () => {

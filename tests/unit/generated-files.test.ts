@@ -1,13 +1,16 @@
 /**
  * Files a script writes from other files of the repository are what that
- * script gives now: the figures of "How we know it is right" from the
- * evidence, and the drawings of the name and the icon from the typeface.
+ * script gives now: the figures of "How we know it is right" and of the
+ * method page from the evidence, and the drawings of the name and the icon
+ * from the typeface.
  */
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import type { MethodFigures } from '../../src/core/method-words.ts';
 import type { ProofFigures } from '../../src/core/proof-words.ts';
+import type { SnapshotMeta } from '../../src/core/snapshot.ts';
 
 const ROOT = resolve(import.meta.dirname, '../..');
 const readJson = (path: string): unknown => JSON.parse(readFileSync(resolve(ROOT, path), 'utf8'));
@@ -69,6 +72,125 @@ describe('the figures of the proof section', () => {
     for (const path of paths) {
       expect(path).not.toBeNull();
       expect(readFileSync(resolve(ROOT, path ?? '')).length).toBeGreaterThan(0);
+    }
+  });
+});
+
+describe('the figures of the method page', () => {
+  const figures = readJson('src/generated/method.json') as MethodFigures;
+  const meta = readJson('data/snapshot/meta.json') as SnapshotMeta;
+
+  it('count the bundled snapshot as the manifest does', () => {
+    const { snapshot } = figures;
+    const drawn = meta.counts.drawn_by_class;
+    expect(snapshot.drawn).toBe(meta.counts.drawn);
+    expect(snapshot.working).toBe(drawn.payload_working);
+    expect(snapshot.junk).toBe(drawn.debris + drawn.rocket_body + drawn.payload_not_working);
+    expect(snapshot.starlink).toBeGreaterThan(0);
+    expect(snapshot.starlink).toBeLessThan(snapshot.working);
+    expect(snapshot.since?.working).toBe(snapshot.working);
+    expect((snapshot.since?.since ?? 0) * 2).toBeGreaterThanOrEqual(snapshot.working);
+    expect(snapshot.elementsRetrievedUtc).toBe(meta.elements_retrieved_utc);
+    expect(snapshot.lastLaunchDay).toBe(meta.catalogue_dates.last_launch);
+    expect(snapshot.cities).toBe(meta.outputs['cities.csv']?.rows);
+    expect(snapshot.catalogueRows).toBe(meta.counts.catalogued);
+  });
+
+  it('equal the frame-rate evidence, with what it was measured on', () => {
+    const desk = readJson('evidence/frame-rate/desktop.json') as {
+      measured_utc: string;
+      system: string;
+      browser: string;
+      passes: boolean;
+      misses: unknown[];
+      runs: { cases: Record<string, { picturesPerSecond: number; longestFrameMs: number }> }[];
+    };
+    const cases = desk.runs.flatMap((run) => Object.values(run.cases));
+    const { desktop, phone } = figures.frameRate;
+    expect(desktop.measuredUtc).toBe(desk.measured_utc);
+    expect(desktop.system).toBe(desk.system);
+    expect(desktop.browser).toBe(desk.browser);
+    expect(desktop.passes).toBe(desk.passes);
+    expect(desktop.misses).toBe(desk.misses.length);
+    expect(desktop.runs * desktop.casesPerRun).toBe(cases.length);
+    expect(desktop.lowestPicturesPerSecond).toBe(
+      Math.min(...cases.map((each) => each.picturesPerSecond)),
+    );
+    expect(desktop.longestFrameMs).toBe(Math.max(...cases.map((each) => each.longestFrameMs)));
+
+    const handheld = readJson('evidence/phone/frame-rate.json') as {
+      target_pictures_per_second: number;
+      cases: { rate: number; scrollDown: { picturesPerSecond: number } }[];
+    };
+    expect(phone.targetPicturesPerSecond).toBe(handheld.target_pictures_per_second);
+    expect(phone.rates.map((rate) => rate.rate)).toEqual(handheld.cases.map((row) => row.rate));
+    expect(phone.rates.map((rate) => rate.rate)).toContain(phone.declaredRate);
+    for (const [index, rate] of phone.rates.entries()) {
+      expect(rate.lowestPicturesPerSecond).toBeLessThanOrEqual(
+        handheld.cases[index]?.scrollDown.picturesPerSecond ?? -1,
+      );
+      expect(rate.underTarget > 0).toBe(
+        rate.lowestPicturesPerSecond < phone.targetPicturesPerSecond,
+      );
+    }
+  });
+
+  it('equal the first-paint evidence, case by case', () => {
+    for (const [which, path] of [
+      ['desktop', 'evidence/first-paint/report.json'],
+      ['phone', 'evidence/first-paint/phone.json'],
+    ] as const) {
+      const record = readJson(path) as {
+        measured_utc: string;
+        limits: unknown;
+        cases: { compression: string; worstEarthMs: number; worstPointsMs: number }[];
+      };
+      const paint = figures.firstPaint[which];
+      expect(paint.measuredUtc).toBe(record.measured_utc);
+      expect(paint.limits).toEqual(record.limits);
+      expect(
+        paint.cases.map((each) => [each.compression, each.worstEarthMs, each.worstPointsMs]),
+      ).toEqual(
+        record.cases.map((each) => [each.compression, each.worstEarthMs, each.worstPointsMs]),
+      );
+    }
+  });
+
+  it('name the libraries the site ships, as pinned, and every publisher of the raw data', () => {
+    const packages = readJson('package.json') as { dependencies: Record<string, string> };
+    expect(figures.libraries.map((library) => [library.name, library.version])).toEqual(
+      Object.entries(packages.dependencies),
+    );
+    expect(figures.libraries.map((library) => library.name)).toContain('sql.js');
+    for (const library of figures.libraries) expect(library.licence).toBe('MIT');
+    const sources = readJson('data/raw/sources.json') as {
+      publishers: Record<string, { terms: string }>;
+      files: { publisher: string }[];
+    };
+    expect(figures.sources.map((source) => [source.publisher, source.terms])).toEqual(
+      Object.entries(sources.publishers).map(([publisher, { terms }]) => [publisher, terms]),
+    );
+    expect(figures.sources.reduce((sum, source) => sum + source.files, 0)).toBe(
+      sources.files.length,
+    );
+  });
+
+  it('list every evidence file there is, and name ones that exist', () => {
+    const under = (folder: string): string[] =>
+      readdirSync(resolve(ROOT, folder), { withFileTypes: true })
+        .flatMap((entry) =>
+          entry.isDirectory() ? under(`${folder}/${entry.name}`) : [`${folder}/${entry.name}`],
+        )
+        .sort();
+    expect([...figures.evidence]).toEqual(under('evidence'));
+    for (const path of [
+      figures.database.evidence,
+      figures.frameRate.desktop.evidence,
+      figures.frameRate.phone.evidence,
+      figures.firstPaint.desktop.evidence,
+      figures.firstPaint.phone.evidence,
+    ]) {
+      expect(figures.evidence).toContain(path);
     }
   });
 });

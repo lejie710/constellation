@@ -19,6 +19,8 @@ Every downloaded file is kept unchanged in `data/raw/` with its address, time, s
 | NASA Earth Observatory               | Blue Marble Next Generation (December 2004) and Earth at Night, Black Marble 2016     | Published for public use with credit. The NASA name and insignia are not used and no endorsement is implied                                                                                                                                                        | NASA Earth Observatory                                 |
 | Natural Earth (naturalearthdata.com) | Coastlines, country outlines, marine areas, populated places                          | Public domain                                                                                                                                                                                                                                                      | Made with Natural Earth                                |
 
+The page also asks CelesTrak for newer element sets from a visitor's browser: the three queries the snapshot was built from, at most one round in six hours for a browser, one request after another, none of them twice and no redirect followed (`docs/data.md`, section 8). The publisher asks for one download per data update for each network address; the rule is built to stay within that. The publisher has not stated that it permits a page to ask in this way, and it has not been asked.
+
 ## Third-party software shipped with the site
 
 | Library      | Version | Licence | Copyright                                                                |

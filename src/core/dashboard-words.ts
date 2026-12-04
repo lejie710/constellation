@@ -337,6 +337,17 @@ export const SHORTCUTS: readonly Shortcut[] = [
 /** The word before the row of shortcuts. */
 export const SHORTCUTS_LEAD = 'Go to';
 
+/**
+ * What a shortcut's control says when the pointer rests on it: the name the
+ * catalogue gives its object, or, when the object has no position in the
+ * orbit data in use, that it cannot be gone to.
+ */
+export function shortcutTitle(catalogueName: string, hasPosition: boolean): string {
+  return hasPosition
+    ? `${catalogueName} in the catalogue`
+    : `${catalogueName} has no position in the orbit data in use`;
+}
+
 // ---- a picked object
 
 /** What an object is, in plain words, by the class the catalogue gives it. */

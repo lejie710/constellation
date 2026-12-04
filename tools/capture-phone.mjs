@@ -108,7 +108,7 @@ const placesOf = (page) =>
                 120,
             ),
       ask: top('ask') + top('m-ask1'),
-      foot: top('foot') + 0.3 * window.innerHeight,
+      foot: document.documentElement.scrollHeight - window.innerHeight,
     };
   });
 

@@ -92,12 +92,42 @@ export function formatClock(timeMs: EpochMs, utcOffsetHours: number): string {
   return `${two(shifted.getUTCHours())}:${two(shifted.getUTCMinutes())}:${two(shifted.getUTCSeconds())}`;
 }
 
+/** The date of the orbit data a page is drawing from. */
+export interface OrbitDataDate {
+  /** `snapshot`: the files the page shipped with. `refresh`: element sets fetched by this browser. */
+  readonly source: 'snapshot' | 'refresh';
+  /** When that data was downloaded. */
+  readonly atMs: EpochMs;
+}
+
+/** Whole hours from `atMs` to `nowMs`, never below zero. */
+export function hoursSince(atMs: EpochMs, nowMs: EpochMs): number {
+  return Math.max(0, Math.floor((nowMs - atMs) / MS_PER_HOUR));
+}
+
+/** A refresh older than this many hours is stated by its day, like a snapshot. */
+export const REFRESH_AGE_IN_HOURS_BELOW = 24;
+
 /**
- * The credit in the corner of the picture: whose data it is and the day it
- * was downloaded, which is the date of the page's data.
+ * The date of the page's orbit data in words, the one place it is worded:
+ * the day a snapshot was downloaded ("1 December 2026"), or the age of
+ * element sets this browser fetched ("under an hour old", "1 hour old",
+ * "5 hours old"), and their day once they are a day old.
  */
-export function dataCredit(retrievedMs: EpochMs): string {
-  return `CelesTrak data, ${formatUtcDate(retrievedMs)}.`;
+export function dataDateWords(data: OrbitDataDate, nowMs: EpochMs): string {
+  if (data.source === 'snapshot') return formatUtcDate(data.atMs);
+  const hours = hoursSince(data.atMs, nowMs);
+  if (hours >= REFRESH_AGE_IN_HOURS_BELOW) return formatUtcDate(data.atMs);
+  if (hours === 0) return 'under an hour old';
+  return `${formatCount(hours)} ${hours === 1 ? 'hour' : 'hours'} old`;
+}
+
+/**
+ * The credit in the corner of the picture: whose data it is and its date,
+ * as {@link dataDateWords} words it.
+ */
+export function dataCredit(data: OrbitDataDate, nowMs: EpochMs): string {
+  return `CelesTrak data, ${dataDateWords(data, nowMs)}.`;
 }
 
 /** When the still pictures were made, in the page's own time: "2 December 2026 at 11:01, Penang time". */

@@ -4,10 +4,10 @@ Written by `node tools/wording-check.mjs --words <word list kept outside the rep
 
 Every file git would hold was searched for wording that must not be in this repository (`docs/conventions.md`, section 1). The words searched for are not written here or anywhere in the repository; they are in a list kept outside it, identified below by its SHA-256. A match is given as a file and a line, never as the word or the text of the line. Line 0 means the path of the file itself.
 
-- Run: 2026-12-03T21:14:35Z
+- Run: 2026-12-04T05:31:12Z
 - Word list: 7358 bytes, SHA-256 `a79582403315ac71ded39e613be309fb9a6332ed53900396b77b71402119b9d2`
-- Files git would hold: 447. Searched: 371. Not searched as binary: 31. Not searched as a publisher's own: 45. The path of every file was searched.
-- Result: **2 match(es)**
+- Files git would hold: 466. Searched: 390. Not searched as binary: 31. Not searched as a publisher's own: 45. The path of every file was searched.
+- Result: **no match besides 1 accepted with a stated reason**
 
 ## What was searched for
 
@@ -17,7 +17,7 @@ Every file git would hold was searched for wording that must not be in this repo
 | Names of the owner's employer, its products and programmes, and of any client | 16 | 0 |
 | Any other repository or planning document of the project, by name or by description | 13 | 0 |
 | The design drafts made before the build, by name or by version | 5 | 0 |
-| Wording about how or when the work was organised, reviewed or handed over, as opposed to what was made | 21 | 2 |
+| Wording about how or when the work was organised, reviewed or handed over, as opposed to what was made | 21 | 0 |
 | Account names, paths of a particular machine, and addresses for electronic mail | 7 | 0 |
 
 ## Not searched
@@ -42,10 +42,7 @@ Files that are a publisher's own, kept byte for byte or written by a tool from a
 
 ## Matches
 
-| Category | File | Line |
-| --- | --- | ---: |
-| how_the_work_was_done | `docs/README.md` | 39 |
-| how_the_work_was_done | `README.md` | 49 |
+None.
 
 ## Matches accepted with a reason
 

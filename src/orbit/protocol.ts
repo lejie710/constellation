@@ -8,6 +8,7 @@
  * and all of them are indexed the same way: entry `i` belongs to the object
  * whose catalogue number is `noradIds[i]` in the last `loaded` message.
  */
+import type { JoinCounts } from '../core/refresh.ts';
 import type { EpochMs, Observer } from '../core/types.ts';
 
 /** Why an element set could not be used or an object could not be placed. */
@@ -19,7 +20,12 @@ export type OrbitFailure =
   /** The computed position is below the surface or the orbit has decayed. */
   | 'decayed'
   /** The file held an earlier row with the same catalogue number; the earlier row is used. */
-  | 'duplicate';
+  | 'duplicate'
+  /**
+   * The object is not in the element sets now in use: a refresh no longer
+   * holds it, or holds an element set for it that cannot be used.
+   */
+  | 'withdrawn';
 
 /**
  * The number that stands for each {@link OrbitFailure} in the `failure` array
@@ -31,6 +37,7 @@ export const FAILURE_CODE = {
   model_error: 2,
   decayed: 3,
   duplicate: 4,
+  withdrawn: 5,
 } as const satisfies Record<OrbitFailure | 'none', number>;
 
 /** One pass of an object over the observer, as `passes.ts` finds it. */
@@ -87,6 +94,15 @@ export type OrbitRequest =
    * with the same reader. The answer is a `loaded` message.
    */
   | { readonly type: 'loadColumns'; readonly elementColumns: string }
+  /**
+   * Replace the element sets of the objects already loaded with newer ones,
+   * from an element-set CSV text that holds one row per catalogue number.
+   * The objects keep their places in every array: an object the text has no
+   * usable row for is from then on not placed, with the failure
+   * `withdrawn`, and a row for an object that was not loaded is counted and
+   * not used. The answer is a `reloaded` message.
+   */
+  | { readonly type: 'reload'; readonly elementsCsv: string }
   /** Change the place the sky is observed from. */
   | { readonly type: 'observer'; readonly observer: Observer }
   /** Compute every object for this instant. */
@@ -117,6 +133,11 @@ export type OrbitResponse =
       readonly rejected: readonly { readonly noradId: number; readonly reason: OrbitFailure }[];
       /** Lines of the file that did not have the seventeen fields, by line number. */
       readonly malformedLines: readonly number[];
+    }
+  | {
+      readonly type: 'reloaded';
+      /** What the join of the newer element sets to the loaded objects counted. */
+      readonly counts: JoinCounts;
     }
   | {
       readonly type: 'frame';

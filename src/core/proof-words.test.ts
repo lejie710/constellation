@@ -2,9 +2,13 @@ import { describe, expect, it } from 'vitest';
 import {
   listWords,
   orbitLine,
+  orbitSummary,
   pipelineLine,
+  pipelineSummary,
   proofLines,
+  proofSummary,
   stationLine,
+  stationSummary,
   type OrbitProof,
   type PipelineProof,
   type StationDay,
@@ -79,7 +83,7 @@ describe('the orbit model’s line', () => {
   it('states the cases that passed out of all, and names the one miss in a few words', () => {
     const line = orbitLine(orbit(), NOWHERE);
     expect(line.text).toBe(
-      'The orbit model was run on its published verification cases, through the same code this page uses. ' +
+      'The orbit model was run on its published verification cases, through the same code the site uses. ' +
         '32 of 33 came out within 1 metre and 1 millimetre a second of the published values. ' +
         'One is a miss: case 31, where the reference file’s one line repeats the last line of the case before it.',
     );
@@ -233,6 +237,134 @@ describe('the catalogue pipeline’s line', () => {
     expect(line.text).toContain('35 are set aside');
     expect(line.text.endsWith('A miss: 1 row is unaccounted for.')).toBe(true);
     expect(line.miss).toBe(true);
+  });
+});
+
+describe('the three short lines of the main page', () => {
+  const read = (line: { figure: string; sentence: string }): string =>
+    `${line.figure} ${line.sentence}`;
+
+  describe('the orbit model', () => {
+    it('gives the cases that pass out of all and counts the one miss plainly', () => {
+      const line = orbitSummary(orbit());
+      expect(line.figure).toBe('32 of 33');
+      expect(read(line)).toBe(
+        '32 of 33 published test cases of the orbit model pass; 1 is a miss.',
+      );
+      expect(line.miss).toBe(true);
+    });
+
+    it('counts several misses', () => {
+      const line = orbitSummary(orbit({ passed: 30, missedCases: [4, 17, 31] }));
+      expect(read(line)).toBe(
+        '30 of 33 published test cases of the orbit model pass; 3 are misses.',
+      );
+      expect(line.miss).toBe(true);
+    });
+
+    it('with every case passing says so and has no miss in it', () => {
+      const line = orbitSummary(orbit({ passed: 33, missedCases: [] }));
+      expect(read(line)).toBe('33 of 33 published test cases of the orbit model pass.');
+      expect(line.miss).toBe(false);
+    });
+  });
+
+  describe('the space station', () => {
+    const SUBJECT = 'of comparison of the space station against NASA’s published trajectory';
+
+    it('with no day yet says not complete and gives no difference', () => {
+      const line = stationSummary(station([]));
+      expect(line.figure).toBe('0 of 3 days');
+      expect(read(line)).toBe(`0 of 3 days ${SUBJECT} so far, not complete.`);
+      expect(line.miss).toBe(false);
+    });
+
+    it('with one day says not complete and gives the largest difference so far', () => {
+      const line = stationSummary(station([day('2026-12-02', 3.709103)]));
+      expect(read(line)).toBe(
+        `1 of 3 days ${SUBJECT} so far, not complete; largest difference 3.7 km.`,
+      );
+      expect(line.miss).toBe(false);
+    });
+
+    it('with two days still says not complete, with the larger of the two differences', () => {
+      const line = stationSummary(station([day('2026-12-02', 3.709103), day('2026-12-04', 5.26)]));
+      expect(read(line)).toBe(
+        `2 of 3 days ${SUBJECT} so far, not complete; largest difference 5.3 km.`,
+      );
+    });
+
+    it('with three days inside the limit is complete, and says within the limit', () => {
+      const line = stationSummary(
+        station([day('2026-12-02', 3.7), day('2026-12-04', 5.26), day('2026-12-05', 2.1)]),
+      );
+      expect(read(line)).toBe(
+        `3 of 3 days ${SUBJECT}; largest difference 5.3 km, within the 10 km limit.`,
+      );
+      expect(read(line)).not.toContain('not complete');
+      expect(read(line)).not.toContain('so far');
+      expect(line.miss).toBe(false);
+    });
+
+    it('with three days and samples beyond the limit is a miss, in that word', () => {
+      const line = stationSummary(
+        station([day('2026-12-02', 3.7), day('2026-12-04', 12.4, 2), day('2026-12-05', 2.1)]),
+      );
+      expect(read(line)).toBe(
+        `3 of 3 days ${SUBJECT}; largest difference 12.4 km. A miss: 2 samples are further than the 10 km limit.`,
+      );
+      expect(line.miss).toBe(true);
+    });
+
+    it('says already, before it is complete, that a sample beyond the limit is a miss', () => {
+      const line = stationSummary(station([day('2026-12-02', 11.2, 1)]));
+      expect(read(line)).toBe(
+        `1 of 3 days ${SUBJECT} so far, not complete; largest difference 11.2 km. A miss already: 1 sample is further than the 10 km limit.`,
+      );
+      expect(line.miss).toBe(true);
+    });
+  });
+
+  describe('the catalogue', () => {
+    it('states no row unaccounted for and identical output twice', () => {
+      const line = pipelineSummary(pipeline());
+      expect(line.figure).toBe('0 rows');
+      expect(read(line)).toBe('0 rows unaccounted for; the pipeline gives identical output twice.');
+      expect(line.miss).toBe(false);
+    });
+
+    it('words output that differed between two runs as a miss', () => {
+      const line = pipelineSummary(pipeline({ filesDifferent: 2 }));
+      expect(read(line)).toBe(
+        '0 rows unaccounted for; a miss: 2 of the pipeline’s 10 output files differ between two runs.',
+      );
+      expect(read(line)).not.toContain('identical');
+      expect(line.miss).toBe(true);
+    });
+
+    it('words a row no rule explains as a miss, element set or catalogue row alike', () => {
+      const one = pipelineSummary(pipeline({ elementSetsUnaccounted: 1 }));
+      expect(read(one)).toBe(
+        '1 row unaccounted for, a miss; the pipeline gives identical output twice.',
+      );
+      expect(one.miss).toBe(true);
+      const three = pipelineSummary(
+        pipeline({ elementSetsUnaccounted: 1, catalogueRowsUnaccounted: 2 }),
+      );
+      expect(three.figure).toBe('3 rows');
+      expect(three.miss).toBe(true);
+    });
+  });
+
+  it('come in the order of the declared measures', () => {
+    const lines = proofSummary({
+      command: '',
+      orbit: orbit(),
+      station: station([]),
+      pipeline: pipeline(),
+      grid: { cellDegrees: 0.1, cells: 1, cellsWithoutName: 0, surfaceWithoutNameShare: 0 },
+    });
+    expect(lines.map((line) => line.key)).toEqual(['orbit', 'station', 'pipeline']);
   });
 });
 

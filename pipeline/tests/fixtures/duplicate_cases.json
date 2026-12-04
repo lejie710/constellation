@@ -1,0 +1,65 @@
+{
+  "what": "Hand-made element sets that meet the duplicate rule, with the copy each object must keep. Read by pipeline/tests/test_duplicate_cases.py, which runs the SQL rule on them, and by src/core/refresh.test.ts, which runs the page's statement of the same rule on them. Each row is a catalogue number, an epoch and a mark; the mark is written into MEAN_ANOMALY so that the copy that was kept can be told from the others.",
+  "cases": [
+    {
+      "name": "the newest epoch wins whichever file it is in",
+      "active": [{ "number": 1, "epoch": "2026-11-29T00:00:00.000000", "mark": "1.0" }],
+      "debris_search": [],
+      "rocket_body_search": [{ "number": 1, "epoch": "2026-11-30T00:00:00.000000", "mark": "2.0" }],
+      "kept": { "1": "2.0" },
+      "merged": 1
+    },
+    {
+      "name": "between equal epochs the first file is kept",
+      "active": [],
+      "debris_search": [{ "number": 1, "epoch": "2026-11-30T12:00:00.000000", "mark": "1.0" }],
+      "rocket_body_search": [{ "number": 1, "epoch": "2026-11-30T12:00:00.000000", "mark": "2.0" }],
+      "kept": { "1": "1.0" },
+      "merged": 1
+    },
+    {
+      "name": "between equal epochs in one file the earlier row is kept",
+      "active": [
+        { "number": 2, "epoch": "2026-11-30T12:00:00.000000", "mark": "5.0" },
+        { "number": 2, "epoch": "2026-11-30T12:00:00.000000", "mark": "6.0" }
+      ],
+      "debris_search": [],
+      "rocket_body_search": [],
+      "kept": { "2": "5.0" },
+      "merged": 1
+    },
+    {
+      "name": "an epoch in the future is the newest",
+      "active": [
+        { "number": 1, "epoch": "2026-11-30T12:00:00.000000", "mark": "1.0" },
+        { "number": 1, "epoch": "2031-01-01T00:00:00.000000", "mark": "2.0" }
+      ],
+      "debris_search": [],
+      "rocket_body_search": [],
+      "kept": { "1": "2.0" },
+      "merged": 1
+    },
+    {
+      "name": "of three copies in three files one is kept, and an object with one copy is left alone",
+      "active": [
+        { "number": 1, "epoch": "2026-11-28T06:00:00.000000", "mark": "1.0" },
+        { "number": 3, "epoch": "2026-11-20T00:00:00.000000", "mark": "9.0" }
+      ],
+      "debris_search": [{ "number": 1, "epoch": "2026-11-30T06:00:00.000001", "mark": "2.0" }],
+      "rocket_body_search": [{ "number": 1, "epoch": "2026-11-30T06:00:00.000000", "mark": "3.0" }],
+      "kept": { "1": "2.0", "3": "9.0" },
+      "merged": 2
+    },
+    {
+      "name": "a later file with an older epoch does not replace the copy held, and a newer one after it does",
+      "active": [{ "number": 7, "epoch": "2026-11-30T00:00:00.000000", "mark": "1.0" }],
+      "debris_search": [
+        { "number": 7, "epoch": "2026-11-29T23:59:59.999999", "mark": "2.0" },
+        { "number": 7, "epoch": "2026-11-30T00:00:00.000001", "mark": "3.0" }
+      ],
+      "rocket_body_search": [{ "number": 7, "epoch": "2026-11-30T00:00:00.000001", "mark": "4.0" }],
+      "kept": { "7": "3.0" },
+      "merged": 3
+    }
+  ]
+}

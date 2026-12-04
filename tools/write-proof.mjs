@@ -1,7 +1,7 @@
-// Writes the figures of "How we know it is right" from the evidence files.
+// Writes the figures of "How we know it is right" and of the method page from the evidence files.
 //
-//   node tools/write-proof.mjs            writes src/generated/proof.json
-//   node tools/write-proof.mjs --check    exits 1 if that file differs from what the evidence gives
+//   node tools/write-proof.mjs            writes src/generated/proof.json and src/generated/method.json
+//   node tools/write-proof.mjs --check    exits 1 if either file differs from what the evidence gives
 //
 // The page states three results: the orbit model against its published cases,
 // the space station against NASA's published trajectory, and the catalogue
@@ -12,14 +12,26 @@
 // held to the accounting's count of such cells. The verdict of the station comparison is not worked out again: it
 // is the one verification/station gives for the same day files.
 //
-// The file carries no time of writing: the same evidence gives the same bytes.
+//
+// src/generated/method.json holds what only the method page states: the counts of the bundled
+// snapshot, counted by the functions the main page counts with and with every object of the orbit
+// file taken as placed; the results of the frame-rate and first-paint measurements with what each
+// was measured on; the database the questions were measured with; the publishers of the raw data
+// with their terms and the times of download; the libraries the site ships, with the versions
+// installed; and the path of every evidence file.
+//
+// The files carry no time of writing: the same evidence gives the same bytes.
 import { readdirSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
+import { countDrawn, sinceYear } from '../src/core/story-words.ts';
+import { parseDrawnCsv, storyAttributesByObject } from '../src/data/drawn-csv.ts';
+import { parseHistoryCsv } from '../src/data/history-csv.ts';
 import { AMENDMENT, DAYS_REQUIRED, TOLERANCE_KM } from '../verification/station/measure.ts';
 import { judgeRecords } from '../verification/station/summary.ts';
 
 const ROOT = resolve(import.meta.dirname, '..');
 const OUT = 'src/generated/proof.json';
+const METHOD_OUT = 'src/generated/method.json';
 const COMMAND = 'node tools/write-proof.mjs';
 const PLACES = 'data/snapshot/places.json';
 
@@ -171,22 +183,217 @@ const grid = {
   surfaceWithoutNameShare: Math.round((unnamedWeight / allWeight) * 10000) / 10000,
 };
 
-const text = `${JSON.stringify({ command: COMMAND, orbit, station, pipeline, grid }, null, 2)}\n`;
-const file = resolve(ROOT, OUT);
-if (process.argv.includes('--check')) {
-  let old;
-  try {
-    old = readFileSync(file, 'utf8');
-  } catch {
-    old = null;
-  }
-  if (old !== text) {
-    console.log(`DIFFERENT ${OUT}: run ${COMMAND}`);
-    process.exit(1);
-  }
-  console.log(`CHECK OK: ${OUT} is what the evidence gives`);
-} else {
-  mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, text);
-  console.log(`written ${OUT}: ${verdict.statement}`);
+// ---------------------------------------------------------------- the method page's own figures
+const readText = (path) => readFileSync(resolve(ROOT, path), 'utf8');
+
+// ---- the bundled snapshot, counted as the main page counts, with every object taken as placed
+const meta = readJson('data/snapshot/meta.json');
+const drawnRows = parseDrawnCsv(readText('data/snapshot/drawn.csv'));
+const history = parseHistoryCsv(readText('data/snapshot/history.csv'));
+const attributes = storyAttributesByObject(drawnRows.noradIds, drawnRows, history.firstYear);
+const everyObject = new Uint8Array(drawnRows.noradIds.length).fill(1);
+const countedNow = countDrawn(
+  everyObject,
+  attributes.groups,
+  attributes.junk,
+  attributes.launchYears,
+  history.firstYear,
+  history.lastYear,
+);
+if (countedNow.drawn !== meta.counts.drawn) {
+  throw new Error(
+    `drawn.csv has ${String(countedNow.drawn)} rows; the manifest says ${String(meta.counts.drawn)} are drawn`,
+  );
 }
+const since = sinceYear(countedNow.workingByYear, history.firstYear);
+const snapshot = {
+  elementsRetrievedUtc: meta.elements_retrieved_utc,
+  catalogueThroughDay: history.lastThroughDate,
+  lastLaunchDay: meta.catalogue_dates.last_launch,
+  lastYear: history.lastYear,
+  drawn: countedNow.drawn,
+  working: countedNow.working,
+  starlink: countedNow.starlink,
+  junk: countedNow.junk,
+  since: since === null ? null : { year: since.year, since: since.since, working: since.working },
+  cities: meta.outputs['cities.csv'].rows,
+  catalogueRows: meta.outputs['catalogue.csv'].rows,
+};
+
+// ---- the database the questions run in, as it was measured
+const DATABASE_READ = 'evidence/database-choice/report.md';
+const databaseChoice = readJson('evidence/database-choice/report.json');
+const measuredEngine = databaseChoice.engines.find((engine) => engine.which === 'sqljs');
+const engineWords = /^(\S+) (\S+)$/.exec(measuredEngine?.engine ?? '');
+if (engineWords === null) throw new Error('The database measurement names no engine and version');
+const database = {
+  engine: engineWords[1],
+  version: engineWords[2],
+  evidence: DATABASE_READ,
+};
+
+// ---- pictures a second: the full picture at a desk
+const measuredOn = (record) => ({
+  measuredUtc: record.measured_utc,
+  system: record.system,
+  browser: record.browser,
+  graphics: record.graphics,
+});
+const desk = readJson('evidence/frame-rate/desktop.json');
+const deskCases = desk.runs.flatMap((run) => Object.values(run.cases));
+const desktopFrames = {
+  ...measuredOn(desk),
+  headless: desk.headless,
+  objects: desk.objects,
+  runs: desk.runs.length,
+  casesPerRun: Object.keys(desk.runs[0].cases).length,
+  picturesPerSecondAtLeast: desk.passes_when.pictures_per_second_at_least,
+  percentOfFramesAtLeast: desk.passes_when.percent_of_frames_no_longer_than_limit_at_least,
+  frameLimitMs: desk.passes_when.frame_limit_ms,
+  passes: desk.passes,
+  misses: desk.misses.length,
+  lowestPicturesPerSecond: Math.min(...deskCases.map((each) => each.picturesPerSecond)),
+  lowestWithinSharePercent: Math.min(...deskCases.map((each) => each.withinSharePercent)),
+  longestFrameMs: Math.max(...deskCases.map((each) => each.longestFrameMs)),
+  evidence: 'evidence/frame-rate/desktop.md',
+};
+
+// ---- pictures a second: the lighter picture in an emulated phone
+const PHONE_FRAMES_READ = 'evidence/phone/frame-rate.md';
+const phone = readJson('evidence/phone/frame-rate.json');
+// Which factor is the declared case is stated by the measurement's own report.
+const declared = /The declared case is (\d+)x/.exec(readText(PHONE_FRAMES_READ));
+if (declared === null) throw new Error(`${PHONE_FRAMES_READ} does not name the declared case`);
+const PHONE_CASES = [
+  'firstScreen',
+  'dashboard',
+  'answerLit',
+  'scrollDown',
+  'scrollUp',
+  'quickDown',
+  'quickUp',
+];
+const phoneFrames = {
+  ...measuredOn(phone),
+  objects: phone.objects,
+  targetPicturesPerSecond: phone.target_pictures_per_second,
+  declaredRate: Number(declared[1]),
+  rates: phone.cases.map((row) => {
+    const figures = PHONE_CASES.map((key) => row[key].picturesPerSecond);
+    return {
+      rate: row.rate,
+      startedAs: row.startedAs,
+      endedAs: row.endedAs,
+      figures: figures.length,
+      lowestPicturesPerSecond: Math.min(...figures),
+      underTarget: figures.filter((figure) => figure < phone.target_pictures_per_second).length,
+    };
+  }),
+  evidence: PHONE_FRAMES_READ,
+};
+
+// ---- first paint, in a desktop window and in an emulated phone
+const firstPaintOf = (path, read) => {
+  const record = readJson(path);
+  return {
+    ...measuredOn(record),
+    megabitsPerSecond: record.throttle.megabitsPerSecond,
+    delayMs: record.throttle.delayMs,
+    runsPerCase: record.runs_per_case,
+    objects: record.objects,
+    limits: record.limits,
+    cases: record.cases.map((each) => ({
+      compression: each.compression,
+      throttled: each.throttled,
+      sentenceMs: each.sentenceMs,
+      earthMs: each.earthMs,
+      worstEarthMs: each.worstEarthMs,
+      pointsMs: each.pointsMs,
+      worstPointsMs: each.worstPointsMs,
+      bytesBeforePoints: each.bytesBeforePoints,
+    })),
+    evidence: read,
+  };
+};
+const firstPaint = {
+  desktop: firstPaintOf('evidence/first-paint/report.json', 'evidence/first-paint/report.md'),
+  phone: firstPaintOf('evidence/first-paint/phone.json', 'evidence/first-paint/phone.md'),
+};
+
+// ---- the publishers of the raw data, their terms and when their files were downloaded
+const rawSources = readJson('data/raw/sources.json');
+const sources = Object.entries(rawSources.publishers).map(([publisher, { terms }]) => {
+  const times = rawSources.files
+    .filter((file) => file.publisher === publisher)
+    .map((file) => file.retrieved_utc)
+    .sort();
+  return {
+    publisher,
+    terms,
+    files: times.length,
+    firstRetrievedUtc: times[0] ?? null,
+    lastRetrievedUtc: times[times.length - 1] ?? null,
+  };
+});
+
+// ---- the libraries the site ships, as installed
+const libraries = Object.entries(readJson('package.json').dependencies).map(([name, pinned]) => {
+  const installed = readJson(`node_modules/${name}/package.json`);
+  if (installed.version !== pinned) {
+    throw new Error(`${name} is installed as ${String(installed.version)}, not as pinned`);
+  }
+  return { name, version: installed.version, licence: installed.license };
+});
+
+// ---- every evidence file
+const filesUnder = (folder) =>
+  readdirSync(resolve(ROOT, folder), { withFileTypes: true })
+    .flatMap((entry) =>
+      entry.isDirectory() ? filesUnder(`${folder}/${entry.name}`) : [`${folder}/${entry.name}`],
+    )
+    .sort();
+const evidence = filesUnder('evidence');
+
+const outputs = [
+  [OUT, { command: COMMAND, orbit, station, pipeline, grid }],
+  [
+    METHOD_OUT,
+    {
+      command: COMMAND,
+      snapshot,
+      database,
+      frameRate: { desktop: desktopFrames, phone: phoneFrames },
+      firstPaint,
+      sources,
+      libraries,
+      evidence,
+    },
+  ],
+];
+const checking = process.argv.includes('--check');
+let different = false;
+for (const [path, value] of outputs) {
+  const text = `${JSON.stringify(value, null, 2)}\n`;
+  const file = resolve(ROOT, path);
+  if (checking) {
+    let old;
+    try {
+      old = readFileSync(file, 'utf8');
+    } catch {
+      old = null;
+    }
+    if (old !== text) {
+      console.log(`DIFFERENT ${path}: run ${COMMAND}`);
+      different = true;
+    }
+  } else {
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, text);
+  }
+}
+if (different) process.exit(1);
+console.log(
+  checking
+    ? `CHECK OK: ${OUT} and ${METHOD_OUT} are what the evidence gives`
+    : `written ${OUT} and ${METHOD_OUT}: ${verdict.statement}`,
+);

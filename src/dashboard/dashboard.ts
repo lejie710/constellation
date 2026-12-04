@@ -36,6 +36,7 @@ import {
   SEE_THE_STORY,
   SHORTCUTS,
   SHORTCUTS_LEAD,
+  shortcutTitle,
   skyDomePoint,
   STATION_NORAD_ID,
   stationWords,
@@ -80,7 +81,12 @@ import {
   type LabelPoint,
   type LabelSide,
 } from '../scene/label-side.ts';
-import { SENTENCE_AT_TOP, sentencePlace, type SentencePlace } from '../scene/picking.ts';
+import {
+  canBePicked,
+  SENTENCE_AT_TOP,
+  sentencePlace,
+  type SentencePlace,
+} from '../scene/picking.ts';
 import type { Projector } from '../scene/projection.ts';
 import { mountPictureTouch, placeLookup } from '../touch/picture-touch.ts';
 
@@ -230,6 +236,12 @@ export interface Dashboard {
   /** A new answer of the worker, for the present observer. */
   frame(frame: FrameResponse): void;
   /**
+   * The worker now computes from newer element sets. The next answer is not
+   * compared with the one before it, since a point that moved with its data did not
+   * cross the horizon, and the space station's next pass is found again.
+   */
+  dataChanged(): void;
+  /**
    * The camera the dashboard wants this frame. `atRest` is true while the
    * dashboard is the screen at rest; away from it the view is home.
    */
@@ -321,7 +333,7 @@ export function mountDashboard(host: DashboardHost): Dashboard {
     const button = element('button', 'w-btn w-go__btn');
     button.type = 'button';
     button.setAttribute('aria-pressed', 'false');
-    button.title = `${names[index] ?? ''} in the catalogue`;
+    button.title = shortcutTitle(names[index] ?? '', true);
     button.append(element('span', '', shortcut.plainName ?? names[index] ?? ''));
     button.addEventListener('click', () => {
       goTo(shortcut);
@@ -601,6 +613,8 @@ export function mountDashboard(host: DashboardHost): Dashboard {
   let previousFrame: FrameResponse | null = null;
   /** True from a change of observer until the first answer for the new one. */
   let settling = false;
+  /** True from a change of element sets until the first answer from the new ones. */
+  let newData = false;
   let active = false;
   let shownShare = 0;
   let width = 1;
@@ -911,6 +925,18 @@ export function mountDashboard(host: DashboardHost): Dashboard {
 
   // ---- a shortcut: the camera flies to its object, picks it and follows it
 
+  /** A shortcut whose object has no position cannot be pressed, and says why. */
+  const writeShortcuts = (frame: FrameResponse): void => {
+    for (const [noradId, button] of shortcutButtons) {
+      const index = indexOf(noradId);
+      const there = canBePicked(frame.placed, index);
+      if (button.disabled === there) {
+        button.disabled = !there;
+        button.title = shortcutTitle(names[index] ?? '', there);
+      }
+    }
+  };
+
   function goTo(shortcut: Shortcut): void {
     if (!active) return;
     // The same name again lets go.
@@ -1129,6 +1155,7 @@ export function mountDashboard(host: DashboardHost): Dashboard {
       const first = lastFrame === null;
       if (
         !settling &&
+        !newData &&
         lastFrame !== null &&
         frame.timeMs - lastFrame.timeMs <= TICKER_MAX_STEP_MS
       ) {
@@ -1150,12 +1177,14 @@ export function mountDashboard(host: DashboardHost): Dashboard {
       }
       lastFrame = frame;
       settling = false;
+      newData = false;
       container.classList.remove('is-settling');
       put(elCount, formatCount(frame.aboveCount));
       probe.timeMs = frame.timeMs;
       probe.above = frame.aboveCount;
       writeOverhead(frame);
       writeNearest(frame);
+      writeShortcuts(frame);
       stationAbove = stationIndex >= 0 && frame.above[stationIndex] === 1;
       writeStation(frame.timeMs);
       if (where === 'visitor') countHome(frame);
@@ -1163,6 +1192,12 @@ export function mountDashboard(host: DashboardHost): Dashboard {
       // Only now, with every number written, is the dashboard given to the reader.
       if (first) container.hidden = false;
       probe.ready = true;
+    },
+
+    dataChanged() {
+      newData = true;
+      stationPass = { state: 'searching' };
+      searchStation(Date.now());
     },
 
     pose(dtS, aspect, atRest) {

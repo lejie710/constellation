@@ -15,6 +15,7 @@ import {
   pickedParts,
   pickedSentence,
   SHORTCUTS,
+  shortcutTitle,
   skyDomePoint,
   STATION_CAVEAT,
   stationWords,
@@ -243,6 +244,11 @@ describe('the four shortcuts', () => {
       null,
     ]);
     expect(SHORTCUTS.map((shortcut) => shortcut.saysKind)).toEqual([false, false, true, true]);
+  });
+
+  it('say the catalogue’s name of their object, or that it has no position to go to', () => {
+    expect(shortcutTitle('HST', true)).toBe('HST in the catalogue');
+    expect(shortcutTitle('HST', false)).toBe('HST has no position in the orbit data in use');
   });
 });
 

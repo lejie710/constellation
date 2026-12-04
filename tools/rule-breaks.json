@@ -1075,7 +1075,7 @@
     "id": "empty-part-of-a-word-block-is-picture",
     "part": "dashboard",
     "rule": "The empty part of a block of words is picture: an object seen there is picked by a click, and a click on the words picks nothing.",
-    "file": "src/dashboard/dashboard.ts",
+    "file": "src/touch/picture-touch.ts",
     "find": "return !onWords(target, x, y);",
     "replace": "return false;",
     "command": "npm run build && npx playwright test tests/e2e/dashboard.spec.ts"
@@ -1246,7 +1246,7 @@
     "id": "station-plain-name-reaches-the-page",
     "part": "settled",
     "rule": "The dashboard names a picked object through the one naming rule, so a clicked space station reads by its plain name on the page.",
-    "file": "src/dashboard/dashboard.ts",
+    "file": "src/touch/picture-touch.ts",
     "find": "      OBJECT_CLASSES[host.classCodes[picked.index] ?? -1] ?? null,\n      picked.shortcut,",
     "replace": "      OBJECT_CLASSES[host.classCodes[picked.index] ?? -1] ?? null,\n      null,",
     "command": "npm run build && npx playwright test tests/e2e/dashboard.spec.ts"
@@ -1290,7 +1290,7 @@
   {
     "id": "proof-figures-are-the-evidence",
     "part": "chrome",
-    "rule": "The figures of the proof section are what the evidence files give, not typed in.",
+    "rule": "The figures of the proof, on the main page's foot and on the method page, are what the evidence files give, not typed in.",
     "file": "tools/write-proof.mjs",
     "find": "  passed: totals.passed,",
     "replace": "  passed: totals.cases,",
@@ -1333,22 +1333,22 @@
     "command": "npx vitest run src/core/page-places.test.ts"
   },
   {
-    "id": "foot-states-the-horizon-rule",
+    "id": "method-states-the-horizon-rule",
     "part": "chrome",
-    "rule": "The foot states the horizon rule from the page's own constant.",
-    "file": "src/core/foot-words.ts",
+    "rule": "The method page states the horizon rule from the page's own constant.",
+    "file": "src/core/method-words.ts",
     "find": "`An object is above a place when it is more than ${String(minElevationDeg)}° above that place’s horizon. `",
     "replace": "`An object is above a place when it is more than 10° above that place’s horizon. `",
-    "command": "npx vitest run src/core/foot-words.test.ts"
+    "command": "npx vitest run src/core/method-words.test.ts"
   },
   {
-    "id": "foot-unnamed-share-is-of-the-surface",
+    "id": "method-unnamed-share-is-of-the-surface",
     "part": "chrome",
     "rule": "The share of the place grid without a name is stated as a share of the Earth's surface.",
-    "file": "src/core/foot-words.ts",
+    "file": "src/core/method-words.ts",
     "find": "percentWords(grid.surfaceWithoutNameShare, 1)",
     "replace": "percentWords(grid.cellsWithoutName, grid.cells)",
-    "command": "npx vitest run src/core/foot-words.test.ts"
+    "command": "npx vitest run src/core/method-words.test.ts"
   },
   {
     "id": "logo-is-drawn-from-the-typeface",
@@ -1393,6 +1393,168 @@
     "file": "src/chrome/chrome.ts",
     "find": "root.classList.toggle('is-foot', covered);",
     "replace": "root.classList.toggle('is-foot', false);",
+    "command": "npm run build && npx playwright test tests/e2e/chrome.spec.ts"
+  },
+  {
+    "id": "foot-line-counts-misses-plainly",
+    "part": "method",
+    "rule": "The foot's line of the orbit model counts the cases that missed, in the word miss.",
+    "file": "src/core/proof-words.ts",
+    "find": "${missed === 1 ? 'is a miss' : 'are misses'}.`),",
+    "replace": "${missed === 1 ? 'differs' : 'differ'}.`),",
+    "command": "npx vitest run src/core/proof-words.test.ts"
+  },
+  {
+    "id": "foot-line-says-not-complete",
+    "part": "method",
+    "rule": "The foot's line of the space station says not complete until every day is counted.",
+    "file": "src/core/proof-words.ts",
+    "find": "sentence += ` so far, not complete${largest}.`;",
+    "replace": "sentence += ` so far${largest}.`;",
+    "command": "npx vitest run src/core/proof-words.test.ts"
+  },
+  {
+    "id": "foot-line-words-pipeline-miss",
+    "part": "method",
+    "rule": "The foot's line of the catalogue words a row no rule explains as a miss.",
+    "file": "src/core/proof-words.ts",
+    "find": "(unaccounted === 0 ? 'unaccounted for; ' : 'unaccounted for, a miss; ') +",
+    "replace": "(unaccounted === 0 ? 'unaccounted for; ' : 'unaccounted for; ') +",
+    "command": "npx vitest run src/core/proof-words.test.ts"
+  },
+  {
+    "id": "foot-links-to-the-method-page",
+    "part": "method",
+    "rule": "The main page's foot has one link that opens the method page.",
+    "file": "src/chrome/foot.ts",
+    "find": "  link.href = METHOD_PAGE;",
+    "replace": "  link.href = '#now';",
+    "command": "npm run build && npx playwright test tests/e2e/chrome.spec.ts"
+  },
+  {
+    "id": "foot-takes-the-pointer",
+    "part": "method",
+    "rule": "The foot takes the pointer, so its links can be pressed over the picture.",
+    "file": "src/chrome/foot.css",
+    "find": "  pointer-events: auto;\n  /* The picture stays behind it, dimmed: the foot is for reading. */",
+    "replace": "  pointer-events: none;\n  /* The picture stays behind it, dimmed: the foot is for reading. */",
+    "command": "npm run build && npx playwright test tests/e2e/chrome.spec.ts"
+  },
+  {
+    "id": "foot-is-the-last-screen",
+    "part": "method",
+    "rule": "The foot is one window tall, so the page ends on it with nothing of the questions left above.",
+    "file": "src/chrome/foot.css",
+    "find": "  min-height: var(--screen);\n  display: flex;",
+    "replace": "  min-height: 0;\n  display: flex;",
+    "command": "npm run build && npx playwright test tests/e2e/chrome.spec.ts"
+  },
+  {
+    "id": "credit-states-the-data-day",
+    "part": "method",
+    "rule": "The foot's credit states the day of the orbit data in use.",
+    "file": "src/core/foot-words.ts",
+    "find": "`, orbit data downloaded ${dataDay}`",
+    "replace": "`, orbit data downloaded`",
+    "command": "npx vitest run src/core/foot-words.test.ts"
+  },
+  {
+    "id": "method-page-has-no-script",
+    "part": "method",
+    "rule": "The method page has no script: nothing of the globe, the worker or the database is loaded by it.",
+    "file": "method.html",
+    "find": "    <link rel=\"stylesheet\" href=\"/src/method/method.css\" />",
+    "replace": "    <link rel=\"stylesheet\" href=\"/src/method/method.css\" />\n    <script type=\"module\" src=\"/src/main.ts\"></script>",
+    "command": "npx vitest run tests/unit/method-shell.test.ts"
+  },
+  {
+    "id": "method-counts-are-the-snapshots",
+    "part": "method",
+    "rule": "The counts the method page states are the bundled snapshot's: every object of the orbit file, counted as the main page counts.",
+    "file": "tools/write-proof.mjs",
+    "find": "const everyObject = new Uint8Array(drawnRows.noradIds.length).fill(1);",
+    "replace": "const everyObject = new Uint8Array(drawnRows.noradIds.length).fill(0);",
+    "command": "npx vitest run tests/unit/generated-files.test.ts"
+  },
+  {
+    "id": "method-states-whose-counts",
+    "part": "method",
+    "rule": "The method page says that its counts are those of the bundled data, with the date of that data.",
+    "file": "src/core/method-words.ts",
+    "find": "those of the data the site ships with: orbit data downloaded ${dataDay}, catalogue of ${catalogueDay}. `",
+    "replace": "those of the data the site ships with. `",
+    "command": "npx vitest run src/core/method-words.test.ts"
+  },
+  {
+    "id": "method-first-paint-miss-is-a-miss",
+    "part": "method",
+    "rule": "A first-paint case slower than a limit written down before measuring is printed as a miss.",
+    "file": "src/core/method-words.ts",
+    "find": "each.worstEarthMs > limits.throttled.earthMs || each.worstPointsMs > limits.throttled.pointsMs;",
+    "replace": "each.worstEarthMs > limits.throttled.pointsMs || each.worstPointsMs > limits.throttled.pointsMs;",
+    "command": "npx vitest run src/core/method-words.test.ts"
+  },
+  {
+    "id": "method-harsher-case-is-not-the-declared-one",
+    "part": "method",
+    "rule": "A figure under the target in a harsher case than the declared one is printed as a miss of that case, not of the measure.",
+    "file": "src/core/method-words.ts",
+    "find": "(rate) => rate.rate === frames.declaredRate && rate.underTarget > 0,",
+    "replace": "(rate) => rate.underTarget > 0,",
+    "command": "npx vitest run src/core/method-words.test.ts"
+  },
+  {
+    "id": "method-text-is-written-as-text",
+    "part": "method",
+    "rule": "Words written into the method page are written as text: a character that means something in HTML becomes an entity.",
+    "file": "src/method/method-html.ts",
+    "find": "    .replaceAll('<', '&lt;')",
+    "replace": "    .replaceAll('<', '<')",
+    "command": "npx vitest run src/method/method-html.test.ts"
+  },
+  {
+    "id": "method-lists-every-evidence-file",
+    "part": "method",
+    "rule": "The method page lists every evidence file there is.",
+    "file": "tools/write-proof.mjs",
+    "find": "const evidence = filesUnder('evidence');",
+    "replace": "const evidence = filesUnder('evidence/pipeline');",
+    "command": "npx vitest run tests/unit/generated-files.test.ts"
+  },
+  {
+    "id": "method-colours-are-the-main-pages",
+    "part": "method",
+    "rule": "The method page's colours and margins are the main page's own values.",
+    "file": "src/method/method.css",
+    "find": "  --quiet: #a9b4c4;",
+    "replace": "  --quiet: #a9b4c5;",
+    "command": "npx vitest run tests/unit/method-shell.test.ts"
+  },
+  {
+    "id": "method-link-preview-has-its-own-address",
+    "part": "method",
+    "rule": "The method page's link preview names the method page's own address.",
+    "file": "src/core/published.ts",
+    "find": "`<meta property=\"og:url\" content=\"${published.siteUrl}${page}\" />`,",
+    "replace": "`<meta property=\"og:url\" content=\"${published.siteUrl}\" />`,",
+    "command": "npx vitest run src/core/published.test.ts"
+  },
+  {
+    "id": "without-script-offers-the-method-page",
+    "part": "method",
+    "rule": "Without JavaScript the main page offers the method page, which needs none.",
+    "file": "index.html",
+    "find": "<a id=\"without-script-method\" href=\"method.html\" style=\"color: #f4eee3\"",
+    "replace": "<a id=\"without-script-method\" href=\"index.html\" style=\"color: #f4eee3\"",
+    "command": "npx vitest run tests/unit/page-shell.test.ts"
+  },
+  {
+    "id": "foot-links-only-on-screen",
+    "part": "method",
+    "rule": "The foot's links take focus only while the foot is on screen: Tab from another screen does not move the page.",
+    "file": "src/chrome/chrome.ts",
+    "find": "  if (foot !== null) foot.inert = true;",
+    "replace": "  if (foot !== null) foot.inert = false;",
     "command": "npm run build && npx playwright test tests/e2e/chrome.spec.ts"
   },
   {
@@ -1522,22 +1684,22 @@
     "command": "npm run build && npx playwright test tests/e2e/ask.spec.ts"
   },
   {
-    "id": "foot-told-of-database",
+    "id": "method-states-the-database",
     "part": "joined",
-    "rule": "Once the questions' database is built, the foot states its rows, its engine and the engine's version.",
-    "file": "src/ask/ask.ts",
-    "find": "host.opened?.(opened.info);",
-    "replace": "",
-    "command": "npm run build && npx playwright test tests/e2e/ask.spec.ts"
+    "rule": "The method page states the rows, the engine and the engine's version of the questions' database.",
+    "file": "src/core/method-words.ts",
+    "find": "rows, ${database.engine} ${database.version}. `",
+    "replace": "rows, ${database.engine}. `",
+    "command": "npx vitest run src/core/method-words.test.ts"
   },
   {
-    "id": "credits-name-database-library",
+    "id": "credits-name-every-shipped-library",
     "part": "joined",
-    "rule": "The credits name the library the questions' database runs on, from the start.",
-    "file": "src/chrome/foot.ts",
-    "find": "['three.js', 'satellite.js', 'sql.js (SQLite)']",
-    "replace": "['three.js', 'satellite.js']",
-    "command": "npm run build && npx playwright test tests/e2e/ask.spec.ts"
+    "rule": "The credits name every library the site ships, the questions' database's among them, as pinned.",
+    "file": "tools/write-proof.mjs",
+    "find": "const libraries = Object.entries(readJson('package.json').dependencies).map(([name, pinned]) => {",
+    "replace": "const libraries = Object.entries(readJson('package.json').dependencies).slice(0, 2).map(([name, pinned]) => {",
+    "command": "npx vitest run tests/unit/generated-files.test.ts"
   },
   {
     "id": "ring-leaves-with-camera",
@@ -1553,8 +1715,8 @@
     "part": "joined",
     "rule": "The foot's last line stands apart under a hairline with room above it.",
     "file": "src/chrome/foot.css",
-    "find": "font-size: clamp(13px, 0.92vw, 15px);",
-    "replace": "font-size: clamp(13px, 0.92vw, 15px); border-top-width: 0;",
+    "find": "  padding-top: clamp(8px, 1.2vh, 12px);\n  border-top: 1px solid var(--hair);\n}\n.foot__device:empty {",
+    "replace": "  padding-top: clamp(8px, 1.2vh, 12px);\n  border-top: 0 solid var(--hair);\n}\n.foot__device:empty {",
     "command": "npm run build && npx playwright test tests/e2e/chrome.spec.ts"
   },
   {
@@ -1587,8 +1749,8 @@
   {
     "id": "page-working-codes-are-pipelines",
     "part": "joined",
-    "rule": "The status codes the foot names for a working satellite are exactly those of the pipeline's rule.",
-    "file": "src/core/foot-words.ts",
+    "rule": "The status codes the method page names for a working satellite are exactly those of the pipeline's rule.",
+    "file": "src/core/method-words.ts",
     "find": "WORKING_STATUS_CODES = ['+', 'P', 'B', 'S', 'X']",
     "replace": "WORKING_STATUS_CODES = ['+', 'P', 'B', 'S']",
     "command": "npx vitest run tests/unit/page-states-pipeline-rules.test.ts"
@@ -1838,12 +2000,12 @@
   },
   {
     "id": "interval-wording-from-the-level",
-    "part": "phone",
-    "rule": "The foot states the interval the level computes at, not a fixed second.",
-    "file": "src/core/foot-words.ts",
-    "find": "`positions are recomputed ${everyWords(intervalMs)}, not",
-    "replace": "`positions are recomputed ${everyWords(LEVELS.full.intervalMs)}, not",
-    "command": "npx vitest run src/core/foot-words.test.ts"
+    "part": "method",
+    "rule": "The paragraph on the lighter picture states the interval the level computes at, not a fixed second.",
+    "file": "src/core/method-words.ts",
+    "find": "`and positions are recomputed ${everyWords(lighter.intervalMs)}, not",
+    "replace": "`and positions are recomputed ${everyWords(full.intervalMs)}, not",
+    "command": "npx vitest run src/core/method-words.test.ts"
   },
   {
     "id": "still-pictures-time-is-penangs",
@@ -2015,5 +2177,374 @@
     "find": "32 of 33 published cases",
     "replace": "33 of 33 published cases",
     "command": "node tools/readme-figures.mjs"
+  },
+  {
+    "id": "refresh-interval-six-hours",
+    "part": "refresh",
+    "rule": "One browser asks the publisher for orbit data at most once in six hours.",
+    "file": "src/core/refresh.ts",
+    "find": "export const LIVE_REFRESH_MIN_INTERVAL_MS = 6 * MS_PER_HOUR;",
+    "replace": "export const LIVE_REFRESH_MIN_INTERVAL_MS = 1 * MS_PER_HOUR;",
+    "command": "npx vitest run src/core/refresh.test.ts"
+  },
+  {
+    "id": "refresh-off-by-address",
+    "part": "refresh",
+    "rule": "With data=snapshot in its address a page never asks for newer orbit data.",
+    "file": "src/core/refresh.ts",
+    "find": "  if (page.parameter === DATA_SNAPSHOT) return false;",
+    "replace": "  if (page.parameter === DATA_SNAPSHOT) return page.production;",
+    "command": "npx vitest run src/core/refresh.test.ts"
+  },
+  {
+    "id": "refresh-off-on-loopback",
+    "part": "refresh",
+    "rule": "A page served from the machine it is read on, or by the development server, does not ask for newer orbit data unless its address asks for it.",
+    "file": "src/core/refresh.ts",
+    "find": "  return page.production && !isPrivateHost(page.hostname);",
+    "replace": "  return page.production;",
+    "command": "npx vitest run src/core/refresh.test.ts"
+  },
+  {
+    "id": "refresh-waits-after-a-failed-round",
+    "part": "refresh",
+    "rule": "A round that did not succeed is not followed by another until six hours have passed, on a reload either.",
+    "file": "src/core/refresh.ts",
+    "find": "  return storedDataUsable(stored, nowMs, snapshotAtMs) ? 'use_stored' : 'wait';",
+    "replace": "  return storedDataUsable(stored, nowMs, snapshotAtMs) ? 'use_stored' : 'request';",
+    "command": "npx vitest run src/core/refresh.test.ts"
+  },
+  {
+    "id": "refresh-uses-a-young-stored-round",
+    "part": "refresh",
+    "rule": "Element sets fetched less than six hours ago are used from the browser’s storage and nothing is requested.",
+    "file": "src/core/refresh.ts",
+    "find": "  return storedDataUsable(stored, nowMs, snapshotAtMs) ? 'use_stored' : 'wait';",
+    "replace": "  return 'wait';",
+    "command": "npx vitest run src/core/refresh.test.ts"
+  },
+  {
+    "id": "refresh-header-is-the-seventeen-columns",
+    "part": "refresh",
+    "rule": "A fetched body is refused unless its first line is exactly the seventeen published column names.",
+    "file": "src/core/refresh.ts",
+    "find": "  if (header !== HEADER) {",
+    "replace": "  if (!header.startsWith('OBJECT_')) {",
+    "command": "npx vitest run src/core/refresh.test.ts"
+  },
+  {
+    "id": "refresh-row-count-is-plausible",
+    "part": "refresh",
+    "rule": "A fetched body is refused when it holds less than half or more than twice the rows of the snapshot’s file of the same query.",
+    "file": "src/core/refresh.ts",
+    "find": "    rows >= PLAUSIBLE_ROWS.leastShare * snapshotRows &&",
+    "replace": "    rows >= 0 &&",
+    "command": "npx vitest run src/core/refresh.test.ts"
+  },
+  {
+    "id": "refresh-epoch-has-one-form",
+    "part": "refresh",
+    "rule": "A fetched body is refused for one epoch that is not a real date and time in the one fixed form, which is what lets two epochs be compared as text.",
+    "file": "src/core/refresh.ts",
+    "find": "  return EPOCH_FORM.test(text) && parseUtcTimestamp(text) !== null;",
+    "replace": "  return parseUtcTimestamp(text) !== null;",
+    "command": "npx vitest run src/core/refresh.test.ts"
+  },
+  {
+    "id": "refresh-row-has-a-catalogue-number",
+    "part": "refresh",
+    "rule": "A fetched body is refused for one row whose catalogue number is not a whole number.",
+    "file": "src/core/refresh.ts",
+    "find": "    if (!/^\\d{1,9}$/.test(number)) {",
+    "replace": "    if (!/^\\d{0,9}/.test(number)) {",
+    "command": "npx vitest run src/core/refresh.test.ts"
+  },
+  {
+    "id": "refresh-duplicate-rule-is-the-pipelines",
+    "part": "refresh",
+    "rule": "Of several fetched element sets for one object the newest epoch is kept, and between equal epochs the first file and then the earlier row: the copy the pipeline’s SQL rule keeps on the same cases.",
+    "file": "src/core/refresh.ts",
+    "find": "      if (held === undefined || row.epoch > held.epoch) best.set(row.noradId, row);",
+    "replace": "      if (held === undefined || row.epoch >= held.epoch) best.set(row.noradId, row);",
+    "command": "npx vitest run src/core/refresh.test.ts"
+  },
+  {
+    "id": "refresh-duplicate-rule-on-the-raw-files",
+    "part": "refresh",
+    "rule": "The page’s duplicate rule, run on the snapshot’s own raw files, keeps for every drawn object the very line the pipeline kept.",
+    "file": "src/core/refresh.ts",
+    "find": "  const kept = [...best.values()].sort((a, b) => a.noradId - b.noradId);",
+    "replace": "  const kept = [...best.values()].sort((a, b) => b.noradId - a.noradId);",
+    "command": "npx vitest run tests/unit/refresh-real-files.test.ts"
+  },
+  {
+    "id": "refresh-draws-only-what-the-snapshot-classifies",
+    "part": "refresh",
+    "rule": "An object of the fresh data is drawn only when the snapshot draws it and its element set can be used; the others are counted.",
+    "file": "src/core/refresh.ts",
+    "find": "    else if (!isUsable(noradId)) unusable++;",
+    "replace": "    else if (noradId < 0) unusable++;",
+    "command": "npx vitest run src/core/refresh.test.ts"
+  },
+  {
+    "id": "refresh-stops-on-any-status-but-200",
+    "part": "refresh",
+    "rule": "Any answer other than HTTP 200 ends the round: no further request, no retry, nothing used.",
+    "file": "src/data/live-refresh.ts",
+    "find": "    if (answer.status !== 200) {",
+    "replace": "    if (answer.status >= 400) {",
+    "command": "npx vitest run src/data/live-refresh.test.ts"
+  },
+  {
+    "id": "refresh-round-is-stored-before-it-is-asked",
+    "part": "refresh",
+    "rule": "The time of a round is stored before its first request leaves, so that a round cut short still counts for six hours.",
+    "file": "src/data/live-refresh.ts",
+    "find": "      if (plan !== 'request') return null;",
+    "replace": "      return null;",
+    "command": "npx vitest run src/data/live-refresh.test.ts"
+  },
+  {
+    "id": "refresh-partial-round-is-not-used",
+    "part": "refresh",
+    "rule": "A body that is not the expected CSV ends the round, whatever arrived before it.",
+    "file": "src/data/live-refresh.ts",
+    "find": "      return ended('not_the_expected_csv', `file ${String(i + 1)}: ${file.reason}`, requests);",
+    "replace": "      continue;",
+    "command": "npx vitest run src/data/live-refresh.test.ts"
+  },
+  {
+    "id": "refresh-needs-storage",
+    "part": "refresh",
+    "rule": "A browser whose storage cannot be read asks for nothing: a round that cannot be remembered could be repeated on every load.",
+    "file": "src/data/live-refresh.ts",
+    "find": "    return snapshot('no_storage', 'the storage could not be used, so no round was asked for', 0);",
+    "replace": "    stored = null;\n    plan = 'request';",
+    "command": "npx vitest run src/data/live-refresh.test.ts"
+  },
+  {
+    "id": "reload-keeps-every-object-in-its-place",
+    "part": "refresh",
+    "rule": "An object with no usable element set after a reload keeps its place in every array and is marked as withdrawn, never as placed.",
+    "file": "src/orbit/batch.ts",
+    "find": "        ? ({ ok: false, reason: 'withdrawn' } as const)",
+    "replace": "        ? ({ ok: false, reason: 'decayed' } as const)",
+    "command": "npx vitest run src/orbit/reload.test.ts"
+  },
+  {
+    "id": "reload-drops-what-left-the-data",
+    "part": "refresh",
+    "rule": "An object that is no longer in the fresh data is no longer computed from its old element set.",
+    "file": "src/orbit/session.ts",
+    "find": "          joined.drawn[i] === 1 ? (usable.get(noradId) ?? null) : null,",
+    "replace": "          joined.drawn[i] === 1 ? (usable.get(noradId) ?? null) : (this.#records[i] ?? null),",
+    "command": "npx vitest run src/orbit/reload.test.ts"
+  },
+  {
+    "id": "data-date-is-an-age-for-a-day",
+    "part": "refresh",
+    "rule": "Fetched element sets are stated by their age in whole hours for a day, and by their day after that.",
+    "file": "src/core/stop-one-words.ts",
+    "find": "export const REFRESH_AGE_IN_HOURS_BELOW = 24;",
+    "replace": "export const REFRESH_AGE_IN_HOURS_BELOW = 240;",
+    "command": "npx vitest run src/core/stop-one-words.test.ts"
+  },
+  {
+    "id": "refresh-begins-after-the-settled-picture",
+    "part": "refresh",
+    "rule": "Nothing of the refresh is loaded or asked for before the first points are drawn and the first picture has settled.",
+    "file": "src/main.ts",
+    "find": "    if (beginRefresh !== null && probe.live && (settled || scene === null)) {",
+    "replace": "    if (beginRefresh !== null && probe.live) {",
+    "command": "npm run build && npx playwright test tests/e2e/refresh.spec.ts -g \"before the first points\""
+  },
+  {
+    "id": "credit-states-the-data-in-use",
+    "part": "refresh",
+    "rule": "The credit states the date of the element sets the page computes from: the age of fetched ones, the snapshot’s day otherwise.",
+    "file": "src/main.ts",
+    "find": "        dataDate = { source: 'refresh', atMs: result.requestedAtMs };",
+    "replace": "        dataDate ??= { source: 'refresh', atMs: result.requestedAtMs };",
+    "command": "npm run build && npx playwright test tests/e2e/refresh.spec.ts -g \"arrives whole\""
+  },
+  {
+    "id": "new-data-is-not-a-crossing",
+    "part": "refresh",
+    "rule": "An object that moved because its element set was replaced did not cross the horizon: the first answer from new data is not compared with the last from old.",
+    "file": "src/dashboard/dashboard.ts",
+    "find": "        !newData &&\n",
+    "replace": "",
+    "command": "npm run build && npx playwright test tests/e2e/refresh.spec.ts -g \"without moving the reader\""
+  },
+  {
+    "id": "storage-holds-the-texts-and-the-time-only",
+    "part": "refresh",
+    "rule": "The browser’s storage holds the fetched texts, their time and the time of the last round, and nothing else.",
+    "file": "src/data/refresh-store.ts",
+    "find": "  filesAtMs: round.filesAtMs,\n});",
+    "replace": "  filesAtMs: round.filesAtMs,\n  visitMs: Date.now(),\n});",
+    "command": "npm run build && npx playwright test tests/e2e/refresh.spec.ts -g \"keeps only the fetched texts\""
+  },
+  {
+    "id": "request-carries-no-page-address",
+    "part": "refresh",
+    "rule": "A request to the publisher carries no cookie and no address of the page it came from.",
+    "file": "src/core/refresh.ts",
+    "find": "  referrerPolicy: 'no-referrer',",
+    "replace": "  referrerPolicy: 'unsafe-url',",
+    "command": "npm run build && npx playwright test tests/e2e/refresh.spec.ts -g \"keeps only the fetched texts\""
+  },
+  {
+    "id": "blocked-data-site-leaves-the-snapshot",
+    "part": "refresh",
+    "rule": "When the publisher cannot be reached the page computes from its bundled snapshot and shows the snapshot’s date.",
+    "file": "src/main.ts",
+    "find": "        if (result.kind === 'snapshot') {\n          probe.data.detail = result.detail;\n          return;\n        }",
+    "replace": "        if (result.kind === 'snapshot') {\n          probe.data.detail = result.detail;\n          dataDate = { source: 'refresh', atMs: Date.now() };\n          writeCredit();\n          return;\n        }",
+    "command": "npm run build && npx playwright test tests/e2e/refresh.spec.ts -g \"with the data site blocked\""
+  },
+  {
+    "id": "refresh-follows-no-redirect",
+    "part": "refresh",
+    "rule": "A request to the publisher follows no redirect: a redirect ends the round after one request.",
+    "file": "src/core/refresh.ts",
+    "find": "  redirect: 'error',",
+    "replace": "  redirect: 'follow',",
+    "command": "npx vitest run src/core/refresh.test.ts"
+  },
+  {
+    "id": "refresh-worker-sends-as-the-rule-states",
+    "part": "refresh",
+    "rule": "The worker sends every request with the options the rule states, and with no others.",
+    "file": "src/data/refresh.worker.ts",
+    "find": "await fetch(url, REQUEST_OPTIONS)",
+    "replace": "await fetch(url)",
+    "command": "npx vitest run src/core/refresh.test.ts"
+  },
+  {
+    "id": "refresh-off-on-a-private-network",
+    "part": "refresh",
+    "rule": "A page served from an address of a private network does not ask for newer orbit data unless its address asks for it.",
+    "file": "src/core/refresh.ts",
+    "find": "    (first === 192 && second === 168) ||",
+    "replace": "    (first === 192 && second === 169) ||",
+    "command": "npx vitest run src/core/refresh.test.ts"
+  },
+  {
+    "id": "refresh-body-ends-with-a-line-ending",
+    "part": "refresh",
+    "rule": "A body that does not end with a line ending was cut inside its last row and is refused whole.",
+    "file": "src/core/refresh.ts",
+    "find": "  if (!text.endsWith('\\n')) {",
+    "replace": "  if (text === '') {",
+    "command": "npx vitest run src/core/refresh.test.ts"
+  },
+  {
+    "id": "refresh-body-holds-eight-tenths-of-the-rows",
+    "part": "refresh",
+    "rule": "A body that holds fewer than eight tenths of the rows of the snapshot’s file of the same query is refused.",
+    "file": "src/core/refresh.ts",
+    "find": "export const PLAUSIBLE_ROWS = { leastShare: 0.8, mostMultiple: 2 } as const;",
+    "replace": "export const PLAUSIBLE_ROWS = { leastShare: 0.5, mostMultiple: 2 } as const;",
+    "command": "npx vitest run src/core/refresh.test.ts"
+  },
+  {
+    "id": "refresh-kept-data-is-newer-than-the-snapshot",
+    "part": "refresh",
+    "rule": "Texts a browser holds are used only when their round began after the snapshot’s own orbit data was downloaded.",
+    "file": "src/core/refresh.ts",
+    "find": "    stored.filesAtMs > snapshotAtMs &&",
+    "replace": "    stored.filesAtMs > 0 &&",
+    "command": "npx vitest run src/core/refresh.test.ts"
+  },
+  {
+    "id": "refresh-failed-round-keeps-the-earlier-texts",
+    "part": "refresh",
+    "rule": "A round that begins leaves the texts of the last round that succeeded in the browser’s storage.",
+    "file": "src/data/live-refresh.ts",
+    "find": "        files: keep ? (held?.files ?? null) : null,",
+    "replace": "        files: null,",
+    "command": "npx vitest run src/data/live-refresh.test.ts"
+  },
+  {
+    "id": "refresh-failed-round-uses-the-earlier-texts",
+    "part": "refresh",
+    "rule": "When a round fails, the page computes from the texts of an earlier round and not from the snapshot, with no request added.",
+    "file": "src/data/live-refresh.ts",
+    "find": "      ? use('kept', stored?.filesAtMs ?? nowMs, held.files, sent, { reason, detail })",
+    "replace": "      ? snapshot(reason, detail, sent)",
+    "command": "npx vitest run src/data/live-refresh.test.ts"
+  },
+  {
+    "id": "refused-round-leaves-earlier-data-on-the-page",
+    "part": "refresh",
+    "rule": "After a refused round the page shows the data of the earlier round and states its age.",
+    "file": "src/data/live-refresh.ts",
+    "find": "    return use('stored', stored?.filesAtMs ?? nowMs, held.files, 0);",
+    "replace": "    return use('stored', nowMs, held.files, 0);",
+    "command": "npm run build && npx playwright test tests/e2e/refresh.spec.ts -g \"a round that is refused\""
+  },
+  {
+    "id": "only-a-placed-object-can-be-picked",
+    "part": "refresh",
+    "rule": "An object can be picked, and stays picked, only while the orbit worker places it.",
+    "file": "src/scene/picking.ts",
+    "find": "  return index >= 0 && placed[index] === 1;",
+    "replace": "  return index >= 0;",
+    "command": "npx vitest run src/scene/picking.test.ts"
+  },
+  {
+    "id": "picked-object-that-leaves-the-data-is-let-go",
+    "part": "refresh",
+    "rule": "A picked object that the newer orbit data no longer holds is let go: no sentence stays and no path is asked for.",
+    "file": "src/touch/picture-touch.ts",
+    "find": "      if (!canBePicked(frame.placed, picked.index)) {\n        clear(true);\n        return;\n      }",
+    "replace": "      if (!canBePicked(frame.placed, picked.index)) {\n        return;\n      }",
+    "command": "npm run build && npx playwright test tests/e2e/refresh.spec.ts -g \"lets go of a picked object\""
+  },
+  {
+    "id": "shortcut-without-a-position-cannot-be-pressed",
+    "part": "refresh",
+    "rule": "A shortcut whose object has no position in the orbit data in use is disabled and says so.",
+    "file": "src/dashboard/dashboard.ts",
+    "find": "        button.disabled = !there;",
+    "replace": "        button.disabled = false;",
+    "command": "npm run build && npx playwright test tests/e2e/refresh.spec.ts -g \"lets go of a picked object\""
+  },
+  {
+    "id": "foot-device-line-is-two-short-sentences",
+    "part": "method",
+    "rule": "The foot says which picture a device is shown and why in two short sentences; what is lighter is the method page’s to say.",
+    "file": "src/core/foot-words.ts",
+    "find": "    `All ${count} objects with a position are still drawn and counted.`\n  );",
+    "replace": "    `All ${count} objects with a position are still drawn and counted, so every number means the same as on a desktop.`\n  );",
+    "command": "npx vitest run src/core/foot-words.test.ts"
+  },
+  {
+    "id": "foot-is-one-window-on-a-phone",
+    "part": "method",
+    "rule": "On a phone the foot is no taller than the window: its heading and its last line are on one screen.",
+    "file": "src/chrome/foot.css",
+    "find": "    padding: 15vh var(--edge) calc(var(--credit) + 26px);",
+    "replace": "    padding: 40vh var(--edge) calc(var(--credit) + 26px);",
+    "command": "npm run build && npx playwright test tests/e2e/phone.spec.ts -g \"every resting place has its words\""
+  },
+  {
+    "id": "method-says-what-is-lighter",
+    "part": "method",
+    "rule": "The method page states which devices are shown the lighter picture, from the rule’s own thresholds.",
+    "file": "src/core/method-words.ts",
+    "find": "`A touch device, and a device that reports at most ${formatCount(WEAK_THREADS)} processor threads",
+    "replace": "`A touch device, and a device that reports at most ${formatCount(8)} processor threads",
+    "command": "npx vitest run src/core/method-words.test.ts"
+  },
+  {
+    "id": "station-times-may-be-from-newer-data",
+    "part": "method",
+    "rule": "The method page does not say the station’s times come from the bundled data alone: a page may have fetched newer.",
+    "file": "src/core/method-words.ts",
+    "find": ", or from newer orbit data once the page has fetched some, and drift as that ages.`",
+    "replace": ", and drift as that ages.`",
+    "command": "npx vitest run src/core/method-words.test.ts"
   }
 ]

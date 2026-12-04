@@ -26,6 +26,7 @@ import {
 } from '@playwright/test';
 import { SIDEWAYS_LINE } from '../../src/core/device-level.ts';
 import { bothCountsLine } from '../../src/core/dashboard-words.ts';
+import { METHOD_HEADING } from '../../src/core/foot-words.ts';
 import { DEFAULT_OBSERVER } from '../../src/core/observer-geometry.ts';
 import { formatCount } from '../../src/core/phrases.ts';
 import { WITHOUT_SCRIPT_LINE } from '../../src/core/stop-one-words.ts';
@@ -586,31 +587,50 @@ test.describe('the page on a phone', () => {
       await expect.poll(async () => (await probe(page)).render.askZone !== null).toBe(true);
       await expectNoSidewaysScroll(page);
 
-      // ---- the foot: one column, and the device's line states the level in words
+      // ---- the foot: one column, each figure above its sentence, and the device's line states the level in words
       await page.evaluate(() => {
         document.getElementById('foot-device')?.scrollIntoView({ block: 'center' });
       });
       const device = await box(page, '#foot-device');
       seen = await probe(page);
-      expect(device.text).toContain(
-        'This device is showing the lighter picture, because the address of this page asks for it.',
+      // Two short sentences: what is lighter is a paragraph of the method page, not of the foot.
+      expect(device.text).toBe(
+        'This device is showing the lighter picture, because the address of this page asks for it. ' +
+          `All ${formatCount(seen.placedCount)} objects with a position are still drawn and counted.`,
       );
-      expect(device.text).toContain(
-        `All ${formatCount(seen.placedCount)} objects with a position are still drawn and counted`,
-      );
-      expect(device.text).toContain(
-        'drawn at 1.5 pixels for each screen point, where this screen has 3;',
-      );
-      expect(device.text).toContain('each trail is 5 pieces, not 10;');
-      expect(device.text).toContain('positions are recomputed every 2 seconds, not every second');
-      expect(device.fontPx).toBe(14.5);
-      const columns = await page.evaluate(() => {
-        const lefts = [...document.querySelectorAll('.foot__item, .proof__item')].map((item) =>
-          Math.round(item.getBoundingClientRect().left),
-        );
-        return [...new Set(lefts)];
+      expect(device.fontPx).toBe(14);
+      // The foot is the page's last screen and no taller than the window: its heading is on
+      // screen with its last line, and the page ends there.
+      const whole = await page.evaluate(() => {
+        window.scrollTo(0, document.documentElement.scrollHeight);
+        const section = document.getElementById('foot')?.getBoundingClientRect();
+        const title = document.getElementById('foot-title')?.getBoundingClientRect();
+        const last = document.getElementById('foot-device')?.getBoundingClientRect();
+        return {
+          height: section?.height ?? 0,
+          titleTop: title?.top ?? -1,
+          lastBottom: last?.bottom ?? Infinity,
+          window: window.innerHeight,
+        };
       });
-      expect(columns).toEqual([edge]);
+      expect(whole.height).toBeLessThanOrEqual(whole.window + 1);
+      expect(whole.titleTop).toBeGreaterThan(0);
+      expect(whole.lastBottom).toBeLessThanOrEqual(whole.window);
+      const foot = await page.evaluate(() => {
+        const boxes = (selector: string): DOMRect[] =>
+          [...document.querySelectorAll(selector)].map((item) => item.getBoundingClientRect());
+        const figures = boxes('#proof .proof__figure');
+        const words = boxes('#proof .proof__words');
+        return {
+          lefts: [...new Set([...figures, ...words].map((box) => Math.round(box.left)))],
+          lines: figures.length,
+          stacked: figures.every((figure, index) => (words[index]?.top ?? 0) >= figure.bottom),
+        };
+      });
+      expect(foot).toEqual({ lefts: [edge], lines: 3, stacked: true });
+      // The one link to the method page is a finger's target.
+      const methodLink = await box(page, '#method-link');
+      expect(methodLink.height).toBeGreaterThanOrEqual(TAP_PX);
       await expectNoSidewaysScroll(page);
 
       expect((await probe(page)).problems).toEqual([]);
@@ -1294,7 +1314,7 @@ test.describe('still pictures', () => {
     await plain.close();
   });
 
-  test('with JavaScript off: the first still picture and one sentence, no number, never a blank page', async ({
+  test('with JavaScript off: the first still picture, one sentence and the link to the method page, no number, never a blank page', async ({
     browser,
   }) => {
     for (const [size, file] of [
@@ -1308,9 +1328,13 @@ test.describe('still pictures', () => {
       await expect(line).toBeVisible();
       await expect(line).toHaveText(WITHOUT_SCRIPT_LINE);
       // The story's words, which would stand there with their numbers missing, are not in
-      // the page: the one sentence is all a reader, a search or a screen reader finds.
+      // the page: the one sentence and the link to the method page, which needs no script,
+      // are all a reader, a search or a screen reader finds.
       const words = await page.evaluate(() => document.body.innerText.replace(/\s+/g, ' ').trim());
-      expect(words).toBe(WITHOUT_SCRIPT_LINE);
+      expect(words).toBe(`${WITHOUT_SCRIPT_LINE} ${METHOD_HEADING}`);
+      const link = page.locator('#without-script-method');
+      await expect(link).toBeVisible();
+      expect((await link.boundingBox())?.y ?? 0).toBeGreaterThan(size.height / 2);
       const picture = page.locator('noscript img, body > div img').first();
       await expect(picture).toBeVisible();
       // The picture that was fetched is the one for this window's shape, and it covers the window.

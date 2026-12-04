@@ -1,13 +1,25 @@
-/* The proof and the foot, loaded with their script after the first picture:
+/* The foot of the main page, loaded with its script after the first picture:
 
-     the proof      "How we know it is right", before the foot.
-     the foot       "How these numbers are counted": plain reading, short titled paragraphs. */
+     the title      "How we know it is right", in the serif of the sentences.
+     three lines    a figure and one sentence each, between hairlines.
+     the link       to the method page, where everything else is.
+     two lines      the short credit, and what this device is showing.
+
+   It is the page's last screen: one window tall, its words at the foot of the window, the
+   picture dimmed behind them. */
 
 /* ---------------------------------------------------------------- the foot */
 
 .foot {
   position: relative;
   z-index: 1;
+  box-sizing: border-box;
+  min-height: var(--screen);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  /* The story lets the pointer through to the picture; the foot is read and pressed, so it takes it. */
+  pointer-events: auto;
   /* The picture stays behind it, dimmed: the foot is for reading. */
   background: linear-gradient(
     to bottom,
@@ -15,10 +27,14 @@
     rgba(1, 2, 7, 0.86) 16vh,
     rgba(1, 2, 7, 0.92) 34vh
   );
-  padding: 26vh var(--edge) calc(var(--foot) * 2.4);
+  padding: 26vh var(--edge) calc(var(--foot) * 1.6);
 }
 .foot[hidden] {
   display: none;
+}
+.foot__inner {
+  /* The lines are set in a column of their own, on the page's left edge like every sentence. */
+  width: min(100%, clamp(40rem, 58vw, 64rem));
 }
 .foot__title {
   margin: 0;
@@ -28,195 +44,177 @@
   line-height: 1.08;
   letter-spacing: -0.01em;
 }
-.foot__grid {
-  margin-top: clamp(24px, 4.4vh, 48px);
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
-  gap: clamp(22px, 3.4vh, 38px) clamp(26px, 3.2vw, 60px);
-}
-.foot__item {
-  padding-top: clamp(9px, 1.4vh, 13px);
-  border-top: 1px solid var(--hair);
-}
-.foot__item h3,
-.proof__item h3 {
-  margin: 0 0 6px;
-  font-size: var(--size-small);
-  font-weight: 400;
-  letter-spacing: 0.012em;
-  line-height: 1.4;
-  color: var(--ink);
-}
-.foot__item p,
-.proof__item p {
-  /* The one place on the page meant for reading: larger and firmer than a caption. */
-  margin: 0;
-  max-width: 58ch;
-  font-size: clamp(14px, 1vw, 16px);
-  font-weight: 400;
-  line-height: 1.58;
-  letter-spacing: 0.01em;
-  color: var(--quiet);
-  text-wrap: pretty;
-}
-/* What this device is showing. */
-.foot__device {
-  /* The foot's last line stands apart under a hairline, in the reading weight of the paragraphs. */
-  margin: clamp(22px, 3.4vh, 38px) 0 0;
-  padding-top: clamp(9px, 1.4vh, 13px);
-  border-top: 1px solid var(--hair);
-  max-width: 118ch;
-  font-size: clamp(13px, 0.92vw, 15px);
-  font-weight: 400;
-  line-height: 1.58;
-  letter-spacing: 0.01em;
-  color: var(--quiet);
-  text-wrap: pretty;
-}
-
-.foot__device:empty {
-  display: none;
-}
 
 /* ---------------------------------------------------------------- how we know it is right */
 
 .proof {
-  margin-bottom: clamp(48px, 9vh, 104px);
-}
-.proof__list {
   list-style: none;
-  margin: clamp(24px, 4.4vh, 48px) 0 0;
+  margin: clamp(20px, 3.6vh, 40px) 0 0;
   padding: 0;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(22px, 3.4vh, 38px) clamp(26px, 3.2vw, 60px);
-}
-.proof__item {
-  padding-top: clamp(9px, 1.4vh, 13px);
-  border-top: 1px solid var(--hair);
-  display: flex;
-  flex-direction: column;
-}
-.proof__links {
-  margin-top: clamp(8px, 1.3vh, 12px);
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-}
-.proof__link {
-  font-size: var(--size-key);
-  font-weight: 300;
-  letter-spacing: 0.015em;
-  line-height: 1.5;
-  color: var(--quiet);
-  text-decoration: none;
   border-bottom: 1px solid var(--hair);
-  padding-bottom: 1px;
-  transition:
-    color 160ms,
-    border-color 160ms;
 }
-/* An evidence file that has no public address yet: named, not linked. */
-.proof__link--plain {
-  border-bottom: 0;
+.proof__line {
+  border-top: 1px solid var(--hair);
+  padding: clamp(10px, 1.7vh, 17px) 0 clamp(11px, 1.8vh, 18px);
 }
-.proof__link code {
-  font-family: var(--mono);
-  font-size: 0.92em;
-  overflow-wrap: anywhere;
+.proof__line p {
+  margin: 0;
+  display: grid;
+  /* The figures stand in a column of their own, so the three sentences begin on one edge. */
+  grid-template-columns: clamp(9.5rem, 12.5vw, 15rem) minmax(0, 1fr);
+  column-gap: clamp(16px, 1.8vw, 34px);
+  align-items: baseline;
 }
-a.proof__link:focus-visible {
+.proof__figure {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: calc(clamp(21px, 1.75vw, 33px) * var(--serif-fit));
+  line-height: 1.15;
+  letter-spacing: -0.005em;
+  font-variant-numeric: lining-nums;
+  white-space: nowrap;
   color: var(--ink);
-  border-bottom-color: currentColor;
+}
+.proof__words {
+  /* Reading text: larger and firmer than a caption. */
+  max-width: 62ch;
+  font-size: clamp(14px, 1.02vw, 17px);
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: 0.01em;
+  color: var(--quiet);
+  text-wrap: pretty;
+}
+
+/* ---------------------------------------------------------------- the link, the credit, the device */
+
+.foot__more {
+  margin: clamp(16px, 2.6vh, 28px) 0 0;
+  font-size: clamp(14px, 1.02vw, 17px);
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  line-height: 1.5;
+}
+.foot__more a,
+.foot__credit a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: rgba(169, 180, 196, 0.5);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+  transition: text-decoration-color 160ms;
+}
+.foot__credit a {
+  color: inherit;
+  white-space: nowrap;
+}
+.foot__more a:focus-visible,
+.foot__credit a:focus-visible {
   outline: 1px solid var(--ink);
   outline-offset: 4px;
+  color: var(--ink);
+  text-decoration-color: currentColor;
 }
 @media (hover: hover) and (pointer: fine) {
-  a.proof__link:hover {
+  .foot__more a:hover,
+  .foot__credit a:hover {
     color: var(--ink);
-    border-bottom-color: currentColor;
+    text-decoration-color: currentColor;
   }
 }
-.proof__note {
-  margin: clamp(18px, 3vh, 30px) 0 0;
-  max-width: 120ch;
+.foot__credit,
+.foot__device {
+  margin: 0;
   font-size: var(--size-key);
   font-weight: 300;
-  line-height: 1.5;
+  line-height: 1.55;
   letter-spacing: 0.015em;
   color: var(--quiet);
+  text-wrap: pretty;
+}
+.foot__credit {
+  margin-top: clamp(22px, 4vh, 44px);
+}
+/* What this device is showing: the foot's last line, apart under a hairline. */
+.foot__device {
+  margin-top: clamp(8px, 1.2vh, 12px);
+  padding-top: clamp(8px, 1.2vh, 12px);
+  border-top: 1px solid var(--hair);
+}
+.foot__device:empty {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .proof__link {
+  .foot__more a,
+  .foot__credit a {
     transition: none;
   }
 }
 
 /* ================================================================ the phone layout: one column of plain reading */
 @media (max-width: 760px) {
+  /* Less room above the words than at a desk, so that the heading and the last line share one
+     window on a phone: the foot is the page's last screen there too. */
   .foot {
-    padding: 22vh var(--edge) calc(var(--credit) + 26px);
+    padding: 15vh var(--edge) calc(var(--credit) + 26px);
+  }
+  .foot__inner {
+    width: 100%;
   }
   .foot__title {
     font-size: calc(clamp(26px, 7.4vw, 31px) * var(--serif-fit));
   }
-  .foot__grid {
-    margin-top: 22px;
-    gap: 22px;
-    grid-template-columns: minmax(0, 1fr);
+  .proof {
+    margin-top: 20px;
   }
-  .foot__item h3,
-  .proof__item h3 {
-    font-size: 16px;
+  .proof__line {
+    padding: 12px 0 13px;
   }
-  .foot__item p,
-  .foot__device,
-  .proof__item p {
+  /* The figure above its sentence. */
+  .proof__line p {
+    display: block;
+  }
+  .proof__figure {
+    display: block;
+    margin-bottom: 3px;
+    font-size: calc(23px * var(--serif-fit));
+  }
+  .proof__words {
+    display: block;
     max-width: none;
     font-size: 14.5px;
-    line-height: 1.55;
+    line-height: 1.5;
   }
-  .proof__list {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 22px;
-    margin-top: 22px;
+  .foot__more {
+    margin-top: 6px;
+    font-size: 16px;
   }
-  .proof__link {
-    font-size: 15px;
-    min-height: 44px;
+  /* A finger's target: 44 pixels tall. */
+  .foot__more a {
     display: inline-flex;
     align-items: center;
-    border-bottom: 0;
-    margin-top: 0;
-    color: var(--ink);
-    text-decoration: underline;
-    text-decoration-color: rgba(169, 180, 196, 0.5);
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.32em;
+    min-height: 44px;
   }
-  /* an evidence file that is named, not linked: its words, then its path on a line of its own */
-  .proof__link--plain {
-    display: block;
-    min-height: 0;
-    padding: 4px 0;
-    color: var(--quiet);
-    text-decoration: none;
+  .foot__credit {
+    margin-top: 18px;
   }
-  .proof__link--plain code {
-    display: block;
-  }
-  .proof__note {
+  .foot__credit,
+  .foot__device {
     font-size: 14px;
-    margin-top: 14px;
+    font-weight: 400;
+    line-height: 1.55;
   }
-  .proof {
-    margin-bottom: 56px;
+  /* The credits' link on a line of its own, tall enough for a finger. */
+  .foot__credit a {
+    display: block;
+    width: fit-content;
+    padding: 8px 0 6px;
   }
 }
 @media (hover: none) {
-  .proof__link:active {
+  .foot__more a:active,
+  .foot__credit a:active {
     color: var(--ink);
   }
 }

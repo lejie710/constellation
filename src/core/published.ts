@@ -38,15 +38,16 @@ export function repositoryFileUrl(
 }
 
 /**
- * The tags of the link-preview picture for the page's head, or nothing while
+ * The tags of the link-preview picture for a page's head, or nothing while
  * the site has no public address: a preview needs a whole address, and a
- * guessed one would point nowhere.
+ * guessed one would point nowhere. `page` is the page's file under the
+ * site's address; the main page is the address itself.
  */
-export function linkPreviewTags(published: PublishedAt = PUBLISHED_AT): string {
+export function linkPreviewTags(published: PublishedAt = PUBLISHED_AT, page = ''): string {
   if (published.siteUrl === null) return '';
   const image = published.siteUrl + LINK_PREVIEW_IMAGE.file;
   return [
-    `<meta property="og:url" content="${published.siteUrl}" />`,
+    `<meta property="og:url" content="${published.siteUrl}${page}" />`,
     `<meta property="og:image" content="${image}" />`,
     `<meta property="og:image:width" content="${String(LINK_PREVIEW_IMAGE.widthPx)}" />`,
     `<meta property="og:image:height" content="${String(LINK_PREVIEW_IMAGE.heightPx)}" />`,

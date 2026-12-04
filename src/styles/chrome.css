@@ -4,15 +4,15 @@
                     is longer and brighter. The names show when the pointer or the keyboard is on
                     the marker.
 
-   The proof and the foot have their own sheet, src/chrome/foot.css, which arrives with their
-   script after the first picture: nothing of it is sent before the points. */
+   The foot has its own sheet, src/chrome/foot.css, which arrives with its script after the
+   first picture: nothing of it is sent before the points. */
 
 :root {
   --mark-edge: clamp(14px, 1.6vw, 30px); /* the places' marks, from the right edge */
 }
 
-/* While the foot is read its text scrolls up under the name's row. The row then stands on a
-   ground of the page's own dark, so no line of reading text is printed through the name. */
+/* Where the foot is taller than the window its text scrolls up under the name's row. The row
+   then stands on a ground of the page's own dark, so no line of text is printed through the name. */
 .chrome::before {
   content: '';
   position: absolute;

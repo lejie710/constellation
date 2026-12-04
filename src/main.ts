@@ -24,7 +24,6 @@
  */
 import { mountChrome, type ChromeProbe } from './chrome/chrome.ts';
 import type { Foot } from './chrome/foot.ts';
-import type { QuestionsDatabase } from './core/foot-words.ts';
 import {
   drawsPicture,
   fitEarth,
@@ -74,11 +73,12 @@ import {
   ruleLineWithoutPicture,
   stillLine,
   stillMadeWords,
+  type OrbitDataDate,
   type WindowCount,
 } from './core/stop-one-words.ts';
 import { sunDirectionEcef } from './core/sun.ts';
-import { TICKER_MIN_GAP_MS } from './core/ticker.ts';
 import { parseUtcTimestamp } from './core/time.ts';
+import type { JoinCounts } from './core/refresh.ts';
 import type { Observer } from './core/types.ts';
 import {
   CURVE_BOX,
@@ -239,6 +239,8 @@ const ASK_PORTRAIT = {
 } as const;
 /** The phone layout's sheet: the element the page's head writes for a narrow window, and its file. */
 const PHONE_SHEET = { id: 'phone-sheet', file: 'phone.css' } as const;
+/** A browser that cannot say when it is idle is given this long after the settled picture, in milliseconds. */
+const REFRESH_WITHOUT_IDLE_MS = 2000;
 /** A still picture is changed for the next place's when a stretch of scroll is this far gone. */
 const STILL_CHANGES_AT = 0.5;
 
@@ -254,6 +256,8 @@ interface Probe {
   picture: boolean;
   /** True once the worker has answered with every object's place. */
   live: boolean;
+  /** The orbit data in use and how this visit's refresh ended. */
+  data: DataProbe;
   objects: number;
   /** Answers of the worker so far, and the last one's own figures. */
   frames: number;
@@ -297,6 +301,25 @@ interface Probe {
     /** The still picture now shown, where still pictures stand in. */
     still: string | null;
   };
+}
+
+/** What a test may read of the orbit data in use. */
+interface DataProbe {
+  /** True once this visit's refresh has ended, however it ended. */
+  done: boolean;
+  /** `snapshot` until newer element sets are in use. */
+  source: OrbitDataDate['source'];
+  /** When the data in use was downloaded; 0 until the manifest has arrived. */
+  atMs: number;
+  /** How the refresh ended: `off`, `fetched`, `stored`, `kept`, or why the page stays on its snapshot. */
+  outcome: string;
+  detail: string;
+  /** Requests sent to the publisher in this visit. */
+  requests: number;
+  /** The answers of the worker when the refresh was begun: the first points were drawn by then. */
+  begunAtFrames: number;
+  /** What the join of the newer element sets to the snapshot's objects counted. */
+  counts: JoinCounts | null;
 }
 
 /** What a test may read of the story after the first screen. */
@@ -432,6 +455,16 @@ function start(): void {
   const probe: Probe = {
     picture: false,
     live: false,
+    data: {
+      done: false,
+      source: 'snapshot',
+      atMs: 0,
+      outcome: '',
+      detail: '',
+      requests: 0,
+      begunAtFrames: 0,
+      counts: null,
+    },
     objects: 0,
     frames: 0,
     frameTimeMs: 0,
@@ -515,15 +548,16 @@ function start(): void {
   /** The page's own animation frames a second, smoothed, and their number. */
   let frameRate = 60;
   let frameNumber = 0;
+  /** The date of the orbit data in use: the snapshot's, until a refresh is in use. */
+  let dataDate: OrbitDataDate | null = null;
+  /** Asks for newer orbit data, once; set when the worker is answering and taken when the picture has settled. */
+  let beginRefresh: (() => void) | null = null;
   /** The still pictures, where they stand in for the moving one, and when they were made. */
   let stills: Stills | null = null;
   let stillInfo: { madeMs: number; drawn: number } | null = null;
   const deviceShown = (): DeviceShown => ({
     level: choice.level,
     reason: choice.reason,
-    pixelRatio: pixelRatioFor(choice.level, window.devicePixelRatio || 1),
-    screenPixelRatio: window.devicePixelRatio || 1,
-    measuredRate: watch.lastRate,
     still:
       stillInfo === null
         ? null
@@ -622,8 +656,6 @@ function start(): void {
   probe.chrome = chrome.probe;
   /** The foot of the page, once its script has arrived. */
   let foot: Foot | null = null;
-  /** The questions' database, once it is built: the foot states it. */
-  let askDatabase: QuestionsDatabase | null = null;
   const elFoot = byId('foot');
   /** The size of the curve's plot in CSS pixels, for the travelling marker. */
   let plotWidth = 1;
@@ -812,12 +844,8 @@ function start(): void {
     readonly catalogueDay: string;
   } | null = null;
   let counts: DrawnCounts | null = null;
-  /** What the foot takes from the manifest: its counts and its three dates as written days. */
-  let footDays: Pick<
-    Parameters<Foot['write']>[0],
-    'counts' | 'cities' | 'catalogueDay' | 'lastLaunchDay' | 'dataDay'
-  > | null = null;
-  let footAbove: typeof import('./chrome/foot.ts').aboveNow | null = null;
+  /** What the foot's credit takes from the manifest: the day the orbit data was downloaded, as a written date. */
+  let footDataDay: string | null = null;
   /** When the story's words were first written: they and their colours come in from then. */
   let toldAtMs: number | null = null;
   let shownYear = -1;
@@ -918,6 +946,12 @@ function start(): void {
       (reducedMotion.matches || (moveStartedAtMs !== null && elapsedS >= OPENING.seconds));
     if (stageUp && !probe.settled) dirty = true;
     probe.settled = settled;
+    // Newer orbit data is thought of only now: with the first points drawn and the picture settled.
+    if (beginRefresh !== null && probe.live && (settled || scene === null)) {
+      const begin = beginRefresh;
+      beginRefresh = null;
+      begin();
+    }
     const trailsIn =
       trailsShownAtMs === null
         ? 0
@@ -1272,6 +1306,8 @@ function start(): void {
       elClock.textContent = formatClock(nowMs, clockOffsetHours);
       elClock.dateTime = new Date(second * 1000).toISOString();
       scene?.setSun(sunDirectionEcef(nowMs));
+      // Fetched element sets are stated by their age, which grows.
+      if (dataDate?.source === 'refresh') writeCredit();
     }
 
     const draws = scene !== null && drawsPicture(choice.level, frameRate, frameNumber);
@@ -1340,13 +1376,23 @@ function start(): void {
     });
   };
 
-  // ---- the credit
+  // ---- the credit: the date of the orbit data in use, in its own text so that what stands beside it stays
+  const creditWords = document.createTextNode('');
+  elCredit.prepend(creditWords);
+  const writeCredit = (): void => {
+    if (dataDate === null) return;
+    const words = dataCredit(dataDate, Date.now());
+    if (creditWords.data !== words) creditWords.data = words;
+  };
   const meta = fetchMeta();
   meta
     .then((manifest) => {
       const retrievedMs = parseUtcTimestamp(manifest.elements_retrieved_utc);
       if (retrievedMs === null) throw new Error('The manifest carries no date for its data');
-      elCredit.textContent = dataCredit(retrievedMs);
+      // The snapshot's date is the date of the data until newer element sets are in use.
+      dataDate ??= { source: 'snapshot', atMs: retrievedMs };
+      probe.data.atMs = dataDate.atMs;
+      writeCredit();
     })
     .catch((error: unknown) => {
       problem('The manifest did not arrive', error);
@@ -1466,22 +1512,12 @@ function start(): void {
     }
     yearDirty = true;
     dirty = true;
-    // The foot states the same counts, the second they are counted.
-    if (foot !== null && footDays !== null) {
+    // The foot's last line states the same count, the second it is counted.
+    if (foot !== null && footDataDay !== null) {
       foot.write({
-        ...footDays,
-        now,
-        inFile: frame.placed.length,
-        since: rule,
-        lastYear: history.lastYear,
-        minElevationDeg: MIN_ELEVATION_DEG,
-        ringAltitudeKm: HORIZON_RING.altitudeKm,
+        dataDay: footDataDay,
+        drawn: now.drawn,
         intervalMs: level.intervalMs,
-        tickerMinGapMs: TICKER_MIN_GAP_MS,
-        where: observerIsHome ? 'home' : 'visitor',
-        above:
-          footAbove === null ? null : footAbove(frame.above, frame.altitudeKm, frame.aboveCount),
-        hasPicture: scene !== null,
         device: deviceShown(),
       });
     }
@@ -1636,16 +1672,15 @@ function start(): void {
         story = { attributes, history, catalogueDay: dayText(history.lastThroughDate) };
         if (lastFrame !== null) tell(lastFrame);
         dirty = true;
-        // The foot: its script is asked for only now, like the dashboard's, and it is written from
-        // the same manifest and the same counts as the screens above it.
+        // The foot: its script is asked for only now, like the dashboard's. Its credit states the
+        // date of the orbit data from the same manifest as the screens above it.
         const retrievedMs = parseUtcTimestamp(manifest.elements_retrieved_utc);
-        footDays = {
-          counts: manifest.counts,
-          cities: manifest.outputs['cities.csv']?.rows ?? 0,
-          catalogueDay: dayText(history.lastThroughDate),
-          lastLaunchDay: dayText(manifest.catalogue_dates.last_launch),
-          dataDay: retrievedMs === null ? '' : formatUtcDate(retrievedMs),
-        };
+        footDataDay =
+          dataDate !== null
+            ? formatUtcDate(dataDate.atMs)
+            : retrievedMs === null
+              ? ''
+              : formatUtcDate(retrievedMs);
         // Ask the catalogue: its script, its style sheet and the database's own are asked for only
         // now. The database itself is built later still, when the reader reaches the section.
         const picture = scene;
@@ -1702,15 +1737,6 @@ function start(): void {
                       picture.setEmphasis(indices, style);
                       dirty = true;
                     },
-              opened: (info) => {
-                // The foot states the database it was told of, whichever of the two arrives first.
-                askDatabase = {
-                  engine: info.engine,
-                  version: info.version,
-                  catalogueRows: info.catalogueRows,
-                };
-                foot?.setDatabase(askDatabase);
-              },
               reducedMotion,
               problem,
             });
@@ -1722,9 +1748,7 @@ function start(): void {
           });
         import('./chrome/foot.ts')
           .then((module) => {
-            footAbove = module.aboveNow;
             foot = module.mountFoot(elFoot, measure);
-            if (askDatabase !== null) foot.setDatabase(askDatabase);
             if (lastFrame !== null) tell(lastFrame);
           })
           .catch((error: unknown) => {
@@ -1771,6 +1795,51 @@ function start(): void {
     largerPictures();
   };
 
+  /**
+   * Newer orbit data (src/data/refresh-client.ts): its script is asked for only when the browser
+   * is idle after the first settled picture. Element sets that arrive whole replace the snapshot's
+   * in the worker, object by object: every array keeps its order, so the picture, the reader's
+   * place and a picked object stay as they are. Anything else leaves the snapshot in use.
+   */
+  const refresh = (orbit: OrbitClient): void => {
+    probe.data.begunAtFrames = probe.frames;
+    import('./data/refresh-client.ts')
+      .then((module) =>
+        module.refreshOrbitData({ search: address, hostname: window.location.hostname }),
+      )
+      .then(async (result) => {
+        probe.data.outcome = result.kind === 'snapshot' ? result.reason : result.kind;
+        if (result.kind === 'off') return;
+        probe.data.requests = result.requests;
+        if (result.kind === 'snapshot') {
+          probe.data.detail = result.detail;
+          return;
+        }
+        // An earlier round's data, kept because this visit's round did not succeed: why is told.
+        if (result.failed !== undefined) probe.data.detail = result.failed.detail;
+        const joined = await orbit.reload(result.elementsCsv);
+        dataDate = { source: 'refresh', atMs: result.requestedAtMs };
+        probe.data.source = 'refresh';
+        probe.data.atMs = result.requestedAtMs;
+        probe.data.counts = joined;
+        writeCredit();
+        if (footDataDay !== null) footDataDay = formatUtcDate(dataDate.atMs);
+        if (lastFrame !== null) tell(lastFrame);
+        // The past and the last answer belong to the old element sets: trails and crossings begin again.
+        history.clear();
+        dash?.dataChanged();
+        askNow();
+      })
+      .catch((error: unknown) => {
+        // The worker keeps the element sets it had: the page stays on its snapshot.
+        probe.data.outcome = 'not_reloaded';
+        probe.data.detail = error instanceof Error ? error.message : String(error);
+      })
+      .finally(() => {
+        probe.data.done = true;
+      });
+  };
+
   // ---- no moving picture: still pictures of the real globe stand in, asked for only here.
   if (scene === null) {
     import('./still/still.ts')
@@ -1804,6 +1873,15 @@ function start(): void {
     live(orbit).then(
       (objectIds) => {
         afterFirstPicture(orbit, objectIds);
+        beginRefresh = () => {
+          const idle = (window as { requestIdleCallback?: (run: () => void) => void })
+            .requestIdleCallback;
+          if (idle === undefined) window.setTimeout(refresh, REFRESH_WITHOUT_IDLE_MS, orbit);
+          else
+            idle(() => {
+              refresh(orbit);
+            });
+        };
       },
       (error: unknown) => {
         withoutObjects('The objects could not be computed', error);

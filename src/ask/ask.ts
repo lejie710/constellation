@@ -59,8 +59,6 @@ export interface AskHost {
   readonly intervalMs: number;
   /** Lights these objects in this style on the globe; null for none. False where there is no picture. */
   readonly emphasise: ((indices: readonly number[] | null, style: PointStyle) => void) | null;
-  /** Told once, when the database has been built: what it is and how many rows it holds. */
-  readonly opened?: (info: CatalogueDb['info']) => void;
   /**
    * Lets the section's globe be touched: given the elements the section built for it, once.
    * Null where there is no picture to pick from; nothing is then built for it.
@@ -338,7 +336,6 @@ export function mountAsk(host: AskHost): Ask {
       probe.version = opened.info.version;
       probe.catalogueRows = opened.info.catalogueRows;
       probe.buildMs = opened.info.buildMs;
-      host.opened?.(opened.info);
       return opened;
     });
     return db;

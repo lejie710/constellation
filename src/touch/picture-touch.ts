@@ -33,6 +33,7 @@ import { snapshotUrl } from '../data/snapshot-loader.ts';
 import { SCENE_UNIT_KM } from '../scene/constants.ts';
 import { RELEASE_SMOOTHING_RATE, type TurnRate } from '../scene/dashboard-view.ts';
 import {
+  canBePicked,
   coastsOnRelease,
   DRAG_STARTS_PX,
   isClick,
@@ -268,6 +269,8 @@ export function mountPictureTouch(host: PictureTouchHost): PictureTouch {
     stays: boolean;
     atMs: number;
     said: boolean;
+    /** Why its last path could not be computed, kept until the worker's next answer says whether the object is still there. */
+    pathFailure: unknown;
   } | null = null;
   let facts: PickedFacts | null = null;
   let factsAtMs = -Infinity;
@@ -344,7 +347,10 @@ export function mountPictureTouch(host: PictureTouchHost): PictureTouch {
         factsAtMs = -Infinity;
       })
       .catch((error: unknown) => {
-        host.problem('The path of the picked object could not be computed', error);
+        // A path asked for just before the orbit data changed fails when its object has left
+        // the data. That is not a fault: the next answer lets the object go. So the failure
+        // waits for that answer, and is told only if the object is still placed in it.
+        if (picked === chosen) chosen.pathFailure = error;
       });
   };
 
@@ -404,7 +410,7 @@ export function mountPictureTouch(host: PictureTouchHost): PictureTouch {
   };
 
   const pick = (index: number, shortcut: Shortcut | null, follow: boolean): void => {
-    if (lastFrame === null || lastFrame.placed[index] !== 1) return;
+    if (lastFrame === null || !canBePicked(lastFrame.placed, index)) return;
     if (picked?.index === index && picked.shortcut === shortcut) return;
     const wasFollowing = picked?.following ?? false;
     picked = {
@@ -416,6 +422,7 @@ export function mountPictureTouch(host: PictureTouchHost): PictureTouch {
       stays: false,
       atMs: performance.now(),
       said: false,
+      pathFailure: undefined,
     };
     facts = null;
     factsAtMs = -Infinity;
@@ -692,7 +699,18 @@ export function mountPictureTouch(host: PictureTouchHost): PictureTouch {
 
     frame(frame) {
       lastFrame = frame;
-      if (picked !== null) askPath();
+      if (picked === null) return;
+      // The picked object has no position any more (it left the orbit data in use): it is let
+      // go, as when the reader clears it, so no sentence stays that is no longer computed.
+      if (!canBePicked(frame.placed, picked.index)) {
+        clear(true);
+        return;
+      }
+      if (picked.pathFailure !== undefined) {
+        host.problem('The path of the picked object could not be computed', picked.pathFailure);
+        picked.pathFailure = undefined;
+      }
+      askPath();
     },
 
     setActive(next) {

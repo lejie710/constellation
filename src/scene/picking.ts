@@ -20,6 +20,15 @@ export const PICK_RADIUS_PX = { mouse: 14, pen: 18, touch: 26 } as const;
 export const FAR_SIDE_FACTOR = 1.5;
 
 /** The radius for a kind of pointer; anything unknown is treated as a mouse. */
+/**
+ * Whether an object can be picked, or stay picked: the worker placed it at
+ * its last answer. An object that has left the orbit data in use, or whose
+ * element set gives no position, has nothing to ring and no path to draw.
+ */
+export function canBePicked(placed: ArrayLike<number>, index: number): boolean {
+  return index >= 0 && placed[index] === 1;
+}
+
 export function pickRadiusPx(pointerType: string): number {
   return pointerType === 'pen' || pointerType === 'touch'
     ? PICK_RADIUS_PX[pointerType]

@@ -1,6 +1,7 @@
 /**
  * The page's own furniture, in Chrome: the name, the marker of places and
- * their addresses, "How we know it is right" and the foot.
+ * their addresses, and the foot: "How we know it is right" in three lines,
+ * the link to the method page, the credit and the device's line.
  *
  * The page exposes what it knows of itself as `window.__constellationProbe`
  * only when its address carries `?probe`.
@@ -8,11 +9,16 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
-import { FOOT_HEADING, FOOT_ITEMS } from '../../src/core/foot-words.ts';
+import {
+  creditLine,
+  CREDITS_ANCHOR,
+  CREDITS_LINK_WORDS,
+  METHOD_HEADING,
+  METHOD_PAGE,
+} from '../../src/core/foot-words.ts';
 import { PAGE_PLACES, PLACES_LABEL, type PlaceKey } from '../../src/core/page-places.ts';
-import { formatCount } from '../../src/core/phrases.ts';
-import { PROOF_HEADING, proofLines, type ProofFigures } from '../../src/core/proof-words.ts';
-import { PUBLISHED_AT } from '../../src/core/published.ts';
+import { formatCount, formatUtcDate } from '../../src/core/phrases.ts';
+import { PROOF_HEADING, proofSummary, type ProofFigures } from '../../src/core/proof-words.ts';
 
 const ROOT = resolve(import.meta.dirname, '../..');
 const readJson = (path: string): unknown => JSON.parse(readFileSync(resolve(ROOT, path), 'utf8'));
@@ -61,7 +67,7 @@ const untilFoot = async (page: Page): Promise<void> => {
   await page.waitForFunction(
     () => {
       const foot = document.getElementById('foot');
-      return foot !== null && !foot.hidden && foot.querySelector('[data-f="drawn"]')?.textContent;
+      return foot !== null && !foot.hidden && foot.querySelector('#foot-device')?.textContent;
     },
     null,
     { timeout: 60_000 },
@@ -147,6 +153,39 @@ test.describe('the marker of places', () => {
       await page.keyboard.press('Tab');
       expect(await focused()).toBe(place);
     }
+  });
+
+  test('the foot’s two links take focus only while the foot is on screen', async ({ page }) => {
+    await page.goto('./?probe');
+    await untilReady(page);
+    await untilFoot(page);
+    // From the top: the name, the places, and then nothing of the foot. The page does not move.
+    for (let press = 0; press < 3 + PLACES_HERE.length; press++) {
+      await page.keyboard.press('Tab');
+      expect(
+        await page.evaluate(() => document.activeElement?.closest('#foot') != null),
+        `press ${String(press + 1)}`,
+      ).toBe(false);
+      expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    }
+    // Nor can a script or a reader's tool put the focus there from here.
+    expect(
+      await page.evaluate(() => {
+        document.getElementById('method-link')?.focus();
+        return document.activeElement?.id ?? '';
+      }),
+    ).not.toBe('method-link');
+    // At the page's end they take it, one after the other.
+    await page.evaluate(() => {
+      window.scrollTo(0, document.documentElement.scrollHeight);
+    });
+    await expect(page.locator('#credit')).toHaveCSS('opacity', '0');
+    await page.locator('#method-link').focus();
+    await expect(page.locator('#method-link')).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(page.locator('#foot-credit a')).toBeFocused();
+    await page.keyboard.press('Enter');
+    await page.waitForURL(/\/method\.html#credits$/);
   });
 
   test('follows the scroll, and the address follows it without adding to the history', async ({
@@ -264,18 +303,20 @@ test.describe('an address with a place in it', () => {
 test.describe('how we know it is right', () => {
   const figures = readJson('src/generated/proof.json') as ProofFigures;
 
-  test('prints the results of the evidence files, a miss as a miss and what is not complete as not complete', async ({
+  test('ends the main page with three lines, each a figure and one sentence, from the evidence files', async ({
     page,
   }) => {
     await page.goto('./?probe');
     await untilFoot(page);
-    await expect(page.locator('#proof-title')).toHaveText(PROOF_HEADING);
-    const items = page.locator('#proof .proof__item');
-    const lines = proofLines(figures);
-    await expect(items).toHaveCount(lines.length);
+    await expect(page.locator('#foot-title')).toHaveText(PROOF_HEADING);
+    const items = page.locator('#proof .proof__line');
+    const lines = proofSummary(figures);
+    await expect(items).toHaveCount(3);
     for (const [index, line] of lines.entries()) {
-      await expect(items.nth(index).locator('h3')).toHaveText(line.title);
-      await expect(items.nth(index).locator('p')).toHaveText(line.text);
+      await expect(items.nth(index).locator('.proof__figure')).toHaveText(line.figure);
+      await expect(items.nth(index).locator('.proof__words')).toHaveText(line.sentence);
+      // Read as it is written: one sentence, the figure first.
+      await expect(items.nth(index).locator('p')).toHaveText(`${line.figure} ${line.sentence}`);
     }
 
     // The same figures, read here from the evidence files themselves.
@@ -284,108 +325,121 @@ test.describe('how we know it is right', () => {
     };
     const { totals } = cases.site_code_path;
     const orbit = (await items.nth(0).locator('p').textContent()) ?? '';
-    expect(orbit).toContain(`${String(totals.passed)} of ${String(totals.cases)} came out within`);
-    for (const missed of totals.missedCases) expect(orbit).toContain(String(missed));
-    if (totals.missedCases.length > 0) expect(orbit).toMatch(/\bmiss(es)?\b/);
+    expect(orbit).toContain(
+      `${String(totals.passed)} of ${String(totals.cases)} published test cases of the orbit model pass`,
+    );
+    const missed = totals.missedCases.length;
+    if (missed > 0) {
+      expect(orbit).toContain(`; ${String(missed)} ${missed === 1 ? 'is a miss' : 'are misses'}.`);
+    } else expect(orbit).not.toContain('miss');
 
     const station = (await items.nth(1).locator('p').textContent()) ?? '';
     const counted = figures.station.days.filter((day) => day.counted);
-    let samples = 0;
     let largest = 0;
     for (const day of counted) {
       const record = readJson(`evidence/station/${day.date}.json`) as {
         computation: { samples: { difference_km: number }[] };
       };
-      samples += record.computation.samples.length;
       largest = Math.max(largest, ...record.computation.samples.map((s) => s.difference_km));
     }
     const summary = readFileSync(resolve(ROOT, 'evidence/station/summary.md'), 'utf8');
     expect(summary).toContain(`${String(counted.length)} of 3 days collected`);
-    if (counted.length < 3) {
-      expect(station).toContain(`${String(counted.length)} of 3 days so far: not complete.`);
-    }
+    expect(station.startsWith(`${String(counted.length)} of 3 days of comparison`)).toBe(true);
+    expect(station).toContain('NASA’s published trajectory');
+    if (counted.length < 3) expect(station).toContain('so far, not complete');
+    else expect(station).not.toContain('not complete');
     if (counted.length > 0) {
-      expect(station).toContain(`${formatCount(samples)} samples`);
-      expect(station).toContain(`the largest difference ${largest.toFixed(1)} km`);
+      expect(station).toContain(`largest difference ${largest.toFixed(1)} km`);
     }
-    expect(station).toContain('amended');
 
     const repeat = readJson('evidence/pipeline/repeatability.json') as {
-      files_compared: number;
       differences_between_runs: number;
     };
     const accounting = readJson('evidence/pipeline/accounting.json') as {
-      element_sets: { rows_read: number; rows_kept: number; unaccounted: number };
+      element_sets: { unaccounted: number; catalogue: { unaccounted: number } };
     };
     const pipeline = (await items.nth(2).locator('p').textContent()) ?? '';
+    const unaccounted =
+      accounting.element_sets.unaccounted + accounting.element_sets.catalogue.unaccounted;
+    expect(unaccounted).toBe(0);
     expect(repeat.differences_between_runs).toBe(0);
-    expect(pipeline).toContain(`All ${String(repeat.files_compared)} of its output files`);
-    expect(pipeline).toContain(
-      `Of ${formatCount(accounting.element_sets.rows_read)} element sets read, ${formatCount(accounting.element_sets.rows_kept)} are kept`,
-    );
-    expect(accounting.element_sets.unaccounted).toBe(0);
-    expect(pipeline).toContain('No row is unaccounted for.');
+    expect(pipeline).toBe('0 rows unaccounted for; the pipeline gives identical output twice.');
   });
 
-  test('names each evidence file, as a link only once the repository has a public address', async ({
+  test('then one link to the method page, the short credit and what this device is showing', async ({
     page,
   }) => {
     await page.goto('./?probe');
     await untilFoot(page);
-    const paths = proofLines(figures).flatMap((line) => line.links.map((link) => link.path));
-    if (PUBLISHED_AT.repositoryFilesUrl === null) {
-      await expect(page.locator('#proof a')).toHaveCount(0);
-      expect(await page.locator('#proof .proof__link code').allTextContents()).toEqual(paths);
-    } else {
-      const hrefs = await page
-        .locator('#proof a.proof__link')
-        .evaluateAll((all) => all.map((link) => link.getAttribute('href')));
-      expect(hrefs).toEqual(paths.map((path) => `${PUBLISHED_AT.repositoryFilesUrl ?? ''}${path}`));
-    }
-  });
-});
+    const link = page.locator('#method-link');
+    await expect(link).toHaveText(METHOD_HEADING);
+    await expect(link).toHaveAttribute('href', METHOD_PAGE);
 
-test.describe('the foot', () => {
-  test('has every titled paragraph written, with the count the screens show this second', async ({
-    page,
-  }) => {
-    await page.goto('./?probe');
-    await untilFoot(page);
-    await expect(page.locator('#foot-title')).toHaveText(FOOT_HEADING);
-    expect(await page.locator('#foot .foot__item h3').allTextContents()).toEqual(
-      FOOT_ITEMS.map((item) => item.title),
-    );
-    for (const item of FOOT_ITEMS) {
-      const text = (await page.locator(`#foot [data-f="${item.key}"]`).textContent()) ?? '';
-      expect(text.length, item.key).toBeGreaterThan(40);
-      expect(text, item.key).not.toMatch(/undefined|NaN/);
-    }
-    // The foot and the story count the same objects at the same instant.
+    // The credit states the day of the data in use: the snapshot's, on a page that has fetched nothing.
+    const meta = readJson('data/snapshot/meta.json') as { elements_retrieved_utc: string };
+    const dataDay = formatUtcDate(Date.parse(meta.elements_retrieved_utc));
+    const credit = page.locator('#foot-credit');
+    await expect(credit).toHaveText(`${creditLine(dataDay)} ${CREDITS_LINK_WORDS}`);
+    await expect(credit).toContainText('CelesTrak');
+    await expect(credit).toContainText('NASA Earth Observatory');
+    await expect(credit.locator('a')).toHaveAttribute('href', `${METHOD_PAGE}#${CREDITS_ANCHOR}`);
+
+    // Everything else has left the main page: two links, and no evidence file named.
+    await expect(page.locator('#foot a')).toHaveCount(2);
+    await expect(page.locator('#foot code')).toHaveCount(0);
+    await expect(page.locator('#foot h3')).toHaveCount(0);
+
+    // The device's line counts the same objects as the story, the second they are counted.
     await expect
       .poll(async () => {
         const drawn = await page.evaluate(
           () => (window as Probed).__constellationProbe?.story.numbers?.drawn ?? -1,
         );
-        const text = (await page.locator('#foot [data-f="drawn"]').textContent()) ?? '';
-        return text.startsWith(`${formatCount(drawn)} objects are drawn`);
+        const text = (await page.locator('#foot-device').textContent()) ?? '';
+        return text.includes(`all ${formatCount(drawn)} objects with a position are drawn`);
       })
       .toBe(true);
     await expect(page.locator('#foot-device')).toContainText('This device is showing');
-    // The last line stands apart under a hairline, in the paragraphs' reading weight.
+    // The last line stands apart under a hairline.
     const device = await page.locator('#foot-device').evaluate((line) => {
       const style = getComputedStyle(line);
       return {
-        weight: style.fontWeight,
         ruleAbovePx: parseFloat(style.borderTopWidth),
         roomAbovePx: parseFloat(style.paddingTop),
       };
     });
-    expect(device.weight).toBe('400');
     expect(device.ruleAbovePx).toBe(1);
-    expect(device.roomAbovePx).toBeGreaterThanOrEqual(9);
+    expect(device.roomAbovePx).toBeGreaterThanOrEqual(8);
   });
 
-  test('covers the picture for reading: the credit and the pinned labels step out, and come back above it', async ({
+  test('the link opens the method page, and its name leads back', async ({ page }) => {
+    await page.goto('./?probe');
+    await untilFoot(page);
+    await page.evaluate(() => {
+      window.scrollTo(0, document.documentElement.scrollHeight);
+    });
+    await page.locator('#method-link').click();
+    await page.waitForURL(/\/method\.html$/);
+    await expect(page.locator('h1')).toHaveText(METHOD_HEADING);
+    await page.locator('#wordmark').click();
+    await page.waitForURL((url) => !url.pathname.endsWith(METHOD_PAGE));
+    await expect(page.locator('#s1')).toBeVisible();
+  });
+
+  test('the credit’s link opens the method page at its credits', async ({ page }) => {
+    await page.goto('./?probe');
+    await untilFoot(page);
+    await page.evaluate(() => {
+      window.scrollTo(0, document.documentElement.scrollHeight);
+    });
+    await page.locator('#foot-credit a').click();
+    await page.waitForURL(/\/method\.html#credits$/);
+    await expect(page.locator('#credits-title')).toBeInViewport();
+  });
+});
+
+test.describe('the foot', () => {
+  test('is the page’s last screen: one window after the questions, its words clear of the name', async ({
     page,
   }) => {
     await page.goto('./?probe');
@@ -394,16 +448,36 @@ test.describe('the foot', () => {
     await page.evaluate(() => {
       window.scrollTo(0, document.documentElement.scrollHeight);
     });
+    // The picture is only a ground here: the fixed credit and the pinned labels step out.
     await expect(page.locator('#credit')).toHaveCSS('opacity', '0');
     await expect(page.locator('#pin-place')).toHaveCSS('opacity', '0');
-    await expect(page.locator('#chrome')).toHaveClass(/is-reading/);
+    const end = await page.evaluate(() => {
+      const foot = document.getElementById('foot');
+      const box = (id: string): DOMRect | undefined =>
+        document.getElementById(id)?.getBoundingClientRect();
+      return {
+        footHeight: foot?.offsetHeight ?? 0,
+        footBottom: (foot?.offsetTop ?? 0) + (foot?.offsetHeight ?? 0),
+        pageHeight: document.documentElement.scrollHeight,
+        window: window.innerHeight,
+        titleTop: box('foot-title')?.top ?? -1,
+        deviceBottom: box('foot-device')?.bottom ?? -1,
+        nameBottom: box('wordmark')?.bottom ?? -1,
+      };
+    });
+    // The page ends with the foot, and the foot is one window tall: nothing of the questions is left above it.
+    expect(end.footBottom).toBe(end.pageHeight);
+    expect(end.footHeight).toBe(end.window);
+    // All of it is on screen at the page's end, under the name's row.
+    expect(end.titleTop).toBeGreaterThan(end.nameBottom + 40);
+    expect(end.deviceBottom).toBeLessThan(end.window);
+    await expect(page.locator('#chrome')).not.toHaveClass(/is-reading/);
     // The foot belongs to the last place of the page.
     expect(await current(page)).toBe(HAS_ASK ? 'ask' : 'overhead');
     await page.evaluate(() => {
       window.scrollTo(0, 0);
     });
     await expect(page.locator('#credit')).toHaveCSS('opacity', '1');
-    await expect(page.locator('#chrome')).not.toHaveClass(/is-reading/);
   });
 });
 
@@ -460,32 +534,63 @@ test('the page’s furniture asks for nothing before the first points', async ({
   await untilReady(page);
   await untilFoot(page);
   expect(live).toBe(true);
-  // One style sheet and one script for the page, and the orbit worker: the marker, the proof and the foot add none.
+  // One style sheet and one script for the page, and the orbit worker: the marker and the foot add none.
   expect(before.filter((path) => path.endsWith('.css'))).toHaveLength(1);
   expect(before.filter((path) => /\/assets\/index-[^/]+\.js$/.test(path))).toHaveLength(1);
   expect(
     before.filter((path) => path.endsWith('.js') && !/\/assets\/(index|propagate)/.test(path)),
   ).toEqual([]);
-  // Nothing of the foot, no icon picture, no link-preview picture and no manifest.
+  // Nothing of the foot or of the method page, no icon picture, no link-preview picture and no manifest.
   for (const path of before) {
-    expect(path).not.toMatch(/foot-|\.png$|manifest|proof/);
+    expect(path).not.toMatch(/foot-|\.png$|manifest|proof|method/);
   }
 });
 
 /**
  * The layout, as the settled design has it at three window sizes: the gap
- * between the name's drawing and the first sentence's box in pixels, and the
- * columns of the foot's grid.
+ * between the name's drawing and the first sentence's box in pixels.
  */
 const DESIGNS = [
-  { width: 1440, height: 900, nameToSentencePx: 24, footColumns: 3 },
-  { width: 1280, height: 720, nameToSentencePx: 19, footColumns: 3 },
-  { width: 1920, height: 1080, nameToSentencePx: 29, footColumns: 4 },
+  { width: 1440, height: 900, nameToSentencePx: 24 },
+  { width: 1280, height: 720, nameToSentencePx: 19 },
+  { width: 1920, height: 1080, nameToSentencePx: 29 },
 ] as const;
 /** The name's letters are set at this size: 1.3 percent of the window's width, between 17 and 24 pixels. */
 const nameSizePx = (width: number): number => Math.min(24, Math.max(17, 0.013 * width));
 /** The page's left and right margin: 4.4 percent of the window's width, between 28 and 84 pixels. */
 const edgePx = (width: number): number => Math.min(84, Math.max(28, 0.044 * width));
+
+interface Box {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+  height: number;
+}
+const boxOf = (page: Page, selector: string): Promise<Box> =>
+  page.locator(selector).evaluate((element) => {
+    const rect = element.getBoundingClientRect();
+    return {
+      left: rect.left,
+      right: rect.right,
+      top: rect.top,
+      bottom: rect.bottom,
+      height: rect.height,
+    };
+  });
+const boxesOf = (page: Page, selector: string): Promise<Box[]> =>
+  page.locator(selector).evaluateAll((all) =>
+    all.map((element) => {
+      const rect = element.getBoundingClientRect();
+      return {
+        left: rect.left,
+        right: rect.right,
+        top: rect.top,
+        bottom: rect.bottom,
+        height: rect.height,
+      };
+    }),
+  );
 
 for (const design of DESIGNS) {
   test(`the name, the marker and the foot stand where the design puts them at ${String(design.width)} by ${String(design.height)}`, async ({
@@ -494,19 +599,7 @@ for (const design of DESIGNS) {
     await page.setViewportSize({ width: design.width, height: design.height });
     await page.goto('./?probe');
     await untilFoot(page);
-    const box = (
-      selector: string,
-    ): Promise<{ left: number; right: number; top: number; bottom: number; height: number }> =>
-      page.locator(selector).evaluate((element) => {
-        const rect = element.getBoundingClientRect();
-        return {
-          left: rect.left,
-          right: rect.right,
-          top: rect.top,
-          bottom: rect.bottom,
-          height: rect.height,
-        };
-      });
+    const box = (selector: string): Promise<Box> => boxOf(page, selector);
     const edge = edgePx(design.width);
 
     // The name: on the sentence's left edge, in the top margin, its drawing 0.9 of its type size tall.
@@ -533,27 +626,112 @@ for (const design of DESIGNS) {
     expect(marks[0]).toBe(24);
     expect(new Set(marks.slice(1))).toEqual(new Set([11]));
 
-    // The proof: three lines side by side between the page's margins; the foot's grid under it.
-    const proofTops = await page
-      .locator('#proof .proof__item')
-      .evaluateAll((all) => all.map((item) => Math.round(item.getBoundingClientRect().top)));
-    expect(new Set(proofTops).size).toBe(1);
-    const first = await box('#proof .proof__item:first-child');
-    const last = await box('#proof .proof__item:last-child');
-    expect(Math.abs(first.left - edge)).toBeLessThanOrEqual(0.5);
-    expect(Math.abs(design.width - last.right - edge)).toBeLessThanOrEqual(0.5);
-    const itemLefts = await page
-      .locator('#foot .foot__item')
-      .evaluateAll((all) => all.map((item) => Math.round(item.getBoundingClientRect().left)));
-    expect(new Set(itemLefts).size).toBe(design.footColumns);
-    // Reading text: at least 14 pixels, regular weight; nothing wider than the window.
-    const paragraph = page.locator('#foot .foot__item p').first();
-    await expect(paragraph).toHaveCSS('font-weight', '400');
+    // The foot, at the page's end: its title and three lines on the page's left edge, one under
+    // another; the figures in a column of their own, so the three sentences begin on one edge.
+    await page.evaluate(() => {
+      window.scrollTo(0, document.documentElement.scrollHeight);
+    });
+    const title = await box('#foot-title');
+    expect(Math.abs(title.left - edge)).toBeLessThanOrEqual(0.5);
+    await expect(page.locator('#foot-title')).toHaveCSS('font-family', /Newsreader/);
+    const lines = await boxesOf(page, '#proof .proof__line');
+    expect(lines).toHaveLength(3);
+    for (const [index, line] of lines.entries()) {
+      expect(Math.abs(line.left - edge)).toBeLessThanOrEqual(0.5);
+      expect(line.top).toBeGreaterThanOrEqual(
+        index === 0 ? title.bottom : (lines[index - 1]?.bottom ?? 0) - 0.5,
+      );
+    }
+    const figures = await boxesOf(page, '#proof .proof__figure');
+    const words = await boxesOf(page, '#proof .proof__words');
+    expect(new Set(figures.map((each) => Math.round(each.left)))).toEqual(
+      new Set([Math.round(edge)]),
+    );
+    expect(new Set(words.map((each) => Math.round(each.left))).size).toBe(1);
+    for (const [index, figure] of figures.entries()) {
+      // A figure and its sentence share a row, the sentence to the figure's right.
+      expect(words[index]?.left ?? 0).toBeGreaterThan(figure.right);
+      expect(words[index]?.top ?? 0).toBeLessThan(figure.bottom);
+    }
+    // No cards: a line has no ground and no frame but the hairline above it.
+    const dress = await page
+      .locator('#proof .proof__line')
+      .first()
+      .evaluate((line) => {
+        const style = getComputedStyle(line);
+        return {
+          ground: style.backgroundColor,
+          ruleAbovePx: parseFloat(style.borderTopWidth),
+          radius: style.borderTopLeftRadius,
+          sides: parseFloat(style.borderLeftWidth) + parseFloat(style.borderRightWidth),
+        };
+      });
+    expect(dress).toEqual({ ground: 'rgba(0, 0, 0, 0)', ruleAbovePx: 1, radius: '0px', sides: 0 });
+    // The figure is the serif of the sentences; the words are reading text: 14 pixels or more, regular weight.
+    await expect(page.locator('#proof .proof__figure').first()).toHaveCSS(
+      'font-family',
+      /Newsreader/,
+    );
+    const sentenceWords = page.locator('#proof .proof__words').first();
+    await expect(sentenceWords).toHaveCSS('font-weight', '400');
     expect(
-      parseFloat(await paragraph.evaluate((element) => getComputedStyle(element).fontSize)),
+      parseFloat(await sentenceWords.evaluate((element) => getComputedStyle(element).fontSize)),
     ).toBeGreaterThanOrEqual(14);
+    // The whole foot is on screen at the page's end, in this order, and nothing is wider than the window.
+    const link = await box('#method-link');
+    const credit = await box('#foot-credit');
+    const device = await box('#foot-device');
+    expect(link.top).toBeGreaterThan(lines[2]?.bottom ?? Infinity);
+    expect(credit.top).toBeGreaterThan(link.bottom);
+    expect(device.top).toBeGreaterThanOrEqual(credit.bottom);
+    expect(device.bottom).toBeLessThan(design.height);
+    expect(title.top).toBeGreaterThan(name.bottom);
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
     ).toBe(true);
   });
 }
+
+test('at a phone’s width the foot is one column: each figure above its sentence, the link a finger’s target', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 430, height: 932 });
+  await page.goto('./?probe');
+  await untilFoot(page);
+  await page.evaluate(() => {
+    window.scrollTo(0, document.documentElement.scrollHeight);
+  });
+  /** The page's margin on a phone, `--edge` in `public/phone.css`. */
+  const edge = 18;
+  const title = await boxOf(page, '#foot-title');
+  expect(Math.round(title.left)).toBe(edge);
+  const figures = await boxesOf(page, '#proof .proof__figure');
+  const words = await boxesOf(page, '#proof .proof__words');
+  expect(figures).toHaveLength(3);
+  for (const [index, figure] of figures.entries()) {
+    expect(Math.round(figure.left)).toBe(edge);
+    expect(Math.round(words[index]?.left ?? -1)).toBe(edge);
+    expect(words[index]?.top ?? 0).toBeGreaterThanOrEqual(figure.bottom);
+    expect(words[index]?.right ?? Infinity).toBeLessThanOrEqual(430 - edge + 0.5);
+  }
+  const sentenceWords = page.locator('#proof .proof__words').first();
+  expect(
+    parseFloat(await sentenceWords.evaluate((element) => getComputedStyle(element).fontSize)),
+  ).toBeGreaterThanOrEqual(14);
+  const link = await boxOf(page, '#method-link');
+  expect(link.height).toBeGreaterThanOrEqual(44);
+  const device = await boxOf(page, '#foot-device');
+  expect(
+    parseFloat(
+      await page.locator('#foot-device').evaluate((line) => getComputedStyle(line).fontSize),
+    ),
+  ).toBeGreaterThanOrEqual(13);
+  // The page ends a short way after the device's line, and nothing is wider than the window.
+  const end = await page.evaluate(() => ({
+    bottom: document.documentElement.scrollHeight - window.scrollY,
+    fits: document.documentElement.scrollWidth <= window.innerWidth,
+  }));
+  expect(end.bottom - device.bottom).toBeLessThan(80);
+  expect(end.bottom - device.bottom).toBeGreaterThan(8);
+  expect(end.fits).toBe(true);
+});

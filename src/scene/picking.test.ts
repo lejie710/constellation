@@ -8,6 +8,7 @@ import {
   nearestObject,
   PICK_RADIUS_PX,
   pickRadiusPx,
+  canBePicked,
 } from './picking.ts';
 import { projectorFor, projectPoint } from './projection.ts';
 
@@ -104,6 +105,19 @@ describe('picking the object under the pointer', () => {
     expect(pickRadiusPx('pen')).toBe(18);
     expect(pickRadiusPx('touch')).toBe(26);
     expect(pickRadiusPx('')).toBe(14);
+  });
+});
+
+describe('what can be picked', () => {
+  it('is an object the worker placed at its last answer, and no other', () => {
+    const placed = Uint8Array.of(1, 0, 1);
+    expect(canBePicked(placed, 0)).toBe(true);
+    expect(canBePicked(placed, 2)).toBe(true);
+    // Not placed: it left the orbit data in use, or its element set gives no position.
+    expect(canBePicked(placed, 1)).toBe(false);
+    // No such object.
+    expect(canBePicked(placed, -1)).toBe(false);
+    expect(canBePicked(placed, 3)).toBe(false);
   });
 });
 

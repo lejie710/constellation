@@ -6,6 +6,7 @@
 import { DEFAULT_OBSERVER, observerFrame, type ObserverFrame } from '../core/observer-geometry.ts';
 import { allocateBatch, batchBuffers, propagateBatch } from './batch.ts';
 import { csvFromElementColumns } from './element-columns.ts';
+import { joinToSnapshot } from '../core/refresh.ts';
 import { parseElementsCsv } from './elements-csv.ts';
 import { findNextPass, PASS_SEARCH_HORIZON_MS } from './passes.ts';
 import { orbitPath } from './path.ts';
@@ -52,7 +53,9 @@ export function loadElements(elementsCsv: string): LoadedElements {
 
 /** One page's conversation with the orbit model. */
 export class OrbitSession {
-  #records: readonly OrbitRecord[] = [];
+  /** One entry per loaded object, in the order of the `loaded` message; `null` where a reload left no usable element set. */
+  #records: readonly (OrbitRecord | null)[] = [];
+  #noradIds: readonly number[] = [];
   #indexById = new Map<number, number>();
   #frame: ObserverFrame = observerFrame(DEFAULT_OBSERVER);
 
@@ -71,7 +74,7 @@ export class OrbitSession {
 
   #record(noradId: number): OrbitRecord | undefined {
     const index = this.#indexById.get(noradId);
-    return index === undefined ? undefined : this.#records[index];
+    return index === undefined ? undefined : (this.#records[index] ?? undefined);
   }
 
   #answer(request: OrbitRequest): SessionReply | null {
@@ -79,6 +82,7 @@ export class OrbitSession {
       case 'load': {
         const loaded = loadElements(request.elementsCsv);
         this.#records = loaded.records;
+        this.#noradIds = loaded.records.map((record) => record.noradId);
         this.#indexById = new Map(loaded.records.map((record, i) => [record.noradId, i]));
         const noradIds = Uint32Array.from(loaded.records, (record) => record.noradId);
         const epochsMs = Float64Array.from(loaded.records, (record) => record.epochMs);
@@ -98,6 +102,20 @@ export class OrbitSession {
           type: 'load',
           elementsCsv: csvFromElementColumns(request.elementColumns),
         });
+      case 'reload': {
+        // Read whole before anything is replaced: a text that cannot be read leaves the objects as they were.
+        const loaded = loadElements(request.elementsCsv);
+        const usable = new Map(loaded.records.map((record) => [record.noradId, record]));
+        const inData = [
+          ...usable.keys(),
+          ...loaded.rejected.map((row) => row.noradId).filter((noradId) => noradId !== 0),
+        ];
+        const joined = joinToSnapshot(this.#noradIds, inData, (noradId) => usable.has(noradId));
+        this.#records = this.#noradIds.map((noradId, i) =>
+          joined.drawn[i] === 1 ? (usable.get(noradId) ?? null) : null,
+        );
+        return { response: { type: 'reloaded', counts: joined.counts }, transfer: [] };
+      }
       case 'observer': {
         // Throws for a place that is not on the Earth; the previous observer is then kept.
         this.#frame = observerFrame(request.observer);

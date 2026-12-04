@@ -62,15 +62,15 @@ export function batchBuffers(arrays: BatchArrays): ArrayBuffer[] {
 /**
  * Places every record at `timeMs` and fills `out`.
  *
- * An object that cannot be placed is kept in its place in the arrays and
- * marked: `placed` 0, `failure` the reason, and every quantity NaN, so that
+ * An object that cannot be placed, or that has no element set in use (a
+ * `null` record), is kept in its place in the arrays and marked: `placed` 0, `failure` the reason, and every quantity NaN, so that
  * it can neither be drawn nor counted by accident. The arithmetic is in
  * double precision; the arrays hold single precision for drawing. The two
  * things the page states as numbers, how many were placed and how many are
  * above the horizon rule, are counted here from the double-precision values.
  */
 export function propagateBatch(
-  records: readonly OrbitRecord[],
+  records: readonly (OrbitRecord | null)[],
   timeMs: EpochMs,
   frame: ObserverFrame,
   out: BatchArrays,
@@ -89,7 +89,11 @@ export function propagateBatch(
     const record = records[i];
     if (record === undefined) continue;
     const j = i * 3;
-    const result = placeEcef(record, timeMs, cosGmst, sinGmst, state, 0);
+    // An object with no element set in use keeps its place in the arrays and is marked like one that failed.
+    const result =
+      record === null
+        ? ({ ok: false, reason: 'withdrawn' } as const)
+        : placeEcef(record, timeMs, cosGmst, sinGmst, state, 0);
     if (!result.ok) {
       out.placed[i] = 0;
       out.above[i] = 0;
@@ -122,7 +126,7 @@ export function propagateBatch(
     out.failure[i] = FAILURE_CODE.none;
     placedCount++;
     if (above) aboveCount++;
-    if (record.epochMs > timeMs) futureEpochCount++;
+    if (record !== null && record.epochMs > timeMs) futureEpochCount++;
   }
   return { placedCount, aboveCount, futureEpochCount };
 }

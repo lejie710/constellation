@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { roundedThousands } from './phrases.ts';
 import {
   dataCredit,
+  dataDateWords,
   formatClock,
   noObjectsLine,
   ringLabel,
@@ -67,8 +68,26 @@ describe('the other computed words of the first screen', () => {
     expect(formatClock(Date.parse('2026-12-01T16:00:05Z'), 8)).toBe('00:00:05');
   });
 
-  it('credits the data with the day it was downloaded', () => {
-    expect(dataCredit(Date.parse('2026-12-01T01:56:06Z'))).toBe('CelesTrak data, 1 December 2026.');
+  it('credits a snapshot with the day it was downloaded', () => {
+    const snapshot = { source: 'snapshot', atMs: Date.parse('2026-12-01T01:56:06Z') } as const;
+    expect(dataCredit(snapshot, Date.parse('2027-03-01T00:00:00Z'))).toBe(
+      'CelesTrak data, 1 December 2026.',
+    );
+  });
+
+  it('credits fetched element sets with their age in whole hours, and with their day once a day old', () => {
+    const at = Date.parse('2026-12-04T03:10:00Z');
+    const fetched = { source: 'refresh', atMs: at } as const;
+    const hour = 3_600_000;
+    expect(dataDateWords(fetched, at)).toBe('under an hour old');
+    expect(dataDateWords(fetched, at + hour - 1)).toBe('under an hour old');
+    expect(dataDateWords(fetched, at + hour)).toBe('1 hour old');
+    expect(dataDateWords(fetched, at + 5 * hour + 1)).toBe('5 hours old');
+    expect(dataDateWords(fetched, at + 24 * hour - 1)).toBe('23 hours old');
+    expect(dataDateWords(fetched, at + 24 * hour)).toBe('4 December 2026');
+    // A clock that was set back gives no negative age.
+    expect(dataDateWords(fetched, at - hour)).toBe('under an hour old');
+    expect(dataCredit(fetched, at + 2 * hour)).toBe('CelesTrak data, 2 hours old.');
   });
 
   it('rounds a count to the nearest thousand for the public description', () => {

@@ -7,6 +7,7 @@
  * It takes anything that can post and receive those messages, so the same
  * class is tested in Node against the worker's own logic without a worker.
  */
+import type { JoinCounts } from '../core/refresh.ts';
 import type { EpochMs, Observer } from '../core/types.ts';
 import type { OrbitRequest, OrbitResponse, PassSearchResult } from '../orbit/protocol.ts';
 
@@ -73,6 +74,18 @@ export class OrbitClient {
   /** The same, from the element sets written column by column. */
   loadColumns(elementColumns: string): Promise<LoadedResponse> {
     return this.#ask<LoadedResponse>({ type: 'loadColumns', elementColumns }, 'loaded');
+  }
+
+  /**
+   * Replaces the element sets of the loaded objects with newer ones. The
+   * objects keep their places in every array; the answer counts the join.
+   */
+  async reload(elementsCsv: string): Promise<JoinCounts> {
+    const answer = await this.#ask<Extract<OrbitResponse, { type: 'reloaded' }>>(
+      { type: 'reload', elementsCsv },
+      'reloaded',
+    );
+    return answer.counts;
   }
 
   /** Where every object is at an instant. */

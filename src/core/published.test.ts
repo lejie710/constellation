@@ -24,6 +24,20 @@ describe('where the project is published', () => {
     expect(tags).toContain('og:image:height" content="627"');
   });
 
+  it('gives a second page its own address and the same picture, and none while the site has no address', () => {
+    const tags = linkPreviewTags(
+      { siteUrl: 'https://site.example/c/', repositoryFilesUrl: null },
+      'method.html',
+    );
+    expect(tags).toContain(
+      '<meta property="og:url" content="https://site.example/c/method.html" />',
+    );
+    expect(tags).toContain(
+      `<meta property="og:image" content="https://site.example/c/${LINK_PREVIEW_IMAGE.file}" />`,
+    );
+    expect(linkPreviewTags({ siteUrl: null, repositoryFilesUrl: null }, 'method.html')).toBe('');
+  });
+
   it('gives a repository file an address only once the repository has one', () => {
     expect(
       repositoryFileUrl('evidence/a.md', { siteUrl: null, repositoryFilesUrl: null }),

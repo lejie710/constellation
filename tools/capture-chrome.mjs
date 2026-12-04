@@ -1,14 +1,15 @@
 /**
  * Takes pictures of the page's own furniture for looking at: the name on the
- * first screen, the marker of places with its names shown, "How we know it
- * is right", the foot and the page's end.
+ * first screen, the marker of places with its names shown and the foot at
+ * the page's end; then the method page, its top and its whole length, at the
+ * same window sizes, at three phone widths and as it prints.
  *
  * It serves a built copy of the site on the loopback address, opens it in
  * the Chrome installed on the machine, and saves one picture per state and
  * window size into `captures/`, which is not committed.
  * `captures/chrome-report.json` lists the pictures, where each place rests,
- * every address the pages asked for that was not the loopback address, and
- * what the pages wrote to the console.
+ * every address the pages asked for that was not the loopback address (such
+ * a request is stopped, never sent), and what the pages wrote to the console.
  *
  * Run `npm run build` first, then: node tools/capture-chrome.mjs
  * Optional: --size=1440 for one window size only; --dist=<folder> to serve
@@ -34,6 +35,13 @@ const SIZES = [
   { width: 1280, height: 720 },
   { width: 1920, height: 1080 },
 ].filter((size) => ONLY === undefined || String(size.width) === ONLY);
+/** Phone widths the method page is looked at in: the window only, as plain reading needs no more. */
+const PHONES = [
+  { width: 430, height: 932 },
+  { width: 390, height: 844 },
+  { width: 360, height: 780 },
+].filter(() => ONLY === undefined);
+const METHOD = 'method.html';
 
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 
@@ -68,22 +76,31 @@ const server = spawn(
 const report = { served: DIST_NAME, pictures: [], places: {}, outside: [], console: [] };
 mkdirSync(OUT, { recursive: true });
 
+/** A page whose requests off the loopback address are listed and stopped, and whose console is kept. */
+async function watched(browser, viewport, tag, deviceScaleFactor = 1) {
+  const page = await browser.newPage({ viewport, deviceScaleFactor });
+  await page.route(
+    (url) => url.hostname !== '127.0.0.1',
+    (route) => {
+      report.outside.push(route.request().url());
+      return route.abort();
+    },
+  );
+  page.on('console', (message) => {
+    if (message.type() === 'error' || message.type() === 'warning') {
+      report.console.push(`${tag}: ${message.text()}`);
+    }
+  });
+  page.on('pageerror', (error) => report.console.push(`${tag}: ${error.message}`));
+  return page;
+}
+
 try {
   await untilServed();
   const browser = await chromium.launch({ channel: 'chrome', headless: true });
   for (const size of SIZES) {
     const tag = String(size.width);
-    const page = await browser.newPage({ viewport: size, deviceScaleFactor: 1 });
-    page.on('request', (request) => {
-      if (!request.url().startsWith(BASE) && !request.url().startsWith('data:')) {
-        report.outside.push(request.url());
-      }
-    });
-    page.on('console', (message) => {
-      if (message.type() === 'error' || message.type() === 'warning') {
-        report.console.push(`${tag}: ${message.text()}`);
-      }
-    });
+    const page = await watched(browser, size, tag);
     const shot = async (name) => {
       const file = `chrome-${name}-${tag}.png`;
       await page.screenshot({ path: resolve(OUT, file) });
@@ -112,17 +129,45 @@ try {
     report.places[tag] = await page.evaluate(() => window.__constellationProbe?.chrome?.targetsPx);
     const marks = await page.evaluate(() => ({
       foot: document.getElementById('foot').offsetTop,
-      title: Math.round(
-        document.getElementById('foot-title').getBoundingClientRect().top + window.scrollY,
-      ),
       end: document.documentElement.scrollHeight - window.innerHeight,
     }));
-    await goTo(marks.foot);
-    await shot('proof');
-    await goTo(marks.title - Math.round(size.height * 0.08));
-    await shot('foot');
+    // The foot arriving over the questions, and the page's end.
+    await goTo(Math.round((marks.foot - size.height + marks.end) / 2));
+    await shot('foot-arriving');
     await goTo(marks.end);
-    await shot('foot-end');
+    await shot('foot');
+
+    // The method page: its top as the window shows it, and its whole length.
+    await page.goto(`${BASE}${METHOD}`);
+    await page.evaluate(() => document.fonts.ready);
+    await shot('method-top');
+    await page.screenshot({ path: resolve(OUT, `chrome-method-whole-${tag}.png`), fullPage: true });
+    report.pictures.push(`chrome-method-whole-${tag}.png`);
+    await page.close();
+  }
+  for (const size of PHONES) {
+    const tag = String(size.width);
+    const page = await watched(browser, size, tag, 2);
+    await page.goto(`${BASE}${METHOD}`);
+    await page.evaluate(() => document.fonts.ready);
+    for (const [name, fullPage] of [
+      ['method-top', false],
+      ['method-whole', true],
+    ]) {
+      const file = `chrome-${name}-${tag}.png`;
+      await page.screenshot({ path: resolve(OUT, file), fullPage });
+      report.pictures.push(file);
+    }
+    await page.close();
+  }
+  if (ONLY === undefined) {
+    // On paper: the page as the print style sheet sets it, in a window as wide as a sheet.
+    const page = await watched(browser, { width: 794, height: 1123 }, 'print');
+    await page.emulateMedia({ media: 'print' });
+    await page.goto(`${BASE}${METHOD}`);
+    await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({ path: resolve(OUT, 'chrome-method-print.png') });
+    report.pictures.push('chrome-method-print.png');
     await page.close();
   }
   await browser.close();

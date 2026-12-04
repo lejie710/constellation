@@ -284,25 +284,21 @@ test.describe('Ask the catalogue', () => {
     ).toBe(true);
   });
 
-  test('once the database is built the foot states its rows and engine, and the credits name its library', async ({
+  test('the method page states the rows and the engine of the database this browser built, and its credits name the library', async ({
     page,
   }) => {
     await openAsk(page);
-    const paragraph = (key: string): Promise<string> =>
-      page.evaluate(
-        (name) => document.querySelector(`#foot p[data-f="${name}"]`)?.textContent ?? '',
-        key,
-      );
-    await expect.poll(() => paragraph('sources'), { timeout: 60_000 }).toContain('sql.js');
     await ask(page, 'starlink_share');
     const view = (await probe(page)).ask;
     if (view === null) throw new Error('The section went away');
     expect(view.catalogueRows).toBe(71_478);
-    await expect
-      .poll(() => paragraph('questions'), { timeout: 60_000 })
-      .toContain(
-        `from the public catalogue: ${view.catalogueRows.toLocaleString('en-US')} rows, ${view.engine} ${view.version}. `,
-      );
+    // The method page is written when the site is built; what it says of the database must be
+    // what a browser really builds.
+    await page.goto('./method.html');
+    await expect(page.locator('#rule-questions p')).toContainText(
+      `from the public catalogue: ${view.catalogueRows.toLocaleString('en-US')} rows, ${view.engine} ${view.version}. `,
+    );
+    await expect(page.locator('#credits')).toContainText('sql.js');
   });
 
   for (const key of ['Space', 'PageDown']) {

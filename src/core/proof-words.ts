@@ -1,6 +1,7 @@
 /**
  * "How we know it is right": one line for each declared measure, composed
- * from the figures of the evidence files.
+ * from the figures of the evidence files. Each exists twice: in full, for the
+ * method page, and as a figure with one sentence, for the main page's foot.
  *
  * The figures arrive in `src/generated/proof.json`, which
  * `tools/write-proof.mjs` writes from `evidence/`; none is typed here. A
@@ -126,7 +127,7 @@ export const PROOF_HEADING = 'How we know it is right';
 
 /** The one line under the three: what a limit is and what happens outside it. */
 export const PROOF_NOTE =
-  'Each limit was written down before measuring. A result outside its limit is printed here as a miss.';
+  'Each limit was written down before measuring. A result outside its limit is printed as a miss.';
 
 /** A whole number as a word where it begins a sentence, up to twelve. */
 const NUMBER_WORDS = [
@@ -174,7 +175,7 @@ export function orbitLine(proof: OrbitProof, published: PublishedAt = PUBLISHED_
   const missed = proof.missedCases.length;
   const within = `within ${metres(proof.positionToleranceM)} and ${millimetres(proof.velocityToleranceMmS)} a second of the published values`;
   let text =
-    'The orbit model was run on its published verification cases, through the same code this page uses. ';
+    'The orbit model was run on its published verification cases, through the same code the site uses. ';
   if (missed === 0) {
     text += `All ${formatCount(proof.cases)} came out ${within}.`;
   } else {
@@ -282,7 +283,88 @@ export function pipelineLine(
   };
 }
 
-/** The three lines, in the order of the declared measures. */
+/**
+ * One short line of the main page's foot: a figure and the one sentence it
+ * begins. Read together they are one sentence: "32 of 33 published test
+ * cases of the orbit model pass; 1 is a miss."
+ */
+export interface ProofSummaryLine {
+  readonly key: 'orbit' | 'station' | 'pipeline';
+  readonly figure: string;
+  readonly sentence: string;
+  /** True when the line states a miss. */
+  readonly miss: boolean;
+}
+
+/** The orbit model in one line: the cases that pass out of all, and the misses counted plainly. */
+export function orbitSummary(proof: OrbitProof): ProofSummaryLine {
+  const missed = proof.missedCases.length;
+  return {
+    key: 'orbit',
+    figure: `${formatCount(proof.passed)} of ${formatCount(proof.cases)}`,
+    sentence:
+      'published test cases of the orbit model pass' +
+      (missed === 0
+        ? '.'
+        : `; ${formatCount(missed)} ${missed === 1 ? 'is a miss' : 'are misses'}.`),
+    miss: missed > 0,
+  };
+}
+
+/** The space station in one line: the days so far, "not complete" until all are in, and the largest difference. */
+export function stationSummary(proof: StationProof): ProofSummaryLine {
+  const limit = `the ${km(proof.toleranceKm).replace('.0', '')} limit`;
+  const beyond = proof.beyondToleranceCounted;
+  const beyondWords = `${formatCount(beyond)} ${beyond === 1 ? 'sample is' : 'samples are'} further than ${limit}`;
+  const largest = proof.largestKm === null ? '' : `; largest difference ${km(proof.largestKm)}`;
+  let sentence = 'of comparison of the space station against NASA’s published trajectory';
+  let miss = false;
+  if (proof.result === 'incomplete') {
+    sentence += ` so far, not complete${largest}.`;
+    if (beyond > 0) {
+      miss = true;
+      sentence += ` A miss already: ${beyondWords}.`;
+    }
+  } else if (proof.result === 'pass') {
+    sentence += `${largest}, within ${limit}.`;
+  } else {
+    miss = true;
+    sentence += `${largest}. A miss: ${beyondWords}.`;
+  }
+  return {
+    key: 'station',
+    figure: `${formatCount(proof.daysCounted)} of ${formatCount(proof.daysRequired)} days`,
+    sentence,
+    miss,
+  };
+}
+
+/** The catalogue pipeline in one line: the rows no rule explains, and whether two runs gave the same output. */
+export function pipelineSummary(proof: PipelineProof): ProofSummaryLine {
+  const unaccounted = proof.elementSetsUnaccounted + proof.catalogueRowsUnaccounted;
+  const repeatable = proof.filesDifferent === 0;
+  return {
+    key: 'pipeline',
+    figure: `${formatCount(unaccounted)} ${unaccounted === 1 ? 'row' : 'rows'}`,
+    sentence:
+      (unaccounted === 0 ? 'unaccounted for; ' : 'unaccounted for, a miss; ') +
+      (repeatable
+        ? 'the pipeline gives identical output twice.'
+        : `a miss: ${formatCount(proof.filesDifferent)} of the pipeline’s ${formatCount(proof.filesCompared)} output files differ between two runs.`),
+    miss: !repeatable || unaccounted > 0,
+  };
+}
+
+/** The three short lines of the main page's foot, in the order of the declared measures. */
+export function proofSummary(figures: ProofFigures): readonly ProofSummaryLine[] {
+  return [
+    orbitSummary(figures.orbit),
+    stationSummary(figures.station),
+    pipelineSummary(figures.pipeline),
+  ];
+}
+
+/** The three lines in full, in the order of the declared measures. */
 export function proofLines(
   figures: ProofFigures,
   published: PublishedAt = PUBLISHED_AT,
