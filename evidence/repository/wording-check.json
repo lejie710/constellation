@@ -1,6 +1,6 @@
 {
   "command": "node tools/wording-check.mjs --words <word list kept outside the repository>",
-  "run_utc": "2026-12-04T13:25:31Z",
+  "run_utc": "2026-12-04T16:44:07Z",
   "word_list": {
     "kept": "outside the repository",
     "sha256": "a79582403315ac71ded39e613be309fb9a6332ed53900396b77b71402119b9d2",
@@ -45,7 +45,7 @@
     }
   ],
   "files": {
-    "listed_by_git": 466,
+    "listed_by_git": 467,
     "searched": 390,
     "not_searched_binary": 31,
     "not_searched_publishers_own": [
@@ -70,8 +70,13 @@
         "files": 1
       },
       {
-        "path": "data/snapshot/elements.columns.txt",
-        "why": "the same lines of the publisher's files, column by column",
+        "path": "data/snapshot/elements.orbit.txt",
+        "why": "fields of the same lines of the publisher's files, column by column",
+        "files": 1
+      },
+      {
+        "path": "data/snapshot/elements.other.txt",
+        "why": "the other fields of the same lines, column by column",
         "files": 1
       },
       {

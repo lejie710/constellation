@@ -1,6 +1,6 @@
 {
   "made_by": "node tools/measure-first-paint.mjs",
-  "measured_utc": "2026-12-04T03:39:12Z",
+  "measured_utc": "2026-12-04T16:26:05Z",
   "system": "Windows_NT 10.0.26100, x64, 16 logical processors",
   "browser": "Chrome 158.0.8127.108, headless, 1440 by 900",
   "graphics": "the machine’s graphics processor, through Direct3D 11",
@@ -25,200 +25,200 @@
       "throttled": true,
       "runs": [
         {
-          "sentenceMs": 924,
-          "earthBeginsMs": 2541,
-          "earthMs": 2977,
-          "pointsMs": 9943,
+          "sentenceMs": 984,
+          "earthBeginsMs": 2163,
+          "earthMs": 2555,
+          "pointsMs": 8584,
           "objects": 29401,
           "graphics": "the machine’s graphics processor, through Direct3D 11",
-          "bytesBeforePoints": 1644964
+          "bytesBeforePoints": 1436248
         },
         {
-          "sentenceMs": 608,
-          "earthBeginsMs": 2553,
-          "earthMs": 2959,
-          "pointsMs": 9952,
+          "sentenceMs": 640,
+          "earthBeginsMs": 2048,
+          "earthMs": 2439,
+          "pointsMs": 8635,
           "objects": 29401,
           "graphics": "the machine’s graphics processor, through Direct3D 11",
-          "bytesBeforePoints": 1644964
+          "bytesBeforePoints": 1436248
         },
         {
-          "sentenceMs": 628,
-          "earthBeginsMs": 2573,
-          "earthMs": 2981,
-          "pointsMs": 10063,
+          "sentenceMs": 632,
+          "earthBeginsMs": 2037,
+          "earthMs": 2432,
+          "pointsMs": 8579,
           "objects": 29401,
           "graphics": "the machine’s graphics processor, through Direct3D 11",
-          "bytesBeforePoints": 1644964
+          "bytesBeforePoints": 1436248
         }
       ],
-      "sentenceMs": 628,
-      "earthBeginsMs": 2553,
-      "earthMs": 2977,
-      "pointsMs": 9952,
-      "worstPointsMs": 10063,
-      "worstEarthMs": 2981,
-      "bytesBeforePoints": 1644964
+      "sentenceMs": 640,
+      "earthBeginsMs": 2048,
+      "earthMs": 2439,
+      "pointsMs": 8584,
+      "worstPointsMs": 8635,
+      "worstEarthMs": 2555,
+      "bytesBeforePoints": 1436248
     },
     {
       "compression": "gzip, level 9",
       "throttled": true,
       "runs": [
         {
+          "sentenceMs": 640,
+          "earthBeginsMs": 2040,
+          "earthMs": 2441,
+          "pointsMs": 8512,
+          "objects": 29401,
+          "graphics": "the machine’s graphics processor, through Direct3D 11",
+          "bytesBeforePoints": 1427204
+        },
+        {
           "sentenceMs": 632,
-          "earthBeginsMs": 2512,
-          "earthMs": 2918,
-          "pointsMs": 9997,
+          "earthBeginsMs": 2028,
+          "earthMs": 2417,
+          "pointsMs": 8581,
           "objects": 29401,
           "graphics": "the machine’s graphics processor, through Direct3D 11",
-          "bytesBeforePoints": 1635760
+          "bytesBeforePoints": 1427204
         },
         {
-          "sentenceMs": 616,
-          "earthBeginsMs": 2553,
-          "earthMs": 2952,
-          "pointsMs": 9945,
+          "sentenceMs": 644,
+          "earthBeginsMs": 2024,
+          "earthMs": 2412,
+          "pointsMs": 8446,
           "objects": 29401,
           "graphics": "the machine’s graphics processor, through Direct3D 11",
-          "bytesBeforePoints": 1635760
-        },
-        {
-          "sentenceMs": 620,
-          "earthBeginsMs": 2532,
-          "earthMs": 2938,
-          "pointsMs": 9931,
-          "objects": 29401,
-          "graphics": "the machine’s graphics processor, through Direct3D 11",
-          "bytesBeforePoints": 1635760
+          "bytesBeforePoints": 1427204
         }
       ],
-      "sentenceMs": 620,
-      "earthBeginsMs": 2532,
-      "earthMs": 2938,
-      "pointsMs": 9945,
-      "worstPointsMs": 9997,
-      "worstEarthMs": 2952,
-      "bytesBeforePoints": 1635760
+      "sentenceMs": 640,
+      "earthBeginsMs": 2028,
+      "earthMs": 2417,
+      "pointsMs": 8512,
+      "worstPointsMs": 8581,
+      "worstEarthMs": 2441,
+      "bytesBeforePoints": 1427204
     },
     {
       "compression": "brotli, quality 11",
       "throttled": true,
       "runs": [
         {
-          "sentenceMs": 668,
-          "earthBeginsMs": 2450,
-          "earthMs": 2852,
-          "pointsMs": 8780,
+          "sentenceMs": 652,
+          "earthBeginsMs": 1910,
+          "earthMs": 2303,
+          "pointsMs": 7747,
           "objects": 29401,
           "graphics": "the machine’s graphics processor, through Direct3D 11",
-          "bytesBeforePoints": 1396762
+          "bytesBeforePoints": 1253908
         },
         {
-          "sentenceMs": 608,
-          "earthBeginsMs": 2382,
-          "earthMs": 2793,
-          "pointsMs": 8785,
+          "sentenceMs": 648,
+          "earthBeginsMs": 1910,
+          "earthMs": 2300,
+          "pointsMs": 7704,
           "objects": 29401,
           "graphics": "the machine’s graphics processor, through Direct3D 11",
-          "bytesBeforePoints": 1396762
+          "bytesBeforePoints": 1253908
         },
         {
-          "sentenceMs": 640,
-          "earthBeginsMs": 2390,
-          "earthMs": 2793,
-          "pointsMs": 8792,
+          "sentenceMs": 656,
+          "earthBeginsMs": 1923,
+          "earthMs": 2325,
+          "pointsMs": 7721,
           "objects": 29401,
           "graphics": "the machine’s graphics processor, through Direct3D 11",
-          "bytesBeforePoints": 1396762
+          "bytesBeforePoints": 1253908
         }
       ],
-      "sentenceMs": 640,
-      "earthBeginsMs": 2390,
-      "earthMs": 2793,
-      "pointsMs": 8785,
-      "worstPointsMs": 8792,
-      "worstEarthMs": 2852,
-      "bytesBeforePoints": 1396762
+      "sentenceMs": 652,
+      "earthBeginsMs": 1910,
+      "earthMs": 2303,
+      "pointsMs": 7721,
+      "worstPointsMs": 7747,
+      "worstEarthMs": 2325,
+      "bytesBeforePoints": 1253908
     },
     {
       "compression": "none",
       "throttled": true,
       "runs": [
         {
-          "sentenceMs": 784,
-          "earthBeginsMs": 4967,
-          "earthMs": 5372,
-          "pointsMs": 27696,
+          "sentenceMs": 924,
+          "earthBeginsMs": 4375,
+          "earthMs": 4776,
+          "pointsMs": 22094,
           "objects": 29401,
           "graphics": "the machine’s graphics processor, through Direct3D 11",
-          "bytesBeforePoints": 5171586
+          "bytesBeforePoints": 4112971
         },
         {
-          "sentenceMs": 812,
-          "earthBeginsMs": 5021,
-          "earthMs": 5432,
-          "pointsMs": 27747,
+          "sentenceMs": 924,
+          "earthBeginsMs": 4417,
+          "earthMs": 4809,
+          "pointsMs": 22167,
           "objects": 29401,
           "graphics": "the machine’s graphics processor, through Direct3D 11",
-          "bytesBeforePoints": 5171586
+          "bytesBeforePoints": 4112971
         },
         {
-          "sentenceMs": 820,
-          "earthBeginsMs": 5027,
-          "earthMs": 5456,
-          "pointsMs": 27935,
+          "sentenceMs": 928,
+          "earthBeginsMs": 4347,
+          "earthMs": 4746,
+          "pointsMs": 21992,
           "objects": 29401,
           "graphics": "the machine’s graphics processor, through Direct3D 11",
-          "bytesBeforePoints": 5171586
+          "bytesBeforePoints": 4112971
         }
       ],
-      "sentenceMs": 812,
-      "earthBeginsMs": 5021,
-      "earthMs": 5432,
-      "pointsMs": 27747,
-      "worstPointsMs": 27935,
-      "worstEarthMs": 5456,
-      "bytesBeforePoints": 5171586
+      "sentenceMs": 924,
+      "earthBeginsMs": 4375,
+      "earthMs": 4776,
+      "pointsMs": 22094,
+      "worstPointsMs": 22167,
+      "worstEarthMs": 4809,
+      "bytesBeforePoints": 4112971
     },
     {
       "compression": "gzip, level 6",
       "throttled": false,
       "runs": [
         {
-          "sentenceMs": 128,
-          "earthBeginsMs": 485,
-          "earthMs": 896,
-          "pointsMs": 1505,
+          "sentenceMs": 216,
+          "earthBeginsMs": 189,
+          "earthMs": 585,
+          "pointsMs": 913,
           "objects": 29401,
           "graphics": "the machine’s graphics processor, through Direct3D 11",
-          "bytesBeforePoints": 1644964
-        },
-        {
-          "sentenceMs": 116,
-          "earthBeginsMs": 261,
-          "earthMs": 666,
-          "pointsMs": 1096,
-          "objects": 29401,
-          "graphics": "the machine’s graphics processor, through Direct3D 11",
-          "bytesBeforePoints": 1644964
+          "bytesBeforePoints": 1436248
         },
         {
           "sentenceMs": 124,
-          "earthBeginsMs": 302,
-          "earthMs": 709,
-          "pointsMs": 1156,
+          "earthBeginsMs": 206,
+          "earthMs": 607,
+          "pointsMs": 887,
           "objects": 29401,
           "graphics": "the machine’s graphics processor, through Direct3D 11",
-          "bytesBeforePoints": 1644964
+          "bytesBeforePoints": 1436248
+        },
+        {
+          "sentenceMs": 124,
+          "earthBeginsMs": 219,
+          "earthMs": 608,
+          "pointsMs": 952,
+          "objects": 29401,
+          "graphics": "the machine’s graphics processor, through Direct3D 11",
+          "bytesBeforePoints": 1436248
         }
       ],
       "sentenceMs": 124,
-      "earthBeginsMs": 302,
-      "earthMs": 709,
-      "pointsMs": 1156,
-      "worstPointsMs": 1505,
-      "worstEarthMs": 896,
-      "bytesBeforePoints": 1644964
+      "earthBeginsMs": 206,
+      "earthMs": 607,
+      "pointsMs": 913,
+      "worstPointsMs": 952,
+      "worstEarthMs": 608,
+      "bytesBeforePoints": 1436248
     }
   ]
 }

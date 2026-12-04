@@ -81,7 +81,7 @@
   },
   "firstPaint": {
     "desktop": {
-      "measuredUtc": "2026-12-04T03:39:12Z",
+      "measuredUtc": "2026-12-04T16:26:05Z",
       "system": "Windows_NT 10.0.26100, x64, 16 logical processors",
       "browser": "Chrome 158.0.8127.108, headless, 1440 by 900",
       "graphics": "the machine’s graphics processor, through Direct3D 11",
@@ -102,58 +102,58 @@
         {
           "compression": "gzip, level 6",
           "throttled": true,
-          "sentenceMs": 628,
-          "earthMs": 2977,
-          "worstEarthMs": 2981,
-          "pointsMs": 9952,
-          "worstPointsMs": 10063,
-          "bytesBeforePoints": 1644964
+          "sentenceMs": 640,
+          "earthMs": 2439,
+          "worstEarthMs": 2555,
+          "pointsMs": 8584,
+          "worstPointsMs": 8635,
+          "bytesBeforePoints": 1436248
         },
         {
           "compression": "gzip, level 9",
           "throttled": true,
-          "sentenceMs": 620,
-          "earthMs": 2938,
-          "worstEarthMs": 2952,
-          "pointsMs": 9945,
-          "worstPointsMs": 9997,
-          "bytesBeforePoints": 1635760
+          "sentenceMs": 640,
+          "earthMs": 2417,
+          "worstEarthMs": 2441,
+          "pointsMs": 8512,
+          "worstPointsMs": 8581,
+          "bytesBeforePoints": 1427204
         },
         {
           "compression": "brotli, quality 11",
           "throttled": true,
-          "sentenceMs": 640,
-          "earthMs": 2793,
-          "worstEarthMs": 2852,
-          "pointsMs": 8785,
-          "worstPointsMs": 8792,
-          "bytesBeforePoints": 1396762
+          "sentenceMs": 652,
+          "earthMs": 2303,
+          "worstEarthMs": 2325,
+          "pointsMs": 7721,
+          "worstPointsMs": 7747,
+          "bytesBeforePoints": 1253908
         },
         {
           "compression": "none",
           "throttled": true,
-          "sentenceMs": 812,
-          "earthMs": 5432,
-          "worstEarthMs": 5456,
-          "pointsMs": 27747,
-          "worstPointsMs": 27935,
-          "bytesBeforePoints": 5171586
+          "sentenceMs": 924,
+          "earthMs": 4776,
+          "worstEarthMs": 4809,
+          "pointsMs": 22094,
+          "worstPointsMs": 22167,
+          "bytesBeforePoints": 4112971
         },
         {
           "compression": "gzip, level 6",
           "throttled": false,
           "sentenceMs": 124,
-          "earthMs": 709,
-          "worstEarthMs": 896,
-          "pointsMs": 1156,
-          "worstPointsMs": 1505,
-          "bytesBeforePoints": 1644964
+          "earthMs": 607,
+          "worstEarthMs": 608,
+          "pointsMs": 913,
+          "worstPointsMs": 952,
+          "bytesBeforePoints": 1436248
         }
       ],
       "evidence": "evidence/first-paint/report.md"
     },
     "phone": {
-      "measuredUtc": "2026-12-04T03:43:22Z",
+      "measuredUtc": "2026-12-04T16:29:34Z",
       "system": "Windows_NT 10.0.26100, x64, 16 logical processors",
       "browser": "Chrome 158.0.8127.108, headless, emulating a phone: a window of 430 by 932, three device pixels for each CSS pixel, touch, the lighter picture",
       "graphics": "the machine’s graphics processor, through Direct3D 11",
@@ -174,52 +174,52 @@
         {
           "compression": "gzip, level 6",
           "throttled": true,
-          "sentenceMs": 672,
-          "earthMs": 2986,
-          "worstEarthMs": 3023,
-          "pointsMs": 9964,
-          "worstPointsMs": 10076,
-          "bytesBeforePoints": 1648165
+          "sentenceMs": 688,
+          "earthMs": 2490,
+          "worstEarthMs": 2615,
+          "pointsMs": 8617,
+          "worstPointsMs": 8699,
+          "bytesBeforePoints": 1439449
         },
         {
           "compression": "gzip, level 9",
           "throttled": true,
-          "sentenceMs": 664,
-          "earthMs": 2995,
-          "worstEarthMs": 3003,
-          "pointsMs": 10019,
-          "worstPointsMs": 10029,
-          "bytesBeforePoints": 1638959
+          "sentenceMs": 668,
+          "earthMs": 2470,
+          "worstEarthMs": 2474,
+          "pointsMs": 8553,
+          "worstPointsMs": 8577,
+          "bytesBeforePoints": 1430403
         },
         {
           "compression": "brotli, quality 11",
           "throttled": true,
-          "sentenceMs": 628,
-          "earthMs": 2829,
-          "worstEarthMs": 2830,
-          "pointsMs": 8776,
-          "worstPointsMs": 8798,
-          "bytesBeforePoints": 1399471
+          "sentenceMs": 640,
+          "earthMs": 2321,
+          "worstEarthMs": 2342,
+          "pointsMs": 7720,
+          "worstPointsMs": 7732,
+          "bytesBeforePoints": 1256617
         },
         {
           "compression": "none",
           "throttled": true,
-          "sentenceMs": 888,
-          "earthMs": 5491,
-          "worstEarthMs": 5512,
-          "pointsMs": 27932,
-          "worstPointsMs": 27942,
-          "bytesBeforePoints": 5181370
+          "sentenceMs": 920,
+          "earthMs": 4837,
+          "worstEarthMs": 4842,
+          "pointsMs": 22114,
+          "worstPointsMs": 22130,
+          "bytesBeforePoints": 4122755
         },
         {
           "compression": "gzip, level 6",
           "throttled": false,
-          "sentenceMs": 124,
-          "earthMs": 692,
-          "worstEarthMs": 737,
-          "pointsMs": 1249,
-          "worstPointsMs": 1419,
-          "bytesBeforePoints": 1648165
+          "sentenceMs": 100,
+          "earthMs": 599,
+          "worstEarthMs": 608,
+          "pointsMs": 895,
+          "worstPointsMs": 899,
+          "bytesBeforePoints": 1439449
         }
       ],
       "evidence": "evidence/first-paint/phone.md"
