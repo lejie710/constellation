@@ -1,6 +1,6 @@
 {
   "command": "node tools/wording-check.mjs --words <word list kept outside the repository>",
-  "run_utc": "2026-12-04T05:31:12Z",
+  "run_utc": "2026-12-04T13:25:31Z",
   "word_list": {
     "kept": "outside the repository",
     "sha256": "a79582403315ac71ded39e613be309fb9a6332ed53900396b77b71402119b9d2",

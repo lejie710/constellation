@@ -4,7 +4,7 @@ Written by `node tools/wording-check.mjs --words <word list kept outside the rep
 
 Every file git would hold was searched for wording that must not be in this repository (`docs/conventions.md`, section 1). The words searched for are not written here or anywhere in the repository; they are in a list kept outside it, identified below by its SHA-256. A match is given as a file and a line, never as the word or the text of the line. Line 0 means the path of the file itself.
 
-- Run: 2026-12-04T05:31:12Z
+- Run: 2026-12-04T13:25:31Z
 - Word list: 7358 bytes, SHA-256 `a79582403315ac71ded39e613be309fb9a6332ed53900396b77b71402119b9d2`
 - Files git would hold: 466. Searched: 390. Not searched as binary: 31. Not searched as a publisher's own: 45. The path of every file was searched.
 - Result: **no match besides 1 accepted with a stated reason**

@@ -4,7 +4,7 @@ Written by `python -m pipeline repeat`. It ran the build twice, each in a new Py
 
 Declared before measuring: two runs on the same raw files give output files with identical SHA-256 hashes, with no difference allowed.
 
-- Measured: 2026-12-03T13:07:02Z
+- Measured: 2026-12-04T13:31:36Z
 - System: Windows 11, x86-64; Python 3.12.10; SQLite 3.49.1
 - Exit status of the two runs: 0 and 0
 - Files compared: 10

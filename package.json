@@ -25,7 +25,8 @@
     "verify": "vitest run --config vitest.verify.config.ts",
     "prove": "node tools/prove-tests-fail.mjs",
     "readme": "node tools/readme-figures.mjs",
-    "check": "npm run typecheck && npm run lint && npm run readme && npm run test && npm run test:pipeline && npm run pipeline:check && npm run verify && npm run test:e2e"
+    "check": "npm run typecheck && npm run lint && npm run readme && npm run test && npm run test:pipeline && npm run pipeline:check && npm run verify && npm run test:e2e",
+    "check:hosted": "npm run typecheck && npm run lint && npm run readme && npm run test && npm run test:pipeline && npm run pipeline:check && npm run pipeline:repeat && npm run verify && npm run build && playwright test tests/e2e/method.spec.ts"
   },
   "dependencies": {
     "satellite.js": "7.2.0",

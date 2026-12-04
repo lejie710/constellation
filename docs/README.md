@@ -137,7 +137,7 @@ For each rule: one edit that breaks it, the tests required to fail, the file put
 | The sentence stands without a number                 | The element sets or the orbit worker did not arrive; the small line under the sentence says which                             |
 | Still pictures instead of the moving picture         | The browser cannot draw in 3D, or the address asks for it. The foot of the page says which                                    |
 
-**Deployment. Not done.** The page has never been served from a public address, and `.github/workflows/check.yml` has not run on a hosted runner. A deployment needs:
+**Deployment. Not done.** The page has never been served from a public address, and `.github/workflows/check.yml` runs only the checks that need no graphics processor (decision 60). A deployment needs:
 
 1. The two addresses in `src/core/published.ts`: `siteUrl`, the site's own address, and `repositoryFilesUrl`, under which a file of the repository can be read. While they are unset the page links no evidence file and carries no link-preview address (`chrome.md` section 5).
 2. A host that compresses text files, with brotli. With gzip the latest measurement misses the points' limit by 63 milliseconds in a desktop window and both limits in a window the size of a phone's; without compression the first paint misses both of its limits by far (`evidence/first-paint/report.md`, `phone.md`).

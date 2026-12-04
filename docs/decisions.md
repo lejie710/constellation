@@ -663,3 +663,17 @@ To tell the change from the day, the page as it was before decisions 55 and 56 w
 - The declared first-paint measure is not met with gzip in the kept evidence. It is met with brotli in both windows, so the deployment needs a host that serves brotli (`README.md`, section 8 of `docs/README.md`).
 - The desktop frame rate was measured again with the short foot: 59.4 to 60.1 pictures a second in every case of three runs, the longest frame 33.5 milliseconds, met (`evidence/frame-rate/desktop.md`). The frame rate of the lighter picture (`evidence/phone/frame-rate.md`) was not measured again and still describes the page with the long foot.
 - The way to margin with gzip is still the one decision 54 named and did not take: fewer bytes in the first script.
+
+## 60. The hosted workflow runs on Linux only, and leaves out the end-to-end tests that draw the globe
+
+**Context.** The first run of the workflow on hosted runners (4 December 2026) ran `npm run check` on Linux and on Windows, once for the push and once for the pull request. On Linux every step before the end-to-end tests passed, including the pipeline's comparison of a fresh build with the shipped snapshot; of the 165 end-to-end tests 130 passed and 35 failed after 36 minutes. The 35 draw the globe, and a hosted runner has no graphics processor, so the picture is computed by the processor alone. On Windows both runs were still going after three hours and were cancelled. The workflow had no time limit.
+
+**Choice.** The workflow runs `npm run check:hosted` on Linux only, for a pull request and for a push to `main`, with a limit of 20 minutes and a newer run cancelling an older one of the same branch. `check:hosted` is typecheck, lint, the README figures, the unit tests, the pipeline tests, the pipeline check, the repeatability check, the verification tests, the build, and the end-to-end tests of the method page, which has no script and draws nothing. `npm run check`, with every end-to-end test, stays the check a development machine with a graphics processor must pass before a change is published.
+
+**Alternatives weighed.** Keep Windows: the development machine is Windows and already passes; a second Windows run adds cost and no new evidence. Keep every end-to-end test with longer limits: the run was slow and unsteady without a graphics processor, and a check that fails for the runner's reasons teaches nothing about the change. Run a chosen handful of globe tests: which ones pass there was not stable enough to choose from one run.
+
+**Consequences.**
+
+- A green workflow no longer means every test passed on a hosted runner. It means the code, the data pipeline and the orbit model pass on a second operating system, and the page builds. The picture, the scroll, picking and the phone layout have evidence from one development machine only; the README says so.
+- The repeatability check now also runs on Linux, which the first workflow did not do.
+- Nothing runs on a hosted Windows runner.

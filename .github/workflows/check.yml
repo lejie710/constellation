@@ -1,22 +1,25 @@
 name: check
 
-# Runs everything a deployment must pass, on Linux and on Windows.
-# Status: written, not yet run on a hosted runner. See docs/architecture.md, section 7.
+# Runs, on Linux, every check that does not need a graphics processor.
+# The end-to-end tests that draw the globe need one and are run on a development
+# machine with `npm run check`. See docs/decisions.md, decision 60.
 
 on:
   push:
+    branches: [main]
   pull_request:
 
 permissions:
   contents: read
 
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   check:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 
@@ -35,8 +38,5 @@ jobs:
       - name: Create the Python environment with the pinned test tools
         run: npm run setup:python
 
-      - name: Pipeline tests
-        run: npm run test:pipeline
-
-      - name: Everything a deployment must pass
-        run: npm run check
+      - name: Every check that needs no graphics processor
+        run: npm run check:hosted

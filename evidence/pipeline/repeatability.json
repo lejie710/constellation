@@ -96,7 +96,7 @@
   ],
   "files_compared": 10,
   "measure": "Two runs on the same raw files give output files with identical SHA-256 hashes, with no difference allowed.",
-  "measured_utc": "2026-12-03T13:07:02Z",
+  "measured_utc": "2026-12-04T13:31:36Z",
   "not_shown_here": "A second operating system and another SQLite version: this run compares two runs on one machine in one working folder. The same command run in a clean copy of the repository is recorded in evidence/clean-copy/report.json.",
   "python": "3.12.10",
   "result": "pass",
