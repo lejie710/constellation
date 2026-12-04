@@ -1,0 +1,36 @@
+/* Still pictures of the globe, where the moving picture cannot be drawn (src/still/still.ts).
+   This sheet arrives with that module, so a page with a moving picture never asks for it. */
+
+.stage__still {
+  position: absolute;
+  inset: 0;
+  background: var(--space);
+}
+.stage__still img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0;
+  opacity: 0;
+  transition: opacity 700ms ease-out;
+  -webkit-user-drag: none;
+  user-select: none;
+}
+.stage__still img.is-on {
+  opacity: 1;
+}
+/* A still picture has no moving object for a label to follow, and nothing in it can be picked. */
+html[data-render='still'] .pin,
+html[data-render='still'] .d-window .w-pin,
+html[data-render='still'] .d-window .w-leader,
+html[data-render='still'] .d-window .w-keys,
+html[data-render='still'] .d-window .w-go {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage__still img {
+    transition: none;
+  }
+}

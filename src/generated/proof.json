@@ -1,0 +1,74 @@
+{
+  "command": "node tools/write-proof.mjs",
+  "orbit": {
+    "cases": 33,
+    "passed": 32,
+    "missedCases": [
+      31
+    ],
+    "positionToleranceM": 1,
+    "velocityToleranceMmS": 1,
+    "referenceRepeatsPreviousCase": [
+      31
+    ],
+    "evidence": "evidence/orbit-model/cases.md",
+    "diagnosis": "evidence/orbit-model/case-31-diagnosis.json"
+  },
+  "station": {
+    "daysRequired": 3,
+    "daysCounted": 1,
+    "samplesCounted": 360,
+    "toleranceKm": 10,
+    "result": "incomplete",
+    "beyondToleranceCounted": 0,
+    "largestKm": 3.709103,
+    "days": [
+      {
+        "date": "2026-12-02",
+        "counted": true,
+        "samples": 360,
+        "largestKm": 3.709103,
+        "beyondTolerance": 0
+      },
+      {
+        "date": "2026-12-03",
+        "counted": false,
+        "samples": 293,
+        "largestKm": 1.279837,
+        "beyondTolerance": 0
+      }
+    ],
+    "amendedOn": "2026-12-03",
+    "amendment": {
+      "firstRunOn": "2026-12-02",
+      "seenBefore": {
+        "samples": 83,
+        "smallestKm": 0.04,
+        "largestKm": 1.09
+      },
+      "fileAgeHours": {
+        "smallest": 19.539283,
+        "largest": 43.464283
+      }
+    },
+    "evidence": "evidence/station/summary.md"
+  },
+  "pipeline": {
+    "filesCompared": 10,
+    "filesDifferent": 0,
+    "elementSetsRead": 29437,
+    "elementSetsKept": 29401,
+    "elementSetsUnaccounted": 0,
+    "catalogueRowsRead": 71478,
+    "catalogueRowsKept": 71478,
+    "catalogueRowsUnaccounted": 0,
+    "evidence": "evidence/pipeline/repeatability.md",
+    "accountingEvidence": "evidence/pipeline/accounting.md"
+  },
+  "grid": {
+    "cellDegrees": 0.1,
+    "cells": 6480000,
+    "cellsWithoutName": 78734,
+    "surfaceWithoutNameShare": 0.0083
+  }
+}

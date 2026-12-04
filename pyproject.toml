@@ -1,0 +1,14 @@
+[project]
+name = "constellation-pipeline"
+version = "0.0.0"
+description = "Raw catalogue and orbit files in, the snapshot the site ships out."
+requires-python = ">=3.12"
+# Standard library only at run time. Test tools are pinned in requirements-dev.txt.
+dependencies = []
+
+[tool.pytest.ini_options]
+testpaths = ["pipeline/tests"]
+pythonpath = ["."]
+# Temporary folders stay inside the repository (ignored by git), so a run never
+# depends on the machine's shared temporary folder.
+addopts = "-ra --strict-markers -p no:cacheprovider --basetemp=.pytest-tmp"

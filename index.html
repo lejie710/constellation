@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#010207" />
+    <meta name="color-scheme" content="dark" />
+    <!-- The number in the description is written by the build from the snapshot (vite.config.ts). -->
+    <title>Constellation | What Is Over Penang Right Now</title>
+    <meta
+      name="description"
+      content="About %OBJECTS_ROUNDED% objects in orbit, where each one is this second, seen from Penang."
+    />
+    <meta property="og:title" content="Constellation | What Is Over Penang Right Now" />
+    <meta
+      property="og:description"
+      content="About %OBJECTS_ROUNDED% objects in orbit, where each one is this second, seen from Penang."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Constellation" />
+    <!-- The link-preview picture needs the site's whole address. The build writes its tags here once
+         that address is set (src/core/published.ts); until then there is none to give. -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <!--LINK_PREVIEW-->
+    <!-- The tab icon: a serif C with an amber point (tools/draw-logo.mjs, tools/draw-icons.mjs). -->
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="icon" href="/favicon-16.png" type="image/png" sizes="16x16" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+    <!-- The two typefaces of the first screen are asked for before the style sheet is read. -->
+    <link
+      rel="preload"
+      href="/fonts/newsreader-latin-400-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/sofia-sans-latin-300-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="/src/styles/fonts.css" />
+    <link rel="stylesheet" href="/src/styles/page.css" />
+    <!-- The marker of places. -->
+    <link rel="stylesheet" href="/src/styles/chrome.css" />
+    <!-- The phone layout's sheet is asked for only by a window it applies to. -->
+    <script>
+      if (matchMedia('(max-width:760px),(max-height:500px) and (pointer:coarse)').matches)
+        document.write('<link id="phone-sheet" rel="stylesheet" href="phone.css">');
+    </script>
+  </head>
+  <body>
+    <!-- The name, top left: drawn as paths, so it is there before any typeface or script. The
+         marker of places on the right edge is built into this header by the script, from the list
+         of places (src/core/page-places.ts). -->
+    <header class="chrome" id="chrome">
+      <a class="chrome__name" id="wordmark" href="#now" aria-label="Constellation, back to the top">
+        <!--WORDMARK-->
+      </a>
+    </header>
+    <!-- A long way between two places is not travelled: the page goes dark for a moment. -->
+    <div class="chrome__veil" id="veil" aria-hidden="true"></div>
+
+    <!-- The picture, pinned behind the page for its whole length. Its labels repeat nothing a reader needs. -->
+    <div class="stage" id="stage" aria-hidden="true">
+      <canvas class="stage__picture" id="picture"></canvas>
+      <div class="stage__shade"></div>
+      <p class="pin pin--place" id="pin-place">
+        <span id="pin-name">Penang</span><time class="pin__clock" id="clock"></time>
+      </p>
+      <p class="pin pin--ring" id="pin-ring">
+        <span id="ring-rule"></span><span id="ring-height"></span>
+      </p>
+    </div>
+
+    <main class="story">
+      <!-- Stop 1: now, over Penang. -->
+      <section class="stop stop--now" id="now" aria-labelledby="s1">
+        <div class="words">
+          <h1 class="sentence" id="s1">
+            Right now, <span class="num num--above" id="count" aria-busy="true"></span> objects are
+            above <span id="where">Penang</span>.
+          </h1>
+          <p class="small" id="rule"></p>
+        </div>
+        <p class="cue" id="cue">
+          <span class="cue__line" aria-hidden="true"></span>Below: whose they are
+        </p>
+      </section>
+
+      <!-- The blocks of stops 2 and 3 are marked hidden until the script has written their numbers:
+           a sentence is never read, by eye or by a screen reader, without its number. -->
+      <!-- Stop 2: whose they are. The section begins at the top of the page, under stop 1, so its
+           block is pinned from the first pixel of scroll: its words do not scroll in, they appear
+           once the camera has nearly arrived. "arrive" marks where the travel ends. -->
+      <section class="stop stop--whose" id="whose" aria-labelledby="s2">
+        <span class="arrive" id="arrive" aria-hidden="true"></span>
+        <div class="stop__pinned" id="whose-pinned" hidden>
+          <div class="words">
+            <h2 class="sentence" id="s2">
+              <span id="whose-fraction"></span> working satellites belong to one network:
+              <span class="num num--net">Starlink</span>.
+            </h2>
+            <p class="legend">
+              <span class="key key--net"
+                ><i aria-hidden="true"></i>Starlink <b id="whose-net"></b
+              ></span>
+              <span class="key key--work"
+                ><i aria-hidden="true"></i>other working satellites <b id="whose-other"></b
+              ></span>
+              <span class="key key--rest"
+                ><i aria-hidden="true"></i>everything else drawn, faint <b id="whose-rest"></b
+              ></span>
+            </p>
+            <p class="small" id="whose-how"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Stop 3: how it got this way, including the junk. Two beats in one pinned block. The
+           section begins where stop 2's rest ends. The marks are scroll positions the script reads
+           when the window changes size: where the year dial begins and ends, and where the turn to
+           the junk begins and ends. -->
+      <section class="stop stop--history" id="how" aria-label="How it got this way">
+        <span class="mark mark--dial0" id="m-dial0" aria-hidden="true"></span>
+        <span class="mark mark--dial1" id="m-dial1" aria-hidden="true"></span>
+        <span class="mark mark--junk0" id="m-junk0" aria-hidden="true"></span>
+        <span class="mark mark--junk1" id="m-junk1" aria-hidden="true"></span>
+        <div class="stop__pinned stop__pinned--history">
+          <!-- The sky fills up. Scrolling is the clock here. -->
+          <div class="beat beat--fill" id="beat-fill" hidden>
+            <div class="words">
+              <div class="arrival" id="fill-arrival">
+                <h2 class="sentence" id="s3a">
+                  <span id="fill-fraction"></span> working satellites drawn here were launched since
+                  <span class="num" id="fill-since"></span>.
+                </h2>
+              </div>
+            </div>
+            <div class="dial" id="dial">
+              <div class="dial__row">
+                <p class="dial__year"><span id="dial-year"></span></p>
+                <p class="dial__count" id="dial-count">
+                  <span class="dial__figure" id="year-count"></span> <span id="year-by"></span>
+                </p>
+              </div>
+              <div class="curve">
+                <p class="curve__head" id="curve-head"></p>
+                <div class="curve__plot" aria-hidden="true">
+                  <svg
+                    class="curve__svg"
+                    id="curve-svg"
+                    viewBox="0 0 1000 100"
+                    preserveAspectRatio="none"
+                  >
+                    <defs>
+                      <clipPath id="curve-clip">
+                        <rect id="curve-clip-rect" x="0" y="-10" width="0" height="120" />
+                      </clipPath>
+                    </defs>
+                    <path class="curve__line curve__line--all" id="curve-all" d="" />
+                    <path
+                      class="curve__line curve__line--done"
+                      id="curve-done"
+                      d=""
+                      clip-path="url(#curve-clip)"
+                    />
+                  </svg>
+                  <span class="curve__mark" id="curve-mark"><i></i><b id="curve-value"></b></span>
+                  <div class="curve__ticks" id="curve-ticks"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- The junk. Colour changes its meaning once more: green is what the catalogue records as junk. -->
+          <div class="beat beat--junk" id="beat-junk" hidden>
+            <div class="words">
+              <h2 class="sentence" id="s3b">
+                <span id="junk-fraction"></span> everything tracked in orbit is
+                <span class="num--junk">debris</span>,
+                <span class="num--junk">spent rocket bodies</span>, or
+                <span class="num--junk">satellites that no longer work</span>.
+              </h2>
+              <p class="legend">
+                <span class="key key--junk"
+                  ><i aria-hidden="true"></i>those three kinds, drawn <b id="junk-drawn"></b
+                ></span>
+                <span class="key key--rest"
+                  ><i aria-hidden="true"></i>everything else drawn, faint <b id="junk-other"></b
+                ></span>
+              </p>
+              <p class="small" id="junk-how"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Stop 4: the dashboard. The section begins where the junk's rest ends. Its block is built
+           by a script that is loaded after the first picture, and stays hidden until its numbers
+           are written. The mark is where the return to the first screen's window ends. -->
+      <section class="stop stop--overhead" id="overhead" aria-label="What is overhead now">
+        <span class="mark mark--home1" id="m-home1" aria-hidden="true"></span>
+        <div class="stop__pinned" id="dash" hidden></div>
+      </section>
+
+      <!-- Ask the catalogue: the story's sentences as SQL queries, and three more. The section
+           begins where the dashboard's rest ends, so its block is pinned while the camera pulls
+           back to the whole Earth. The mark is where that hand-over ends and the section rests.
+           The block is built by a script that is loaded after the first picture (src/ask). -->
+      <section class="stop stop--ask" id="ask" aria-labelledby="ask-title">
+        <span class="mark mark--ask1" id="m-ask1" aria-hidden="true"></span>
+        <div class="ask" id="ask-block" hidden></div>
+      </section>
+
+      <!-- The foot: "How we know it is right" in three short lines, the link to the method page
+           (method.html), a short credit and what this device is showing. Built by a script that
+           is loaded after the first picture (src/chrome/foot.ts), from the evidence files'
+           figures; hidden until it is written. -->
+      <section class="foot" id="foot" aria-labelledby="foot-title" hidden></section>
+    </main>
+
+    <!-- Where the data is from, and its date. -->
+    <p class="credit" id="credit"></p>
+
+    <!-- Without JavaScript nothing can be computed, so no number is shown: a still picture of the
+         first screen, one sentence and the link to the method page, never a blank page. The
+         story's own words, which would stand there with their numbers missing, are taken out of
+         the page. -->
+    <noscript>
+      <style>
+        body > :not(noscript) {
+          display: none;
+        }
+      </style>
+      <div
+        style="
+          position: fixed;
+          inset: 0;
+          z-index: 9;
+          background: #010207;
+          font:
+            400 clamp(24px, 3vw, 44px) / 1.12 Newsreader,
+            Georgia,
+            serif;
+        "
+      >
+        <picture>
+          <source media="(max-aspect-ratio: 1/1)" srcset="/stills/port-now.jpg" />
+          <img
+            src="/stills/desk-now.jpg"
+            alt="The Earth seen from orbit above Penang, with the objects in orbit as points of light."
+            style="
+              display: block;
+              width: 100%;
+              height: 100%;
+              object-fit: cover;
+              object-position: 50% 0;
+            "
+          />
+        </picture>
+        <p
+          id="without-script"
+          style="
+            position: absolute;
+            left: 6vw;
+            top: 6vh;
+            margin: 0;
+            max-width: min(30ch, 88vw);
+            text-shadow: 0 0 28px #010207;
+          "
+        >
+          With JavaScript switched off, only this still picture can be shown.
+        </p>
+        <!-- The method page is text and needs no script. -->
+        <p
+          style="
+            position: absolute;
+            left: 6vw;
+            bottom: 6vh;
+            margin: 0;
+            font:
+              400 16px/1.5 'Sofia Sans',
+              'Segoe UI',
+              system-ui,
+              sans-serif;
+            text-shadow: 0 0 14px #010207;
+          "
+        >
+          <a id="without-script-method" href="method.html" style="color: #f4eee3"
+            >How these numbers are counted</a
+          >
+        </p>
+      </div>
+    </noscript>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

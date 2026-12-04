@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<title>CelesTrak: SATCAT Format Documentation</title>
+
+<link rel=stylesheet type="text/css" href="/site.css">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/web/bootstrap4/css/bootstrap.min.css">
+<script src="/web/jquery/jquery-3.7.1.min.js"></script>
+<script src="/web/popper/umd/popper.min.js"></script>
+<!-- <script src="https://unpkg.com/@popperjs/core@2"></script> -->
+<script src="/web/bootstrap4/js/bootstrap.min.js"></script>
+
+<link rel="stylesheet" type="text/css" href="/new-site.css">
+
+<link rel="stylesheet" href="/web/fontawesome/css/all.css">
+
+</head>
+
+<body>
+
+<div class=container>
+
+<nav class="navbar navbar-expand-lg lightBG navbar-light">
+	<a class="navbar-brand" href="https://celestrak.org/">CelesTrak<sup>&reg;</sup>
+  <img src="/images/CT-icon-256-t.png" alt="CelesTrak" style="width: 64px;"></a>
+	<!-- Toggler/collapsibe Button -->
+  <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#collapsibleNavbar">
+    <span class="navbar-toggler-icon"></span>
+  </button>
+	<!-- Navbar links -->
+	<div class="collapse navbar-collapse" id="collapsibleNavbar">
+  <ul class=navbar-nav>
+  	<li class=nav-item dropdown>
+			<a class="nav-link dropdown-toggle" href="#" id="navbardrop" data-toggle="dropdown">Orbital Data</a>
+      <div class="dropdown-menu lightBG mediumSize">
+        <a class="dropdown-item" href="/NORAD/elements/">Current Data (GP)</a>
+        <a class="dropdown-item" href="/NORAD/documentation/gp-data-formats.php">A New Way to Obtain GP Data</a>
+        <a class="dropdown-item" href="/NORAD/elements/gp-statistics.php">GPE Statistics</a>
+        <a class="dropdown-item" href="/NORAD/archives/request.php">Special Data Request (GP)</a>
+        <div class="dropdown-divider"></div>
+        <a class="dropdown-item" href="/NORAD/elements/supplemental/">Supplemental Data (SupGP)</a>
+        <a class="dropdown-item" href="/NORAD/documentation/sup-gp-queries.php">How to Perform SupGP Queries</a>
+        <a class="dropdown-item" href="/NORAD/elements/supplemental/table-rms.php?UNIQUE&WORSE-THAN=25">SupGP vs. GP Comparisons</a>
+        <a class="dropdown-item" href="/NORAD/elements/supplemental/supgp-statistics.php">SupGP Statistics</a>
+        <a class="dropdown-item" href="/NORAD/archives/sup-request.php">Special Data Request (SupGP)</a>
+        <div class="dropdown-divider"></div>
+        <a class="dropdown-item" href="/NORAD/documentation/">Documentation</a>
+      </div>
+  	</li>
+  	<li class=nav-item dropdown>
+			<a class="nav-link dropdown-toggle" href="#" id="navbardrop" data-toggle="dropdown">Satellite Catalog</a>
+      <div class="dropdown-menu lightBG mediumSize">
+        <a class="dropdown-item" href="/satcat/">SATCAT</a>
+        <a class="dropdown-item" href="/satcat/search.php">Search the SATCAT</a>
+        <a class="dropdown-item" href="/satcat/satcat-format.php">SATCAT Documentation</a>
+        <a class="dropdown-item" href="/satcat/boxscore.php">SATCAT Boxscore</a>
+        <a class="dropdown-item" href="/satcat/launch-boxscore.php">Launch Boxscore</a>
+        <a class="dropdown-item" href="/satcat/launchsites.php">Maps of Launch Sites</a>
+      </div>
+  	</li>
+
+  	<li class=nav-item dropdown>
+			<a class="nav-link dropdown-toggle" href="#" id="navbardrop" data-toggle="dropdown">SOCRATES</a>
+      <div class="dropdown-menu lightBG mediumSize">
+        <a class="dropdown-item" href="/SOCRATES/">SOCRATES Plus</a>
+        <a class="dropdown-item" href="/SOCRATES/search.php">Search SOCRATES Plus</a>
+        <a class="dropdown-item" href="/SOCRATES/socrates-format.php">SOCRATES Plus Format Documentation</a>
+      </div>
+  	</li>
+<!--
+    <li class="nav-item">
+      <a class="nav-link" href="https://celestrak.org/SOCRATES/">SOCRATES</a>
+    </li>
+-->
+  	<li class=nav-item dropdown>
+			<a class="nav-link dropdown-toggle" href="#" id="navbardrop" data-toggle="dropdown">Space Data</a>
+      <div class="dropdown-menu lightBG mediumSize">
+        <a class="dropdown-item" href="/GPS/">GPS Status, Almanacs, NANUs</a>
+        <a class="dropdown-item" href="/SpaceData/">Earth Orientation Parameters</a>
+        <a class="dropdown-item" href="/SpaceData/">Space Weather Data</a>
+      </div>
+  	<li class=nav-item dropdown>
+			<a class="nav-link dropdown-toggle" href="#" id="navbardrop" data-toggle="dropdown">Library</a>
+      <div class="dropdown-menu lightBG mediumSize">
+        <a class="dropdown-item" href="/columns/"><i>Satellite Times</i> Columns</a>
+        <a class="dropdown-item" href="/publications/">T.S. Kelso's Publications</a>
+        <a class="dropdown-item" href="/software/">Software Repository</a>
+        <a class="dropdown-item" href="/software/tutorials/"><b>NEW: Software Tutorials</b></a>
+      </div>
+  	</li>
+  </ul>
+	</div>
+  <div style="display: flex; justify-content: center; align-items: center;">
+    <a target=donate href="https://giving.gofundme.com/campaign/750670/donate/" title="Help us fund CelesTrak operations and future development!" alt="Please donate!"><img border=0 src="/images/donate-small.gif"></a>
+  </div>
+</nav>
+<br>
+<div class="alert alert-danger"><b>URGENT: We ran out of 5-digit catalog numbers on 2026-07-11.
+    
+  The official USSF SATCAT is now at 101527.
+  
+  All newly cataloged objects have 6-digit catalog numbers of 100000+ and GP data will not be available for them using the TLE format.
+  
+  Please be sure to use one of <a href="/NORAD/documentation/gp-data-formats.php" title="A New Way to Obtain GP Data">CelesTrak's other formats</a> which remove the 5-digit catalog number limitation (and finally fix the Y2K problem) and to adhere to our <a href="/usage-policy.php">usage policy</a> when retrieving any CelesTrak data.
+
+  Follow <a target=bluesky href="https://bsky.app/profile/tskelso.bsky.social">@TSKelso on Bluesky</a> for the latest updates, tutorials, and changes as we move forward. Spread the word!</b> <i>&#8209;&nbsp;TS</i>
+</div>
+
+<h1 class=center>SATCAT Format Documentation</h1>
+
+<p class=center>Updated 2026 Sep 23</p>
+
+<p>This documentation has been updated to include our new CSV format, which is intended to allow for easier parsing of the data
+  (e.g., using a spreadsheet) and to support 9-digit catalog numbers. The legacy text format is not able to support catalog 
+  numbers above 99999, Unicode characters, increased precision in numerical fields, or launch/decay dates including time, 
+  due to the fixed-column format.</p>
+<p>
+<ul>
+<li><p><b>CSV Data Format (<a target=RFC4180 href="https://tools.ietf.org/pdf/rfc4180.pdf">RFC 4180</a>):</b></p>
+<p>The file begins with a list of fields used in the data and is then followed by the individual entries. Entries only exist for
+  cataloged objects, that is, there are no blank entries for missing catalog numbers.</p>
+  
+<table class="center outline striped" cellpadding=3 style="max-width: 700px;">
+	<thead>
+    <tr class=header><th width=200>Field</th><th align=left width=500>Description</th></tr>
+  </thead>
+  <tbody>
+  <tr valign=top><td>OBJECT_NAME</td><td>Satellite Name(s)
+		<ul>
+		<li>R/B(1) = Rocket body, first stage</li>
+		<li>R/B(2) = Rocket body, second stage</li>
+		<li>DEB = Debris</li>
+		<li>PLAT = Platform</li>
+		<li>Items in parentheses are alternate names</li>
+		<li>Items in brackets indicate type of object<br>(e.g., BREEZE-M DEB [TANK] = tank)</li>
+		<li>An ampersand (&amp;) indicates two or more objects are attached</li>
+  	</ul></td></tr>
+  <tr valign=top><td>OBJECT_ID</td><td>International Designator (YYYY-NNNAAA)
+	<ul>
+		<li>Launch year (4 digits)</li>
+		<li>Launch of the year (3 digits)</li>
+		<li>Piece of the launch (1-3 alphabetic characters, excluding I and O)</li>
+		</ul></td></tr>
+  <tr><td>NORAD_CAT_ID</td><td>NORAD Catalog Number</td></tr>
+  <tr valign=top><td>OBJECT_TYPE</td><td>Object type
+    <ul>
+		<li>PAY = Payload</li>
+		<li>R/B = Rocket body</li>
+		<li>DEB = Other debris</li>
+		<li>UNK = Unknown</li>
+		</ul></td></tr>
+  <tr><td>OPS_STATUS_CODE</td><td><a href="/satcat/status.php">Operational Status Code</a></td></tr>
+  <tr><td>OWNER</td><td><a href="/satcat/sources.php">Ownership</a></td></tr>
+  <tr><td>LAUNCH_DATE</td><td>Launch Date [year-month-day] (ISO 8601)</td></tr>
+  <tr><td>LAUNCH_SITE</td><td><a href="/satcat/launchsites.php">Launch Site</a></td></tr>
+  <tr><td>DECAY_DATE</td><td>Decay Date, if applicable [year-month-day] (ISO 8601)</td></tr>
+  <tr><td>PERIOD</td><td>Orbital period [minutes]; null if no data available</td></tr>
+  <tr><td>INCLINATION</td><td>Inclination [degrees]; null if no data available</td></tr>
+  <tr><td>APOGEE</td><td>Apogee Altitude [kilometers]; null if no data available</td></tr>
+  <tr><td>PERIGEE</td><td>Perigee Altitude [kilometers]; null if no data available</td></tr>
+  <tr><td>RCS</td><td>Radar Cross Section [meters<sup>2</sup>]; null if no data available</td></tr>
+  <tr valign=top><td>DATA_STATUS_CODE</td><td>Data status code; blank otherwise
+    <ul>
+		<li>NCE = No Current Elements</li>
+		<li>NIE = No Initial Elements</li>
+		<li>NEA = No Elements Available</li>
+    </ul></td></tr>
+  <tr valign=top><td>ORBIT_CENTER</td><td>Orbit center
+    <ul>
+		<li>AS = Asteroid</li>
+		<li>CO = Comet</li>
+		<li>EA = Earth</li>
+		<li>ELx = Earth Lagrange (EL1 = Earth L1, EL2 = Earth L2)</li>
+		<li>EM = Earth-Moon Barycenter</li>
+		<li>JU = Jupiter</li>
+		<li>MA = Mars</li>
+		<li>ME = Mercury</li>
+		<li>MO = Moon (Earth)</li>
+		<li>NE = Neptune</li>
+		<li>PL = Pluto</li>
+		<li>SA = Saturn</li>
+		<li>SS = Solar System Escape</li>
+		<li>SU = Sun</li>
+		<li>UR = Uranus</li>
+		<li>VE = Venus</li>
+		<li>NORAD_CAT_ID for docked objects</li>
+		</ul></td></tr>
+  <tr valign=top><td>ORBIT_TYPE</td><td>Orbit type
+    <ul>
+		<li>ORB = Orbit</li>
+		<li>LAN = Landing</li>
+		<li>IMP = Impact</li>
+		<li>DOC = Docked to another object in the SATCAT</li>
+		<li>R/T = Roundtrip</li>
+		</ul></td></tr>
+		</tbody>
+</table>
+<br>
+<p>All SATCAT queries take the form:
+<ul><li>https://celestrak.org/satcat/records.php?{QUERY}=VALUE[&FORMAT=VALUE]</li></ul>
+</p>
+
+<p>where {QUERY} is:
+<ul>
+  <li>CATNR: Catalog Number (1 to 9 digits). Allows return of data for a single catalog number.</li>
+  <li>INTDES: International Designator (yyyy-nnn). Allows return of data for all objects associated with a particular launch.</li>
+  <li>GROUP: Groups of satellites provided on the CelesTrak Current Data page.</li>
+  <li>NAME: Satellite Name. Allows searching for satellites by parts of their name.</li>
+  <li>SPECIAL: Special data sets for the GEO Protected Zone (GPZ) or GPZ Plus.</li>
+</ul>
+</p>
+
+<p>with optional flags (if not included, default values are used):
+<ul>
+  <li>PAYLOADS: Only return objects that are payloads [Default = FALSE]</li>
+  <li>ONORBIT: Only return objects that are currently on orbit [Default = FALSE]</li>
+  <li>ACTIVE: Only return objects that are active payloads [Default = FALSE]</li>
+  <li>MAX: Only at most MAX results are returned [Default = ALL]</li>
+</ul>  
+</p>
+
+<p>Allowed formats are:
+<ul>
+	<li>JSON: Keywords for all SATCAT elements in JSON format.</li>
+	<li>JSON-PRETTY: Keywords for all SATCAT elements in JSON pretty-print format.</li>
+	<li>CSV: Keywords for all SATCAT elements in CSV format.</li>
+</ul>
+</p>
+
+<p>The FORMAT specification is optional, but defaults to JSON.</p>
+
+<p>Examples:
+<ul>
+<li>JSON format for ISS (25544)<br>
+<a href="https://celestrak.org/satcat/records.php?CATNR=25544">https://celestrak.org/satcat/records.php?CATNR=25544</a> (default format)</li>
+<li>CSV format for the Stations list found on CelesTrak<br>
+<a href="https://celestrak.org/satcat/records.php?GROUP=STATIONS&FORMAT=CSV">https://celestrak.org/satcat/records.php?GROUP=STATIONS&FORMAT=CSV</a></li>
+<li>JSON format (pretty print) for all objects from the Starlink launch using International Designator 2020-025<br>
+<a href="https://celestrak.org/satcat/records.php?INTDES=2020-025&FORMAT=JSON-PRETTY">https://celestrak.org/satcat/records.php?INTDES=2020-025&FORMAT=JSON-PRETTY</a></li>
+<li>CSV format for active payloads in the GEO Protected Zone<br>
+<a href="https://celestrak.org/satcat/records.php?SPECIAL=gpz&FORMAT=CSV&ACTIVE=1">https://celestrak.org/satcat/records.php?SPECIAL=gpz&FORMAT=CSV&ACTIVE=1</a></li>
+<li>CSV format for first 500 pieces of FENGYUN 1C DEB still on orbit<br>
+<a href="https://celestrak.org/satcat/records.php?NAME=FENGYUN 1C DEB&FORMAT=CSV&ONORBIT=1&MAX=500">https://celestrak.org/satcat/records.php?NAME=FENGYUN 1C DEB&FORMAT=CSV&ONORBIT=1&MAX=500</a></li>
+</ul>
+</p>
+
+</li>
+<hr width=50%>
+<li><p><b>Legacy Text Data Format (Does NOT support data for any objects beyond NORAD Catalog Number 69999):</b></p>
+<pre>
+------------------------------------------------------------------------------------------------------------------------------------
+Column
+000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000111111111111111111111111111111111
+000000000111111111122222222223333333333444444444455555555556666666666777777777788888888889999999999000000000011111111112222222222333
+123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012
+------------------------------------------------------------------------------------------------------------------------------------
+yyyy-nnnaaa  nnnnn M*O aaaaaaaaaaaaaaaaaaaaaaaa  aaaaa  yyyy-mm-dd  aaaaa  yyyy-mm-dd  nnnnn.n  nnn.n  nnnnnn  nnnnnn  nnn.nnnn  aaa
+------------------------------------------------------------------------------------------------------------------------------------
+</pre>
+
+<table class="center outline striped" cellpadding=3 style="max-width: 700px;">
+<thead>
+  <tr class=header><th width=200>Columns</th><th align=left width=500>Description</th></tr>
+</thead>
+<tbody>
+<tr valign=top><td class=center>001-011</td><td>International Designator
+	<ul>
+	<li>Launch Year (001-004)</li>
+	<li>Launch of the Year (006-008)</li>
+	<li>Piece of the Launch (009-011)</li>
+	</ul></td></tr>
+<tr><td class=center>014-018</td><td>NORAD Catalog Number</td></tr>
+<tr><td class=center>020-020</td><td>Multiple Name Flag ("M" if multiple names exist; alternate names found in 
+	<a href="/pub/satcat-annex.csv">satcat-annex.csv</a>)</td></tr>
+<tr><td class=center>021-021</td><td>Payload Flag ("*" if payload; blank otherwise)</td></tr>
+<tr valign=top><td class=center>022-022</td><td><a href="/satcat/status.php">Operational Status Code</a><!-- <br>
+	<i>Note: The "U" code indicates that the satellite is considered operational according to the 
+	<a target=_BLANK href="http://www.ucsusa.org/global_security/space_weapons/satellite_database.html">Union 
+	of Concerned Scientists (UCS) Satellite Database</a>. --></td></tr>
+<tr valign=top><td class=center>024-047</td><td>Satellite Name(s)
+	<ul>
+	<li>R/B(1) = Rocket body, first stage</li>
+	<li>R/B(2) = Rocket body, second stage</li>
+	<li>DEB = Debris</li>
+	<li>PLAT = Platform</li>
+	<li>Items in parentheses are alternate names</li>
+	<li>Items in brackets indicate type of object<br>(e.g., BREEZE-M DEB [TANK] = tank)</li>
+	<li>An ampersand (&amp;) indicates two or more objects are attached</li>
+	</ul></td></tr>
+<tr><td class=center>050-054</td><td><a href="/satcat/sources.php">Source or Ownership</a></td></tr>
+<tr><td class=center>057-066</td><td>Launch Date [year-month-day]</td></tr>
+<tr><td class=center>069-073</td><td><a href="/satcat/launchsites.php">Launch Site</a></td></tr>
+<tr><td class=center>076-085</td><td>Decay Date, if applicable [year-month-day]</td></tr>
+<tr><td class=center>088-094</td><td>Orbital period [minutes]; truncated at 99999.9</td></tr>
+<tr><td class=center>097-101</td><td>Inclination [degrees]</td></tr>
+<tr><td class=center>104-109</td><td>Apogee Altitude [kilometers]; truncated at 999999</td></tr>
+<tr><td class=center>112-117</td><td>Perigee Altitude [kilometers]; truncated at 999999</td></tr>
+<tr><td class=center>120-127</td><td>Radar Cross Section [meters<sup>2</sup>]; N/A if no data available</td></tr>
+<tr valign=top><td class=center>130-132</td><td>Orbital Status Code
+	<ul>
+	<li>NCE = No Current Elements</li>
+	<li>NIE = No Initial Elements</li>
+	<li>NEA = No Elements Available</li>
+	<li>DOC = Permanently Docked</li>
+	<li>ISS = Docked to International Space Station</li>
+	<li>XXN = Central Body (XX) and Orbit Type (N)</li>
+  	<ul>
+		<li>AS = Asteroid</li>
+		<li>EA = Earth (default if blank)</li>
+		<li>EL = Earth Lagrange</li>
+		<li>EM = Earth-Moon Barycenter</li>
+		<li>JU = Jupiter</li>
+		<li>MA = Mars</li>
+		<li>ME = Mercury</li>
+		<li>MO = Moon (Earth)</li>
+		<li>NE = Neptune</li>
+		<li>PL = Pluto</li>
+		<li>SA = Saturn</li>
+		<li>SS = Solar System Escape</li>
+		<li>SU = Sun</li>
+		<li>UR = Uranus</li>
+		<li>VE = Venus</li>
+		<li>0 = Orbit</li>
+		<li>1 = Landing</li>
+		<li>2 = Impact</li>
+		<li>3 = Roundtrip</li>
+		</ul>
+		(e.g., SU0 = Heliocentric Orbit, MO2 = Lunar Impact)
+	</ul></td></tr>
+	</tbody>
+</table>
+</li>
+</ul>
+
+<br>
+<footer class="footer lightBG">
+	<div class="d-flex justify-content-between align-items-center">
+		<span class=NOmobile>
+		<img src="/images/CT-icon-256-t.png" alt="CelesTrak" height=100 style="padding-left: 25px; padding-right: 50px;">
+		</span>
+  	<span class="center mediumSize" style="padding-top: 10px; padding-bottom: 10px; font-style: italic; margin: auto;">
+    	<a href="/webmaster.php" title="About the Webmaster">Dr. T.S. Kelso</a>
+    	<a href="mailto:TS.Kelso@celestrak.org">[TS.Kelso@celestrak.org]</a><br>
+    	Follow <a href="https://bsky.app/profile/tskelso.bsky.social">@TSKelso</a> on Bluesky<br>
+  		  Last updated: 2026 Sep 23 18:31:38 UTC<br>
+  Accessed 221,736 times<br>
+  Current system time: 2026 Dec 01 01:38:26 UTC<br>
+  		<a tabindex="0" title="CelesTrak's Simple Privacy Policy" data-toggle="popover" data-trigger="focus"
+  		data-placement="top" data-content="We do not use cookies on CelesTrak and
+  		we do not collect any personal information, other than IP addresses, which
+  		are used to detect and block malicious activity and to assess system
+  		performance. We do not use IP addresses for tracking or any other
+  		purposes. No personal data is shared with third parties."><span style="color:blue">CelesTrak's
+  		Simple Privacy Policy</span></a>
+  	</span>
+		<span class=NOmobile>
+		<img src="/images/CT-icon-256-t.png" alt="CelesTrak" height=100 style="padding-left: 50px; padding-right: 25px;">
+		</span>
+	</div>
+</footer>
+
+<script>
+$(document).ready(function(){
+    $('[data-toggle="popover"]').popover();   
+});
+$('.popover-dismiss').popover({
+  trigger: 'focus'
+});
+</script>
+</div>
+
+</body>
+
+</html>

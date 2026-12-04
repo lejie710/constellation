@@ -1,0 +1,9 @@
+code,meaning
++,Operational
+-,Nonoperational
+P,Partially Operational Partially fulfilling primary mission or secondary mission(s)
+B,Backup/Standby Previously operational satellite put into reserve status
+S,Spare New satellite awaiting full activation
+X,Extended Mission
+D,Decayed/Deorbited
+?,Unknown

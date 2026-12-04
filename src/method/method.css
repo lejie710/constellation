@@ -1,0 +1,470 @@
+/* The method page: plain reading in the main page's look. No picture and no script.
+
+     the name       top left, as on the main page; it leads back there.
+     the title      one serif line, a lead and a short list of the page's parts.
+     the parts      each under a hairline, its serif title beside its text where the window is
+                    wide and above it where it is not.
+     the text       short titled paragraphs, set to about 70 characters a line.
+
+   The typefaces are the main page's, by its own sheet. The five colours and the page's margins
+   are the main page's values (src/styles/page.css); a test holds them equal. */
+
+@import '../styles/fonts.css';
+
+:root {
+  /* colour, as on the main page */
+  --space: #010207;
+  --ink: #f4eee3;
+  --quiet: #a9b4c4;
+  --hair: rgba(169, 180, 196, 0.26);
+
+  /* space and the name, as on the main page */
+  --edge: clamp(28px, 4.4vw, 84px);
+  --top: clamp(30px, 6.2vh, 76px);
+  --name-size: clamp(17px, 1.3vw, 24px);
+  --name-base: calc(var(--top) * 0.56);
+
+  /* this page's own */
+  --size-text: clamp(16px, 1.18vw, 19px); /* reading text */
+  --size-fine: clamp(13px, 0.9vw, 15px); /* file names and what a measurement was taken on */
+  --measure: 54ch; /* the longest line of reading text: about 70 characters of this typeface */
+  --side: clamp(13rem, 21vw, 22rem); /* the column of the parts' titles, where there is one */
+}
+
+html {
+  background: var(--space);
+  color-scheme: dark;
+  scrollbar-width: thin;
+  scrollbar-color: #232c3c var(--space);
+  /* A place opened by its address is not put under the top edge. */
+  scroll-padding-top: 24px;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  background: var(--space);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: var(--size-text);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ---------------------------------------------------------------- the name */
+
+.top {
+  position: absolute;
+  left: max(var(--edge), env(safe-area-inset-left, 0px));
+  top: calc(var(--name-base) - 0.88 * var(--name-size) + env(safe-area-inset-top, 0px));
+}
+.top__name {
+  display: block;
+  padding: 8px 10px 8px 0;
+  margin: -8px 0;
+  font-size: var(--name-size);
+  line-height: 0;
+  color: rgba(244, 238, 227, 0.8);
+  text-decoration: none;
+  transition: color 160ms;
+}
+.top__name svg {
+  display: block;
+  height: 0.9em;
+  width: auto;
+}
+.top__name:focus-visible {
+  outline: 1px solid var(--ink);
+  outline-offset: 2px;
+  color: var(--ink);
+}
+
+/* ---------------------------------------------------------------- the page */
+
+.method {
+  box-sizing: border-box;
+  max-width: calc(var(--side) + var(--measure) + 2 * var(--edge) + 4rem);
+  padding: calc(var(--top) + env(safe-area-inset-top, 0px) + clamp(40px, 9vh, 96px))
+    max(var(--edge), env(safe-area-inset-right, 0px)) 0
+    max(var(--edge), env(safe-area-inset-left, 0px));
+}
+h1 {
+  margin: 0;
+  max-width: 18ch;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: calc(clamp(34px, 4.1vw, 76px) * var(--serif-fit));
+  line-height: 1.04;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+.lead {
+  margin: clamp(16px, 2.6vh, 28px) 0 0;
+  max-width: 52ch;
+  font-size: clamp(16px, 1.2vw, 20px);
+  font-weight: 300;
+  line-height: 1.5;
+  color: var(--quiet);
+  text-wrap: pretty;
+}
+
+/* ---------------------------------------------------------------- the contents */
+
+.contents {
+  margin: clamp(26px, 5vh, 54px) 0 0;
+}
+.contents ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px clamp(18px, 2.2vw, 40px);
+  counter-reset: part;
+}
+.contents li {
+  counter-increment: part;
+}
+.contents a {
+  display: inline-block;
+  padding: 6px 0;
+  font-size: var(--size-fine);
+  letter-spacing: 0.015em;
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px solid var(--hair);
+  transition: border-color 160ms;
+}
+.contents a::before {
+  content: counter(part) '\2002';
+  color: var(--quiet);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------------------------------------------------------------- a part */
+
+.part {
+  margin-top: clamp(44px, 8vh, 92px);
+  padding-top: clamp(20px, 3.2vh, 34px);
+  border-top: 1px solid var(--hair);
+}
+h2 {
+  margin: 0 0 clamp(18px, 3vh, 30px);
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: calc(clamp(26px, 2.3vw, 40px) * var(--serif-fit));
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.item {
+  max-width: var(--measure);
+}
+.item + .item,
+.note + .item {
+  margin-top: clamp(22px, 3.4vh, 34px);
+}
+h3 {
+  margin: 0 0 6px;
+  font-size: 1em;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.4;
+  color: var(--ink);
+}
+p {
+  margin: 0;
+  max-width: var(--measure);
+  color: var(--quiet);
+  text-wrap: pretty;
+}
+/* Inside an item every line runs to the item's own measure, whatever its type size. */
+.item p,
+.item ul {
+  max-width: none;
+}
+.item p + p,
+.item ul + p {
+  margin-top: 10px;
+}
+.note {
+  font-weight: 300;
+}
+.item + .note {
+  margin-top: clamp(22px, 3.4vh, 34px);
+  padding-top: clamp(12px, 2vh, 18px);
+  border-top: 1px solid var(--hair);
+}
+/* What a measurement was taken on, and what it does not show: finer than the result. */
+.on {
+  font-size: var(--size-fine);
+  font-weight: 300;
+  line-height: 1.55;
+}
+
+/* ---------------------------------------------------------------- lists: cases, files, paths */
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-width: var(--measure);
+}
+.cases {
+  margin-top: 10px;
+  color: var(--quiet);
+}
+.cases li {
+  padding: 7px 0 7px 1.1em;
+  border-top: 1px solid var(--hair);
+  text-indent: -1.1em;
+}
+.cases li::before {
+  content: '\2013';
+  display: inline-block;
+  width: 1.1em;
+  text-indent: 0;
+}
+.cases li:last-child {
+  border-bottom: 1px solid var(--hair);
+}
+.files {
+  margin-top: 10px;
+  font-size: var(--size-fine);
+  font-weight: 300;
+  line-height: 1.55;
+  color: var(--quiet);
+}
+.files li + li {
+  margin-top: 2px;
+}
+code {
+  font-family: var(--mono);
+  font-size: 0.88em;
+  color: rgba(244, 238, 227, 0.86);
+  overflow-wrap: anywhere;
+}
+.paths {
+  margin-top: clamp(14px, 2.2vh, 22px);
+  font-size: var(--size-fine);
+  line-height: 1.5;
+  columns: 2;
+  column-gap: clamp(20px, 3vw, 48px);
+}
+.paths li {
+  padding: 3px 0;
+  break-inside: avoid;
+}
+
+/* ---------------------------------------------------------------- terms */
+
+.terms {
+  margin: clamp(18px, 3vh, 28px) 0 0;
+  max-width: var(--measure);
+}
+.terms dt {
+  margin-top: clamp(16px, 2.6vh, 24px);
+  padding-top: clamp(10px, 1.6vh, 14px);
+  border-top: 1px solid var(--hair);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+}
+.terms dd {
+  margin: 4px 0 0;
+  color: var(--quiet);
+  text-wrap: pretty;
+}
+
+/* ---------------------------------------------------------------- links */
+
+.method a:not(.contents a),
+.end a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: rgba(169, 180, 196, 0.5);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+  transition: text-decoration-color 160ms;
+}
+.method a:focus-visible,
+.end a:focus-visible {
+  outline: 1px solid var(--ink);
+  outline-offset: 4px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .top__name:hover {
+    color: var(--ink);
+  }
+  .contents a:hover {
+    border-bottom-color: var(--ink);
+  }
+  .method a:not(.contents a):hover,
+  .end a:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+/* ---------------------------------------------------------------- the end */
+
+.end {
+  margin-top: clamp(44px, 8vh, 92px);
+  padding: clamp(20px, 3.2vh, 34px) max(var(--edge), env(safe-area-inset-right, 0px))
+    calc(clamp(34px, 7vh, 80px) + env(safe-area-inset-bottom, 0px))
+    max(var(--edge), env(safe-area-inset-left, 0px));
+  font-size: var(--size-fine);
+}
+.end a {
+  display: inline-block;
+  padding: 6px 0;
+}
+
+/* ---------------------------------------------------------------- a wide window: each part's title beside its text */
+@media (min-width: 1100px) {
+  .part {
+    display: grid;
+    grid-template-columns: var(--side) minmax(0, 1fr);
+    column-gap: clamp(28px, 3.4vw, 64px);
+  }
+  .part > * {
+    grid-column: 2;
+  }
+  .part > h2 {
+    grid-column: 1;
+    grid-row: 1 / span 99;
+    align-self: start;
+    position: sticky;
+    top: clamp(20px, 4vh, 44px);
+    margin: 0;
+    padding-right: 8px;
+  }
+  /* The first element of a part's text begins on the title's first line. */
+  .part > h2 + * {
+    margin-top: 0.3em;
+  }
+}
+
+/* ---------------------------------------------------------------- a phone */
+@media (max-width: 760px) {
+  :root {
+    --edge: 18px; /* the main page's margin on a phone (public/phone.css) */
+    --top: max(22px, calc(env(safe-area-inset-top, 0px) + 8px));
+    --size-text: 16px;
+    --size-fine: 14px;
+  }
+  /* The name's row, clear of the top edge and of a notch. */
+  .top {
+    top: calc(env(safe-area-inset-top, 0px) + 20px);
+  }
+  .method {
+    padding-top: calc(env(safe-area-inset-top, 0px) + 86px);
+  }
+  h1 {
+    font-size: calc(clamp(31px, 9vw, 38px) * var(--serif-fit));
+  }
+  .lead {
+    font-size: 16.5px;
+  }
+  .contents ol {
+    display: block;
+  }
+  /* A finger's target: 44 pixels tall, the whole row. */
+  .contents a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0;
+    font-size: 16px;
+  }
+  h2 {
+    font-size: calc(27px * var(--serif-fit));
+  }
+  .paths {
+    columns: 1;
+  }
+  .paths li {
+    padding: 5px 0;
+  }
+  .end a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0;
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .top__name,
+  .contents a,
+  .method a,
+  .end a {
+    transition: none;
+  }
+}
+
+/* ---------------------------------------------------------------- on paper: dark words on white, one column */
+@media print {
+  :root {
+    --space: #fff;
+    --ink: #000;
+    --quiet: #222;
+    --hair: #bbb;
+    --size-text: 10.5pt;
+    --size-fine: 9pt;
+  }
+  html,
+  body {
+    background: #fff;
+    color: #000;
+  }
+  .top {
+    position: static;
+    margin: 0 0 18pt;
+  }
+  .top__name {
+    color: #000;
+    font-size: 14pt;
+  }
+  code {
+    color: #000;
+  }
+  .method {
+    max-width: none;
+    padding: 0;
+  }
+  h1 {
+    font-size: 26pt;
+  }
+  h2 {
+    font-size: 17pt;
+    break-after: avoid;
+  }
+  h3 {
+    break-after: avoid;
+  }
+  .part {
+    display: block;
+    margin-top: 20pt;
+    padding-top: 10pt;
+  }
+  .part > h2 {
+    position: static;
+    margin: 0 0 10pt;
+  }
+  .item,
+  .cases li,
+  .terms dd {
+    break-inside: avoid;
+  }
+  .contents a,
+  .method a:not(.contents a) {
+    color: #000;
+    text-decoration: none;
+    border-bottom: 0;
+  }
+  .end {
+    display: none;
+  }
+}

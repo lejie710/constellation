@@ -1,0 +1,728 @@
+/* The page: one pinned picture, and screens of words that scroll over it.
+
+   Palette: space #010207, ink #f4eee3, quiet ink #a9b4c4. Amber #ffb24d means one thing only:
+   an object above the observer. Everything else in the picture is cold blue dust.
+
+   The text rule: a screen is one serif sentence and at most one short small line, plus labels
+   pinned to the picture. */
+
+:root {
+  /* colour */
+  --space: #010207;
+  --ink: #f4eee3;
+  --quiet: #a9b4c4;
+  --hair: rgba(169, 180, 196, 0.26);
+  --warm: #ffb24d;
+  --shadow-text: 0 0 14px rgba(1, 2, 7, 0.95);
+
+  /* space */
+  --edge: clamp(28px, 4.4vw, 84px); /* left and right margin of every screen */
+  --top: clamp(30px, 6.2vh, 76px); /* where every screen's sentence starts */
+  --foot: clamp(22px, 3.6vh, 40px); /* bottom margin of every screen */
+  --col: min(44vw, 880px); /* the column the sentences are set in */
+
+  /* type */
+  --size-sentence: calc(clamp(34px, 4.1vw, 76px) * var(--serif-fit));
+  --size-small: clamp(13px, 1.02vw, 17px); /* the one small line of a screen */
+  --size-key: clamp(12px, 0.9vw, 15px); /* the credit */
+  --size-pin: clamp(11px, 0.82vw, 14px); /* labels pinned to the picture */
+  --name-size: clamp(17px, 1.3vw, 24px); /* the name, top left */
+  --name-base: calc(var(--top) * 0.56); /* its baseline, from the top of the window */
+
+  /* the colours of the later screens */
+  --net: #ff5c8a; /* stop 2: Starlink */
+  --work: #7fb6ee; /* stop 2: the other working satellites */
+  --rest: #56657c; /* everything else drawn, receded */
+  --lit: #ece8df; /* the year dial: launched by the dial's year */
+  --junk: #62e58c; /* debris, rocket bodies, satellites recorded as not working */
+
+  /* scroll lengths, in scroll order. A resting place is at least as long as one press of Space
+     scrolls, or sits where the presses from the top land. */
+  --screen: 100vh; /* the height of one screen */
+  --travel: 85vh; /* stop 1 to stop 2: under one window, so one press of Space lands on stop 2 */
+  --hold: 50vh; /* stop 2 rests */
+  --s3-in: 80vh; /* stop 2 leaves, the points go out, the first year arrives */
+  --s3-dial: 200vh; /* the year dial: about two windows, the same length for every year */
+  --s3-hold: 115vh; /* the dial rests at the last year */
+  --s3-turn: 70vh; /* colour changes its meaning: the dial's one tone to the junk */
+  --s3-hold2: 110vh; /* the junk rests */
+  --s4-in: 70vh; /* the colours go out and the camera returns to the first window */
+  --s4-hold: 55vh; /* the dashboard rests, then hands over to the questions */
+}
+
+html {
+  background: var(--space);
+  scrollbar-width: thin;
+  scrollbar-color: #232c3c var(--space);
+}
+body {
+  margin: 0;
+  background: var(--space);
+  color: var(--ink);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* ---------------------------------------------------------------- the name */
+
+.chrome {
+  position: fixed;
+  z-index: 6;
+  inset: 0 0 auto 0;
+  height: 0;
+  pointer-events: none;
+}
+.chrome__name {
+  position: absolute;
+  left: var(--edge);
+  top: calc(var(--name-base) - 0.88 * var(--name-size));
+  display: block;
+  padding: 8px 10px 8px 0;
+  margin: -8px 0;
+  font-size: var(--name-size);
+  line-height: 0;
+  color: rgba(244, 238, 227, 0.8);
+  pointer-events: auto;
+  text-decoration: none;
+  filter: drop-shadow(0 0 5px rgba(1, 2, 7, 0.9));
+  transition: color 160ms;
+}
+.chrome__name svg {
+  display: block;
+  height: 0.9em;
+  width: auto;
+}
+.chrome__name:focus-visible {
+  outline: 1px solid var(--ink);
+  outline-offset: 2px;
+  color: var(--ink);
+}
+@media (hover: hover) and (pointer: fine) {
+  .chrome__name:hover {
+    color: var(--ink);
+  }
+}
+
+/* ---------------------------------------------------------------- the pinned picture */
+
+.stage {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  z-index: 0;
+  background: var(--space);
+}
+.stage__picture {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* The Earth comes up out of the dark once it is drawn: quickly, because the first-paint
+     measure counts the Earth from the moment it is fully shown. */
+  opacity: 0;
+  transition: opacity 400ms ease-out;
+}
+.has-stage .stage__picture {
+  opacity: 1;
+}
+/* Fixed darkening for the credit's corner and the bottom edge. */
+.stage__shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 30% 20% at 94% 100%, rgba(1, 2, 7, 0.72), rgba(1, 2, 7, 0) 78%),
+    linear-gradient(to top, rgba(1, 2, 7, 0.5), rgba(1, 2, 7, 0) 20%);
+}
+
+/* Labels pinned to the picture by the script (transform and opacity only). */
+.pin {
+  position: absolute;
+  left: 0;
+  top: 0;
+  margin: 0;
+  font-size: var(--size-pin);
+  line-height: 1.3;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+  text-shadow:
+    0 0 6px #010207,
+    0 0 14px #010207,
+    0 0 22px #010207;
+  opacity: 0;
+  transition: opacity 1200ms ease-out;
+  will-change: transform;
+}
+.has-stage .pin {
+  opacity: var(--show, 1);
+}
+.has-stage .pin.is-off {
+  opacity: 0;
+}
+/* Once the labels have faded in with the picture, the ring's label follows the scroll exactly. */
+.labels-in .pin--ring {
+  transition: none;
+}
+/* Without objects there is nothing for the ring's label to explain. */
+.no-objects .pin.pin--ring {
+  opacity: 0;
+}
+.pin--ring span {
+  display: block;
+}
+.pin--place {
+  margin-top: -0.65em;
+  font-weight: 600;
+  color: #fff3dc;
+}
+/* The observer's own time beside the name, where the page says "right now". */
+.pin__clock {
+  margin-left: 0.85em;
+  font-weight: 400;
+  color: rgba(255, 243, 220, 0.82);
+  font-variant-numeric: tabular-nums;
+  opacity: 0;
+  transition: opacity 600ms ease-out;
+}
+.pin--place.has-clock .pin__clock {
+  opacity: 1;
+}
+.pin--ring {
+  width: 30ch;
+  margin: -1.3em 0 0 -30ch;
+  text-align: right;
+  font-weight: 400;
+  color: rgba(255, 178, 77, 0.92);
+}
+
+/* ---------------------------------------------------------------- the page */
+
+.story {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
+.stop {
+  position: relative;
+  height: var(--screen);
+  min-height: 560px;
+}
+/* Stop 2 lies under stop 1 from the top of the page, so its block is already pinned while the
+   camera travels. The script fades it in when the Earth is nearly in place (opacity only). */
+.stop--whose {
+  margin-top: calc(-1 * var(--screen));
+  height: calc(var(--travel) + var(--hold) + var(--screen));
+}
+.arrive {
+  position: absolute;
+  left: 0;
+  top: var(--travel);
+  width: 0;
+  height: 0;
+}
+.mark {
+  position: absolute;
+  left: 0;
+  width: 0;
+  height: 0;
+}
+.stop__pinned {
+  position: sticky;
+  top: 0;
+  height: var(--screen);
+  min-height: 560px;
+  opacity: 0;
+}
+/* A block whose numbers are not written yet: out of sight, out of the accessibility tree and out
+   of a search of the page, but still in the layout, so what the script measures does not move. */
+.stop__pinned[hidden],
+.beat[hidden] {
+  display: block;
+  visibility: hidden;
+}
+
+/* A soft darkening behind the words only, so type holds over glowing points. */
+.stop--now::before,
+.stop__pinned::before,
+.beat::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 52% 46% at 14% 20%, rgba(1, 2, 7, 0.8), rgba(1, 2, 7, 0) 74%);
+}
+
+.words {
+  position: absolute;
+  left: var(--edge);
+  top: var(--top);
+  width: var(--col);
+}
+
+.sentence {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: var(--size-sentence);
+  line-height: 1.06;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+  text-shadow: 0 0 28px rgba(1, 2, 7, 0.9);
+}
+/* A coloured word in a sentence wears the colour of the points it names: it is the legend.
+   Equal-width digits, so a number that ticks does not move the words after it. */
+.num {
+  white-space: nowrap;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.num--above {
+  color: var(--warm);
+}
+/* Until the number is known its place is held open at the width of four digits and a comma,
+   with a quiet amber line where the figures will stand. Nothing moves when the number arrives. */
+.num--above:empty {
+  display: inline-block;
+  width: 2.44em;
+  height: 0.62em;
+  border-bottom: 0.045em solid rgba(255, 178, 77, 0.55);
+  animation: waiting 1.8s ease-in-out infinite alternate;
+}
+/* The objects could not be computed: the sentence closes up and stands without a number. */
+.no-objects .num--above:empty {
+  display: none;
+}
+@keyframes waiting {
+  from {
+    border-bottom-color: rgba(255, 178, 77, 0.25);
+  }
+  to {
+    border-bottom-color: rgba(255, 178, 77, 0.7);
+  }
+}
+
+/* The one small line of a screen. */
+.small {
+  margin: clamp(16px, 2.4vh, 26px) 0 0;
+  max-width: 46ch;
+  font-size: var(--size-small);
+  font-weight: 300;
+  line-height: 1.5;
+  letter-spacing: 0.012em;
+  color: var(--quiet);
+  text-shadow: var(--shadow-text);
+  text-wrap: balance;
+}
+.small:empty {
+  display: none;
+}
+
+.num--net {
+  color: var(--net);
+}
+.num--junk {
+  color: var(--junk);
+}
+
+/* What the colours mean now, where a stop changes their meaning. */
+.legend {
+  margin: clamp(16px, 2.4vh, 26px) 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+  max-width: 100%; /* the column's width: stop 2's three keys stay on one row */
+  font-size: var(--size-key);
+  font-weight: 300;
+  letter-spacing: 0.015em;
+  line-height: 1.5;
+  color: var(--quiet);
+  text-shadow: var(--shadow-text);
+}
+.legend + .small {
+  margin-top: clamp(8px, 1.2vh, 14px);
+}
+.key {
+  white-space: nowrap;
+}
+.key i {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  margin-right: 8px;
+  vertical-align: 0.06em;
+  background: currentColor;
+}
+.key b {
+  font-weight: 400;
+  color: var(--ink);
+  margin-left: 4px;
+}
+.key--net i {
+  color: var(--net);
+  box-shadow: 0 0 8px var(--net);
+}
+.key--work i {
+  color: var(--work);
+  box-shadow: 0 0 8px var(--work);
+}
+.key--junk i {
+  color: var(--junk);
+  box-shadow: 0 0 8px var(--junk);
+}
+.key--rest i {
+  color: var(--rest);
+}
+
+/* ---------------------------------------------------------------- stop 3: how it got this way */
+
+/* The section begins where stop 2's rest ends (it overlaps the window in which stop 2 scrolls
+   away), so its block is pinned for the whole of stop 3. The script sets each beat's opacity. */
+.stop--history {
+  --s3-all: calc(var(--s3-in) + var(--s3-dial) + var(--s3-hold) + var(--s3-turn) + var(--s3-hold2));
+  margin-top: calc(-1 * var(--screen));
+  height: calc(var(--s3-all) + var(--screen));
+}
+.mark--dial0 {
+  top: var(--s3-in);
+}
+.mark--dial1 {
+  top: calc(var(--s3-in) + var(--s3-dial));
+}
+.mark--junk0 {
+  top: calc(var(--s3-in) + var(--s3-dial) + var(--s3-hold));
+}
+.mark--junk1 {
+  top: calc(var(--s3-in) + var(--s3-dial) + var(--s3-hold) + var(--s3-turn));
+}
+.stop__pinned--history {
+  opacity: 1;
+}
+.stop__pinned--history::before {
+  content: none;
+}
+.beat {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+/* ---------------------------------------------------------------- stop 4: the dashboard */
+
+/* The section begins where the junk's rest ends, so its block is pinned while the camera returns.
+   What the block holds, and its look, arrive with the dashboard's own script and style sheet. */
+.stop--overhead {
+  margin-top: calc(-1 * var(--screen));
+  height: calc(var(--s4-in) + var(--s4-hold) + var(--screen));
+}
+.mark--home1 {
+  top: var(--s4-in);
+}
+/* ---------------------------------------------------------------- Ask the catalogue */
+
+/* The section begins where the dashboard's rest ends, so its block is pinned while the camera
+   pulls back to the whole Earth; the script fades it in. The empty block after it is the scroll
+   it stays pinned for: a sticky block may only move inside its parent's content box, so that
+   scroll is real content, not padding. If an opened SQL text makes the block taller than the
+   window, its lower part comes into view as the section ends: nothing is clipped. What the
+   block holds, and its look, arrive with the section's own script and style sheet. */
+.stop--ask {
+  --s5-in: 70vh; /* the dashboard hands over to Ask; done by 55 percent of this */
+  --s5-hold: 60vh; /* Ask rests, then scrolls away as the foot arrives */
+  margin-top: calc(-1 * var(--screen));
+  height: auto;
+  min-height: 0;
+}
+.stop--ask::after {
+  content: '';
+  display: block;
+  height: calc(var(--s5-in) + var(--s5-hold));
+}
+.mark--ask1 {
+  top: var(--s5-in);
+}
+.ask {
+  position: sticky;
+  top: 0;
+  min-height: var(--screen);
+  opacity: 0;
+  display: flex;
+}
+.ask[hidden] {
+  display: flex;
+  visibility: hidden;
+}
+
+/* At the dashboard the ring's label stands inside the ring, clear of the notes in the margin. */
+.pin--ring.is-inside {
+  margin-left: 34px; /* RING_LABEL_CLEAR.insidePx in src/main.ts */
+  text-align: left;
+}
+/* The direct address of the dashboard: the story is not on the page. */
+.is-direct .stop--now,
+.is-direct .stop--whose,
+.is-direct .stop--history {
+  display: none;
+}
+.is-direct .stop--overhead {
+  margin-top: 0;
+  height: calc(var(--s4-hold) + var(--screen));
+}
+.credit a {
+  display: block;
+  color: inherit;
+  pointer-events: auto;
+  text-decoration: underline;
+  text-decoration-color: rgba(169, 180, 196, 0.5);
+  text-underline-offset: 3px;
+}
+.credit a:focus-visible {
+  outline: 1px solid var(--ink);
+  outline-offset: 3px;
+  color: var(--ink);
+}
+.beat--fill::before {
+  background:
+    radial-gradient(ellipse 50% 50% at 12% 22%, rgba(1, 2, 7, 0.82), rgba(1, 2, 7, 0) 76%),
+    radial-gradient(ellipse 44% 40% at 12% 92%, rgba(1, 2, 7, 0.82), rgba(1, 2, 7, 0) 78%);
+}
+/* The dial's sentence: shown when the dial reaches its last year. */
+.arrival {
+  opacity: 0;
+}
+
+/* ---- the dial. A year, one count line, and one hairline with its heading. No box, no axes. ---- */
+.dial {
+  position: absolute;
+  left: var(--edge);
+  bottom: var(--foot);
+  width: min(36vw, 620px);
+  color: var(--quiet);
+  text-shadow: var(--shadow-text);
+}
+.dial__row {
+  display: flex;
+  align-items: flex-end;
+  gap: clamp(18px, 1.9vw, 34px);
+}
+.dial__year {
+  flex: none;
+  margin: 0 0 0 -0.04em;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: calc(clamp(60px, 6.6vw, 124px) * var(--serif-fit));
+  line-height: 0.82;
+  letter-spacing: -0.02em;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--lit);
+  text-shadow: 0 0 28px rgba(1, 2, 7, 0.9);
+}
+.dial__count {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0 0 -0.3em;
+  font-size: clamp(12px, 0.94vw, 16px);
+  font-weight: 300;
+  line-height: 1.45;
+  letter-spacing: 0.012em;
+  text-wrap: pretty;
+}
+.dial__figure {
+  color: var(--ink);
+  font-weight: 400;
+}
+
+.curve {
+  margin-top: clamp(16px, 2.8vh, 30px);
+  font-size: var(--size-key);
+  font-weight: 300;
+  letter-spacing: 0.015em;
+  line-height: 1.45;
+}
+.curve__head {
+  margin: 0 0 clamp(6px, 1vh, 10px);
+}
+.curve__plot {
+  position: relative;
+}
+.curve__svg {
+  display: block;
+  width: 100%;
+  height: clamp(54px, 9vh, 100px);
+  overflow: visible;
+}
+.curve__line {
+  fill: none;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  stroke-linejoin: round;
+}
+.curve__line--all {
+  stroke: rgba(169, 180, 196, 0.45);
+}
+.curve__line--done {
+  stroke: var(--lit);
+}
+.curve__mark {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  will-change: transform;
+}
+.curve__mark i {
+  position: absolute;
+  left: -3.5px;
+  top: -3.5px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--lit);
+  box-shadow: 0 0 10px rgba(236, 232, 223, 0.7);
+}
+.curve__mark b {
+  position: absolute;
+  right: 11px;
+  bottom: 5px;
+  white-space: nowrap;
+  font-weight: 400;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  will-change: transform;
+}
+.curve__mark.is-early b {
+  right: auto;
+  left: 11px;
+}
+/* Near the top of the plot the value goes under the marker, clear of the heading's line. It is
+   moved by transform on its own layer, so the move costs no layout. */
+.curve__mark.is-high b {
+  transform: translate(-13px, calc(100% + 8px));
+}
+.curve__ticks {
+  position: relative;
+  height: 24px;
+  margin-top: 5px;
+}
+.tick {
+  position: absolute;
+  top: 0;
+  padding-top: 8px;
+  transform: translateX(-50%);
+}
+.tick::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 1px;
+  height: 5px;
+  background: rgba(169, 180, 196, 0.5);
+}
+.tick--first {
+  transform: none;
+}
+.tick--first::before {
+  left: 0;
+}
+.tick--last {
+  transform: translateX(-100%);
+}
+.tick--last::before {
+  left: auto;
+  right: 0;
+}
+
+/* ---- the cue: the page continues below ---- */
+.cue {
+  position: absolute;
+  left: var(--edge);
+  bottom: var(--foot);
+  margin: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  font-size: clamp(13px, 0.98vw, 16px);
+  font-weight: 300;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  color: var(--quiet);
+  text-shadow: var(--shadow-text);
+}
+.cue__line {
+  position: relative;
+  display: block;
+  width: 1px;
+  height: clamp(34px, 5.5vh, 56px);
+  background: rgba(169, 180, 196, 0.28);
+  overflow: hidden;
+}
+.cue__line::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 45%;
+  background: var(--ink);
+  animation: fall 2.8s cubic-bezier(0.6, 0, 0.3, 1) infinite;
+}
+@keyframes fall {
+  0% {
+    transform: translateY(-100%);
+  }
+  70%,
+  100% {
+    transform: translateY(230%);
+  }
+}
+
+/* ---------------------------------------------------------------- the credit: fixed, like a film credit */
+.credit {
+  position: fixed;
+  z-index: 2;
+  right: var(--edge);
+  bottom: var(--foot);
+  margin: 0;
+  max-width: 40ch;
+  text-align: right;
+  font-size: var(--size-key);
+  font-weight: 300;
+  letter-spacing: 0.015em;
+  line-height: 1.5;
+  color: var(--quiet);
+  text-shadow: var(--shadow-text);
+  pointer-events: none;
+}
+
+/* ---------------------------------------------------------------- reduced motion
+   Nothing travels and nothing pulses: the camera does not move in (the script), the labels and
+   the picture appear at once, the cue's line stands still. */
+@media (prefers-reduced-motion: reduce) {
+  .stage__picture,
+  .pin,
+  .pin__clock,
+  .chrome__name {
+    transition: none;
+  }
+  .cue__line::after,
+  .num--above:empty {
+    animation: none;
+  }
+  /* The camera cuts instead of travelling; the words follow the cut with a short fade. */
+  .stop__pinned,
+  .beat,
+  .arrival {
+    transition: opacity 400ms ease-out;
+  }
+  .stop__pinned--history {
+    transition: none;
+  }
+  .cue__line::after {
+    transform: translateY(60%);
+  }
+}

@@ -1,0 +1,15 @@
+dist/
+build/
+node_modules/
+.venv/
+test-results/
+playwright-report/
+package-lock.json
+# Kept byte for byte: downloaded files, pipeline output, evidence written by scripts.
+data/
+evidence/
+captures/
+# Written by a script from the evidence files (tools/write-proof.mjs).
+src/generated/
+# Written by a script with the pictures it records (tools/capture-stills.mjs).
+public/stills/

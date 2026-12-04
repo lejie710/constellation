@@ -1,0 +1,6 @@
+# Downloaded files are kept byte for byte: their recorded SHA-256 values are
+# values of the exact bytes, so git must never convert their line endings.
+runs/** -text
+fixtures/*.txt -text
+reference/*.c -text
+reference/*.headers.txt -text

@@ -1,0 +1,25 @@
+{
+  "what": "Files in this folder that were downloaded by hand, kept byte for byte. Entered by hand; oem.verify.ts checks the size and SHA-256 of each. The files of each run are recorded by the tool itself in evidence/station/downloads.json.",
+  "files": [
+    {
+      "path": "verification/station/reference/erfa_nut80.c",
+      "what": "Source of the IAU 1980 nutation routine of the ERFA library, version 2.0.1. The nutation table in nutation-1980-table.ts is generated from it.",
+      "url": "https://raw.githubusercontent.com/liberfa/erfa/v2.0.1/src/nut80.c",
+      "retrieved_utc": "2026-12-02T15:35:31Z",
+      "status": 200,
+      "bytes": 14956,
+      "sha256": "08c6fda7949eaa04c64c38e52e62183f32bbbe89c1ab2ece564c545c01532ae7",
+      "terms": "BSD 3-Clause; the copyright notice and conditions are at the end of the file itself."
+    },
+    {
+      "path": "verification/station/fixtures/iss_oem_first_12001_bytes.txt",
+      "what": "The first 12,001 bytes of NASA's ISS trajectory file, requested as a byte range, so its last line is cut short. Used by the tests and by the demonstration that the comparison can fail.",
+      "url": "https://nasa-public-data.s3.amazonaws.com/iss-coords/current/ISS_OEM/ISS.OEM_J2K_EPH.txt",
+      "retrieved_utc": "2026-12-01T01:38:44Z",
+      "status": 206,
+      "bytes": 12001,
+      "sha256": "50a7d93bae5cb57c14621f6b2e1474758382e9e90631c7f0d9c8c7ff8a87cda6",
+      "terms": "Published by NASA for public use. Credit: NASA. No endorsement is implied."
+    }
+  ]
+}

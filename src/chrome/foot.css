@@ -1,0 +1,220 @@
+/* The foot of the main page, loaded with its script after the first picture:
+
+     the title      "How we know it is right", in the serif of the sentences.
+     three lines    a figure and one sentence each, between hairlines.
+     the link       to the method page, where everything else is.
+     two lines      the short credit, and what this device is showing.
+
+   It is the page's last screen: one window tall, its words at the foot of the window, the
+   picture dimmed behind them. */
+
+/* ---------------------------------------------------------------- the foot */
+
+.foot {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  min-height: var(--screen);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  /* The story lets the pointer through to the picture; the foot is read and pressed, so it takes it. */
+  pointer-events: auto;
+  /* The picture stays behind it, dimmed: the foot is for reading. */
+  background: linear-gradient(
+    to bottom,
+    rgba(1, 2, 7, 0),
+    rgba(1, 2, 7, 0.86) 16vh,
+    rgba(1, 2, 7, 0.92) 34vh
+  );
+  padding: 26vh var(--edge) calc(var(--foot) * 1.6);
+}
+.foot[hidden] {
+  display: none;
+}
+.foot__inner {
+  /* The lines are set in a column of their own, on the page's left edge like every sentence. */
+  width: min(100%, clamp(40rem, 58vw, 64rem));
+}
+.foot__title {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: calc(clamp(27px, 2.95vw, 56px) * var(--serif-fit));
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+}
+
+/* ---------------------------------------------------------------- how we know it is right */
+
+.proof {
+  list-style: none;
+  margin: clamp(20px, 3.6vh, 40px) 0 0;
+  padding: 0;
+  border-bottom: 1px solid var(--hair);
+}
+.proof__line {
+  border-top: 1px solid var(--hair);
+  padding: clamp(10px, 1.7vh, 17px) 0 clamp(11px, 1.8vh, 18px);
+}
+.proof__line p {
+  margin: 0;
+  display: grid;
+  /* The figures stand in a column of their own, so the three sentences begin on one edge. */
+  grid-template-columns: clamp(9.5rem, 12.5vw, 15rem) minmax(0, 1fr);
+  column-gap: clamp(16px, 1.8vw, 34px);
+  align-items: baseline;
+}
+.proof__figure {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: calc(clamp(21px, 1.75vw, 33px) * var(--serif-fit));
+  line-height: 1.15;
+  letter-spacing: -0.005em;
+  font-variant-numeric: lining-nums;
+  white-space: nowrap;
+  color: var(--ink);
+}
+.proof__words {
+  /* Reading text: larger and firmer than a caption. */
+  max-width: 62ch;
+  font-size: clamp(14px, 1.02vw, 17px);
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: 0.01em;
+  color: var(--quiet);
+  text-wrap: pretty;
+}
+
+/* ---------------------------------------------------------------- the link, the credit, the device */
+
+.foot__more {
+  margin: clamp(16px, 2.6vh, 28px) 0 0;
+  font-size: clamp(14px, 1.02vw, 17px);
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  line-height: 1.5;
+}
+.foot__more a,
+.foot__credit a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: rgba(169, 180, 196, 0.5);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+  transition: text-decoration-color 160ms;
+}
+.foot__credit a {
+  color: inherit;
+  white-space: nowrap;
+}
+.foot__more a:focus-visible,
+.foot__credit a:focus-visible {
+  outline: 1px solid var(--ink);
+  outline-offset: 4px;
+  color: var(--ink);
+  text-decoration-color: currentColor;
+}
+@media (hover: hover) and (pointer: fine) {
+  .foot__more a:hover,
+  .foot__credit a:hover {
+    color: var(--ink);
+    text-decoration-color: currentColor;
+  }
+}
+.foot__credit,
+.foot__device {
+  margin: 0;
+  font-size: var(--size-key);
+  font-weight: 300;
+  line-height: 1.55;
+  letter-spacing: 0.015em;
+  color: var(--quiet);
+  text-wrap: pretty;
+}
+.foot__credit {
+  margin-top: clamp(22px, 4vh, 44px);
+}
+/* What this device is showing: the foot's last line, apart under a hairline. */
+.foot__device {
+  margin-top: clamp(8px, 1.2vh, 12px);
+  padding-top: clamp(8px, 1.2vh, 12px);
+  border-top: 1px solid var(--hair);
+}
+.foot__device:empty {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .foot__more a,
+  .foot__credit a {
+    transition: none;
+  }
+}
+
+/* ================================================================ the phone layout: one column of plain reading */
+@media (max-width: 760px) {
+  /* Less room above the words than at a desk, so that the heading and the last line share one
+     window on a phone: the foot is the page's last screen there too. */
+  .foot {
+    padding: 15vh var(--edge) calc(var(--credit) + 26px);
+  }
+  .foot__inner {
+    width: 100%;
+  }
+  .foot__title {
+    font-size: calc(clamp(26px, 7.4vw, 31px) * var(--serif-fit));
+  }
+  .proof {
+    margin-top: 20px;
+  }
+  .proof__line {
+    padding: 12px 0 13px;
+  }
+  /* The figure above its sentence. */
+  .proof__line p {
+    display: block;
+  }
+  .proof__figure {
+    display: block;
+    margin-bottom: 3px;
+    font-size: calc(23px * var(--serif-fit));
+  }
+  .proof__words {
+    display: block;
+    max-width: none;
+    font-size: 14.5px;
+    line-height: 1.5;
+  }
+  .foot__more {
+    margin-top: 6px;
+    font-size: 16px;
+  }
+  /* A finger's target: 44 pixels tall. */
+  .foot__more a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .foot__credit {
+    margin-top: 18px;
+  }
+  .foot__credit,
+  .foot__device {
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.55;
+  }
+  /* The credits' link on a line of its own, tall enough for a finger. */
+  .foot__credit a {
+    display: block;
+    width: fit-content;
+    padding: 8px 0 6px;
+  }
+}
+@media (hover: none) {
+  .foot__more a:active,
+  .foot__credit a:active {
+    color: var(--ink);
+  }
+}

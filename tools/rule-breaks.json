@@ -1,0 +1,2550 @@
+[
+  {
+    "id": "output-line-ending",
+    "part": "pipeline",
+    "rule": "Pipeline output uses a single line feed as its line ending on every system.",
+    "file": "pipeline/files.py",
+    "find": "LINE_END = \"\\n\"",
+    "replace": "LINE_END = \"\\r\\n\"",
+    "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE"
+  },
+  {
+    "id": "output-json-key-order",
+    "part": "pipeline",
+    "rule": "JSON output has its keys sorted, so the same value always gives the same bytes.",
+    "file": "pipeline/files.py",
+    "find": "sort_keys=True",
+    "replace": "sort_keys=False",
+    "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE"
+  },
+  {
+    "id": "raw-file-unchanged",
+    "part": "pipeline",
+    "rule": "A raw input whose bytes differ from the recorded SHA-256 stops the pipeline.",
+    "file": "pipeline/rawfiles.py",
+    "find": "elif files.sha256_file(raw / name) != recorded[name]:",
+    "replace": "elif False:",
+    "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE"
+  },
+  {
+    "id": "code-table-from-page",
+    "part": "pipeline",
+    "rule": "A code meaning comes from the visible part of the saved page; what is commented out is not published.",
+    "file": "pipeline/codes.py",
+    "find": "return re.sub(r\"(?s)<!--.*?-->\", \"\", page)",
+    "replace": "return page",
+    "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE"
+  },
+  {
+    "id": "count-wording",
+    "part": "site",
+    "rule": "A count is printed as a whole number with commas between groups of three digits.",
+    "file": "src/core/phrases.ts",
+    "find": "(\\d{3})+$)/g, ','",
+    "replace": "(\\d{3})+$)/g, '.'",
+    "command": "npm run test"
+  },
+  {
+    "id": "raw-record-agrees-with-saved-headers",
+    "part": "pipeline",
+    "rule": "The status recorded for a download is the status its saved response headers show.",
+    "file": "pipeline/rawfiles.py",
+    "find": "if status != entry[\"http_status\"]:",
+    "replace": "if False:",
+    "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE"
+  },
+  {
+    "id": "working-status-any-case",
+    "part": "pipeline",
+    "rule": "A payload's status is compared without regard to case, so a status written as a lower-case letter still counts.",
+    "file": "pipeline/sql/rules/object_class.sql",
+    "find": "upper(c.OPS_STATUS_CODE) IN",
+    "replace": "c.OPS_STATUS_CODE IN",
+    "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE"
+  },
+  {
+    "id": "working-status-set",
+    "part": "pipeline",
+    "rule": "A payload is working when its status is one of + P B S X.",
+    "file": "pipeline/sql/rules/object_class.sql",
+    "find": "('+', 'P', 'B', 'S', 'X')",
+    "replace": "('+', 'P', 'B', 'S')",
+    "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE"
+  },
+  {
+    "id": "earth-orbit-needs-orbit-type",
+    "part": "pipeline",
+    "rule": "An object is in Earth orbit only when its orbit type is ORB; a docked object is not.",
+    "file": "pipeline/sql/rules/in_earth_orbit.sql",
+    "find": "DECAY_DATE = '' AND ORBIT_CENTER = 'EA' AND ORBIT_TYPE = 'ORB' AS in_earth_orbit",
+    "replace": "DECAY_DATE = '' AND ORBIT_CENTER = 'EA' AS in_earth_orbit",
+    "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE"
+  },
+  {
+    "id": "earth-orbit-needs-no-decay-date",
+    "part": "pipeline",
+    "rule": "An object with a decay date is not in Earth orbit, whatever its centre and orbit type say.",
+    "file": "pipeline/sql/rules/in_earth_orbit.sql",
+    "find": "DECAY_DATE = '' AND ORBIT_CENTER = 'EA' AND ORBIT_TYPE = 'ORB' AS in_earth_orbit",
+    "replace": "ORBIT_CENTER = 'EA' AND ORBIT_TYPE = 'ORB' AS in_earth_orbit",
+    "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE"
+  },
+  {
+    "id": "duplicate-newest-epoch-wins",
+    "part": "pipeline",
+    "rule": "Of two element sets for one object, the one with the newest epoch is kept.",
+    "file": "pipeline/sql/rules/duplicate.sql",
+    "find": "ORDER BY r.EPOCH DESC,",
+    "replace": "ORDER BY r.EPOCH ASC,",
+    "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE"
+  },
+  {
+    "id": "duplicate-tie-first-file-wins",
+    "part": "pipeline",
+    "rule": "Between two element sets with equal epochs, the one from the first file in reading order is kept.",
+    "file": "pipeline/sql/rules/duplicate.sql",
+    "find": "r.file_order ASC, r.row_number ASC",
+    "replace": "r.file_order DESC, r.row_number ASC",
+    "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE"
+  },
+  {
+    "id": "operator-by-name-prefix",
+    "part": "pipeline",
+    "rule": "An object counts for Starlink only when its name begins with STARLINK.",
+    "file": "pipeline/sql/rules/operator.sql",
+    "find": "substr(OBJECT_NAME, 1, 8) = 'STARLINK'",
+    "replace": "instr(OBJECT_NAME, 'STARLINK') > 0",
+    "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE"
+  },
+  {
+    "id": "history-decayed-in-the-year-is-not-in-orbit-at-its-end",
+    "part": "pipeline",
+    "rule": "An object that decayed on or before a year's last day was not in Earth orbit at the end of that year.",
+    "file": "pipeline/sql/rules/history_in_orbit_at_year_end.sql",
+    "find": "c.decay_date > y.through_date",
+    "replace": "c.decay_date >= y.through_date",
+    "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE"
+  },
+  {
+    "id": "unreadable-number-has-one-decimal-point",
+    "part": "pipeline",
+    "rule": "An orbital field with two decimal points is not written as a number, and the element set is unreadable.",
+    "file": "pipeline/sql/rules/unreadable.sql",
+    "find": "AND digits NOT GLOB '*.*.*'",
+    "replace": "AND 1",
+    "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE"
+  },
+  {
+    "id": "unreadable-number-needs-a-digit",
+    "part": "pipeline",
+    "rule": "An orbital field without a digit is not written as a number.",
+    "file": "pipeline/sql/rules/unreadable.sql",
+    "find": "digits GLOB '*[0-9]*'",
+    "replace": "1",
+    "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE"
+  },
+  {
+    "id": "unreadable-exponent-needs-digits",
+    "part": "pipeline",
+    "rule": "An orbital field whose exponent has no digit is not written as a number.",
+    "file": "pipeline/sql/rules/unreadable.sql",
+    "find": "(exponent_digits <> '' AND exponent_digits NOT GLOB '*[^0-9]*')",
+    "replace": "1",
+    "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE"
+  },
+  {
+    "id": "unreadable-epoch-is-a-real-date",
+    "part": "pipeline",
+    "rule": "An epoch whose date does not exist in the calendar is not a date and time.",
+    "file": "pipeline/sql/rules/unreadable.sql",
+    "find": "AND date(substr(EPOCH, 1, 10)) IS substr(EPOCH, 1, 10)",
+    "replace": "AND 1",
+    "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE"
+  },
+  {
+    "id": "unreadable-epoch-has-one-form",
+    "part": "pipeline",
+    "rule": "An epoch is readable in one form only, with six digits of fraction, so that comparing epochs as text compares instants.",
+    "file": "pipeline/sql/rules/unreadable.sql",
+    "find": ":[0-5][0-9].[0-9][0-9][0-9][0-9][0-9][0-9]'",
+    "replace": ":[0-5][0-9]*'",
+    "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE"
+  },
+  {
+    "id": "unreadable-whole-number-fields",
+    "part": "pipeline",
+    "rule": "An element set whose ephemeris type, element set number or revolution number is not a whole number is unreadable.",
+    "file": "pipeline/sql/rules/unreadable.sql",
+    "find": "WHERE value = '' OR value GLOB '*[^0-9]*';",
+    "replace": "WHERE 0;",
+    "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE"
+  },
+  {
+    "id": "catalogue-decay-date-is-a-date-or-empty",
+    "part": "pipeline",
+    "rule": "A catalogue row whose decay date is neither empty nor a date stops the build.",
+    "file": "pipeline/sql/checks/inputs/catalogue_rows_are_well_formed.sql",
+    "find": "  AND DECAY_DATE <> ''",
+    "replace": "  AND 0",
+    "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE"
+  },
+  {
+    "id": "catalogue-dates-exist-in-the-calendar",
+    "part": "pipeline",
+    "rule": "A catalogue row whose launch date does not exist in the calendar stops the build.",
+    "file": "pipeline/sql/checks/inputs/catalogue_rows_are_well_formed.sql",
+    "find": "OR date(LAUNCH_DATE) IS NOT LAUNCH_DATE",
+    "replace": "OR 0",
+    "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE"
+  },
+  {
+    "id": "question-objects-by-kind-counts-the-drawn",
+    "part": "pipeline",
+    "rule": "The question objects_by_kind counts as drawn only the objects that have an element set.",
+    "file": "pipeline/sql/questions/objects_by_kind.sql",
+    "find": "sum(has_elements) AS drawn",
+    "replace": "count(*) AS drawn",
+    "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE"
+  },
+  {
+    "id": "question-starlink-share-of-the-drawn",
+    "part": "pipeline",
+    "rule": "The question starlink_share counts as drawn only the Starlink satellites that are drawn.",
+    "file": "pipeline/sql/questions/starlink_share.sql",
+    "find": "WHEN drawn = 1 AND operator = 'Starlink'",
+    "replace": "WHEN operator = 'Starlink'",
+    "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE"
+  },
+  {
+    "id": "question-working-launched-since-is-half",
+    "part": "pipeline",
+    "rule": "The question working_launched_since names the latest year from which at least half were launched.",
+    "file": "pipeline/sql/questions/working_launched_since.sql",
+    "find": "launched_since * 2 >= working_drawn",
+    "replace": "launched_since * 3 >= working_drawn",
+    "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE"
+  },
+  {
+    "id": "question-junk-share-leaves-out-no-status",
+    "part": "pipeline",
+    "rule": "The question junk_share does not count a payload with no status recorded as junk.",
+    "file": "pipeline/sql/questions/junk_share.sql",
+    "find": "IN ('debris', 'rocket_body', 'payload_not_working')",
+    "replace": "IN ('debris', 'rocket_body', 'payload_not_working', 'payload_status_not_recorded')",
+    "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE"
+  },
+  {
+    "id": "question-largest-debris-cloud-is-the-largest",
+    "part": "pipeline",
+    "rule": "The question largest_debris_cloud names the object with the most pieces still in orbit.",
+    "file": "pipeline/sql/questions/largest_debris_cloud.sql",
+    "find": "ORDER BY pieces_in_orbit DESC,",
+    "replace": "ORDER BY pieces_in_orbit ASC,",
+    "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE"
+  },
+  {
+    "id": "question-oldest-in-orbit-counts-full-years",
+    "part": "pipeline",
+    "rule": "The question oldest_in_orbit counts a year only once its anniversary has been reached.",
+    "file": "pipeline/sql/questions/oldest_in_orbit.sql",
+    "find": "THEN 1 ELSE 0 END",
+    "replace": "THEN 0 ELSE 0 END",
+    "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE"
+  },
+  {
+    "id": "question-this-year-ends-on-the-last-day",
+    "part": "pipeline",
+    "rule": "The catalogue's last day is the later of its last launch date and its last decay date.",
+    "file": "pipeline/sql/questions/this_year_up_and_down.sql",
+    "find": "WHEN max(decay_date) > max(launch_date) THEN max(decay_date)",
+    "replace": "WHEN max(decay_date) < max(launch_date) THEN max(decay_date)",
+    "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE"
+  },
+  {
+    "id": "sidereal-time",
+    "part": "orbit",
+    "rule": "The frame is turned by Greenwich sidereal time as the orbit model defines it.",
+    "file": "src/core/time.ts",
+    "find": "67_310.548_41 +",
+    "replace": "67_550.548_41 +",
+    "what_the_break_does": "Adds 240 seconds of sidereal time: every Earth-fixed position turns by one degree.",
+    "command": "npx vitest run src/core src/orbit"
+  },
+  {
+    "id": "time-unit",
+    "part": "orbit",
+    "rule": "The model's time argument is minutes from the element set's epoch.",
+    "file": "src/orbit/propagate.ts",
+    "find": "(timeMs - record.epochMs) / MS_PER_MINUTE",
+    "replace": "(timeMs - record.epochMs) / 1000",
+    "what_the_break_does": "Passes seconds where the model wants minutes.",
+    "command": "npx vitest run --config vitest.verify.config.ts verification/sgp4"
+  },
+  {
+    "id": "operation-mode",
+    "part": "orbit",
+    "rule": "Records are built in the operation mode the published cases were produced in.",
+    "file": "src/orbit/record.ts",
+    "find": "export const OPERATION_MODE = 'a';",
+    "replace": "export const OPERATION_MODE = 'i';",
+    "what_the_break_does": "Builds every record in the other operation mode.",
+    "command": "npx vitest run --config vitest.verify.config.ts verification/sgp4"
+  },
+  {
+    "id": "frame-rotation-direction",
+    "part": "orbit",
+    "rule": "Going from the model's frame to the Earth-fixed frame turns positions backwards by sidereal time.",
+    "file": "src/core/frames.ts",
+    "find": "const y = -positionTemeKm.x * sinGmst + positionTemeKm.y * cosGmst;",
+    "replace": "const y = positionTemeKm.x * sinGmst + positionTemeKm.y * cosGmst;",
+    "what_the_break_does": "Drops one minus sign of the rotation.",
+    "command": "npx vitest run src/core src/orbit"
+  },
+  {
+    "id": "horizon-rule-strict",
+    "part": "orbit",
+    "rule": "An object is above the horizon when its elevation is greater than ten degrees, not when it equals ten degrees.",
+    "file": "src/core/observer-geometry.ts",
+    "find": "return elevationDeg > minElevationDeg;",
+    "replace": "return elevationDeg >= minElevationDeg;",
+    "what_the_break_does": "Counts an object at exactly ten degrees as above.",
+    "command": "npx vitest run src/core src/orbit"
+  },
+  {
+    "id": "fraction-reach",
+    "part": "orbit",
+    "rule": "A share is named by a simple fraction only when it is within three percentage points of it.",
+    "file": "src/core/phrases.ts",
+    "find": "export const FRACTION_REACH = { numerator: 3, denominator: 100 } as const;",
+    "replace": "export const FRACTION_REACH = { numerator: 4, denominator: 100 } as const;",
+    "what_the_break_does": "Widens the reach to four points, so 46 percent would be called nearly half.",
+    "command": "npx vitest run src/core src/orbit"
+  },
+  {
+    "id": "azimuth-from-north",
+    "part": "orbit",
+    "rule": "Azimuth is measured clockwise from north.",
+    "file": "src/core/observer-geometry.ts",
+    "find": "north: { x: -sinLat * cosLon, y: -sinLat * sinLon, z: cosLat },",
+    "replace": "north: { x: sinLat * cosLon, y: sinLat * sinLon, z: -cosLat },",
+    "what_the_break_does": "Turns the frame's north vector to the south: every azimuth is mirrored, 37 degrees becomes 143.",
+    "command": "npx vitest run src/core src/orbit"
+  },
+  {
+    "id": "observer-height",
+    "part": "orbit",
+    "rule": "An observer's height above the ellipsoid is part of where the observer is.",
+    "file": "src/core/observer-geometry.ts",
+    "find": "positionEcefKm: geodeticToEcef(observer.latitudeDeg, observer.longitudeDeg, observer.heightKm),",
+    "replace": "positionEcefKm: geodeticToEcef(observer.latitudeDeg, observer.longitudeDeg, 0),",
+    "what_the_break_does": "Puts every observer on the ellipsoid, whatever height was given.",
+    "command": "npx vitest run src/core src/orbit"
+  },
+  {
+    "id": "pass-search-ends-at-its-horizon",
+    "part": "orbit",
+    "rule": "A pass is looked for up to the end of the search horizon and not beyond it.",
+    "file": "src/orbit/passes.ts",
+    "find": "const nextMs = Math.min(t + step, end);",
+    "replace": "const nextMs = t + step;",
+    "what_the_break_does": "Lets the last coarse step run past the end of the search.",
+    "command": "npx vitest run src/core src/orbit"
+  },
+  {
+    "id": "pass-search-finds-a-set-in-its-last-stretch",
+    "part": "orbit",
+    "rule": "A set in the last part of the search horizon, shorter than one coarse step, is found.",
+    "file": "src/orbit/passes.ts",
+    "find": "for (let t = from; t < end; t += step) {",
+    "replace": "for (let t = from; t + step <= end; t += step) {",
+    "what_the_break_does": "Stops looking for the set one whole coarse step before the end, as the search once did.",
+    "command": "npx vitest run src/core src/orbit"
+  },
+  {
+    "id": "station-frame-conversion-applied",
+    "part": "station",
+    "rule": "The computed position is brought from the orbit model frame into the trajectory file frame before the two are compared.",
+    "file": "verification/station/compare.ts",
+    "find": "fault === 'skip_frame_conversion' ? temeKm : temeToJ2000(temeKm, sample.timeMs);",
+    "replace": "temeKm;",
+    "command": "npx vitest run --config vitest.verify.config.ts verification/station"
+  },
+  {
+    "id": "station-frame-conversion-direction",
+    "part": "station",
+    "rule": "The equinox angle is taken out of the orbit model frame, not put in twice.",
+    "file": "verification/station/frames.ts",
+    "find": "rot3(-equinoxOffsetRad(t, equinox))",
+    "replace": "rot3(equinoxOffsetRad(t, equinox))",
+    "command": "npx vitest run --config vitest.verify.config.ts verification/station"
+  },
+  {
+    "id": "station-tolerance",
+    "part": "station",
+    "rule": "Every sample must be within 10 km.",
+    "file": "verification/station/measure.ts",
+    "find": "export const TOLERANCE_KM = 10;",
+    "replace": "export const TOLERANCE_KM = 100;",
+    "command": "npx vitest run --config vitest.verify.config.ts verification/station"
+  },
+  {
+    "id": "station-sample-window",
+    "part": "station",
+    "rule": "A sample lies within 12 hours of the element set epoch; the trajectory file creation time selects nothing (the measure as amended on 2026-12-03).",
+    "file": "verification/station/measure.ts",
+    "find": "export const WINDOW_HOURS = 12;",
+    "replace": "export const WINDOW_HOURS = 24;",
+    "command": "npx vitest run --config vitest.verify.config.ts verification/station"
+  },
+  {
+    "id": "station-trajectory-file-age-recorded",
+    "part": "station",
+    "rule": "The age of the trajectory file at each sample is the sample time minus the file creation time.",
+    "file": "verification/station/compare.ts",
+    "find": "trajectoryAgeHours: (sample.timeMs - creationMs) / 3_600_000,",
+    "replace": "trajectoryAgeHours: (sample.timeMs - epochMs) / 3_600_000,",
+    "command": "npx vitest run --config vitest.verify.config.ts verification/station"
+  },
+  {
+    "id": "station-amendment-admits-the-unchecked-assumption",
+    "part": "station",
+    "rule": "The amendment statement says that the dropped condition rested on an assumption that had not been checked.",
+    "file": "verification/station/measure.ts",
+    "find": "which had not been checked.",
+    "replace": "as expected.",
+    "command": "npx vitest run --config vitest.verify.config.ts verification/station"
+  },
+  {
+    "id": "station-amendment-stated-with-the-result",
+    "part": "station",
+    "rule": "The summary states that the sample rule was amended after the first run, what had been seen, and what the change costs.",
+    "file": "verification/station/summary.ts",
+    "find": "for (const paragraph of amendmentParagraphs()) {",
+    "replace": "for (const paragraph of amendmentParagraphs().slice(0, 0)) {",
+    "command": "npx vitest run --config vitest.verify.config.ts verification/station"
+  },
+  {
+    "id": "station-unchanged-file-is-said",
+    "part": "station",
+    "rule": "When two days fetched the same trajectory file, the summary says that they compare different element sets against the same prediction.",
+    "file": "verification/station/summary.ts",
+    "find": "if (sameFileAs.length > 0) {",
+    "replace": "if (sameFileAs.length > 1000) {",
+    "command": "npx vitest run --config vitest.verify.config.ts verification/station"
+  },
+  {
+    "id": "station-samples-per-day",
+    "part": "station",
+    "rule": "A day with fewer than 30 samples does not count.",
+    "file": "verification/station/measure.ts",
+    "find": "export const MIN_SAMPLES_PER_DAY = 30;",
+    "replace": "export const MIN_SAMPLES_PER_DAY = 29;",
+    "command": "npx vitest run --config vitest.verify.config.ts verification/station"
+  },
+  {
+    "id": "station-no-sample-after-a-manoeuvre",
+    "part": "station",
+    "rule": "No sample is later than a manoeuvre the trajectory file lists.",
+    "file": "verification/station/selection.ts",
+    "find": ": nearEpoch.filter((state) => state.timeMs <= earliestManoeuvreMs);",
+    "replace": ": nearEpoch;",
+    "command": "npx vitest run --config vitest.verify.config.ts verification/station"
+  },
+  {
+    "id": "station-unread-comment-holds-the-day",
+    "part": "station",
+    "rule": "A header comment line the tool does not recognise keeps the day from counting until a person has read it.",
+    "file": "verification/station/day.ts",
+    "find": "if (comments.unrecognised.length > 0 && !person.acceptComments) {",
+    "replace": "if (comments.unrecognised.length > 1000 && !person.acceptComments) {",
+    "command": "npx vitest run --config vitest.verify.config.ts verification/station"
+  },
+  {
+    "id": "station-publisher-guard",
+    "part": "station",
+    "rule": "The element-set publisher is not asked twice within 2 hours.",
+    "file": "verification/station/fetch.ts",
+    "find": "export const ELEMENT_SET_MIN_INTERVAL_HOURS = 2;",
+    "replace": "export const ELEMENT_SET_MIN_INTERVAL_HOURS = 0;",
+    "command": "npx vitest run --config vitest.verify.config.ts verification/station"
+  },
+  {
+    "id": "station-unknown-key-stops-the-run",
+    "part": "station",
+    "rule": "A key in the trajectory file that the comparison does not know is reported, and the run stops.",
+    "file": "verification/station/oem.ts",
+    "find": "if (!KNOWN_STATION_KEYS[block].includes(key)) {",
+    "replace": "if (key === '') {",
+    "command": "npx vitest run --config vitest.verify.config.ts verification/station"
+  },
+  {
+    "id": "station-header-times-are-read-before-the-second-request",
+    "part": "station",
+    "rule": "A header time of the trajectory file that cannot be read is reported before the second publisher is asked.",
+    "file": "verification/station/oem.ts",
+    "find": "      parseUtc(found);\n",
+    "replace": "      void found;\n",
+    "command": "npx vitest run --config vitest.verify.config.ts verification/station"
+  },
+  {
+    "id": "station-standard-element-set-address",
+    "part": "station",
+    "rule": "The element set compared is the standard one for the station, never the supplemental one made from the trajectory itself.",
+    "file": "verification/station/fetch.ts",
+    "find": "/NORAD/elements/gp.php?CATNR=25544&FORMAT=csv",
+    "replace": "/NORAD/elements/supplemental/sup-gp.php?CATNR=25544&FORMAT=csv",
+    "command": "npx vitest run --config vitest.verify.config.ts verification/station"
+  },
+  {
+    "id": "station-guard-is-consulted-before-any-request",
+    "part": "station",
+    "rule": "A run makes no request when the element-set publisher was asked less than 2 hours ago.",
+    "file": "verification/station/take-day.ts",
+    "find": "if (!guard.allowed) {",
+    "replace": "if (!guard.allowed && taking.nowMs < 0) {",
+    "command": "npx vitest run --config vitest.verify.config.ts verification/station"
+  },
+  {
+    "id": "station-one-run-per-utc-date",
+    "part": "station",
+    "rule": "A second run on one UTC date makes no request.",
+    "file": "verification/station/take-day.ts",
+    "find": "if (taking.runExists(date)) {",
+    "replace": "if (taking.runExists(date) && taking.nowMs < 0) {",
+    "command": "npx vitest run --config vitest.verify.config.ts verification/station"
+  },
+  {
+    "id": "station-second-publisher-not-asked-after-a-failed-request",
+    "part": "station",
+    "rule": "When the trajectory request fails, the element-set publisher is not asked.",
+    "file": "verification/station/take-day.ts",
+    "find": "if (!trajectory.ok) {",
+    "replace": "if (!trajectory.ok && taking.nowMs < 0) {",
+    "command": "npx vitest run --config vitest.verify.config.ts verification/station"
+  },
+  {
+    "id": "station-second-publisher-not-asked-for-an-unexpected-file",
+    "part": "station",
+    "rule": "When the trajectory file is not what the comparison was written for, the element-set publisher is not asked.",
+    "file": "verification/station/take-day.ts",
+    "find": "if (problem !== null) {",
+    "replace": "if (problem !== null && taking.nowMs < 0) {",
+    "command": "npx vitest run --config vitest.verify.config.ts verification/station"
+  },
+  {
+    "id": "station-days-do-not-share-their-hours",
+    "part": "station",
+    "rule": "A day whose samples cover hours an earlier counted day covered does not count.",
+    "file": "verification/station/measure.ts",
+    "find": "if (sharing !== undefined) {",
+    "replace": "if (sharing !== undefined && usedSpans.length < 0) {",
+    "command": "npx vitest run --config vitest.verify.config.ts verification/station"
+  },
+  {
+    "id": "station-manoeuvre-time-needs-its-line",
+    "part": "station",
+    "rule": "A manoeuvre time supplied by a person is accepted only with the unrecognised header line it was read from.",
+    "file": "verification/station/day.ts",
+    "find": "if (!Number.isInteger(manoeuvre.fromUnrecognisedLine) || line === undefined) {",
+    "replace": "if (!Number.isInteger(manoeuvre.fromUnrecognisedLine)) {",
+    "command": "npx vitest run --config vitest.verify.config.ts verification/station"
+  },
+  {
+    "id": "station-guard-does-not-read-a-copied-file-time",
+    "part": "station",
+    "rule": "The time on disk of a saved element-set file is used by the guard only when its request is not in the record.",
+    "file": "verification/station/fetch.ts",
+    "find": "if (!recordedDates.has(saved.runDate)) times.push(saved.modifiedMs);",
+    "replace": "times.push(saved.modifiedMs);",
+    "command": "npx vitest run --config vitest.verify.config.ts verification/station"
+  },
+  {
+    "id": "sentence-states-the-workers-count",
+    "part": "site",
+    "rule": "The number in the first sentence is the orbit worker’s own count of the objects above the observer.",
+    "file": "src/main.ts",
+    "find": "elCount.textContent = formatCount(frame.aboveCount);",
+    "replace": "elCount.textContent = formatCount(frame.placedCount);",
+    "command": "npm run test:e2e"
+  },
+  {
+    "id": "point-state-from-the-workers-marks",
+    "part": "site",
+    "rule": "A point is lit when the worker marked the object as above the observer, and only then.",
+    "file": "src/scene/attributes.ts",
+    "find": ": above[i] === 1",
+    "replace": ": above[i] === 0",
+    "command": "npm run test"
+  },
+  {
+    "id": "trails-for-objects-above-only",
+    "part": "site",
+    "rule": "Trails are drawn for the objects above the observer and for no others.",
+    "file": "src/scene/attributes.ts",
+    "find": "if (head.above[i] !== 1) continue;",
+    "replace": "if (head.above[i] === 1) continue;",
+    "command": "npm run test"
+  },
+  {
+    "id": "no-opening-move-with-reduced-motion",
+    "part": "site",
+    "rule": "With reduced motion the camera does not move in: it stands at the designed height at once.",
+    "file": "src/scene/camera-pose.ts",
+    "find": "if (reducedMotion) return 1;",
+    "replace": "if (reducedMotion) return OPENING.startFactor;",
+    "command": "npm run test"
+  },
+  {
+    "id": "scroll-does-not-glide-with-reduced-motion",
+    "part": "site",
+    "rule": "With reduced motion the picture does not glide after the scroll: it is where the scroll is.",
+    "file": "src/story/scroll-driver.ts",
+    "find": "if (reducedMotion) return targetPx;",
+    "replace": "if (!reducedMotion) return targetPx;",
+    "command": "npm run test"
+  },
+  {
+    "id": "labels-land-where-the-canvas-draws",
+    "part": "site",
+    "rule": "A label pinned to the picture is placed with the same projection the canvas is drawn with.",
+    "file": "src/scene/projection.ts",
+    "find": "m[11] = -1;",
+    "replace": "m[11] = -0.9;",
+    "command": "npm run test"
+  },
+  {
+    "id": "small-line-says-most-above-half",
+    "part": "site",
+    "rule": "The small line says \"most\" only when more than half of the lit points are outside the picture.",
+    "file": "src/core/stop-one-words.ts",
+    "find": "window.outside > MOST_SHARE * window.above",
+    "replace": "window.outside >= MOST_SHARE * window.above",
+    "command": "npm run test"
+  },
+  {
+    "id": "description-count-is-rounded",
+    "part": "site",
+    "rule": "The count in the public description is the number of drawn objects rounded to the nearest thousand.",
+    "file": "src/core/phrases.ts",
+    "find": "return formatCount(Math.round(count / 1000) * 1000);",
+    "replace": "return formatCount(Math.floor(count / 1000) * 1000);",
+    "command": "npm run test"
+  },
+  {
+    "id": "classes-matched-by-catalogue-number",
+    "part": "site",
+    "rule": "What an object is reaches the picture by its catalogue number, never by its position in a file.",
+    "file": "src/data/drawn-csv.ts",
+    "find": "const row = rowOf.get(objectIds[i] ?? 0);",
+    "replace": "const row = i < drawn.noradIds.length ? i : undefined;",
+    "command": "npm run test"
+  },
+  {
+    "id": "element-columns-rebuild-the-csv",
+    "part": "site",
+    "rule": "The element sets written column by column are read back as exactly the text of elements.csv.",
+    "file": "src/orbit/element-columns.ts",
+    "find": "field.includes(',') || field.includes('\"')",
+    "replace": "field.includes('\"')",
+    "command": "npm run test"
+  },
+  {
+    "id": "element-columns-in-column-order",
+    "part": "pipeline",
+    "rule": "The column-by-column output holds the columns in the order of its first line.",
+    "file": "pipeline/files.py",
+    "find": "for at in range(width))",
+    "replace": "for at in reversed(range(width)))",
+    "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE"
+  },
+  {
+    "id": "drawn-row-has-four-fields",
+    "part": "site",
+    "rule": "A row of drawn.csv with three fields is refused, never read with its year taken for its operator.",
+    "file": "src/data/drawn-csv.ts",
+    "find": "last <= second) {",
+    "replace": "last < second) {",
+    "command": "npm run test"
+  },
+  {
+    "id": "failed-worker-refuses-requests",
+    "part": "site",
+    "rule": "After the orbit worker has failed every request is refused at once, so the page never waits for an answer that cannot come.",
+    "file": "src/data/orbit-client.ts",
+    "find": "if (this.#failed !== null) return Promise.reject(this.#failed);",
+    "replace": "",
+    "command": "npm run test"
+  },
+  {
+    "id": "trail-history-knows-a-gap",
+    "part": "site",
+    "rule": "A pause longer than a trail can bridge is recognised, so old places are never joined to new ones.",
+    "file": "src/scene/attributes.ts",
+    "find": "timeMs > last.timeMs + 2 * this.#stepMs",
+    "replace": "timeMs < 0",
+    "command": "npm run test"
+  },
+  {
+    "id": "columns-empty-value-as-csv",
+    "part": "pipeline",
+    "rule": "The column-by-column output writes an empty value as the CSV does: as nothing.",
+    "file": "pipeline/files.py",
+    "find": "\"\" if row[at] is None else str(row[at])",
+    "replace": "str(row[at])",
+    "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE"
+  },
+  {
+    "id": "sentence-shows-the-newest-answer",
+    "part": "site",
+    "rule": "The number in the sentence is the count of the newest answer, held against the orbit logic run outside the page at the same instant.",
+    "file": "src/main.ts",
+    "find": "elCount.textContent = formatCount(frame.aboveCount);",
+    "replace": "elCount.textContent = formatCount(probe.frames === 0 ? frame.aboveCount : probe.aboveCount);",
+    "command": "npm run test:e2e"
+  },
+  {
+    "id": "no-objects-state-is-shown",
+    "part": "site",
+    "rule": "When the objects cannot be computed the sentence stands without a number and the page says so.",
+    "file": "src/main.ts",
+    "find": "elRule.textContent = noObjectsLine();",
+    "replace": "",
+    "command": "npm run test:e2e"
+  },
+  {
+    "id": "cue-fades-with-scroll",
+    "part": "site",
+    "rule": "The cue at the foot of the first screen is gone once the reader has scrolled.",
+    "file": "src/main.ts",
+    "find": "fade(elCue, 'cue', shows.cue);",
+    "replace": "",
+    "command": "npm run test:e2e"
+  },
+  {
+    "id": "story-starlink-is-working-only",
+    "part": "story",
+    "rule": "Only a working satellite is counted for Starlink; one recorded as not working is part of everything else.",
+    "file": "src/core/story-words.ts",
+    "find": "if (classCode !== WORKING) return STORY_GROUP.rest;",
+    "replace": "",
+    "command": "npm run test"
+  },
+  {
+    "id": "story-junk-is-three-kinds",
+    "part": "story",
+    "rule": "Junk is debris, rocket bodies and payloads recorded as not working, and nothing else.",
+    "file": "src/core/story-words.ts",
+    "find": "  OBJECT_CLASSES.indexOf('payload_not_working'),\n",
+    "replace": "",
+    "command": "npm run test"
+  },
+  {
+    "id": "story-counts-only-what-is-placed",
+    "part": "story",
+    "rule": "The counts of the second and third stops are of the objects the worker placed this second.",
+    "file": "src/core/story-words.ts",
+    "find": "if (placed[i] !== 1) continue;",
+    "replace": "",
+    "command": "npm run test"
+  },
+  {
+    "id": "story-since-year-is-half-or-more",
+    "part": "story",
+    "rule": "The year of \"launched since\" is the latest from which at least half of the working satellites drawn were launched.",
+    "file": "src/core/story-words.ts",
+    "find": "if (since * 2 >= working) return { year: firstYear + k, since, working };",
+    "replace": "if (since * 2 > working) return { year: firstYear + k, since, working };",
+    "command": "npm run test"
+  },
+  {
+    "id": "story-last-year-names-the-catalogue-day",
+    "part": "story",
+    "rule": "The dial's count line names the catalogue's last day for its last, unfinished year.",
+    "file": "src/core/story-words.ts",
+    "find": "return year === lastYear",
+    "replace": "return year < 0",
+    "command": "npm run test"
+  },
+  {
+    "id": "story-junk-is-over-the-catalogue",
+    "part": "story",
+    "rule": "The junk sentence counts over everything catalogued in Earth orbit, not over what is drawn.",
+    "file": "src/core/story-words.ts",
+    "find": "inEarthOrbit: counts.in_earth_orbit,",
+    "replace": "inEarthOrbit: counts.drawn,",
+    "command": "npm run test"
+  },
+  {
+    "id": "dial-every-year-same-scroll",
+    "part": "story",
+    "rule": "Every year of the dial has the same length of scroll, the last one included.",
+    "file": "src/core/year-dial.ts",
+    "find": "const yearExact = firstYear + share * years;",
+    "replace": "const yearExact = firstYear + share * (years - 1);",
+    "command": "npm run test"
+  },
+  {
+    "id": "dial-marker-on-the-curve",
+    "part": "story",
+    "rule": "Between two years the marker stands on the line between their values.",
+    "file": "src/core/year-dial.ts",
+    "find": "((values[k1] ?? 0) - (values[k0] ?? 0)) * (clamped - k0)",
+    "replace": "0",
+    "command": "npm run test"
+  },
+  {
+    "id": "history-years-follow-each-other",
+    "part": "story",
+    "rule": "A history file with a missing year is refused, because the dial gives every year the same scroll.",
+    "file": "src/data/history-csv.ts",
+    "find": "else if (Number(year) !== firstYear + row - 1) {",
+    "replace": "else if (row < 0) {",
+    "command": "npm run test"
+  },
+  {
+    "id": "story-attributes-by-catalogue-number",
+    "part": "story",
+    "rule": "Each object's group, junk mark and launch year are matched by catalogue number, never by row.",
+    "file": "src/data/drawn-csv.ts",
+    "find": "const row = rowByNumber.get(objectIds[i] ?? 0);",
+    "replace": "const row = i < drawn.noradIds.length ? i : undefined;",
+    "command": "npm run test"
+  },
+  {
+    "id": "scroll-dial-follows-with-reduced-motion",
+    "part": "story",
+    "rule": "With reduced motion the dial still follows the scroll.",
+    "file": "src/story/scroll-driver.ts",
+    "find": "if (reducedMotion && segment.reducedMotion !== 'follow') {",
+    "replace": "if (reducedMotion) {",
+    "command": "npm run test"
+  },
+  {
+    "id": "scroll-place-is-a-share-of-a-stretch",
+    "part": "story",
+    "rule": "The reader's place is kept as a stretch and a share of it, so another window height returns to the same place in the story.",
+    "file": "src/story/scroll-driver.ts",
+    "find": "return Math.round(from + place.share * ((marksPx[stretch + 1] ?? from) - from));",
+    "replace": "return Math.round(from + place.share * 100);",
+    "command": "npm run test"
+  },
+  {
+    "id": "story-colours-switch-to-whose",
+    "part": "story",
+    "rule": "Colour comes to mean whose in the middle of the travel to the second stop.",
+    "file": "src/story/story-plan.ts",
+    "find": "whose: story * smoothBetween(COLOUR_TURNS.whose[0], COLOUR_TURNS.whose[1], scroll.travel.eased),",
+    "replace": "whose: 0,",
+    "command": "npm run test"
+  },
+  {
+    "id": "story-count-line-gives-way",
+    "part": "story",
+    "rule": "At the last year the dial's count line gives way to the sentence: one sentence and one small line.",
+    "file": "src/story/story-plan.ts",
+    "find": "count: round2(1 - arrival),",
+    "replace": "count: 1,",
+    "command": "npm run test"
+  },
+  {
+    "id": "story-camera-steps-add-up",
+    "part": "story",
+    "rule": "The third stop's camera steps add up from the whole-Earth view.",
+    "file": "src/scene/camera-pose.ts",
+    "find": "HISTORY_TRAVEL.dial[of] * shares.dial +",
+    "replace": "",
+    "command": "npm run test"
+  },
+  {
+    "id": "story-key-states-this-seconds-count",
+    "part": "story",
+    "rule": "The key of the second stop states the counts of this second's answer, held against the orbit logic run outside the page.",
+    "file": "src/main.ts",
+    "find": "put(byId('whose-net'), formatCount(now.starlink));",
+    "replace": "put(byId('whose-net'), formatCount(now.working));",
+    "command": "npm run build && npx playwright test tests/e2e/story.spec.ts"
+  },
+  {
+    "id": "story-words-wait-for-their-numbers",
+    "part": "story",
+    "rule": "A block of words is not shown before its numbers exist.",
+    "file": "src/main.ts",
+    "find": "fade(elWhose, 'whose', shows.whose * told);",
+    "replace": "fade(elWhose, 'whose', shows.whose);",
+    "command": "npm run build && npx playwright test tests/e2e/story.spec.ts"
+  },
+  {
+    "id": "story-no-float-with-reduced-motion",
+    "part": "story",
+    "rule": "For a visitor who asked for reduced motion the camera does not float.",
+    "file": "src/main.ts",
+    "find": "reduced ? 0 : travel,",
+    "replace": "travel,",
+    "command": "npm run build && npx playwright test tests/e2e/story.spec.ts"
+  },
+  {
+    "id": "story-place-kept-on-resize",
+    "part": "story",
+    "rule": "A window that changes size scrolls the reader back to the same place in the story.",
+    "file": "src/main.ts",
+    "find": "window.scrollTo(0, kept);",
+    "replace": "",
+    "command": "npm run build && npx playwright test tests/e2e/story.spec.ts"
+  },
+  {
+    "id": "story-dial-is-two-windows",
+    "part": "story",
+    "rule": "The dial is two window heights of scroll, as the design settles it.",
+    "file": "src/styles/page.css",
+    "find": "--s3-dial: 200vh;",
+    "replace": "--s3-dial: 350vh;",
+    "command": "npm run build && npx playwright test tests/e2e/story.spec.ts"
+  },
+  {
+    "id": "story-year-readout-follows-the-dial",
+    "part": "story",
+    "rule": "The year shown is the year the scroll stands on.",
+    "file": "src/main.ts",
+    "find": "put(elYear, String(shownYear));",
+    "replace": "put(elYear, String(shownYear - 1));",
+    "command": "npm run build && npx playwright test tests/e2e/story.spec.ts"
+  },
+  {
+    "id": "picture-green-is-junk",
+    "part": "story-picture",
+    "rule": "The picture draws green on exactly the objects marked as junk.",
+    "file": "src/scene/shaders.ts",
+    "find": "int junk = aJunk > 0.5 ? 1 : 0;",
+    "replace": "int junk = aJunk > 0.5 ? 0 : 1;",
+    "command": "npm run build && npx playwright test tests/e2e/story-colours.spec.ts"
+  },
+  {
+    "id": "picture-junk-marks-reach-their-buffer",
+    "part": "story-picture",
+    "rule": "The junk marks of the objects are what the picture's junk attribute holds.",
+    "file": "src/scene/globe-scene.ts",
+    "find": "(pointJunk.array as Uint8Array).set(junk);",
+    "replace": "(pointJunk.array as Uint8Array).set(groups);",
+    "command": "npm run build && npx playwright test tests/e2e/story-colours.spec.ts"
+  },
+  {
+    "id": "picture-group-colours-in-order",
+    "part": "story-picture",
+    "rule": "At stop 2 the picture draws Starlink in its own colour and other working satellites in theirs.",
+    "file": "src/scene/globe-scene.ts",
+    "find": "uGroupColour: { value: WHOSE_POINTS.map(styleColour) },",
+    "replace": "uGroupColour: { value: WHOSE_POINTS.map(styleColour).reverse() },",
+    "command": "npm run build && npx playwright test tests/e2e/story-colours.spec.ts"
+  },
+  {
+    "id": "picture-lit-by-launch-year",
+    "part": "story-picture",
+    "rule": "On the dial the picture lights an object once the year has reached its launch year, not before.",
+    "file": "src/scene/shaders.ts",
+    "find": "float age = uYear - aYear;",
+    "replace": "float age = aYear - uYear;",
+    "command": "npm run build && npx playwright test tests/e2e/story-colours.spec.ts"
+  },
+  {
+    "id": "story-no-sentence-without-its-number",
+    "part": "story-fix",
+    "rule": "A sentence that needs a number is not in the page to be read, by eye, screen reader or search, until the number is written.",
+    "file": "index.html",
+    "find": "<div class=\"beat beat--junk\" id=\"beat-junk\" hidden>",
+    "replace": "<div class=\"beat beat--junk\" id=\"beat-junk\">",
+    "command": "npm run build && npx playwright test tests/e2e/story.spec.ts"
+  },
+  {
+    "id": "story-arrives-over-a-moment",
+    "part": "story-fix",
+    "rule": "A story whose files arrive after the reader comes in over a moment, words and colours together, not in one frame.",
+    "file": "src/main.ts",
+    "find": ": smoothBetween(0, 1, (tickMs - toldAtMs) / STORY_ARRIVES_MS);",
+    "replace": ": 1;",
+    "command": "npm run build && npx playwright test tests/e2e/story.spec.ts"
+  },
+  {
+    "id": "cue-leaves-with-the-first-scroll-in-reduced-motion",
+    "part": "story-fix",
+    "rule": "With reduced motion the cue still fades with the share of the travel scrolled, not with the travel's cut.",
+    "file": "src/story/story-plan.ts",
+    "find": "cue: round2(1 - between(WORD_FADES.cueOut, scroll.travelScrolled)),",
+    "replace": "cue: round2(1 - between(WORD_FADES.cueOut, scroll.travel.raw)),",
+    "command": "npx vitest run src/story/story-plan.test.ts"
+  },
+  {
+    "id": "cue-gone-before-the-ring-label-in-reduced-motion",
+    "part": "story-fix",
+    "rule": "With reduced motion the page gives the cue the share of the travel actually scrolled, so it is gone before it could cross the ring's label.",
+    "file": "src/main.ts",
+    "find": "travelScrolled: scroll.scrolled('travel'),",
+    "replace": "travelScrolled: scroll.value('travel').raw,",
+    "command": "npm run build && npx playwright test tests/e2e/story.spec.ts"
+  },
+  {
+    "id": "places-smaller-area-wins",
+    "part": "dashboard",
+    "rule": "Where two areas overlap, the smaller names the cell of the place grid.",
+    "file": "pipeline/geography.py",
+    "find": "for area in sorted(areas, key=lambda a: (-a[\"area\"], a[\"name\"])):",
+    "replace": "for area in sorted(areas, key=lambda a: (a[\"area\"], a[\"name\"])):",
+    "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE"
+  },
+  {
+    "id": "places-country-before-sea",
+    "part": "dashboard",
+    "rule": "A cell whose centre is in a country is named by the country, not by the sea around it.",
+    "file": "pipeline/geography.py",
+    "find": "for areas in (marine_areas, country_areas):",
+    "replace": "for areas in (country_areas, marine_areas):",
+    "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE"
+  },
+  {
+    "id": "places-cell-by-its-centre",
+    "part": "dashboard",
+    "rule": "A cell belongs to an area only when its centre is inside the outline.",
+    "file": "pipeline/geography.py",
+    "find": "first = max(math.ceil((start + 180) * CELLS_PER_DEGREE - 0.5), 0)",
+    "replace": "first = max(math.floor((start + 180) * CELLS_PER_DEGREE - 0.5), 0)",
+    "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE"
+  },
+  {
+    "id": "places-corner-on-a-row-centre-counted-once",
+    "part": "dashboard",
+    "rule": "A corner of an outline that lies exactly on a row's centre line is counted once, so every row has an even number of crossings.",
+    "file": "pipeline/geography.py",
+    "find": "first = math.floor((90 - high) * CELLS_PER_DEGREE - 0.5)",
+    "replace": "first = math.floor((90 - high) * CELLS_PER_DEGREE - 0.5) + 1",
+    "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE"
+  },
+  {
+    "id": "picked-sentence-ends-in-one-full-stop",
+    "part": "dashboard",
+    "rule": "A picked object's sentence ends in one full stop, also where the place name ends in its own.",
+    "file": "src/core/dashboard-words.ts",
+    "find": "(sentence.endsWith('.') ? sentence : `${sentence}.`)",
+    "replace": "`${sentence}.`",
+    "command": "npx vitest run src/core/dashboard-words.test.ts"
+  },
+  {
+    "id": "heading-names-a-visitors-location-in-full",
+    "part": "dashboard",
+    "rule": "For a visitor the heading says \"above your location\"; only the smaller lines say \"you\".",
+    "file": "src/core/dashboard-words.ts",
+    "find": "where === 'home' ? HOME_NAME : 'your location';",
+    "replace": "where === 'home' ? HOME_NAME : 'you';",
+    "command": "npx vitest run src/core/dashboard-words.test.ts"
+  },
+  {
+    "id": "dashboard-unreachable-until-at-rest",
+    "part": "dashboard",
+    "rule": "The dashboard's controls cannot take focus until the dashboard is the screen at rest.",
+    "file": "src/dashboard/dashboard.ts",
+    "find": "container.inert = !active;",
+    "replace": "container.inert = false;",
+    "command": "npm run build && npx playwright test tests/e2e/dashboard.spec.ts"
+  },
+  {
+    "id": "ring-label-stays-on-the-ring-or-is-not-shown",
+    "part": "dashboard",
+    "rule": "At the dashboard the ring's label is shown only where it stands within a stated distance of the ring's line.",
+    "file": "src/main.ts",
+    "find": "left - ringX <= RING_LABEL_CLEAR.maxFromRingPx &&",
+    "replace": "left - ringX <= Infinity &&",
+    "command": "npm run build && npx playwright test tests/e2e/dashboard.spec.ts"
+  },
+  {
+    "id": "clock-only-beside-the-pages-own-place",
+    "part": "dashboard",
+    "rule": "The clock beside the place's name is shown only while the sky is observed from Penang.",
+    "file": "src/main.ts",
+    "find": "elPlace.classList.toggle('has-clock', leaving > 0.5 && observerIsHome);",
+    "replace": "elPlace.classList.toggle('has-clock', leaving > 0.5);",
+    "command": "npm run build && npx playwright test tests/e2e/dashboard.spec.ts"
+  },
+  {
+    "id": "dashboard-dust-is-fainter-than-the-first-screens",
+    "part": "dashboard",
+    "rule": "At the dashboard the dust, the ring and the trails have their own quieter values, reached evenly from the first screen's.",
+    "file": "src/scene/dashboard-look.ts",
+    "find": "const t = Math.min(1, Math.max(0, share));",
+    "replace": "const t = 0;",
+    "command": "npx vitest run src/scene/dashboard-look.test.ts"
+  },
+  {
+    "id": "empty-part-of-a-word-block-is-picture",
+    "part": "dashboard",
+    "rule": "The empty part of a block of words is picture: an object seen there is picked by a click, and a click on the words picks nothing.",
+    "file": "src/touch/picture-touch.ts",
+    "find": "return !onWords(target, x, y);",
+    "replace": "return false;",
+    "command": "npm run build && npx playwright test tests/e2e/dashboard.spec.ts"
+  },
+  {
+    "id": "nearest-object-drawn-larger-and-paler",
+    "part": "dashboard",
+    "rule": "The nearest object is drawn larger and paler over its own point, so it can be told from its neighbours inside its ring.",
+    "file": "src/dashboard/dashboard.ts",
+    "find": "drawMarked(context, nearest);",
+    "replace": "",
+    "command": "npm run build && npx playwright test tests/e2e/dashboard.spec.ts"
+  },
+  {
+    "id": "cities-largest-first",
+    "part": "dashboard",
+    "rule": "The city list is sorted by population, largest first, whatever the order of the source file.",
+    "file": "pipeline/geography.py",
+    "find": "rows.sort(key=lambda row: (-row[4], row[0], row[1], row[2], row[3]))",
+    "replace": "rows.sort(key=lambda row: (row[0], row[1], row[2], row[3]))",
+    "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE"
+  },
+  {
+    "id": "overhead-starlink-by-the-name-rule",
+    "part": "dashboard",
+    "rule": "Of the working satellites overhead, only those the name rule gives to Starlink are counted as Starlink.",
+    "file": "src/core/dashboard-words.ts",
+    "find": "if (groups[i] === STORY_GROUP.starlink) starlink++;",
+    "replace": "if (groups[i] !== STORY_GROUP.rest) starlink++;",
+    "command": "npx vitest run src/core/dashboard-words.test.ts"
+  },
+  {
+    "id": "nearest-is-a-placed-object",
+    "part": "dashboard",
+    "rule": "The nearest object is one the worker could place.",
+    "file": "src/core/dashboard-words.ts",
+    "find": "if (placed[i] === 1 && km < bestKm) {",
+    "replace": "if (km < bestKm) {",
+    "command": "npx vitest run src/core/dashboard-words.test.ts"
+  },
+  {
+    "id": "station-is-not-called-a-satellite",
+    "part": "dashboard",
+    "rule": "A shortcut whose name says what it is has no kind in its sentence: a space station is never called a satellite.",
+    "file": "src/core/dashboard-words.ts",
+    "find": "return { name: unsaid.plainName ?? catalogueName, kind: null };",
+    "replace": "return { name: unsaid.plainName ?? catalogueName, kind };",
+    "command": "npx vitest run src/core/dashboard-words.test.ts"
+  },
+  {
+    "id": "ticker-one-in-each-gap",
+    "part": "dashboard",
+    "rule": "The ticker shows at most one crossing in each gap.",
+    "file": "src/core/ticker.ts",
+    "find": "timeMs - this.#lastShownMs < TICKER_MIN_GAP_MS) return null;",
+    "replace": "timeMs - this.#lastShownMs < 0) return null;",
+    "command": "npx vitest run src/core/ticker.test.ts"
+  },
+  {
+    "id": "nearest-city-least-distance",
+    "part": "dashboard",
+    "rule": "The nearest city is the one the least distance away along the ground.",
+    "file": "src/core/cities.ts",
+    "find": "if (best === null || distanceKm < best.distanceKm) best = { city, distanceKm };",
+    "replace": "if (best === null || distanceKm > best.distanceKm) best = { city, distanceKm };",
+    "command": "npx vitest run src/core/cities.test.ts"
+  },
+  {
+    "id": "place-lookup-run-at-or-before",
+    "part": "dashboard",
+    "rule": "A lookup in the place grid takes the run that begins at or before the column.",
+    "file": "src/core/places.ts",
+    "find": "if ((grid.runs[middle * 2] ?? 0) <= column) low = middle;",
+    "replace": "if ((grid.runs[middle * 2] ?? 0) < column) low = middle;",
+    "command": "npx vitest run src/core/places.test.ts"
+  },
+  {
+    "id": "pick-never-behind-the-earth",
+    "part": "dashboard",
+    "rule": "An object hidden behind the Earth is never picked.",
+    "file": "src/scene/picking.ts",
+    "find": "if (!projectPoint(projector, sx, sy, sz, scratch).visible) continue;",
+    "replace": "projectPoint(projector, sx, sy, sz, scratch);",
+    "command": "npx vitest run src/scene/picking.test.ts"
+  },
+  {
+    "id": "drag-never-picks",
+    "part": "dashboard",
+    "rule": "A press that travelled is a drag and never a click.",
+    "file": "src/scene/picking.ts",
+    "find": "return travelledPx <= limit && heldMs <= CLICK_WITHIN_MS;",
+    "replace": "return heldMs <= CLICK_WITHIN_MS;",
+    "command": "npx vitest run src/scene/picking.test.ts"
+  },
+  {
+    "id": "drag-stops-short-of-the-poles",
+    "part": "dashboard",
+    "rule": "A drag turns the window north and south only as far as its room: the poles are never crossed.",
+    "file": "src/scene/dashboard-view.ts",
+    "find": "turnedLatitudeDeg: clamp(view.turnedLatitudeDeg + latitudeDeg, min, max),",
+    "replace": "turnedLatitudeDeg: view.turnedLatitudeDeg + latitudeDeg,",
+    "command": "npx vitest run src/scene/dashboard-view.test.ts"
+  },
+  {
+    "id": "both-counts-of-the-same-second",
+    "part": "dashboard",
+    "rule": "A visitor's count and Penang's count are of the same second.",
+    "file": "src/dashboard/dashboard.ts",
+    "find": "const home = orbit.frame(frame.timeMs);",
+    "replace": "const home = orbit.frame(frame.timeMs + 600_000);",
+    "command": "npm run build && npx playwright test tests/e2e/dashboard.spec.ts"
+  },
+  {
+    "id": "dashboard-data-only-when-reached",
+    "part": "dashboard",
+    "rule": "The city list and the place grid are asked for only when the dashboard is reached.",
+    "file": "src/main.ts",
+    "find": "if (direct) dash.reached();",
+    "replace": "dash.reached();",
+    "command": "npm run build && npx playwright test tests/e2e/dashboard.spec.ts"
+  },
+  {
+    "id": "dashboard-hidden-until-its-numbers",
+    "part": "dashboard",
+    "rule": "The dashboard's block is not in the page to be read until its numbers are written.",
+    "file": "index.html",
+    "find": "<div class=\"stop__pinned\" id=\"dash\" hidden></div>",
+    "replace": "<div class=\"stop__pinned\" id=\"dash\"></div>",
+    "command": "npm run build && npx playwright test tests/e2e/dashboard.spec.ts"
+  },
+  {
+    "id": "way-home-puts-the-story-colours-out",
+    "part": "dashboard",
+    "rule": "On the way home the story's colours go out, so a point means what it meant on the first screen.",
+    "file": "src/story/story-plan.ts",
+    "find": "const story = 1 - smoothBetween(COLOUR_TURNS.home[0], COLOUR_TURNS.home[1], scroll.home.eased);",
+    "replace": "const story = 1;",
+    "command": "npx vitest run src/story/story-plan.test.ts"
+  },
+  {
+    "id": "picture-starlink-is-rose",
+    "part": "settled",
+    "rule": "At stop 2 a Starlink point is rose wherever its centre falls among the pixels; another colour is not taken for it.",
+    "file": "src/scene/constants.ts",
+    "find": "{ colour: '#ff5c8a', opacity: 1, sizePx: 2.9 },",
+    "replace": "{ colour: '#5cff8a', opacity: 1, sizePx: 2.9 },",
+    "command": "npm run build && npx playwright test tests/e2e/story-colours.spec.ts"
+  },
+  {
+    "id": "picture-starlink-at-full-strength",
+    "part": "settled",
+    "rule": "At stop 2 Starlink is drawn at full strength: most of its points reach it in their brightest pixel.",
+    "file": "src/scene/constants.ts",
+    "find": "{ colour: '#ff5c8a', opacity: 1, sizePx: 2.9 },",
+    "replace": "{ colour: '#ff5c8a', opacity: 0.7, sizePx: 2.9 },",
+    "command": "npm run build && npx playwright test tests/e2e/story-colours.spec.ts"
+  },
+  {
+    "id": "station-never-called-a-satellite",
+    "part": "settled",
+    "rule": "A space station reads by its plain name and without a kind, also when picked by a click or with the keyboard.",
+    "file": "src/core/dashboard-words.ts",
+    "find": "if (unsaid !== undefined) return",
+    "replace": "if (unsaid !== undefined && reachedBy !== null) return",
+    "command": "npx vitest run src/core/dashboard-words.test.ts"
+  },
+  {
+    "id": "station-plain-name-reaches-the-page",
+    "part": "settled",
+    "rule": "The dashboard names a picked object through the one naming rule, so a clicked space station reads by its plain name on the page.",
+    "file": "src/touch/picture-touch.ts",
+    "find": "      OBJECT_CLASSES[host.classCodes[picked.index] ?? -1] ?? null,\n      picked.shortcut,",
+    "replace": "      OBJECT_CLASSES[host.classCodes[picked.index] ?? -1] ?? null,\n      null,",
+    "command": "npm run build && npx playwright test tests/e2e/dashboard.spec.ts"
+  },
+  {
+    "id": "unnamed-place-reads-as-coordinates",
+    "part": "settled",
+    "rule": "Where the grid names no place under a picked object, the sentence gives latitude and longitude.",
+    "file": "src/core/dashboard-words.ts",
+    "find": "? coordinateWords(facts.groundLatitudeDeg, facts.groundLongitudeDeg)",
+    "replace": "? 'open water'",
+    "command": "npx vitest run src/core/dashboard-words.test.ts"
+  },
+  {
+    "id": "proof-miss-worded-as-miss",
+    "part": "chrome",
+    "rule": "A measure that missed is worded as a miss on the page.",
+    "file": "src/core/proof-words.ts",
+    "find": "? `One is a miss: ${named}`",
+    "replace": "? `One differs: ${named}`",
+    "command": "npx vitest run src/core/proof-words.test.ts"
+  },
+  {
+    "id": "proof-incomplete-says-so",
+    "part": "chrome",
+    "rule": "A measure that is not complete says not complete, with the days so far.",
+    "file": "src/core/proof-words.ts",
+    "find": "days so far: not complete.`",
+    "replace": "days so far.`",
+    "command": "npx vitest run src/core/proof-words.test.ts"
+  },
+  {
+    "id": "proof-amendment-always-said",
+    "part": "chrome",
+    "rule": "The station's line always says that one condition of its rule was amended after the first run.",
+    "file": "src/core/proof-words.ts",
+    "find": "  text += amendmentWords(proof);",
+    "replace": "  text += '';",
+    "command": "npx vitest run src/core/proof-words.test.ts"
+  },
+  {
+    "id": "proof-figures-are-the-evidence",
+    "part": "chrome",
+    "rule": "The figures of the proof, on the main page's foot and on the method page, are what the evidence files give, not typed in.",
+    "file": "tools/write-proof.mjs",
+    "find": "  passed: totals.passed,",
+    "replace": "  passed: totals.cases,",
+    "command": "npx vitest run tests/unit/generated-files.test.ts"
+  },
+  {
+    "id": "evidence-named-not-linked-while-unset",
+    "part": "chrome",
+    "rule": "An evidence file has no link until the repository has a public address.",
+    "file": "src/core/published.ts",
+    "find": "return published.repositoryFilesUrl === null ? null : published.repositoryFilesUrl + path;",
+    "replace": "return String(published.repositoryFilesUrl) + path;",
+    "command": "npx vitest run src/core/published.test.ts src/core/proof-words.test.ts"
+  },
+  {
+    "id": "link-preview-needs-the-site-address",
+    "part": "chrome",
+    "rule": "The page carries no address of a link-preview picture while the site has none.",
+    "file": "src/core/published.ts",
+    "find": "if (published.siteUrl === null) return '';",
+    "replace": "if (published.siteUrl === '') return '';",
+    "command": "npx vitest run src/core/published.test.ts"
+  },
+  {
+    "id": "place-begins-with-its-words",
+    "part": "chrome",
+    "rule": "A scroll position belongs to the next place once that place's words have arrived.",
+    "file": "src/core/page-places.ts",
+    "find": "whose: 0.6,",
+    "replace": "whose: 0.9,",
+    "command": "npx vitest run src/core/page-places.test.ts"
+  },
+  {
+    "id": "place-far-way-is-cut",
+    "part": "chrome",
+    "rule": "A way of more than 1.6 windows between two places is cut, not scrolled.",
+    "file": "src/core/page-places.ts",
+    "find": "export const NEAR_WINDOWS = 1.6;",
+    "replace": "export const NEAR_WINDOWS = 16;",
+    "command": "npx vitest run src/core/page-places.test.ts"
+  },
+  {
+    "id": "method-states-the-horizon-rule",
+    "part": "chrome",
+    "rule": "The method page states the horizon rule from the page's own constant.",
+    "file": "src/core/method-words.ts",
+    "find": "`An object is above a place when it is more than ${String(minElevationDeg)}° above that place’s horizon. `",
+    "replace": "`An object is above a place when it is more than 10° above that place’s horizon. `",
+    "command": "npx vitest run src/core/method-words.test.ts"
+  },
+  {
+    "id": "method-unnamed-share-is-of-the-surface",
+    "part": "chrome",
+    "rule": "The share of the place grid without a name is stated as a share of the Earth's surface.",
+    "file": "src/core/method-words.ts",
+    "find": "percentWords(grid.surfaceWithoutNameShare, 1)",
+    "replace": "percentWords(grid.cellsWithoutName, grid.cells)",
+    "command": "npx vitest run src/core/method-words.test.ts"
+  },
+  {
+    "id": "logo-is-drawn-from-the-typeface",
+    "part": "chrome",
+    "rule": "The drawing of the name is what the script gives from the shipped typeface.",
+    "file": "tools/draw-logo.mjs",
+    "find": "const POINT_SCALE = 1.14;",
+    "replace": "const POINT_SCALE = 1.5;",
+    "command": "npx vitest run tests/unit/generated-files.test.ts"
+  },
+  {
+    "id": "address-follows-without-history",
+    "part": "chrome",
+    "rule": "The address follows the reader's place without adding to the history.",
+    "file": "src/chrome/chrome.ts",
+    "find": "window.history.replaceState(",
+    "replace": "window.history.pushState(",
+    "command": "npm run build && npx playwright test tests/e2e/chrome.spec.ts"
+  },
+  {
+    "id": "marker-marks-the-current-place",
+    "part": "chrome",
+    "rule": "The marker distinguishes the place the reader is at.",
+    "file": "src/chrome/chrome.ts",
+    "find": "if (key === place) link.setAttribute('aria-current', 'location');",
+    "replace": "if (key === place) link.setAttribute('data-current', 'location');",
+    "command": "npm run build && npx playwright test tests/e2e/chrome.spec.ts"
+  },
+  {
+    "id": "address-with-a-place-opens-there",
+    "part": "chrome",
+    "rule": "A page opened with a place in its address goes to that place.",
+    "file": "src/chrome/chrome.ts",
+    "find": "    held = first;\n",
+    "replace": "    held = null;\n",
+    "command": "npm run build && npx playwright test tests/e2e/chrome.spec.ts"
+  },
+  {
+    "id": "foot-covers-the-picture",
+    "part": "chrome",
+    "rule": "Under the foot the credit and the pinned labels step out.",
+    "file": "src/chrome/chrome.ts",
+    "find": "root.classList.toggle('is-foot', covered);",
+    "replace": "root.classList.toggle('is-foot', false);",
+    "command": "npm run build && npx playwright test tests/e2e/chrome.spec.ts"
+  },
+  {
+    "id": "foot-line-counts-misses-plainly",
+    "part": "method",
+    "rule": "The foot's line of the orbit model counts the cases that missed, in the word miss.",
+    "file": "src/core/proof-words.ts",
+    "find": "${missed === 1 ? 'is a miss' : 'are misses'}.`),",
+    "replace": "${missed === 1 ? 'differs' : 'differ'}.`),",
+    "command": "npx vitest run src/core/proof-words.test.ts"
+  },
+  {
+    "id": "foot-line-says-not-complete",
+    "part": "method",
+    "rule": "The foot's line of the space station says not complete until every day is counted.",
+    "file": "src/core/proof-words.ts",
+    "find": "sentence += ` so far, not complete${largest}.`;",
+    "replace": "sentence += ` so far${largest}.`;",
+    "command": "npx vitest run src/core/proof-words.test.ts"
+  },
+  {
+    "id": "foot-line-words-pipeline-miss",
+    "part": "method",
+    "rule": "The foot's line of the catalogue words a row no rule explains as a miss.",
+    "file": "src/core/proof-words.ts",
+    "find": "(unaccounted === 0 ? 'unaccounted for; ' : 'unaccounted for, a miss; ') +",
+    "replace": "(unaccounted === 0 ? 'unaccounted for; ' : 'unaccounted for; ') +",
+    "command": "npx vitest run src/core/proof-words.test.ts"
+  },
+  {
+    "id": "foot-links-to-the-method-page",
+    "part": "method",
+    "rule": "The main page's foot has one link that opens the method page.",
+    "file": "src/chrome/foot.ts",
+    "find": "  link.href = METHOD_PAGE;",
+    "replace": "  link.href = '#now';",
+    "command": "npm run build && npx playwright test tests/e2e/chrome.spec.ts"
+  },
+  {
+    "id": "foot-takes-the-pointer",
+    "part": "method",
+    "rule": "The foot takes the pointer, so its links can be pressed over the picture.",
+    "file": "src/chrome/foot.css",
+    "find": "  pointer-events: auto;\n  /* The picture stays behind it, dimmed: the foot is for reading. */",
+    "replace": "  pointer-events: none;\n  /* The picture stays behind it, dimmed: the foot is for reading. */",
+    "command": "npm run build && npx playwright test tests/e2e/chrome.spec.ts"
+  },
+  {
+    "id": "foot-is-the-last-screen",
+    "part": "method",
+    "rule": "The foot is one window tall, so the page ends on it with nothing of the questions left above.",
+    "file": "src/chrome/foot.css",
+    "find": "  min-height: var(--screen);\n  display: flex;",
+    "replace": "  min-height: 0;\n  display: flex;",
+    "command": "npm run build && npx playwright test tests/e2e/chrome.spec.ts"
+  },
+  {
+    "id": "credit-states-the-data-day",
+    "part": "method",
+    "rule": "The foot's credit states the day of the orbit data in use.",
+    "file": "src/core/foot-words.ts",
+    "find": "`, orbit data downloaded ${dataDay}`",
+    "replace": "`, orbit data downloaded`",
+    "command": "npx vitest run src/core/foot-words.test.ts"
+  },
+  {
+    "id": "method-page-has-no-script",
+    "part": "method",
+    "rule": "The method page has no script: nothing of the globe, the worker or the database is loaded by it.",
+    "file": "method.html",
+    "find": "    <link rel=\"stylesheet\" href=\"/src/method/method.css\" />",
+    "replace": "    <link rel=\"stylesheet\" href=\"/src/method/method.css\" />\n    <script type=\"module\" src=\"/src/main.ts\"></script>",
+    "command": "npx vitest run tests/unit/method-shell.test.ts"
+  },
+  {
+    "id": "method-counts-are-the-snapshots",
+    "part": "method",
+    "rule": "The counts the method page states are the bundled snapshot's: every object of the orbit file, counted as the main page counts.",
+    "file": "tools/write-proof.mjs",
+    "find": "const everyObject = new Uint8Array(drawnRows.noradIds.length).fill(1);",
+    "replace": "const everyObject = new Uint8Array(drawnRows.noradIds.length).fill(0);",
+    "command": "npx vitest run tests/unit/generated-files.test.ts"
+  },
+  {
+    "id": "method-states-whose-counts",
+    "part": "method",
+    "rule": "The method page says that its counts are those of the bundled data, with the date of that data.",
+    "file": "src/core/method-words.ts",
+    "find": "those of the data the site ships with: orbit data downloaded ${dataDay}, catalogue of ${catalogueDay}. `",
+    "replace": "those of the data the site ships with. `",
+    "command": "npx vitest run src/core/method-words.test.ts"
+  },
+  {
+    "id": "method-first-paint-miss-is-a-miss",
+    "part": "method",
+    "rule": "A first-paint case slower than a limit written down before measuring is printed as a miss.",
+    "file": "src/core/method-words.ts",
+    "find": "each.worstEarthMs > limits.throttled.earthMs || each.worstPointsMs > limits.throttled.pointsMs;",
+    "replace": "each.worstEarthMs > limits.throttled.pointsMs || each.worstPointsMs > limits.throttled.pointsMs;",
+    "command": "npx vitest run src/core/method-words.test.ts"
+  },
+  {
+    "id": "method-harsher-case-is-not-the-declared-one",
+    "part": "method",
+    "rule": "A figure under the target in a harsher case than the declared one is printed as a miss of that case, not of the measure.",
+    "file": "src/core/method-words.ts",
+    "find": "(rate) => rate.rate === frames.declaredRate && rate.underTarget > 0,",
+    "replace": "(rate) => rate.underTarget > 0,",
+    "command": "npx vitest run src/core/method-words.test.ts"
+  },
+  {
+    "id": "method-text-is-written-as-text",
+    "part": "method",
+    "rule": "Words written into the method page are written as text: a character that means something in HTML becomes an entity.",
+    "file": "src/method/method-html.ts",
+    "find": "    .replaceAll('<', '&lt;')",
+    "replace": "    .replaceAll('<', '<')",
+    "command": "npx vitest run src/method/method-html.test.ts"
+  },
+  {
+    "id": "method-lists-every-evidence-file",
+    "part": "method",
+    "rule": "The method page lists every evidence file there is.",
+    "file": "tools/write-proof.mjs",
+    "find": "const evidence = filesUnder('evidence');",
+    "replace": "const evidence = filesUnder('evidence/pipeline');",
+    "command": "npx vitest run tests/unit/generated-files.test.ts"
+  },
+  {
+    "id": "method-colours-are-the-main-pages",
+    "part": "method",
+    "rule": "The method page's colours and margins are the main page's own values.",
+    "file": "src/method/method.css",
+    "find": "  --quiet: #a9b4c4;",
+    "replace": "  --quiet: #a9b4c5;",
+    "command": "npx vitest run tests/unit/method-shell.test.ts"
+  },
+  {
+    "id": "method-link-preview-has-its-own-address",
+    "part": "method",
+    "rule": "The method page's link preview names the method page's own address.",
+    "file": "src/core/published.ts",
+    "find": "`<meta property=\"og:url\" content=\"${published.siteUrl}${page}\" />`,",
+    "replace": "`<meta property=\"og:url\" content=\"${published.siteUrl}\" />`,",
+    "command": "npx vitest run src/core/published.test.ts"
+  },
+  {
+    "id": "without-script-offers-the-method-page",
+    "part": "method",
+    "rule": "Without JavaScript the main page offers the method page, which needs none.",
+    "file": "index.html",
+    "find": "<a id=\"without-script-method\" href=\"method.html\" style=\"color: #f4eee3\"",
+    "replace": "<a id=\"without-script-method\" href=\"index.html\" style=\"color: #f4eee3\"",
+    "command": "npx vitest run tests/unit/page-shell.test.ts"
+  },
+  {
+    "id": "foot-links-only-on-screen",
+    "part": "method",
+    "rule": "The foot's links take focus only while the foot is on screen: Tab from another screen does not move the page.",
+    "file": "src/chrome/chrome.ts",
+    "find": "  if (foot !== null) foot.inert = true;",
+    "replace": "  if (foot !== null) foot.inert = false;",
+    "command": "npm run build && npx playwright test tests/e2e/chrome.spec.ts"
+  },
+  {
+    "id": "dashboard-left-below",
+    "part": "chrome",
+    "rule": "Scrolling on below the dashboard leaves it: what was picked is let go and its controls are out of reach under the foot.",
+    "file": "src/main.ts",
+    "find": "const atRest = homeShare === 1 && scroll.shownPx <= dashRestEndPx + PLACE_KEPT_WITHIN_PX;",
+    "replace": "const atRest = homeShare === 1;",
+    "command": "npm run build && npx playwright test tests/e2e/chrome.spec.ts"
+  },
+  {
+    "id": "answer-debris-parent-name",
+    "part": "questions",
+    "rule": "The largest debris cloud is named by its parent: the catalogue's ending for a piece of debris is taken off.",
+    "file": "src/core/answer-words.ts",
+    "find": "name.endsWith(DEBRIS_NAME_ENDING)",
+    "replace": "name.endsWith('no such ending')",
+    "command": "npx vitest run src/core/answer-words.test.ts"
+  },
+  {
+    "id": "answer-lit-line-reasons",
+    "part": "questions",
+    "rule": "The line under an answer gives each reason an object is not drawn its own count.",
+    "file": "src/core/answer-words.ts",
+    "find": "const absent = total - lit - noPosition;",
+    "replace": "const absent = total - lit;",
+    "command": "npx vitest run src/core/answer-words.test.ts"
+  },
+  {
+    "id": "answer-lit-only-placed",
+    "part": "questions",
+    "rule": "Only an object placed this second is lit; one with an element set and no position is counted as such.",
+    "file": "src/ask/ask-plan.ts",
+    "find": "if (placed !== null && placed[index] === 1) indices.push(index);",
+    "replace": "if (placed !== null) indices.push(index);",
+    "command": "npx vitest run src/ask/ask-plan.test.ts"
+  },
+  {
+    "id": "database-drawn-follows-picture",
+    "part": "questions",
+    "rule": "Before a question runs, drawn is cleared for every object the picture could not place.",
+    "file": "src/db/sqlite-catalogue.ts",
+    "find": "for (const noradId of noradIds) clear.run([noradId]);",
+    "replace": "for (const noradId of noradIds.slice(0, 0)) clear.run([noradId]);",
+    "command": "npx vitest run tests/unit/catalogue-questions.test.ts"
+  },
+  {
+    "id": "database-reads-only",
+    "part": "questions",
+    "rule": "The page's database runs a single statement that reads and nothing else.",
+    "file": "src/db/sqlite-catalogue.ts",
+    "find": "return READS.test(statement) && !statement.includes(';');",
+    "replace": "return READS.test(statement);",
+    "command": "npx vitest run tests/unit/catalogue-questions.test.ts"
+  },
+  {
+    "id": "question-starlink-counts-drawn",
+    "part": "questions",
+    "rule": "The Starlink share counts the working satellites drawn that second, not every one with an element set.",
+    "file": "pipeline/sql/questions/starlink_share.sql",
+    "find": "sum(drawn) AS working_drawn",
+    "replace": "sum(has_elements) AS working_drawn",
+    "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE"
+  },
+  {
+    "id": "lights-junk-three-kinds",
+    "part": "questions",
+    "rule": "The junk answer lights all three kinds of junk.",
+    "file": "pipeline/sql/lights/junk_share.sql",
+    "find": "'debris', 'rocket_body', 'payload_not_working'",
+    "replace": "'debris', 'rocket_body'",
+    "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE"
+  },
+  {
+    "id": "lights-debris-one-launch",
+    "part": "questions",
+    "rule": "The largest debris cloud is one name from one launch: pieces of the same name from another launch are not lit.",
+    "file": "pipeline/sql/lights/largest_debris_cloud.sql",
+    "find": "  AND c.launch_date = largest.launch_date\n",
+    "replace": "",
+    "command": "node tools/py.mjs -m pytest pipeline/tests -q -x -rfE"
+  },
+  {
+    "id": "database-built-when-reached",
+    "part": "questions",
+    "rule": "The database is built when the reader reaches the questions, not before.",
+    "file": "src/main.ts",
+    "find": "if (asked.hand > 0 && !askReached && ask !== null) {",
+    "replace": "if (!askReached && ask !== null) {",
+    "command": "npm run build && npx playwright test tests/e2e/ask.spec.ts"
+  },
+  {
+    "id": "answer-let-go-on-leaving",
+    "part": "questions",
+    "rule": "Leaving the questions lets the open answer go.",
+    "file": "src/ask/ask.ts",
+    "find": "if (show === 0 && openId !== null) clear();",
+    "replace": "if (show === 0 && openId === null) clear();",
+    "command": "npm run build && npx playwright test tests/e2e/ask.spec.ts"
+  },
+  {
+    "id": "ask-column-width",
+    "part": "questions",
+    "rule": "The questions' column is as wide as the design states.",
+    "file": "src/ask/ask.css",
+    "find": "width: min(41vw, 800px);",
+    "replace": "width: min(46vw, 800px);",
+    "command": "npm run build && npx playwright test tests/e2e/ask.spec.ts"
+  },
+  {
+    "id": "answer-sentence-from-pipeline-row",
+    "part": "questions",
+    "rule": "An answer's sentence on the page is the one composed from the pipeline's row.",
+    "file": "src/core/answer-words.ts",
+    "find": "figure(text(row, 'object_name')),",
+    "replace": "figure(text(row, 'object_class')),",
+    "command": "npm run build && npx playwright test tests/e2e/ask.spec.ts"
+  },
+  {
+    "id": "dashboard-rest-length",
+    "part": "joined",
+    "rule": "The dashboard rests for 55 percent of a window, so that one press of Space or Page Down from it lands on the questions complete.",
+    "file": "src/styles/page.css",
+    "find": "--s4-hold: 55vh;",
+    "replace": "--s4-hold: 100vh;",
+    "command": "npm run build && npx playwright test tests/e2e/ask.spec.ts"
+  },
+  {
+    "id": "method-states-the-database",
+    "part": "joined",
+    "rule": "The method page states the rows, the engine and the engine's version of the questions' database.",
+    "file": "src/core/method-words.ts",
+    "find": "rows, ${database.engine} ${database.version}. `",
+    "replace": "rows, ${database.engine}. `",
+    "command": "npx vitest run src/core/method-words.test.ts"
+  },
+  {
+    "id": "credits-name-every-shipped-library",
+    "part": "joined",
+    "rule": "The credits name every library the site ships, the questions' database's among them, as pinned.",
+    "file": "tools/write-proof.mjs",
+    "find": "const libraries = Object.entries(readJson('package.json').dependencies).map(([name, pinned]) => {",
+    "replace": "const libraries = Object.entries(readJson('package.json').dependencies).slice(0, 2).map(([name, pinned]) => {",
+    "command": "npx vitest run tests/unit/generated-files.test.ts"
+  },
+  {
+    "id": "ring-leaves-with-camera",
+    "part": "joined",
+    "rule": "At the hand-over to the questions the ring, its label and the trails go with the camera, not with the points' change of meaning.",
+    "file": "src/ask/ask-plan.ts",
+    "find": "leaves: smoothBetween(0, 1, hand),",
+    "replace": "leaves: between(ASK_HAND_OVER.look),",
+    "command": "npx vitest run src/ask/ask-plan.test.ts"
+  },
+  {
+    "id": "foot-device-line-apart",
+    "part": "joined",
+    "rule": "The foot's last line stands apart under a hairline with room above it.",
+    "file": "src/chrome/foot.css",
+    "find": "  padding-top: clamp(8px, 1.2vh, 12px);\n  border-top: 1px solid var(--hair);\n}\n.foot__device:empty {",
+    "replace": "  padding-top: clamp(8px, 1.2vh, 12px);\n  border-top: 0 solid var(--hair);\n}\n.foot__device:empty {",
+    "command": "npm run build && npx playwright test tests/e2e/chrome.spec.ts"
+  },
+  {
+    "id": "station-first-run-judged-again",
+    "part": "joined",
+    "rule": "Where the station's result is shown, a counted day that is the first run is said to be that run judged again under the amended rule.",
+    "file": "src/core/proof-words.ts",
+    "find": "day.counted && day.date === firstRunOn",
+    "replace": "day.counted && day.date !== firstRunOn",
+    "command": "npx vitest run src/core/proof-words.test.ts"
+  },
+  {
+    "id": "station-file-age-stated",
+    "part": "joined",
+    "rule": "Where the station's result is shown, the age of NASA's file at the counted samples is stated.",
+    "file": "src/core/proof-words.ts",
+    "find": "if (fileAgeHours !== null)",
+    "replace": "if (fileAgeHours === null)",
+    "command": "npx vitest run src/core/proof-words.test.ts"
+  },
+  {
+    "id": "station-file-age-from-evidence",
+    "part": "joined",
+    "rule": "The file age the page states is the one the station's evidence files give.",
+    "file": "src/generated/proof.json",
+    "find": "\"smallest\": 19.539283,",
+    "replace": "\"smallest\": 9.539283,",
+    "command": "npx vitest run tests/unit/generated-files.test.ts"
+  },
+  {
+    "id": "page-working-codes-are-pipelines",
+    "part": "joined",
+    "rule": "The status codes the method page names for a working satellite are exactly those of the pipeline's rule.",
+    "file": "src/core/method-words.ts",
+    "find": "WORKING_STATUS_CODES = ['+', 'P', 'B', 'S', 'X']",
+    "replace": "WORKING_STATUS_CODES = ['+', 'P', 'B', 'S']",
+    "command": "npx vitest run tests/unit/page-states-pipeline-rules.test.ts"
+  },
+  {
+    "id": "page-starlink-prefix-is-pipelines",
+    "part": "joined",
+    "rule": "The name prefix the page states for Starlink is the one the pipeline's rule counts.",
+    "file": "src/core/story-words.ts",
+    "find": "STARLINK_NAME_PREFIX = 'STARLINK'",
+    "replace": "STARLINK_NAME_PREFIX = 'STARLINK-'",
+    "command": "npx vitest run tests/unit/page-states-pipeline-rules.test.ts"
+  },
+  {
+    "id": "place-label-steps-aside-when-hit",
+    "part": "touch",
+    "rule": "The place's label leaves its side when the nearest object's ring lands on it.",
+    "file": "src/scene/label-side.ts",
+    "find": "if (ringOnLabel(current, mark, ring, box)) {",
+    "replace": "if (ringOnLabel(current, mark, ring, box) && current !== 'right') {",
+    "command": "npx vitest run src/scene/label-side.test.ts"
+  },
+  {
+    "id": "place-label-sides-in-order",
+    "part": "touch",
+    "rule": "The place's label tries the right, then below, then above, and never the left.",
+    "file": "src/scene/label-side.ts",
+    "find": "export const LABEL_SIDES = ['right', 'below', 'above'] as const;",
+    "replace": "export const LABEL_SIDES = ['right', 'above', 'below'] as const;",
+    "command": "npx vitest run src/scene/label-side.test.ts"
+  },
+  {
+    "id": "place-label-returns-when-well-clear",
+    "part": "touch",
+    "rule": "The place's label goes back to the right only once that place is clear by 2.5 times the margin.",
+    "file": "src/scene/label-side.ts",
+    "find": "returnFactor: 2.5,",
+    "replace": "returnFactor: 1,",
+    "command": "npx vitest run src/scene/label-side.test.ts"
+  },
+  {
+    "id": "place-label-right-without-a-ring",
+    "part": "touch",
+    "rule": "Where the nearest object is not marked, the place's label stands on the right.",
+    "file": "src/scene/label-side.ts",
+    "find": "if (ring === null) return 'right';",
+    "replace": "if (ring === null) return current;",
+    "command": "npx vitest run src/scene/label-side.test.ts"
+  },
+  {
+    "id": "place-label-is-placed-by-the-page",
+    "part": "touch",
+    "rule": "At the dashboard the page stands the place's label where the rule says, not always on the right.",
+    "file": "src/dashboard/dashboard.ts",
+    "find": "placeLabelSide = labelSide(placeLabelSide, mark, ringAt, box);",
+    "replace": "placeLabelSide = 'right';",
+    "command": "npm run build && npx playwright test tests/e2e/place-label.spec.ts"
+  },
+  {
+    "id": "questions-globe-clear-of-the-poles",
+    "part": "touch",
+    "rule": "A drag on the questions' globe never takes the camera past its limit at the poles.",
+    "file": "src/scene/ask-view.ts",
+    "find": "Math.min(Math.max(0, ASK_POLE_LATITUDE_DEG - base), turn.latitudeDeg + latitudeDeg),",
+    "replace": "turn.latitudeDeg + latitudeDeg,",
+    "command": "npx vitest run src/scene/ask-view.test.ts"
+  },
+  {
+    "id": "questions-globe-way-back-cuts-with-reduced-motion",
+    "part": "touch",
+    "rule": "With reduced motion the questions' globe is home in one cut.",
+    "file": "src/scene/ask-view.ts",
+    "find": "const keep = cut ? 0 : Math.exp(-ASK_HOME_RATE * Math.max(0, dtS));",
+    "replace": "const keep = Math.exp(-ASK_HOME_RATE * Math.max(0, dtS));",
+    "command": "npx vitest run src/scene/ask-view.test.ts"
+  },
+  {
+    "id": "questions-globe-way-back-arrives",
+    "part": "touch",
+    "rule": "The way back of the questions' globe ends exactly at home.",
+    "file": "src/scene/ask-view.ts",
+    "find": "    ? ASK_HOME\n    : next;",
+    "replace": "    ? next\n    : next;",
+    "command": "npx vitest run src/scene/ask-view.test.ts"
+  },
+  {
+    "id": "arrow-keys-step-in-rows",
+    "part": "touch",
+    "rule": "The arrow keys step through the objects row by row, left to right, as a page is read.",
+    "file": "src/scene/picking.ts",
+    "find": ".sort((a, b) => a[1] - b[1] || a[2] - b[2] || a[0] - b[0]);",
+    "replace": ".sort((a, b) => a[2] - b[2] || a[0] - b[0]);",
+    "command": "npx vitest run src/scene/picture-touch-rules.test.ts"
+  },
+  {
+    "id": "arrow-keys-wrap",
+    "part": "touch",
+    "rule": "A step past the last object goes to the first, and a step back from the first to the last.",
+    "file": "src/scene/picking.ts",
+    "find": ": (at + direction + order.length) % order.length;",
+    "replace": ": Math.max(0, Math.min(order.length - 1, at + direction));",
+    "command": "npx vitest run src/scene/picture-touch-rules.test.ts"
+  },
+  {
+    "id": "words-keep-their-ground",
+    "part": "touch",
+    "rule": "A press on a line of words, or within the ground it keeps, is on the words and not on the picture.",
+    "file": "src/scene/picking.ts",
+    "find": "x >= box.left - WORDS_GROUND.sidePx &&",
+    "replace": "x >= box.left &&",
+    "command": "npx vitest run src/scene/picture-touch-rules.test.ts"
+  },
+  {
+    "id": "no-coasting-with-reduced-motion",
+    "part": "touch",
+    "rule": "A globe let go does not coast with reduced motion.",
+    "file": "src/scene/picking.ts",
+    "find": "return !cancelled && !reducedMotion && sinceLastMoveMs < COAST_IF_MOVED_WITHIN_MS;",
+    "replace": "return !cancelled && sinceLastMoveMs < COAST_IF_MOVED_WITHIN_MS;",
+    "command": "npx vitest run src/scene/picture-touch-rules.test.ts"
+  },
+  {
+    "id": "picked-control-named-beside-an-answer",
+    "part": "touch",
+    "rule": "Beside an open answer the picked object's control reads \"Clear this object\", so no two controls have one name.",
+    "file": "src/core/answer-words.ts",
+    "find": "answerOpen ? ASK_CONTROLS.clearObject : ASK_CONTROLS.clear;",
+    "replace": "answerOpen ? ASK_CONTROLS.clear : ASK_CONTROLS.clear;",
+    "command": "npx vitest run src/core/answer-words.test.ts"
+  },
+  {
+    "id": "questions-escape-lets-the-object-go-first",
+    "part": "touch",
+    "rule": "At the questions Escape lets the picked object go and leaves the answer open; the next Escape closes the answer.",
+    "file": "src/touch/questions-touch.ts",
+    "find": "escapeFirst: true,",
+    "replace": "escapeFirst: false,",
+    "command": "npm run build && npx playwright test tests/e2e/ask-touch.spec.ts"
+  },
+  {
+    "id": "questions-leaving-clears-the-pick",
+    "part": "touch",
+    "rule": "Leaving the questions lets go of what was picked on their globe and finds the view at home.",
+    "file": "src/ask/ask.ts",
+    "find": "      picture?.setShown(show);",
+    "replace": "      if (show > 0) picture?.setShown(show);",
+    "command": "npm run build && npx playwright test tests/e2e/ask-touch.spec.ts"
+  },
+  {
+    "id": "questions-drag-does-not-pick",
+    "part": "touch",
+    "rule": "On the questions' globe a press that travels becomes a drag that turns the Earth, and picks nothing.",
+    "file": "src/touch/picture-touch.ts",
+    "find": "    if (!press.drag && press.type !== 'touch' && far > starts) {",
+    "replace": "    if (!press.drag && press.type !== 'touch' && far > starts * 1000) {",
+    "command": "npm run build && npx playwright test tests/e2e/ask-touch.spec.ts"
+  },
+  {
+    "id": "touch-device-gets-the-lighter-picture",
+    "part": "phone",
+    "rule": "A device whose main pointer is a finger gets the lighter picture.",
+    "file": "src/core/device-level.ts",
+    "find": "if (facts.coarsePointer) return { level: 'lighter', reason: { kind: 'touch' } };",
+    "replace": "if (facts.coarsePointer && facts.threads <= 4) return { level: 'lighter', reason: { kind: 'touch' } };",
+    "command": "npx vitest run src/core/device-level.test.ts"
+  },
+  {
+    "id": "weak-device-gets-the-lighter-picture",
+    "part": "phone",
+    "rule": "A device reporting at most 4 processor threads gets the lighter picture.",
+    "file": "src/core/device-level.ts",
+    "find": "export const WEAK_THREADS = 4;",
+    "replace": "export const WEAK_THREADS = 3;",
+    "command": "npx vitest run src/core/device-level.test.ts"
+  },
+  {
+    "id": "no-webgl-means-still-pictures",
+    "part": "phone",
+    "rule": "Where the browser cannot draw, the page shows still pictures whatever the address asks.",
+    "file": "src/core/device-level.ts",
+    "find": "if (!facts.webgl) return { level: 'still', reason: { kind: 'no-webgl' } };",
+    "replace": "if (!facts.webgl && facts.asked === null) return { level: 'still', reason: { kind: 'no-webgl' } };",
+    "command": "npx vitest run src/core/device-level.test.ts"
+  },
+  {
+    "id": "lighter-picture-pixel-ratio",
+    "part": "phone",
+    "rule": "The lighter picture draws at most 1.5 canvas pixels for each CSS pixel.",
+    "file": "src/core/device-level.ts",
+    "find": "lighter: { pixelRatio: 1.5,",
+    "replace": "lighter: { pixelRatio: 2,",
+    "command": "npx vitest run src/core/device-level.test.ts"
+  },
+  {
+    "id": "step-down-needs-two-slow-windows",
+    "part": "phone",
+    "rule": "The picture steps down only after two measured windows in a row were too slow.",
+    "file": "src/core/device-level.ts",
+    "find": "export const STEP_DOWN_WINDOWS = 2;",
+    "replace": "export const STEP_DOWN_WINDOWS = 1;",
+    "command": "npx vitest run src/core/device-level.test.ts"
+  },
+  {
+    "id": "step-down-below-27-pictures",
+    "part": "phone",
+    "rule": "A window counts as slow below 27 pictures a second, and not at 27 or more.",
+    "file": "src/core/device-level.ts",
+    "find": "export const STEP_DOWN_FPS = 27;",
+    "replace": "export const STEP_DOWN_FPS = 30;",
+    "command": "npx vitest run src/core/device-level.test.ts"
+  },
+  {
+    "id": "page-measures-pictures-not-frames",
+    "part": "phone",
+    "rule": "The page measures the pictures it really drew, not its animation frames.",
+    "file": "src/core/device-level.ts",
+    "find": "if (drew) this.drawn++;",
+    "replace": "this.drawn++;",
+    "command": "npx vitest run src/core/device-level.test.ts"
+  },
+  {
+    "id": "lightest-skips-frames-only-when-fast",
+    "part": "phone",
+    "rule": "The lightest picture leaves frames out only while the page runs at 56 frames a second or more.",
+    "file": "src/core/device-level.ts",
+    "find": "if (every <= 1 || frameRate < SKIP_ABOVE_FPS) return true;",
+    "replace": "if (every <= 1) return true;",
+    "command": "npx vitest run src/core/device-level.test.ts"
+  },
+  {
+    "id": "forced-level-never-steps-down",
+    "part": "phone",
+    "rule": "A level the address asked for is never stepped down.",
+    "file": "src/core/device-level.ts",
+    "find": "if (choice.level !== 'lighter' || choice.reason.kind === 'asked') return choice;",
+    "replace": "if (choice.level !== 'lighter') return choice;",
+    "command": "npx vitest run src/core/device-level.test.ts"
+  },
+  {
+    "id": "earth-fitted-within-the-width",
+    "part": "phone",
+    "rule": "On a phone the Earth is at most 82 percent of the window wide.",
+    "file": "src/core/device-level.ts",
+    "find": "widthShare: 0.82,",
+    "replace": "widthShare: 1,",
+    "command": "npx vitest run src/core/device-level.test.ts"
+  },
+  {
+    "id": "interval-wording-from-the-level",
+    "part": "method",
+    "rule": "The paragraph on the lighter picture states the interval the level computes at, not a fixed second.",
+    "file": "src/core/method-words.ts",
+    "find": "`and positions are recomputed ${everyWords(lighter.intervalMs)}, not",
+    "replace": "`and positions are recomputed ${everyWords(full.intervalMs)}, not",
+    "command": "npx vitest run src/core/method-words.test.ts"
+  },
+  {
+    "id": "still-pictures-time-is-penangs",
+    "part": "phone",
+    "rule": "The time the still pictures were made is said on Penang's own day.",
+    "file": "src/core/stop-one-words.ts",
+    "find": "const local = madeMs + PENANG_UTC_OFFSET_HOURS * MS_PER_HOUR;",
+    "replace": "const local = madeMs;",
+    "command": "npx vitest run src/core/stop-one-words.test.ts"
+  },
+  {
+    "id": "phone-sheet-wins-in-either-order",
+    "part": "phone",
+    "rule": "Every selector of the phone layout's sheet begins with html, so it wins whichever sheet arrives first.",
+    "file": "public/phone.css",
+    "find": "  html .words {",
+    "replace": "  .words {",
+    "command": "npx vitest run tests/unit/phone-sheet.test.ts"
+  },
+  {
+    "id": "picture-takes-no-gesture",
+    "part": "phone",
+    "rule": "A finger on the picture scrolls the page and two fingers zoom: the picture takes no gesture.",
+    "file": "public/phone.css",
+    "find": "touch-action: pan-y pinch-zoom;",
+    "replace": "touch-action: none;",
+    "command": "npx vitest run tests/unit/phone-sheet.test.ts"
+  },
+  {
+    "id": "zoom-is-not-disabled",
+    "part": "phone",
+    "rule": "The page never stops a visitor from zooming.",
+    "file": "index.html",
+    "find": "viewport-fit=cover\" />",
+    "replace": "viewport-fit=cover, maximum-scale=1\" />",
+    "command": "npx vitest run tests/unit/page-shell.test.ts"
+  },
+  {
+    "id": "no-number-without-javascript",
+    "part": "phone",
+    "rule": "With JavaScript off nothing can be computed, so the page shows no number.",
+    "file": "index.html",
+    "find": "          With JavaScript switched off, only this still picture can be shown.",
+    "replace": "          About 29,000 objects. With JavaScript switched off, only this still picture can be shown.",
+    "command": "npx vitest run tests/unit/page-shell.test.ts"
+  },
+  {
+    "id": "next-still-picture-fetched-ahead",
+    "part": "phone",
+    "rule": "Only the still picture of the place on screen and the next one are asked for.",
+    "file": "src/still/still.ts",
+    "find": "if (following !== undefined) picture(following);",
+    "replace": "for (const each of STILL_PLACES) picture(each);",
+    "command": "npm run build && npx playwright test tests/e2e/phone.spec.ts"
+  },
+  {
+    "id": "dashboard-phone-order",
+    "part": "phone",
+    "rule": "On a phone the location control comes before the line it adds, so it stays under the finger.",
+    "file": "src/dashboard/dashboard.ts",
+    "find": "rest.append(noteNearest, noteStation, go, domeRow, kinds, loc, elBoth, more);",
+    "replace": "rest.append(noteNearest, noteStation, go, domeRow, kinds, elBoth, loc, more);",
+    "command": "npm run build && npx playwright test tests/e2e/phone.spec.ts"
+  },
+  {
+    "id": "sideways-keeps-the-readers-place",
+    "part": "phone",
+    "rule": "A phone turned upright again is back at the place in the story the reader left.",
+    "file": "src/main.ts",
+    "find": "      ? keptPlace",
+    "replace": "      ? null",
+    "command": "npm run build && npx playwright test tests/e2e/phone.spec.ts"
+  },
+  {
+    "id": "still-picture-picks-nothing",
+    "part": "phone",
+    "rule": "Over a still picture a press picks nothing: there is no object in it to pick.",
+    "file": "src/dashboard/dashboard.ts",
+    "find": "} else touch.setActive(host.hasPicture);",
+    "replace": "} else touch.setActive(true);",
+    "command": "npm run build && npx playwright test tests/e2e/phone.spec.ts"
+  },
+  {
+    "id": "notes-under-the-name-keep-its-ground",
+    "part": "phone-fixes",
+    "rule": "On a phone, while any note of the dashboard is under the name’s row, the row stands on its own dark ground.",
+    "file": "src/dashboard/dashboard.ts",
+    "find": "document.documentElement.classList.toggle('notes-under', under);",
+    "replace": "document.documentElement.classList.toggle('notes-under', false);",
+    "command": "npm run build && npx playwright test tests/e2e/phone.spec.ts -g \"own dark ground\""
+  },
+  {
+    "id": "first-screen-words-go-from-the-notes-block",
+    "part": "phone-fixes",
+    "rule": "On a phone the first screen’s words give way from the top edge of the notes’ block, so they are mostly gone when the first note reaches them.",
+    "file": "src/dashboard/dashboard.ts",
+    "find": "const top = restTopPx - window.scrollY;",
+    "replace": "const top = firstNotePagePx - window.scrollY;",
+    "command": "npm run build && npx playwright test tests/e2e/phone.spec.ts -g \"own dark ground\""
+  },
+  {
+    "id": "sql-box-scrolls-on-a-phone",
+    "part": "phone-fixes",
+    "rule": "On a phone the SQL text is read in a box of its own that scrolls, so the engine’s line stays above the credit.",
+    "file": "src/ask/ask.css",
+    "find": "    overflow-y: auto;",
+    "replace": "    overflow-y: visible;",
+    "command": "npm run build && npx playwright test tests/e2e/phone.spec.ts -g \"short phone\""
+  },
+  {
+    "id": "earth-stays-while-the-sql-is-read",
+    "part": "phone-fixes",
+    "rule": "On a phone the Earth is not fitted to the room an open SQL text leaves: it stays as the answer had it.",
+    "file": "src/main.ts",
+    "find": "(elAsk.classList.contains('has-pick') || elAsk.classList.contains('is-sql'))",
+    "replace": "elAsk.classList.contains('has-pick')",
+    "command": "npm run build && npx playwright test tests/e2e/phone.spec.ts -g \"short phone\""
+  },
+  {
+    "id": "without-script-only-the-one-sentence",
+    "part": "phone-fixes",
+    "rule": "With JavaScript off the story’s words, which would lack their numbers, are not in the page: only the one sentence is.",
+    "file": "index.html",
+    "find": "body > :not(noscript) {",
+    "replace": "body > .none {",
+    "command": "npm run build && npx playwright test tests/e2e/phone.spec.ts -g \"JavaScript off\""
+  },
+  {
+    "id": "no-picture-line-says-which-objects",
+    "part": "phone-fixes",
+    "rule": "Where there is no picture, the line under an answer still says which objects its two totals are of.",
+    "file": "src/core/answer-words.ts",
+    "find": "${formatCount(total)} ${words}have a position now; ${rest}",
+    "replace": "${formatCount(total)} have a position now; ${rest}",
+    "command": "npx vitest run src/core/answer-words.test.ts"
+  },
+  {
+    "id": "sentence-leaves-a-ring-under-it",
+    "part": "phone-fixes",
+    "rule": "On a phone a picked object whose ring is under its own sentence sends the sentence to the bottom of the picture.",
+    "file": "src/scene/picking.ts",
+    "find": "const under = ringY > box.top - nearPx && ringY < box.bottom + nearPx;",
+    "replace": "const under = false;",
+    "command": "npx vitest run src/scene/picture-touch-rules.test.ts"
+  },
+  {
+    "id": "dashboard-moves-the-sentence",
+    "part": "phone-fixes",
+    "rule": "The dashboard applies that rule: an object tapped just under the count has its sentence at the bottom, clear of its ring.",
+    "file": "src/dashboard/dashboard.ts",
+    "find": "container.classList.toggle('pick-low', next.low);",
+    "replace": "container.classList.toggle('pick-low', false);",
+    "command": "npm run build && npx playwright test tests/e2e/phone.spec.ts -g \"picked high\""
+  },
+  {
+    "id": "questions-keep-sideways-swipes",
+    "part": "phone-fixes",
+    "rule": "On a phone the questions’ block takes a finger as the picture does: up and down scrolls, two fingers zoom, and a sideways swipe is not handed to the browser.",
+    "file": "src/ask/ask.css",
+    "find": "    touch-action: pan-y pinch-zoom;",
+    "replace": "    touch-action: auto;",
+    "command": "npx vitest run tests/unit/phone-sheet.test.ts"
+  },
+  {
+    "id": "readme-figures-are-the-sources",
+    "part": "readme",
+    "rule": "A figure the README states is the one its source file gives: a number typed differently fails the check.",
+    "file": "README.md",
+    "find": "32 of 33 published cases",
+    "replace": "33 of 33 published cases",
+    "command": "node tools/readme-figures.mjs"
+  },
+  {
+    "id": "refresh-interval-six-hours",
+    "part": "refresh",
+    "rule": "One browser asks the publisher for orbit data at most once in six hours.",
+    "file": "src/core/refresh.ts",
+    "find": "export const LIVE_REFRESH_MIN_INTERVAL_MS = 6 * MS_PER_HOUR;",
+    "replace": "export const LIVE_REFRESH_MIN_INTERVAL_MS = 1 * MS_PER_HOUR;",
+    "command": "npx vitest run src/core/refresh.test.ts"
+  },
+  {
+    "id": "refresh-off-by-address",
+    "part": "refresh",
+    "rule": "With data=snapshot in its address a page never asks for newer orbit data.",
+    "file": "src/core/refresh.ts",
+    "find": "  if (page.parameter === DATA_SNAPSHOT) return false;",
+    "replace": "  if (page.parameter === DATA_SNAPSHOT) return page.production;",
+    "command": "npx vitest run src/core/refresh.test.ts"
+  },
+  {
+    "id": "refresh-off-on-loopback",
+    "part": "refresh",
+    "rule": "A page served from the machine it is read on, or by the development server, does not ask for newer orbit data unless its address asks for it.",
+    "file": "src/core/refresh.ts",
+    "find": "  return page.production && !isPrivateHost(page.hostname);",
+    "replace": "  return page.production;",
+    "command": "npx vitest run src/core/refresh.test.ts"
+  },
+  {
+    "id": "refresh-waits-after-a-failed-round",
+    "part": "refresh",
+    "rule": "A round that did not succeed is not followed by another until six hours have passed, on a reload either.",
+    "file": "src/core/refresh.ts",
+    "find": "  return storedDataUsable(stored, nowMs, snapshotAtMs) ? 'use_stored' : 'wait';",
+    "replace": "  return storedDataUsable(stored, nowMs, snapshotAtMs) ? 'use_stored' : 'request';",
+    "command": "npx vitest run src/core/refresh.test.ts"
+  },
+  {
+    "id": "refresh-uses-a-young-stored-round",
+    "part": "refresh",
+    "rule": "Element sets fetched less than six hours ago are used from the browser’s storage and nothing is requested.",
+    "file": "src/core/refresh.ts",
+    "find": "  return storedDataUsable(stored, nowMs, snapshotAtMs) ? 'use_stored' : 'wait';",
+    "replace": "  return 'wait';",
+    "command": "npx vitest run src/core/refresh.test.ts"
+  },
+  {
+    "id": "refresh-header-is-the-seventeen-columns",
+    "part": "refresh",
+    "rule": "A fetched body is refused unless its first line is exactly the seventeen published column names.",
+    "file": "src/core/refresh.ts",
+    "find": "  if (header !== HEADER) {",
+    "replace": "  if (!header.startsWith('OBJECT_')) {",
+    "command": "npx vitest run src/core/refresh.test.ts"
+  },
+  {
+    "id": "refresh-row-count-is-plausible",
+    "part": "refresh",
+    "rule": "A fetched body is refused when it holds less than half or more than twice the rows of the snapshot’s file of the same query.",
+    "file": "src/core/refresh.ts",
+    "find": "    rows >= PLAUSIBLE_ROWS.leastShare * snapshotRows &&",
+    "replace": "    rows >= 0 &&",
+    "command": "npx vitest run src/core/refresh.test.ts"
+  },
+  {
+    "id": "refresh-epoch-has-one-form",
+    "part": "refresh",
+    "rule": "A fetched body is refused for one epoch that is not a real date and time in the one fixed form, which is what lets two epochs be compared as text.",
+    "file": "src/core/refresh.ts",
+    "find": "  return EPOCH_FORM.test(text) && parseUtcTimestamp(text) !== null;",
+    "replace": "  return parseUtcTimestamp(text) !== null;",
+    "command": "npx vitest run src/core/refresh.test.ts"
+  },
+  {
+    "id": "refresh-row-has-a-catalogue-number",
+    "part": "refresh",
+    "rule": "A fetched body is refused for one row whose catalogue number is not a whole number.",
+    "file": "src/core/refresh.ts",
+    "find": "    if (!/^\\d{1,9}$/.test(number)) {",
+    "replace": "    if (!/^\\d{0,9}/.test(number)) {",
+    "command": "npx vitest run src/core/refresh.test.ts"
+  },
+  {
+    "id": "refresh-duplicate-rule-is-the-pipelines",
+    "part": "refresh",
+    "rule": "Of several fetched element sets for one object the newest epoch is kept, and between equal epochs the first file and then the earlier row: the copy the pipeline’s SQL rule keeps on the same cases.",
+    "file": "src/core/refresh.ts",
+    "find": "      if (held === undefined || row.epoch > held.epoch) best.set(row.noradId, row);",
+    "replace": "      if (held === undefined || row.epoch >= held.epoch) best.set(row.noradId, row);",
+    "command": "npx vitest run src/core/refresh.test.ts"
+  },
+  {
+    "id": "refresh-duplicate-rule-on-the-raw-files",
+    "part": "refresh",
+    "rule": "The page’s duplicate rule, run on the snapshot’s own raw files, keeps for every drawn object the very line the pipeline kept.",
+    "file": "src/core/refresh.ts",
+    "find": "  const kept = [...best.values()].sort((a, b) => a.noradId - b.noradId);",
+    "replace": "  const kept = [...best.values()].sort((a, b) => b.noradId - a.noradId);",
+    "command": "npx vitest run tests/unit/refresh-real-files.test.ts"
+  },
+  {
+    "id": "refresh-draws-only-what-the-snapshot-classifies",
+    "part": "refresh",
+    "rule": "An object of the fresh data is drawn only when the snapshot draws it and its element set can be used; the others are counted.",
+    "file": "src/core/refresh.ts",
+    "find": "    else if (!isUsable(noradId)) unusable++;",
+    "replace": "    else if (noradId < 0) unusable++;",
+    "command": "npx vitest run src/core/refresh.test.ts"
+  },
+  {
+    "id": "refresh-stops-on-any-status-but-200",
+    "part": "refresh",
+    "rule": "Any answer other than HTTP 200 ends the round: no further request, no retry, nothing used.",
+    "file": "src/data/live-refresh.ts",
+    "find": "    if (answer.status !== 200) {",
+    "replace": "    if (answer.status >= 400) {",
+    "command": "npx vitest run src/data/live-refresh.test.ts"
+  },
+  {
+    "id": "refresh-round-is-stored-before-it-is-asked",
+    "part": "refresh",
+    "rule": "The time of a round is stored before its first request leaves, so that a round cut short still counts for six hours.",
+    "file": "src/data/live-refresh.ts",
+    "find": "      if (plan !== 'request') return null;",
+    "replace": "      return null;",
+    "command": "npx vitest run src/data/live-refresh.test.ts"
+  },
+  {
+    "id": "refresh-partial-round-is-not-used",
+    "part": "refresh",
+    "rule": "A body that is not the expected CSV ends the round, whatever arrived before it.",
+    "file": "src/data/live-refresh.ts",
+    "find": "      return ended('not_the_expected_csv', `file ${String(i + 1)}: ${file.reason}`, requests);",
+    "replace": "      continue;",
+    "command": "npx vitest run src/data/live-refresh.test.ts"
+  },
+  {
+    "id": "refresh-needs-storage",
+    "part": "refresh",
+    "rule": "A browser whose storage cannot be read asks for nothing: a round that cannot be remembered could be repeated on every load.",
+    "file": "src/data/live-refresh.ts",
+    "find": "    return snapshot('no_storage', 'the storage could not be used, so no round was asked for', 0);",
+    "replace": "    stored = null;\n    plan = 'request';",
+    "command": "npx vitest run src/data/live-refresh.test.ts"
+  },
+  {
+    "id": "reload-keeps-every-object-in-its-place",
+    "part": "refresh",
+    "rule": "An object with no usable element set after a reload keeps its place in every array and is marked as withdrawn, never as placed.",
+    "file": "src/orbit/batch.ts",
+    "find": "        ? ({ ok: false, reason: 'withdrawn' } as const)",
+    "replace": "        ? ({ ok: false, reason: 'decayed' } as const)",
+    "command": "npx vitest run src/orbit/reload.test.ts"
+  },
+  {
+    "id": "reload-drops-what-left-the-data",
+    "part": "refresh",
+    "rule": "An object that is no longer in the fresh data is no longer computed from its old element set.",
+    "file": "src/orbit/session.ts",
+    "find": "          joined.drawn[i] === 1 ? (usable.get(noradId) ?? null) : null,",
+    "replace": "          joined.drawn[i] === 1 ? (usable.get(noradId) ?? null) : (this.#records[i] ?? null),",
+    "command": "npx vitest run src/orbit/reload.test.ts"
+  },
+  {
+    "id": "data-date-is-an-age-for-a-day",
+    "part": "refresh",
+    "rule": "Fetched element sets are stated by their age in whole hours for a day, and by their day after that.",
+    "file": "src/core/stop-one-words.ts",
+    "find": "export const REFRESH_AGE_IN_HOURS_BELOW = 24;",
+    "replace": "export const REFRESH_AGE_IN_HOURS_BELOW = 240;",
+    "command": "npx vitest run src/core/stop-one-words.test.ts"
+  },
+  {
+    "id": "refresh-begins-after-the-settled-picture",
+    "part": "refresh",
+    "rule": "Nothing of the refresh is loaded or asked for before the first points are drawn and the first picture has settled.",
+    "file": "src/main.ts",
+    "find": "    if (beginRefresh !== null && probe.live && (settled || scene === null)) {",
+    "replace": "    if (beginRefresh !== null && probe.live) {",
+    "command": "npm run build && npx playwright test tests/e2e/refresh.spec.ts -g \"before the first points\""
+  },
+  {
+    "id": "credit-states-the-data-in-use",
+    "part": "refresh",
+    "rule": "The credit states the date of the element sets the page computes from: the age of fetched ones, the snapshot’s day otherwise.",
+    "file": "src/main.ts",
+    "find": "        dataDate = { source: 'refresh', atMs: result.requestedAtMs };",
+    "replace": "        dataDate ??= { source: 'refresh', atMs: result.requestedAtMs };",
+    "command": "npm run build && npx playwright test tests/e2e/refresh.spec.ts -g \"arrives whole\""
+  },
+  {
+    "id": "new-data-is-not-a-crossing",
+    "part": "refresh",
+    "rule": "An object that moved because its element set was replaced did not cross the horizon: the first answer from new data is not compared with the last from old.",
+    "file": "src/dashboard/dashboard.ts",
+    "find": "        !newData &&\n",
+    "replace": "",
+    "command": "npm run build && npx playwright test tests/e2e/refresh.spec.ts -g \"without moving the reader\""
+  },
+  {
+    "id": "storage-holds-the-texts-and-the-time-only",
+    "part": "refresh",
+    "rule": "The browser’s storage holds the fetched texts, their time and the time of the last round, and nothing else.",
+    "file": "src/data/refresh-store.ts",
+    "find": "  filesAtMs: round.filesAtMs,\n});",
+    "replace": "  filesAtMs: round.filesAtMs,\n  visitMs: Date.now(),\n});",
+    "command": "npm run build && npx playwright test tests/e2e/refresh.spec.ts -g \"keeps only the fetched texts\""
+  },
+  {
+    "id": "request-carries-no-page-address",
+    "part": "refresh",
+    "rule": "A request to the publisher carries no cookie and no address of the page it came from.",
+    "file": "src/core/refresh.ts",
+    "find": "  referrerPolicy: 'no-referrer',",
+    "replace": "  referrerPolicy: 'unsafe-url',",
+    "command": "npm run build && npx playwright test tests/e2e/refresh.spec.ts -g \"keeps only the fetched texts\""
+  },
+  {
+    "id": "blocked-data-site-leaves-the-snapshot",
+    "part": "refresh",
+    "rule": "When the publisher cannot be reached the page computes from its bundled snapshot and shows the snapshot’s date.",
+    "file": "src/main.ts",
+    "find": "        if (result.kind === 'snapshot') {\n          probe.data.detail = result.detail;\n          return;\n        }",
+    "replace": "        if (result.kind === 'snapshot') {\n          probe.data.detail = result.detail;\n          dataDate = { source: 'refresh', atMs: Date.now() };\n          writeCredit();\n          return;\n        }",
+    "command": "npm run build && npx playwright test tests/e2e/refresh.spec.ts -g \"with the data site blocked\""
+  },
+  {
+    "id": "refresh-follows-no-redirect",
+    "part": "refresh",
+    "rule": "A request to the publisher follows no redirect: a redirect ends the round after one request.",
+    "file": "src/core/refresh.ts",
+    "find": "  redirect: 'error',",
+    "replace": "  redirect: 'follow',",
+    "command": "npx vitest run src/core/refresh.test.ts"
+  },
+  {
+    "id": "refresh-worker-sends-as-the-rule-states",
+    "part": "refresh",
+    "rule": "The worker sends every request with the options the rule states, and with no others.",
+    "file": "src/data/refresh.worker.ts",
+    "find": "await fetch(url, REQUEST_OPTIONS)",
+    "replace": "await fetch(url)",
+    "command": "npx vitest run src/core/refresh.test.ts"
+  },
+  {
+    "id": "refresh-off-on-a-private-network",
+    "part": "refresh",
+    "rule": "A page served from an address of a private network does not ask for newer orbit data unless its address asks for it.",
+    "file": "src/core/refresh.ts",
+    "find": "    (first === 192 && second === 168) ||",
+    "replace": "    (first === 192 && second === 169) ||",
+    "command": "npx vitest run src/core/refresh.test.ts"
+  },
+  {
+    "id": "refresh-body-ends-with-a-line-ending",
+    "part": "refresh",
+    "rule": "A body that does not end with a line ending was cut inside its last row and is refused whole.",
+    "file": "src/core/refresh.ts",
+    "find": "  if (!text.endsWith('\\n')) {",
+    "replace": "  if (text === '') {",
+    "command": "npx vitest run src/core/refresh.test.ts"
+  },
+  {
+    "id": "refresh-body-holds-eight-tenths-of-the-rows",
+    "part": "refresh",
+    "rule": "A body that holds fewer than eight tenths of the rows of the snapshot’s file of the same query is refused.",
+    "file": "src/core/refresh.ts",
+    "find": "export const PLAUSIBLE_ROWS = { leastShare: 0.8, mostMultiple: 2 } as const;",
+    "replace": "export const PLAUSIBLE_ROWS = { leastShare: 0.5, mostMultiple: 2 } as const;",
+    "command": "npx vitest run src/core/refresh.test.ts"
+  },
+  {
+    "id": "refresh-kept-data-is-newer-than-the-snapshot",
+    "part": "refresh",
+    "rule": "Texts a browser holds are used only when their round began after the snapshot’s own orbit data was downloaded.",
+    "file": "src/core/refresh.ts",
+    "find": "    stored.filesAtMs > snapshotAtMs &&",
+    "replace": "    stored.filesAtMs > 0 &&",
+    "command": "npx vitest run src/core/refresh.test.ts"
+  },
+  {
+    "id": "refresh-failed-round-keeps-the-earlier-texts",
+    "part": "refresh",
+    "rule": "A round that begins leaves the texts of the last round that succeeded in the browser’s storage.",
+    "file": "src/data/live-refresh.ts",
+    "find": "        files: keep ? (held?.files ?? null) : null,",
+    "replace": "        files: null,",
+    "command": "npx vitest run src/data/live-refresh.test.ts"
+  },
+  {
+    "id": "refresh-failed-round-uses-the-earlier-texts",
+    "part": "refresh",
+    "rule": "When a round fails, the page computes from the texts of an earlier round and not from the snapshot, with no request added.",
+    "file": "src/data/live-refresh.ts",
+    "find": "      ? use('kept', stored?.filesAtMs ?? nowMs, held.files, sent, { reason, detail })",
+    "replace": "      ? snapshot(reason, detail, sent)",
+    "command": "npx vitest run src/data/live-refresh.test.ts"
+  },
+  {
+    "id": "refused-round-leaves-earlier-data-on-the-page",
+    "part": "refresh",
+    "rule": "After a refused round the page shows the data of the earlier round and states its age.",
+    "file": "src/data/live-refresh.ts",
+    "find": "    return use('stored', stored?.filesAtMs ?? nowMs, held.files, 0);",
+    "replace": "    return use('stored', nowMs, held.files, 0);",
+    "command": "npm run build && npx playwright test tests/e2e/refresh.spec.ts -g \"a round that is refused\""
+  },
+  {
+    "id": "only-a-placed-object-can-be-picked",
+    "part": "refresh",
+    "rule": "An object can be picked, and stays picked, only while the orbit worker places it.",
+    "file": "src/scene/picking.ts",
+    "find": "  return index >= 0 && placed[index] === 1;",
+    "replace": "  return index >= 0;",
+    "command": "npx vitest run src/scene/picking.test.ts"
+  },
+  {
+    "id": "picked-object-that-leaves-the-data-is-let-go",
+    "part": "refresh",
+    "rule": "A picked object that the newer orbit data no longer holds is let go: no sentence stays and no path is asked for.",
+    "file": "src/touch/picture-touch.ts",
+    "find": "      if (!canBePicked(frame.placed, picked.index)) {\n        clear(true);\n        return;\n      }",
+    "replace": "      if (!canBePicked(frame.placed, picked.index)) {\n        return;\n      }",
+    "command": "npm run build && npx playwright test tests/e2e/refresh.spec.ts -g \"lets go of a picked object\""
+  },
+  {
+    "id": "shortcut-without-a-position-cannot-be-pressed",
+    "part": "refresh",
+    "rule": "A shortcut whose object has no position in the orbit data in use is disabled and says so.",
+    "file": "src/dashboard/dashboard.ts",
+    "find": "        button.disabled = !there;",
+    "replace": "        button.disabled = false;",
+    "command": "npm run build && npx playwright test tests/e2e/refresh.spec.ts -g \"lets go of a picked object\""
+  },
+  {
+    "id": "foot-device-line-is-two-short-sentences",
+    "part": "method",
+    "rule": "The foot says which picture a device is shown and why in two short sentences; what is lighter is the method page’s to say.",
+    "file": "src/core/foot-words.ts",
+    "find": "    `All ${count} objects with a position are still drawn and counted.`\n  );",
+    "replace": "    `All ${count} objects with a position are still drawn and counted, so every number means the same as on a desktop.`\n  );",
+    "command": "npx vitest run src/core/foot-words.test.ts"
+  },
+  {
+    "id": "foot-is-one-window-on-a-phone",
+    "part": "method",
+    "rule": "On a phone the foot is no taller than the window: its heading and its last line are on one screen.",
+    "file": "src/chrome/foot.css",
+    "find": "    padding: 15vh var(--edge) calc(var(--credit) + 26px);",
+    "replace": "    padding: 40vh var(--edge) calc(var(--credit) + 26px);",
+    "command": "npm run build && npx playwright test tests/e2e/phone.spec.ts -g \"every resting place has its words\""
+  },
+  {
+    "id": "method-says-what-is-lighter",
+    "part": "method",
+    "rule": "The method page states which devices are shown the lighter picture, from the rule’s own thresholds.",
+    "file": "src/core/method-words.ts",
+    "find": "`A touch device, and a device that reports at most ${formatCount(WEAK_THREADS)} processor threads",
+    "replace": "`A touch device, and a device that reports at most ${formatCount(8)} processor threads",
+    "command": "npx vitest run src/core/method-words.test.ts"
+  },
+  {
+    "id": "station-times-may-be-from-newer-data",
+    "part": "method",
+    "rule": "The method page does not say the station’s times come from the bundled data alone: a page may have fetched newer.",
+    "file": "src/core/method-words.ts",
+    "find": ", or from newer orbit data once the page has fetched some, and drift as that ages.`",
+    "replace": ", and drift as that ages.`",
+    "command": "npx vitest run src/core/method-words.test.ts"
+  }
+]

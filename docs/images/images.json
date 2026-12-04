@@ -1,0 +1,42 @@
+{
+  "made_by": "node tools/capture-readme.mjs",
+  "browser": "Chrome 158.0.8127.89, headless",
+  "files": [
+    {
+      "file": "first-screen-1440x900.png",
+      "what": "The first screen at a desk",
+      "made_utc": "2026-12-03T20:41:27.704Z",
+      "window": {
+        "width": 1440,
+        "height": 900
+      },
+      "device_pixels_per_css_pixel": 1,
+      "bytes": 787414,
+      "sha256": "92481bc0b29896b7faefdbd93fbf49c951f289fdb0f5ee609f99b2c425608b28"
+    },
+    {
+      "file": "dashboard-1440x900.png",
+      "what": "The dashboard by its direct address",
+      "made_utc": "2026-12-03T20:41:36.566Z",
+      "window": {
+        "width": 1440,
+        "height": 900
+      },
+      "device_pixels_per_css_pixel": 1,
+      "bytes": 911497,
+      "sha256": "86171d1cf4b3d913b59e84353432548acc9abab8ee135b99d1a798a7015d5d8f"
+    },
+    {
+      "file": "phone-430x932.png",
+      "what": "The first screen in an emulated phone, not a phone",
+      "made_utc": "2026-12-03T20:41:45.080Z",
+      "window": {
+        "width": 430,
+        "height": 932
+      },
+      "device_pixels_per_css_pixel": 2,
+      "bytes": 815230,
+      "sha256": "cd84b36d0b6f96d0582d46faab8969d7a5c6069e42bdc1f95e555a44a2e8e66b"
+    }
+  ]
+}

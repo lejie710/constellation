@@ -1,0 +1,304 @@
+{
+  "command": "node tools/write-proof.mjs",
+  "snapshot": {
+    "elementsRetrievedUtc": "2026-12-01T01:56:06Z",
+    "catalogueThroughDay": "2026-11-30",
+    "lastLaunchDay": "2026-11-29",
+    "lastYear": 2026,
+    "drawn": 29401,
+    "working": 16913,
+    "starlink": 11181,
+    "junk": 12480,
+    "since": {
+      "year": 2024,
+      "since": 10318,
+      "working": 16913
+    },
+    "cities": 1251,
+    "catalogueRows": 71478
+  },
+  "database": {
+    "engine": "SQLite",
+    "version": "3.54.1",
+    "evidence": "evidence/database-choice/report.md"
+  },
+  "frameRate": {
+    "desktop": {
+      "measuredUtc": "2026-12-04T03:56:56Z",
+      "system": "Windows_NT 10.0.26100, x64, 16 logical processors",
+      "browser": "Chrome 158.0.8127.108, headless, a window of 1440 by 900, one device pixel for each CSS pixel",
+      "graphics": "the machine’s graphics processor, through Direct3D 11",
+      "headless": true,
+      "objects": 29397,
+      "runs": 3,
+      "casesPerRun": 10,
+      "picturesPerSecondAtLeast": 50,
+      "percentOfFramesAtLeast": 95,
+      "frameLimitMs": 34,
+      "passes": true,
+      "misses": 0,
+      "lowestPicturesPerSecond": 59.4,
+      "lowestWithinSharePercent": 100,
+      "longestFrameMs": 33.5,
+      "evidence": "evidence/frame-rate/desktop.md"
+    },
+    "phone": {
+      "measuredUtc": "2026-12-03T18:42:03Z",
+      "system": "Windows_NT 10.0.26100, x64, 16 logical processors",
+      "browser": "Chrome 158.0.8127.89, headless, emulating a phone: a window of 430 by 932, three device pixels for each CSS pixel, touch",
+      "graphics": "the machine’s graphics processor, through Direct3D 11",
+      "objects": 29397,
+      "targetPicturesPerSecond": 30,
+      "declaredRate": 4,
+      "rates": [
+        {
+          "rate": 1,
+          "startedAs": "lighter",
+          "endedAs": "lighter",
+          "figures": 7,
+          "lowestPicturesPerSecond": 59.8,
+          "underTarget": 0
+        },
+        {
+          "rate": 4,
+          "startedAs": "lighter",
+          "endedAs": "lighter",
+          "figures": 7,
+          "lowestPicturesPerSecond": 39.6,
+          "underTarget": 0
+        },
+        {
+          "rate": 6,
+          "startedAs": "lighter",
+          "endedAs": "lightest",
+          "figures": 7,
+          "lowestPicturesPerSecond": 27.4,
+          "underTarget": 3
+        }
+      ],
+      "evidence": "evidence/phone/frame-rate.md"
+    }
+  },
+  "firstPaint": {
+    "desktop": {
+      "measuredUtc": "2026-12-04T03:39:12Z",
+      "system": "Windows_NT 10.0.26100, x64, 16 logical processors",
+      "browser": "Chrome 158.0.8127.108, headless, 1440 by 900",
+      "graphics": "the machine’s graphics processor, through Direct3D 11",
+      "megabitsPerSecond": 1.6,
+      "delayMs": 150,
+      "runsPerCase": 3,
+      "objects": 29401,
+      "limits": {
+        "throttled": {
+          "earthMs": 3000,
+          "pointsMs": 10000
+        },
+        "unthrottled": {
+          "pointsMs": 3000
+        }
+      },
+      "cases": [
+        {
+          "compression": "gzip, level 6",
+          "throttled": true,
+          "sentenceMs": 628,
+          "earthMs": 2977,
+          "worstEarthMs": 2981,
+          "pointsMs": 9952,
+          "worstPointsMs": 10063,
+          "bytesBeforePoints": 1644964
+        },
+        {
+          "compression": "gzip, level 9",
+          "throttled": true,
+          "sentenceMs": 620,
+          "earthMs": 2938,
+          "worstEarthMs": 2952,
+          "pointsMs": 9945,
+          "worstPointsMs": 9997,
+          "bytesBeforePoints": 1635760
+        },
+        {
+          "compression": "brotli, quality 11",
+          "throttled": true,
+          "sentenceMs": 640,
+          "earthMs": 2793,
+          "worstEarthMs": 2852,
+          "pointsMs": 8785,
+          "worstPointsMs": 8792,
+          "bytesBeforePoints": 1396762
+        },
+        {
+          "compression": "none",
+          "throttled": true,
+          "sentenceMs": 812,
+          "earthMs": 5432,
+          "worstEarthMs": 5456,
+          "pointsMs": 27747,
+          "worstPointsMs": 27935,
+          "bytesBeforePoints": 5171586
+        },
+        {
+          "compression": "gzip, level 6",
+          "throttled": false,
+          "sentenceMs": 124,
+          "earthMs": 709,
+          "worstEarthMs": 896,
+          "pointsMs": 1156,
+          "worstPointsMs": 1505,
+          "bytesBeforePoints": 1644964
+        }
+      ],
+      "evidence": "evidence/first-paint/report.md"
+    },
+    "phone": {
+      "measuredUtc": "2026-12-04T03:43:22Z",
+      "system": "Windows_NT 10.0.26100, x64, 16 logical processors",
+      "browser": "Chrome 158.0.8127.108, headless, emulating a phone: a window of 430 by 932, three device pixels for each CSS pixel, touch, the lighter picture",
+      "graphics": "the machine’s graphics processor, through Direct3D 11",
+      "megabitsPerSecond": 1.6,
+      "delayMs": 150,
+      "runsPerCase": 3,
+      "objects": 29401,
+      "limits": {
+        "throttled": {
+          "earthMs": 3000,
+          "pointsMs": 10000
+        },
+        "unthrottled": {
+          "pointsMs": 3000
+        }
+      },
+      "cases": [
+        {
+          "compression": "gzip, level 6",
+          "throttled": true,
+          "sentenceMs": 672,
+          "earthMs": 2986,
+          "worstEarthMs": 3023,
+          "pointsMs": 9964,
+          "worstPointsMs": 10076,
+          "bytesBeforePoints": 1648165
+        },
+        {
+          "compression": "gzip, level 9",
+          "throttled": true,
+          "sentenceMs": 664,
+          "earthMs": 2995,
+          "worstEarthMs": 3003,
+          "pointsMs": 10019,
+          "worstPointsMs": 10029,
+          "bytesBeforePoints": 1638959
+        },
+        {
+          "compression": "brotli, quality 11",
+          "throttled": true,
+          "sentenceMs": 628,
+          "earthMs": 2829,
+          "worstEarthMs": 2830,
+          "pointsMs": 8776,
+          "worstPointsMs": 8798,
+          "bytesBeforePoints": 1399471
+        },
+        {
+          "compression": "none",
+          "throttled": true,
+          "sentenceMs": 888,
+          "earthMs": 5491,
+          "worstEarthMs": 5512,
+          "pointsMs": 27932,
+          "worstPointsMs": 27942,
+          "bytesBeforePoints": 5181370
+        },
+        {
+          "compression": "gzip, level 6",
+          "throttled": false,
+          "sentenceMs": 124,
+          "earthMs": 692,
+          "worstEarthMs": 737,
+          "pointsMs": 1249,
+          "worstPointsMs": 1419,
+          "bytesBeforePoints": 1648165
+        }
+      ],
+      "evidence": "evidence/first-paint/phone.md"
+    }
+  },
+  "sources": [
+    {
+      "publisher": "CelesTrak",
+      "terms": "No licence is stated on the publisher's pages for the element sets or the catalogue. The element sets are republished from data issued through Space-Track.org; the catalogue is the publisher's own compilation, and its terms are not stated either. Both are used with credit: CelesTrak, from data published through Space-Track.org. That this use is allowed is this project's reading of those pages, not a permission the publisher has stated. The publisher asks for one download per data update per network address; each file below was requested once.",
+      "files": 7,
+      "firstRetrievedUtc": "2026-12-01T01:38:25Z",
+      "lastRetrievedUtc": "2026-12-01T01:56:06Z"
+    },
+    {
+      "publisher": "NASA Earth Observatory",
+      "terms": "Published by NASA for public use, with credit to NASA Earth Observatory. The NASA name and insignia are not used and no endorsement is implied.",
+      "files": 2,
+      "firstRetrievedUtc": "2026-12-01T01:59:36Z",
+      "lastRetrievedUtc": "2026-12-01T01:59:38Z"
+    },
+    {
+      "publisher": "Natural Earth",
+      "terms": "Public domain. Taken from Natural Earth's own repository, which publishes the GeoJSON form of its files.",
+      "files": 5,
+      "firstRetrievedUtc": "2026-12-01T01:59:39Z",
+      "lastRetrievedUtc": "2026-12-02T08:48:37Z"
+    }
+  ],
+  "libraries": [
+    {
+      "name": "satellite.js",
+      "version": "7.2.0",
+      "licence": "MIT"
+    },
+    {
+      "name": "sql.js",
+      "version": "1.17.0",
+      "licence": "MIT"
+    },
+    {
+      "name": "three",
+      "version": "0.187.0",
+      "licence": "MIT"
+    }
+  ],
+  "evidence": [
+    "evidence/clean-copy/report.json",
+    "evidence/database-choice/report.json",
+    "evidence/database-choice/report.md",
+    "evidence/downloads/fonts.json",
+    "evidence/downloads/npm-packages.json",
+    "evidence/downloads/python-packages.json",
+    "evidence/first-paint/phone.json",
+    "evidence/first-paint/phone.md",
+    "evidence/first-paint/report.json",
+    "evidence/first-paint/report.md",
+    "evidence/frame-rate/desktop.json",
+    "evidence/frame-rate/desktop.md",
+    "evidence/orbit-model/case-31-diagnosis.json",
+    "evidence/orbit-model/cases.json",
+    "evidence/orbit-model/cases.md",
+    "evidence/phone/frame-rate.json",
+    "evidence/phone/frame-rate.md",
+    "evidence/pipeline/accounting.json",
+    "evidence/pipeline/accounting.md",
+    "evidence/pipeline/object-format.json",
+    "evidence/pipeline/object-format.md",
+    "evidence/pipeline/reclassified.csv",
+    "evidence/pipeline/rejects.csv",
+    "evidence/pipeline/repeatability.json",
+    "evidence/pipeline/repeatability.md",
+    "evidence/repository/wording-check.json",
+    "evidence/repository/wording-check.md",
+    "evidence/station/2026-12-02.json",
+    "evidence/station/2026-12-03.json",
+    "evidence/station/can-it-fail.md",
+    "evidence/station/downloads.json",
+    "evidence/station/summary.md",
+    "evidence/tests-can-fail/report.json",
+    "evidence/tests-can-fail/report.md"
+  ]
+}

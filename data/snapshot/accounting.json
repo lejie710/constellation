@@ -1,0 +1,84 @@
+{
+  "catalogue": {
+    "path": "data/raw/celestrak/satcat.csv",
+    "rows_kept": 71478,
+    "rows_read": 71478,
+    "unaccounted": 0
+  },
+  "inputs": [
+    {
+      "path": "data/raw/celestrak/gp_active.csv",
+      "rows_read": 16927
+    },
+    {
+      "path": "data/raw/celestrak/gp_name_deb.csv",
+      "rows_read": 10306
+    },
+    {
+      "path": "data/raw/celestrak/gp_name_rb.csv",
+      "rows_read": 2204
+    }
+  ],
+  "rows_kept": 29401,
+  "rows_read": 29437,
+  "rules": [
+    {
+      "effect": "dropped",
+      "id": "unreadable",
+      "rows": 0,
+      "rule": "An element set is unreadable when its row does not have seventeen fields, its catalogue number is not a whole number, its epoch is not a real date and time written as YYYY-MM-DDTHH:MM:SS.ffffff, one of its nine orbital fields is not written as a number, or its ephemeris type, element set number or revolution number is not a whole number.",
+      "sql_file": "pipeline/sql/rules/unreadable.sql"
+    },
+    {
+      "effect": "merged",
+      "id": "duplicate",
+      "rows": 22,
+      "rule": "Where one catalogue number has more than one element set, the newest epoch is kept; between equal epochs the first file in reading order (the active group, then the debris search, then the rocket-body search) and then the earlier row is kept, and every other copy is merged into it.",
+      "sql_file": "pipeline/sql/rules/duplicate.sql"
+    },
+    {
+      "effect": "dropped",
+      "id": "not_in_catalogue",
+      "rows": 0,
+      "rule": "An element set whose catalogue number has no row in the catalogue is dropped, because what the object is can only come from the catalogue.",
+      "sql_file": "pipeline/sql/rules/not_in_catalogue.sql"
+    },
+    {
+      "effect": "dropped",
+      "id": "decayed",
+      "rows": 0,
+      "rule": "An element set of an object the catalogue records as decayed is dropped.",
+      "sql_file": "pipeline/sql/rules/decayed.sql"
+    },
+    {
+      "effect": "dropped",
+      "id": "docked",
+      "rows": 14,
+      "rule": "An element set of an object the catalogue records as docked to another object is dropped, because a docked object has no orbit of its own to draw.",
+      "sql_file": "pipeline/sql/rules/docked.sql"
+    },
+    {
+      "effect": "dropped",
+      "id": "not_in_earth_orbit",
+      "rows": 0,
+      "rule": "An element set of an object that has not decayed, is not docked and still fails the Earth-orbit rule (another centre or another orbit type) is dropped.",
+      "sql_file": "pipeline/sql/rules/not_in_earth_orbit.sql"
+    },
+    {
+      "effect": "reclassified",
+      "id": "name_suggests_other_type",
+      "rows": 16,
+      "rule": "A kept object whose name contains R/B or DEB, the words the two name searches ask for, but whose catalogue type is not that one, takes its kind from the catalogue and is listed as reclassified.",
+      "sql_file": "pipeline/sql/rules/name_suggests_other_type.sql"
+    },
+    {
+      "effect": "noted",
+      "id": "active_group_not_working",
+      "rows": 0,
+      "rule": "A kept object that arrived in the publisher's active group but is not a working payload in the catalogue keeps the catalogue's kind and is listed.",
+      "sql_file": "pipeline/sql/rules/active_group_not_working.sql"
+    }
+  ],
+  "schema_version": 1,
+  "unaccounted": 0
+}

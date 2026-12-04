@@ -1,0 +1,76 @@
+/* The typefaces, shipped with the page so the look is the same on every device. All three are
+   under the SIL Open Font Licence 1.1; the licence texts are beside the files in public/fonts.
+   Latin subset, only the weights the page uses, and no request to another address.
+
+     Newsreader 400          the sentences
+     Sofia Sans 300/400/600  everything small
+     Cascadia Mono 400       text shown as code
+
+   font-display: swap, so words are readable at once in a fallback and change face when the file
+   has arrived. So that the change moves nothing, each family has a fallback made from a face the
+   device already has, scaled to set as wide as the shipped one (size-adjust), and every line
+   height on the page is a multiple of the font size, not of the face's own measures. */
+
+@font-face {
+  font-family: 'Newsreader';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/newsreader-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Sofia Sans';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url('/fonts/sofia-sans-latin-300-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Sofia Sans';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/sofia-sans-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Sofia Sans';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/sofia-sans-latin-600-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Cascadia Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/cascadia-mono-latin-400-normal.woff2') format('woff2');
+}
+
+/* The fallbacks. The percentages are measured: the width of the first screen's sentence and of
+   its small line in the shipped face, over the width of the same words in the device's face. */
+@font-face {
+  font-family: 'Newsreader Fallback';
+  src: local('Georgia');
+  size-adjust: 96.8%;
+}
+@font-face {
+  font-family: 'Sofia Sans Fallback';
+  src: local('Segoe UI');
+  size-adjust: 101.6%;
+}
+@font-face {
+  font-family: 'Sofia Sans Fallback Two';
+  src: local('Arial');
+  size-adjust: 96.1%;
+}
+
+:root {
+  --serif: 'Newsreader', 'Newsreader Fallback', Georgia, 'Times New Roman', serif;
+  --sans:
+    'Sofia Sans', 'Sofia Sans Fallback', 'Sofia Sans Fallback Two', 'Segoe UI', system-ui,
+    sans-serif;
+  --mono: 'Cascadia Mono', Consolas, 'Courier New', monospace;
+  /* Every serif size is multiplied by this, so the sentences break where the design has them. */
+  --serif-fit: 0.955;
+}

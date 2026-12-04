@@ -1,0 +1,165 @@
+{
+  "command": "node pipeline/measure/object-formats.mjs",
+  "measured_utc": "2026-12-02T17:05:47Z",
+  "system": "Windows_NT 10.0.26100, x64, 16 logical processors",
+  "node": "v24.22.0",
+  "objects": 29401,
+  "compression": "gzip level 9; brotli quality 11",
+  "timing": "median of 25 runs after 5 warm-up runs, in Node, one thread; bytes already in memory, decompression not included",
+  "candidates": [
+    {
+      "id": "csv",
+      "what": "elements.csv in the publisher's own form plus drawn.csv, as shipped",
+      "files": [
+        "elements.csv",
+        "drawn.csv"
+      ],
+      "keeps_the_publishers_text": true,
+      "columns_carried": 17,
+      "bytes": 5161278,
+      "gzip_bytes": 1650690,
+      "brotli_bytes": 1291367,
+      "decodes_to_the_same_numbers": true,
+      "parse": {
+        "median_ms": 132.46,
+        "fastest_ms": 91.35,
+        "slowest_ms": 154.19
+      },
+      "seconds_to_arrive_at_throttled_rate": {
+        "gzip": 8.3,
+        "brotli": 6.5
+      }
+    },
+    {
+      "id": "csv-ten-columns",
+      "what": "ten of the seventeen columns as CSV, every field as the publisher wrote it, plus drawn.csv",
+      "files": [
+        "(not shipped; built in memory by this script)",
+        "drawn.csv"
+      ],
+      "keeps_the_publishers_text": true,
+      "columns_carried": 10,
+      "bytes": 4137160,
+      "gzip_bytes": 1336721,
+      "brotli_bytes": 1071689,
+      "decodes_to_the_same_numbers": true,
+      "parse": {
+        "median_ms": 122.75,
+        "fastest_ms": 78.55,
+        "slowest_ms": 157.63
+      },
+      "seconds_to_arrive_at_throttled_rate": {
+        "gzip": 6.7,
+        "brotli": 5.4
+      }
+    },
+    {
+      "id": "text-columns",
+      "what": "the same ten columns written one column after another, every field as the publisher wrote it, plus drawn.csv",
+      "files": [
+        "(not shipped; built in memory by this script)",
+        "drawn.csv"
+      ],
+      "keeps_the_publishers_text": true,
+      "columns_carried": 10,
+      "bytes": 4137160,
+      "gzip_bytes": 1174914,
+      "brotli_bytes": 987375,
+      "decodes_to_the_same_numbers": true,
+      "parse": {
+        "median_ms": 113.95,
+        "fastest_ms": 99.06,
+        "slowest_ms": 145.39
+      },
+      "seconds_to_arrive_at_throttled_rate": {
+        "gzip": 5.9,
+        "brotli": 4.9
+      }
+    },
+    {
+      "id": "text-columns-all",
+      "what": "all seventeen columns written one column after another, every field as the publisher wrote it, plus drawn.csv",
+      "files": [
+        "(not shipped; built in memory by this script)",
+        "drawn.csv"
+      ],
+      "keeps_the_publishers_text": true,
+      "columns_carried": 17,
+      "bytes": 5161278,
+      "gzip_bytes": 1393750,
+      "brotli_bytes": 1141716,
+      "decodes_to_the_same_numbers": true,
+      "parse": {
+        "median_ms": 140.12,
+        "fastest_ms": 101.49,
+        "slowest_ms": 172.95
+      },
+      "seconds_to_arrive_at_throttled_rate": {
+        "gzip": 7,
+        "brotli": 5.7
+      }
+    },
+    {
+      "id": "json-columns",
+      "what": "one JSON document with one array per column, numbers printed by JSON.stringify",
+      "files": [
+        "(not shipped; built in memory by this script)"
+      ],
+      "keeps_the_publishers_text": false,
+      "columns_carried": 17,
+      "bytes": 4435289,
+      "gzip_bytes": 1275831,
+      "brotli_bytes": 1079272,
+      "decodes_to_the_same_numbers": true,
+      "parse": {
+        "median_ms": 27.37,
+        "fastest_ms": 19.45,
+        "slowest_ms": 47.71
+      },
+      "seconds_to_arrive_at_throttled_rate": {
+        "gzip": 6.4,
+        "brotli": 5.4
+      }
+    },
+    {
+      "id": "binary",
+      "what": "one file of typed arrays (64-bit floats for the orbit fields) and a block of names",
+      "files": [
+        "(not shipped; built in memory by this script)"
+      ],
+      "keeps_the_publishers_text": false,
+      "columns_carried": 17,
+      "bytes": 3484679,
+      "gzip_bytes": 1622139,
+      "brotli_bytes": 1285410,
+      "decodes_to_the_same_numbers": true,
+      "parse": {
+        "median_ms": 5.19,
+        "fastest_ms": 5.08,
+        "slowest_ms": 24.28
+      },
+      "seconds_to_arrive_at_throttled_rate": {
+        "gzip": 8.1,
+        "brotli": 6.4
+      }
+    }
+  ],
+  "throttled_megabits_per_second": 1.6,
+  "also_shipped": {
+    "elements.csv": {
+      "bytes": 4350154,
+      "gzip_bytes": 1563756,
+      "brotli_bytes": 1248976
+    },
+    "drawn.csv": {
+      "bytes": 811124,
+      "gzip_bytes": 86934,
+      "brotli_bytes": 42391
+    },
+    "catalogue.csv": {
+      "bytes": 5922160,
+      "gzip_bytes": 801861,
+      "brotli_bytes": 524069
+    }
+  }
+}

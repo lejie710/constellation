@@ -1,0 +1,100 @@
+{
+  "made_by": "node tools/capture-stills.mjs",
+  "browser": "Chrome 158.0.8127.89",
+  "made_ms": 1796311557910,
+  "drawn": 29398,
+  "above": 1545,
+  "jpeg_quality": 84,
+  "shapes": {
+    "desk": {
+      "width": 1600,
+      "height": 1000,
+      "composed_at": {
+        "width": 1600,
+        "height": 1000
+      }
+    },
+    "port": {
+      "width": 864,
+      "height": 1872,
+      "composed_at": {
+        "width": 360,
+        "height": 780
+      }
+    }
+  },
+  "places": ["now", "whose", "bare", "today", "junk", "dash", "ask"],
+  "files": [
+    {
+      "path": "public/stills/desk-now.jpg",
+      "bytes": 207436,
+      "sha256": "dfc18ad9ad0b24a16a8c83f5e6a626289f057b3d4c4a2a4e762d2eee28d49e7f"
+    },
+    {
+      "path": "public/stills/desk-whose.jpg",
+      "bytes": 220302,
+      "sha256": "490f64681cdb0df608c3e05233bb56b9a09dbb7bbcd19dbd1581539e7d88e971"
+    },
+    {
+      "path": "public/stills/desk-bare.jpg",
+      "bytes": 53569,
+      "sha256": "fd1d8519c35c06e30b71dda662ec750be0237e34a87688f5883b19e6065b8791"
+    },
+    {
+      "path": "public/stills/desk-today.jpg",
+      "bytes": 245112,
+      "sha256": "4bc0b024e5d9c9f0c1603e1a3147b8eeaf0f285bccd3ee855851e0d4dad244ac"
+    },
+    {
+      "path": "public/stills/desk-junk.jpg",
+      "bytes": 181356,
+      "sha256": "ce70eb087ef277f06e485044b17b2c58a823f8a0752d733330f22142b9c3259b"
+    },
+    {
+      "path": "public/stills/desk-dash.jpg",
+      "bytes": 189987,
+      "sha256": "88639f44de83b2f3ff9b6d2683a48c24a8ba2529f25e1a3f2eb9a5d5a978fa2b"
+    },
+    {
+      "path": "public/stills/desk-ask.jpg",
+      "bytes": 119215,
+      "sha256": "aab9aa22bdb0b4884210274035cb60a048566921622b1bc16bc9a8f7ef2d702b"
+    },
+    {
+      "path": "public/stills/port-now.jpg",
+      "bytes": 164297,
+      "sha256": "9d051d664dfdd5f5f534a5b4029fa3c6ec633877c8330680ae619e0c6fec9553"
+    },
+    {
+      "path": "public/stills/port-whose.jpg",
+      "bytes": 213401,
+      "sha256": "3f40ee04c550bdb306b0dd917f6c9afd7a59750e2a5477f5c514ccb200e32a1e"
+    },
+    {
+      "path": "public/stills/port-bare.jpg",
+      "bytes": 43835,
+      "sha256": "db90926fb1ba09e798d45e7836cabcace1479a92ab523981d3db95e121a2320e"
+    },
+    {
+      "path": "public/stills/port-today.jpg",
+      "bytes": 212141,
+      "sha256": "4b9ccc18627ba3dc83883954dc5848f81616bf76cfa32b27532974ccf7ba8135"
+    },
+    {
+      "path": "public/stills/port-junk.jpg",
+      "bytes": 221855,
+      "sha256": "8f36d9498484a8d30b4d81adc812e66e3252e6c33330978ed6d1ce606c873baf"
+    },
+    {
+      "path": "public/stills/port-dash.jpg",
+      "bytes": 153082,
+      "sha256": "a8530d4cdfab297c0aa77ad59f6a182373f95bfec479b721eb051a7cfd6f4feb"
+    },
+    {
+      "path": "public/stills/port-ask.jpg",
+      "bytes": 146367,
+      "sha256": "9d88103fe81eeb7c3173a5ade300a0c34236f533c232c0f0188afa43decf4b77"
+    }
+  ],
+  "bytes": 2371955
+}

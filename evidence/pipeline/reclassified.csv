@@ -1,0 +1,17 @@
+rule_id,norad_cat_id,object_name,suggested,catalogue_object_type,object_class
+name_suggests_other_type,11081,CAMEO & DELTA 1 R/B,R/B,PAY,payload_status_not_recorded
+name_suggests_other_type,20479,ORIZURU (DEBUT),DEB,PAY,payload_status_not_recorded
+name_suggests_other_type,25160,CELESTIS-02 & TAURUS R/B,R/B,PAY,payload_working
+name_suggests_other_type,25503,MAQSAT 3 & ARIANE 5 R/B,R/B,PAY,payload_status_not_recorded
+name_suggests_other_type,26106,CLUSTER 2 & FREGAT R/B,R/B,PAY,payload_status_not_recorded
+name_suggests_other_type,27422,IDEFIX & ARIANE 42P R/B,R/B,PAY,payload_not_working
+name_suggests_other_type,27561,RUBIN-3 & SL-8 R/B,R/B,PAY,payload_status_not_recorded
+name_suggests_other_type,27840,MONITOR-E & SL-19 R/B,R/B,PAY,payload_status_not_recorded
+name_suggests_other_type,27940,RUBIN-4 & SL-8 R/B,R/B,PAY,payload_status_not_recorded
+name_suggests_other_type,28545,MAQSAT & ARIANE 5 R/B,R/B,PAY,payload_status_not_recorded
+name_suggests_other_type,32792,RUBIN-8 & PSLV R/B,R/B,PAY,payload_not_working
+name_suggests_other_type,36600,BPA-1 & SL-24 R/B,R/B,PAY,payload_not_working
+name_suggests_other_type,37795,BPA-2 & SL-24 R/B,R/B,PAY,payload_not_working
+name_suggests_other_type,39448,BPA 3 & SL-24 R/B,R/B,PAY,payload_not_working
+name_suggests_other_type,44909,RS-44 & BREEZE-KM R/B,R/B,PAY,payload_working
+name_suggests_other_type,47242,IPM 2 & BREEZE-M R/B,R/B,PAY,payload_working

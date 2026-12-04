@@ -1,0 +1,115 @@
+{
+  "command": "python -m pipeline repeat",
+  "differences_between_runs": 0,
+  "differences_from_data_snapshot": 0,
+  "files": [
+    {
+      "bytes": 3307,
+      "data_snapshot_sha256": "9625d62096dec16f37c1d26e513d8dd60238d6c370bf10cd1068fc72888d29ac",
+      "file": "accounting.json",
+      "identical_to_data_snapshot": true,
+      "run_1_sha256": "9625d62096dec16f37c1d26e513d8dd60238d6c370bf10cd1068fc72888d29ac",
+      "run_2_sha256": "9625d62096dec16f37c1d26e513d8dd60238d6c370bf10cd1068fc72888d29ac",
+      "runs_identical": true
+    },
+    {
+      "bytes": 4701,
+      "data_snapshot_sha256": "604ff1abde26a9e1158bc1b92fbf174e65dacb503c46a572ea29f407b0ea6628",
+      "file": "answers.json",
+      "identical_to_data_snapshot": true,
+      "run_1_sha256": "604ff1abde26a9e1158bc1b92fbf174e65dacb503c46a572ea29f407b0ea6628",
+      "run_2_sha256": "604ff1abde26a9e1158bc1b92fbf174e65dacb503c46a572ea29f407b0ea6628",
+      "runs_identical": true
+    },
+    {
+      "bytes": 5922160,
+      "data_snapshot_sha256": "b064a4f08b4e93335e01704c45b93bb466bd8e2eb4ca5bf4ffcaaa4b18e6556d",
+      "file": "catalogue.csv",
+      "identical_to_data_snapshot": true,
+      "run_1_sha256": "b064a4f08b4e93335e01704c45b93bb466bd8e2eb4ca5bf4ffcaaa4b18e6556d",
+      "run_2_sha256": "b064a4f08b4e93335e01704c45b93bb466bd8e2eb4ca5bf4ffcaaa4b18e6556d",
+      "runs_identical": true
+    },
+    {
+      "bytes": 53473,
+      "data_snapshot_sha256": "83dbd573aafe09ad4a57ccb6a02add277b878296dee00034feffb6626d6e7e26",
+      "file": "cities.csv",
+      "identical_to_data_snapshot": true,
+      "run_1_sha256": "83dbd573aafe09ad4a57ccb6a02add277b878296dee00034feffb6626d6e7e26",
+      "run_2_sha256": "83dbd573aafe09ad4a57ccb6a02add277b878296dee00034feffb6626d6e7e26",
+      "runs_identical": true
+    },
+    {
+      "bytes": 811124,
+      "data_snapshot_sha256": "197311991cd1f78d19944d758083e2d2759a2b46142f3cf7500879fff6f78f1d",
+      "file": "drawn.csv",
+      "identical_to_data_snapshot": true,
+      "run_1_sha256": "197311991cd1f78d19944d758083e2d2759a2b46142f3cf7500879fff6f78f1d",
+      "run_2_sha256": "197311991cd1f78d19944d758083e2d2759a2b46142f3cf7500879fff6f78f1d",
+      "runs_identical": true
+    },
+    {
+      "bytes": 4350154,
+      "data_snapshot_sha256": "f5e8309ea091e22d12e735c686f6f96897cdc11a68662fddeb1271e134f38005",
+      "file": "elements.columns.txt",
+      "identical_to_data_snapshot": true,
+      "run_1_sha256": "f5e8309ea091e22d12e735c686f6f96897cdc11a68662fddeb1271e134f38005",
+      "run_2_sha256": "f5e8309ea091e22d12e735c686f6f96897cdc11a68662fddeb1271e134f38005",
+      "runs_identical": true
+    },
+    {
+      "bytes": 4350154,
+      "data_snapshot_sha256": "f2b6fa3a150b7dda0c51139cd2608da14e4dbdb4de8ae374615b9d4fba958e39",
+      "file": "elements.csv",
+      "identical_to_data_snapshot": true,
+      "run_1_sha256": "f2b6fa3a150b7dda0c51139cd2608da14e4dbdb4de8ae374615b9d4fba958e39",
+      "run_2_sha256": "f2b6fa3a150b7dda0c51139cd2608da14e4dbdb4de8ae374615b9d4fba958e39",
+      "runs_identical": true
+    },
+    {
+      "bytes": 2380,
+      "data_snapshot_sha256": "09b048059b9554222a8b822a9bf445383303776e6112a9fc633b5e23d1b2c85d",
+      "file": "history.csv",
+      "identical_to_data_snapshot": true,
+      "run_1_sha256": "09b048059b9554222a8b822a9bf445383303776e6112a9fc633b5e23d1b2c85d",
+      "run_2_sha256": "09b048059b9554222a8b822a9bf445383303776e6112a9fc633b5e23d1b2c85d",
+      "runs_identical": true
+    },
+    {
+      "bytes": 4225,
+      "data_snapshot_sha256": "6aba83d9b6a525446e965c529a067cb2b8592b62d40a648056afee53106d2ffa",
+      "file": "meta.json",
+      "identical_to_data_snapshot": true,
+      "run_1_sha256": "6aba83d9b6a525446e965c529a067cb2b8592b62d40a648056afee53106d2ffa",
+      "run_2_sha256": "6aba83d9b6a525446e965c529a067cb2b8592b62d40a648056afee53106d2ffa",
+      "runs_identical": true
+    },
+    {
+      "bytes": 444361,
+      "data_snapshot_sha256": "7f3d9b3e15e2911c10784614f00b4d2f7bcfdf043d83f89b88aaa9d381368556",
+      "file": "places.json",
+      "identical_to_data_snapshot": true,
+      "run_1_sha256": "7f3d9b3e15e2911c10784614f00b4d2f7bcfdf043d83f89b88aaa9d381368556",
+      "run_2_sha256": "7f3d9b3e15e2911c10784614f00b4d2f7bcfdf043d83f89b88aaa9d381368556",
+      "runs_identical": true
+    }
+  ],
+  "files_compared": 10,
+  "measure": "Two runs on the same raw files give output files with identical SHA-256 hashes, with no difference allowed.",
+  "measured_utc": "2026-12-04T13:31:36Z",
+  "not_shown_here": "A second operating system and another SQLite version: this run compares two runs on one machine in one working folder. The same command run in a clean copy of the repository is recorded in evidence/clean-copy/report.json.",
+  "python": "3.12.10",
+  "result": "pass",
+  "runs": [
+    {
+      "exit_status": 0,
+      "hash_seed": "1"
+    },
+    {
+      "exit_status": 0,
+      "hash_seed": "2"
+    }
+  ],
+  "sqlite": "3.49.1",
+  "system": "Windows 11, x86-64"
+}
