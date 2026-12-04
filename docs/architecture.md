@@ -34,7 +34,7 @@ flowchart LR
   end
 
   snap -- "copied unchanged to dist/data" --> main
-  live["Publisher's orbit data<br/>not asked for by the page as built"] -. "same CSV format as elements.csv; the rule is written, the request is not" .-> main
+  live["Publisher's orbit data<br/>asked for after the first settled picture"] -. "same CSV format as elements.csv; at most one round in six hours for a browser" .-> main
 
   subgraph proof["Proof"]
     tests["tests, pipeline/tests<br/>unit, contract and end-to-end"]
