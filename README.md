@@ -33,7 +33,7 @@ Each tolerance was written down before its measurement. A miss is reported as a 
 
 One condition of the space station measure was changed after its first run gave no sample (amended on 3 December 2026): a sample no longer has to lie within 12 hours of the creation time of NASA's file, so the comparison reaches further into NASA's prediction and says less about the element set alone.
 
-The tests are shown to be able to fail for 75 rules, each broken once with a test failing (`evidence/tests-can-fail/report.md`). 292 rules are listed in `tools/rule-breaks.json` now; no kept report covers the others.
+The tests are shown to be able to fail for 292 rules, each broken once with a test failing (`evidence/tests-can-fail/report.md`). 292 rules are listed in `tools/rule-breaks.json`, and the kept report covers every one.
 
 ## Limits
 
