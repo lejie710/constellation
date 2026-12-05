@@ -112,7 +112,7 @@ For each rule: one edit that breaks it, the tests required to fail, the file put
 | An object counts for Starlink only when its name begins with STARLINK               | In `pipeline/sql/rules/operator.sql`, "begins with" became "contains"                 | `test_the_operator_is_starlink_only_for_names_that_begin_with_it_in_capitals` in `pipeline/tests/test_snapshot_rules.py`       |
 | The number in the first sentence is the orbit worker's count of the objects above   | In `src/main.ts`, the count of objects above became the count of objects placed       | "the orbit worker runs in the browser and the sentence states its own count" in `tests/e2e/first-screen.spec.ts`, and one more |
 
-**How far this reaches.** The kept report covers 75 rules, all proved. The list has since grown to 292 rules; a run over the whole list takes more than an hour and a half and has not been completed since, so no kept report covers the other 217. Three parts of the list were proved by themselves with `node tools/prove-tests-fail.mjs --part <name>`, which writes no evidence: `readme` (1 rule), `refresh` (37 rules, all proved) and `method` (23 rules, all proved).
+**How far this reaches.** The kept report covers all 292 rules of the list, all proved, in one run of about three hours and forty minutes on one machine. A rule added after that run has no kept report until the run is repeated; the rules of one part can be proved by themselves with `node tools/prove-tests-fail.mjs --part <name>`, which writes no evidence. The report shows that each rule's tests can fail for the one edit listed, not that they catch every way of breaking the rule.
 
 ## 8. Operating guidance
 
@@ -120,7 +120,7 @@ For each rule: one edit that breaks it, the tests required to fail, the file put
 
 **Running.** `npm run dev` serves the page on `127.0.0.1:5173`. `npm run build` writes the whole site into `dist/`; `npm run preview` serves that folder on `127.0.0.1:4173`. Every command is in `architecture.md` section 6.
 
-**Tests.** `npm run check` runs everything a deployment must pass and stops at the first failure; about ten minutes. `npm run prove` shows that the tests can fail; more than an hour and a half, with nothing else running in the repository, because it edits source files and puts them back.
+**Tests.** `npm run check` runs everything a deployment must pass and stops at the first failure; about ten minutes. `npm run prove` shows that the tests can fail; between three and four hours, with nothing else running in the repository, because it edits source files and puts them back.
 
 **Refreshing the data.** The page ships the snapshot in `data/snapshot/`. A visitor's browser renews the orbit data for itself, under the rules of `data.md` section 8; the catalogue, the counts and the shipped orbit data are renewed only by a new snapshot. To make one, follow `data.md` section 6 exactly. The publisher's rules are strict and are paid for by everyone behind the same network address: one download of each file per data update, no retry, stop on any response other than success. After the download: `npm run pipeline`, then `npm run check`, then `node tools/readme-figures.mjs` will name every figure of the project's `README.md` that has changed. That procedure has not been exercised since the first download.
 
@@ -156,7 +156,7 @@ For each rule: one edit that breaks it, the tests required to fail, the file put
 
 - The space station comparison: 1 of 3 days. `station.md` section 4 says how to take the other two.
 - The orbit model: 32 of 33 published cases; the miss is named in `orbit.md` section 5.5.
-- The tests can fail: shown for 75 of the 292 rules listed.
+- The tests can fail: shown for each of the 292 rules listed, by one edit each; a different edit to the same rule is not shown to be noticed.
 - The request for newer orbit data is built and is tested only against answers made from the repository’s own files: no request has been sent to the publisher, so whether the publisher lets a browser read each of the three answers is not shown (`data.md` section 8). Until it is, risk 1 of section 4 is reduced on paper only.
 - A real phone, a browser engine other than Chrome's, Linux, a second machine, a real slow connection.
 - The hosted workflow and any deployment.
