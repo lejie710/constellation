@@ -38,8 +38,9 @@ import {
 import { OBJECT_CLASSES, type Observer, type Vector3 as Ecef } from '../core/types.ts';
 import { STORY_GROUP } from '../core/story-words.ts';
 import { CLASS_CODE_BEFORE_KNOWN, packStates, type TrailBuffers } from './attributes.ts';
-import { sceneFromGeodetic, type CameraPose } from './camera-pose.ts';
+import { sceneFromGeodetic, type CameraPose, type Triple } from './camera-pose.ts';
 import { emptyPointLook, pointLookAt } from './dashboard-look.ts';
+import { hiddenByEarth } from './projection.ts';
 import {
   ABOVE_POINT,
   ATMOSPHERE,
@@ -388,13 +389,19 @@ export function createGlobeScene(canvas: HTMLCanvasElement): GlobeScene {
       fragmentShader: MARKER_FRAGMENT,
       transparent: true,
       depthWrite: false,
-      depthTest: true,
+      // The mark is one flat disc facing the camera and the ground under it is round: tested
+      // against the ground pixel by pixel, the ring loses the side where the ground is nearer.
+      // It is drawn whole or not at all; `render` decides which.
+      depthTest: false,
     }),
   );
   marker.frustumCulled = false;
   marker.renderOrder = DRAW_ORDER.marker;
   marker.visible = false;
   scene.add(marker);
+  // The observer's own place, without the mark's lift, once one has been set: the place the
+  // page pins the place's label to, so the mark and its label leave and return together.
+  let observerAt: Triple | null = null;
 
   const texture = (image: TexImageSource): Texture => {
     const made = new Texture(image as HTMLImageElement);
@@ -515,7 +522,7 @@ export function createGlobeScene(canvas: HTMLCanvasElement): GlobeScene {
         at[2] * OBSERVER_MARKER.lift,
       );
       position.needsUpdate = true;
-      marker.visible = true;
+      observerAt = at;
       const ringAttribute = ringGeometry.getAttribute('position') as BufferAttribute;
       (ringAttribute.array as Float32Array).set(
         ringPositions(observer, ringAngleDeg, HORIZON_RING.radius),
@@ -547,7 +554,7 @@ export function createGlobeScene(canvas: HTMLCanvasElement): GlobeScene {
         pointUniforms.uAboveSize.value = pointLook.aboveSizePx;
       }
       ringMaterial.opacity = pointLook.ringOpacity * look.ring;
-      ring.visible = marker.visible && ringMaterial.opacity > 0.001;
+      ring.visible = observerAt !== null && ringMaterial.opacity > 0.001;
       trailUniforms.uOpacity.value = pointLook.trailsOpacity * look.trails;
       atmosphereUniforms.uIntensity.value = look.atmosphereIntensity;
       pointUniforms.uWhose.value = look.whose;
@@ -605,6 +612,9 @@ export function createGlobeScene(canvas: HTMLCanvasElement): GlobeScene {
       camera.updateProjectionMatrix();
       pointUniforms.uDt.value = frameTimeMs === 0 ? 0 : (nowMs - frameTimeMs) / 1000;
       trailUniforms.uDt.value = trailTimeMs === 0 ? 0 : (nowMs - trailTimeMs) / 1000;
+      // The mark is not tested against the ground, so it is put away as a whole while the
+      // Earth stands between the camera and its place.
+      marker.visible = observerAt !== null && !hiddenByEarth(pose.position, ...observerAt);
       renderer.render(scene, camera);
     },
 

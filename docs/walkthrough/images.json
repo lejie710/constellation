@@ -5,115 +5,115 @@
     {
       "file": "01-now-1440x900.png",
       "what": "The first screen: now, over Penang",
-      "made_utc": "2026-12-05T01:00:08.941Z",
+      "made_utc": "2026-12-05T05:20:50.966Z",
       "window": {
         "width": 1440,
         "height": 900
       },
       "device_pixels_per_css_pixel": 1,
-      "bytes": 939719,
-      "sha256": "92629c5bcf4ef2a8d50f71aefa0b7892378f8d7593ea16ee0b91210d778407a2"
+      "bytes": 912398,
+      "sha256": "959ebfcb43cb006153b53553db8d67e0921f8595a710c8ae4ee97d8b2ec15726"
     },
     {
       "file": "02-whose-1440x900.png",
       "what": "The second stop: whose they are",
-      "made_utc": "2026-12-05T01:00:12.238Z",
+      "made_utc": "2026-12-05T05:20:54.328Z",
       "window": {
         "width": 1440,
         "height": 900
       },
       "device_pixels_per_css_pixel": 1,
-      "bytes": 899930,
-      "sha256": "583f015149e8383f9f4f51f179175828ad5e47934d0b07f8974aab004c600e40"
+      "bytes": 923234,
+      "sha256": "dbca3781ef094a708e19daf8a927ff4a96e90f80450995b282f26bf2a2621374"
     },
     {
       "file": "03-dial-1980-1440x900.png",
       "what": "The third stop with the year dial at 1980",
-      "made_utc": "2026-12-05T01:00:15.457Z",
+      "made_utc": "2026-12-05T05:20:57.595Z",
       "window": {
         "width": 1440,
         "height": 900
       },
       "device_pixels_per_css_pixel": 1,
-      "bytes": 565827,
-      "sha256": "348ec84501f7293f70edbef34f034191f376c32d4aff1f87770b811d7bfc2981"
+      "bytes": 587918,
+      "sha256": "20117ff3b10efc05c6a96549a0d4550ade02cd047bf6a4546adc2de5b5b113f6"
     },
     {
       "file": "04-dial-last-1440x900.png",
       "what": "The third stop with the year dial at rest on its last year, with its sentence",
-      "made_utc": "2026-12-05T01:00:18.644Z",
+      "made_utc": "2026-12-05T05:21:00.809Z",
       "window": {
         "width": 1440,
         "height": 900
       },
       "device_pixels_per_css_pixel": 1,
-      "bytes": 840447,
-      "sha256": "e8faea6def50376e79098e1517f9076e8f98b5965f09b808a664f5724ca96298"
+      "bytes": 862368,
+      "sha256": "5bf08458915039b11eae9cccc1747ff6a33a67126d25e84f5210b2b039d45b40"
     },
     {
       "file": "05-junk-1440x900.png",
       "what": "The third stop at the present, the junk in green",
-      "made_utc": "2026-12-05T01:00:21.854Z",
+      "made_utc": "2026-12-05T05:21:04.088Z",
       "window": {
         "width": 1440,
         "height": 900
       },
       "device_pixels_per_css_pixel": 1,
-      "bytes": 703974,
-      "sha256": "2f70e74031e0bc21f91cfe7f11e9622d371fc00e1dae1522e1ff73eb3c5a1c1f"
+      "bytes": 723784,
+      "sha256": "88626e1f6f1f6c3f6608b4b365a61943cdd0c4780e445b43ffb7cd180b9fe5ce"
     },
     {
       "file": "06-dashboard-1440x900.png",
       "what": "The dashboard, reached by scrolling",
-      "made_utc": "2026-12-05T01:00:28.061Z",
+      "made_utc": "2026-12-05T05:21:10.325Z",
       "window": {
         "width": 1440,
         "height": 900
       },
       "device_pixels_per_css_pixel": 1,
-      "bytes": 1047054,
-      "sha256": "dd9e45e1452005d9c608c71dd6bd0cd34de2e917502afa1526d20001aa7c3dd0"
+      "bytes": 1030446,
+      "sha256": "41af7973b1256391572b9564f1b6fc8c39d8da26eae08063e80193b77aa32084"
     },
     {
       "file": "07-station-1440x900.png",
       "what": "The dashboard with the space station picked by its shortcut and its path drawn",
-      "made_utc": "2026-12-05T01:00:34.458Z",
+      "made_utc": "2026-12-05T05:21:16.832Z",
       "window": {
         "width": 1440,
         "height": 900
       },
       "device_pixels_per_css_pixel": 1,
-      "bytes": 751381,
-      "sha256": "5f2e1e500149157a18a2811575a1ffa815e531f444288ce5437f176de15e3b59"
+      "bytes": 667592,
+      "sha256": "25cc9b6d13829080df0c0001d8957aa4f6dd9178b77abb3e48b450c2608b0191"
     },
     {
       "file": "08-ask-1440x900.png",
       "what": "Ask the catalogue with one question pressed and its answer lit on the globe",
-      "made_utc": "2026-12-05T01:00:45.026Z",
+      "made_utc": "2026-12-05T05:21:27.644Z",
       "window": {
         "width": 1440,
         "height": 900
       },
       "device_pixels_per_css_pixel": 1,
-      "bytes": 781100,
-      "sha256": "02af4209626a13fec3284c94c96cad1a90027b780a3d8e73c919341713281389"
+      "bytes": 806914,
+      "sha256": "d01e9cbf6146eb9c96061f87ac65a6c6e35c9f8029f47d1f8f89738484e98c4d"
     },
     {
       "file": "09-foot-1440x900.png",
       "what": "The foot of the page with its proof lines",
-      "made_utc": "2026-12-05T01:00:48.254Z",
+      "made_utc": "2026-12-05T05:21:30.928Z",
       "window": {
         "width": 1440,
         "height": 900
       },
       "device_pixels_per_css_pixel": 1,
-      "bytes": 352728,
-      "sha256": "61039e99eca09784412ff95b17d2279242b6ae05fd611b94ba07717f10627fa5"
+      "bytes": 365754,
+      "sha256": "216d66afbe0f855d6c30ab861018d2d20c55f526ca08bed9f69160f0656ad659"
     },
     {
       "file": "10-method-1440x900.png",
       "what": "The top of the method page, method.html",
-      "made_utc": "2026-12-05T01:00:49.719Z",
+      "made_utc": "2026-12-05T05:21:32.568Z",
       "window": {
         "width": 1440,
         "height": 900
@@ -125,26 +125,26 @@
     {
       "file": "11-phone-now-430x932.png",
       "what": "The first screen in an emulated phone, not a phone",
-      "made_utc": "2026-12-05T01:00:57.914Z",
+      "made_utc": "2026-12-05T05:21:41.161Z",
       "window": {
         "width": 430,
         "height": 932
       },
       "device_pixels_per_css_pixel": 2,
-      "bytes": 1039631,
-      "sha256": "9c3da6a360380aaf5482d345ea373f9ec3ac58c1457179d905f48cb5ce0d82b0"
+      "bytes": 1020203,
+      "sha256": "85d05e7693142896f1bbd88916d23c4f3ab7cfdf077b957d7e19577937d20c4e"
     },
     {
       "file": "12-phone-dashboard-430x932.png",
       "what": "The dashboard by its direct address in an emulated phone, not a phone",
-      "made_utc": "2026-12-05T01:01:09.087Z",
+      "made_utc": "2026-12-05T05:21:52.738Z",
       "window": {
         "width": 430,
         "height": 932
       },
       "device_pixels_per_css_pixel": 2,
-      "bytes": 996849,
-      "sha256": "ef0a91179cbf72bb9569efbf21550d4a1f0418a907543b870c3ea915f35f8320"
+      "bytes": 989519,
+      "sha256": "590749971efbda9a3a3e4e9771434cf90b0778801462c7d6783133da1da8ddbf"
     }
   ]
 }

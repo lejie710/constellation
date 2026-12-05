@@ -13,7 +13,7 @@ A web page that computes, in your own browser, where the objects in Earth orbit 
 - **How recent.** 10,318 of those 16,913 (61.0 percent) were launched in 2024 or later.
 - **How much is junk.** 16,325 of the 35,293 (46.3 percent) are what the catalogue records as junk.
 
-The number above Penang changes every second and is computed in the visitor's browser; in the picture above it was 1,457. An object is above a place when it is more than 10 degrees above that place's horizon. Each figure is stated with its rule and its source under [The numbers in full](#the-numbers-in-full).
+The number above Penang changes every second and is computed in the visitor's browser; in the picture above it was 1,509. An object is above a place when it is more than 10 degrees above that place's horizon. Each figure is stated with its rule and its source under [The numbers in full](#the-numbers-in-full).
 
 ## What it looks like
 
@@ -140,7 +140,7 @@ ok    README.md states 39 figures as their sources give them
 ok    snapshot and accounting are what a fresh build writes
  Test Files  6 passed (6)
       Tests  121 passed (121)
-  171 passed
+  174 passed
 ```
 
 The outputs above are from runs on Windows 11 (10.0.26100, x64) with Node 24.22.0, npm 11.19.1, Python 3.12.10 and Chrome 158; the time in the development server's line differs from run to run. The install lines are those of a copy of the repository without `node_modules`, `.venv` or build output, which installed and passed every check (`evidence/clean-copy/report.json`).

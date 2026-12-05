@@ -6,7 +6,7 @@ The counts in the pictures are those of the instant each was taken: the page com
 
 ## 1. Now, over Penang
 
-![The first screen at desktop size: the Earth seen from orbit above the Malay Peninsula, an amber ring around Penang, amber points with short trails inside and around the ring, pale points along the Earth's edge, and the sentence "Right now, 1,570 objects are above Penang." top left](walkthrough/01-now-1440x900.png)
+![The first screen at desktop size: the Earth seen from orbit above the Malay Peninsula, an amber ring around Penang, amber points with short trails inside and around the ring, pale points along the Earth's edge, and the sentence "Right now, 1,494 objects are above Penang." top left](walkthrough/01-now-1440x900.png)
 
 The page opens here and needs no action. The sentence states how many objects are above Penang this second, the amber points are those objects, the ring marks 10 degrees above the horizon for an object 550 km up, and the clock beside Penang's name is Penang's time. The visitor can scroll down, as the line "Below: whose they are" says, or use the five marks on the right edge, which are links to the five places of the page: Now, Whose, How, Overhead and Ask ([`chrome.md`](chrome.md), section 2). The longer mark is the place the visitor is at: the first here, the second in picture 2, the third in pictures 3 to 5, the fourth on the dashboard in pictures 6 and 7, and the fifth in the section of the questions and at the foot, pictures 8 and 9. An object is above a place when its elevation is greater than 10 degrees; the rule and the code that applies it are in [`orbit.md`](orbit.md), section 6.
 
@@ -42,7 +42,7 @@ The story ends where it began, with the picture handed to the visitor. Around it
 
 ## 7. An object picked: the space station
 
-![The dashboard after "The space station" was pressed: the camera stands off the west coast of South America at night, a ring marks the station, a thin line runs from it to the bottom of the picture, a short, fainter piece of the same line crosses the row "Go to" at the upper left, and the sentence reads "The space station, launched in 1998, is 13,046 km from Penang. It is not in Penang's sky now, and is over the South Pacific Ocean."](walkthrough/07-station-1440x900.png)
+![The dashboard after "The space station" was pressed: the camera stands over the North Pacific at night, a ring marks the station, a thin line runs from it to the bottom of the picture, a short, fainter piece of the same line crosses the sentence at the upper left, and the sentence reads "The space station, launched in 1998, is 7,573 km from Penang. It is not in Penang's sky now, and is over the North Pacific Ocean."](walkthrough/07-station-1440x900.png)
 
 Pressing "The space station" in the row "Go to" takes the camera to the station, picks it and follows it; the camera flies there, or cuts there when motion is reduced, as it was for this picture. Two sentences take the place of the two notes on the nearest object and the space station's next pass, and the notes at the bottom are dimmed. The sentences say what the object is, how far it is from Penang, whether it is in Penang's sky, and what is on the ground under it. The thin line is where it flies in the next 93 minutes, once round the Earth. It is brightest at the station and fades along the way, and the Earth hides the part behind it, so the short, fainter piece at the upper left, behind the words, is the end of that round. "Clear", Escape or the same name again lets go and brings the view home, and "Back to Penang" is shown top right while the view is away from home. Every part of the two sentences is traced to its source in [`dashboard.md`](dashboard.md), section 2.
 
@@ -66,7 +66,7 @@ The page ends with three results, one row each: the orbit model against its publ
 
 ## 11. The first screen at a phone's size
 
-<img src="walkthrough/11-phone-now-430x932.png" alt="The first screen in an emulated 430 by 932 phone: the name and a line of five pieces at the top, the sentence &quot;Right now, 1,562 objects are above Penang.&quot;, the Earth with the amber ring around Penang filling the width, and &quot;Below: whose they are&quot; at the bottom" width="300" />
+<img src="walkthrough/11-phone-now-430x932.png" alt="The first screen in an emulated 430 by 932 phone: the name and a line of five pieces at the top, the sentence &quot;Right now, 1,505 objects are above Penang.&quot;, the Earth with the amber ring around Penang filling the width, and &quot;Below: whose they are&quot; at the bottom" width="300" />
 
 In a window the size of a phone's the same first screen is laid out for a tall frame: the sentence at the top, the Earth in the middle with the ring fitted to the width, the cue and the credit at the bottom. The line of five pieces top right shows where the reader is and is not pressed. A drag of a finger scrolls the page and does not turn the globe. The layout and the lighter picture a phone is given are in [`phone.md`](phone.md), sections 2 and 3; this picture is emulation on a laptop, and what only a real phone can show is section 6 there.
 
