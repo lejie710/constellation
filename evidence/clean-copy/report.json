@@ -1,10 +1,10 @@
 {
   "command": "node tools/clean-copy-check.mjs",
-  "run_utc": "2026-12-03T21:12:03.701Z",
+  "run_utc": "2026-12-04T21:38:42.030Z",
   "platform": "win32-x64",
   "copied": {
-    "files": 447,
-    "bytes": 56570447,
+    "files": 467,
+    "bytes": 57236025,
     "without": [
       "node_modules",
       ".venv",
@@ -36,19 +36,19 @@
     "system": "Windows 11, x86-64",
     "python": "3.12.10",
     "sqlite": "3.49.1",
-    "files_compared": 10,
+    "files_compared": 11,
     "differences_between_runs": 0,
     "differences_from_data_snapshot_of_the_copy": 0,
     "files": [
       {
         "file": "accounting.json",
-        "sha256_built_in_the_copy": "9625d62096dec16f37c1d26e513d8dd60238d6c370bf10cd1068fc72888d29ac",
+        "sha256_built_in_the_copy": "91d3d3fc42e8a81717208272f429e45220fda2d621223047de5684fd730bcd6f",
         "same_in_the_second_run": true,
         "same_as_data_snapshot_of_this_repository": true
       },
       {
         "file": "answers.json",
-        "sha256_built_in_the_copy": "604ff1abde26a9e1158bc1b92fbf174e65dacb503c46a572ea29f407b0ea6628",
+        "sha256_built_in_the_copy": "fd50f61043eaee0d791f66b28684af38d72e75ad1a73b73077abe88d55e659e6",
         "same_in_the_second_run": true,
         "same_as_data_snapshot_of_this_repository": true
       },
@@ -71,14 +71,20 @@
         "same_as_data_snapshot_of_this_repository": true
       },
       {
-        "file": "elements.columns.txt",
-        "sha256_built_in_the_copy": "f5e8309ea091e22d12e735c686f6f96897cdc11a68662fddeb1271e134f38005",
+        "file": "elements.csv",
+        "sha256_built_in_the_copy": "f2b6fa3a150b7dda0c51139cd2608da14e4dbdb4de8ae374615b9d4fba958e39",
         "same_in_the_second_run": true,
         "same_as_data_snapshot_of_this_repository": true
       },
       {
-        "file": "elements.csv",
-        "sha256_built_in_the_copy": "f2b6fa3a150b7dda0c51139cd2608da14e4dbdb4de8ae374615b9d4fba958e39",
+        "file": "elements.orbit.txt",
+        "sha256_built_in_the_copy": "b6687077da544df0e6b536b99a0fc62124e7c2a4ccc0c5538175124fa4347af2",
+        "same_in_the_second_run": true,
+        "same_as_data_snapshot_of_this_repository": true
+      },
+      {
+        "file": "elements.other.txt",
+        "sha256_built_in_the_copy": "62b3ae573dc6071c6175f912124271cd47141c134c48f1fdb64a31e51a232452",
         "same_in_the_second_run": true,
         "same_as_data_snapshot_of_this_repository": true
       },
@@ -90,7 +96,7 @@
       },
       {
         "file": "meta.json",
-        "sha256_built_in_the_copy": "6aba83d9b6a525446e965c529a067cb2b8592b62d40a648056afee53106d2ffa",
+        "sha256_built_in_the_copy": "9fcfc06ed570356c1753bf277f5344e813192eaa775f607a3f1dd1e8b4410d34",
         "same_in_the_second_run": true,
         "same_as_data_snapshot_of_this_repository": true
       },
@@ -106,9 +112,9 @@
     {
       "command": "npm ci",
       "exit_status": 0,
-      "seconds": 19.9,
+      "seconds": 27.9,
       "last_lines": [
-        "added 151 packages, and audited 152 packages in 18s",
+        "added 151 packages, and audited 152 packages in 26s",
         "41 packages are looking for funding",
         "  run `npm fund` for details",
         "found 0 vulnerabilities"
@@ -117,7 +123,7 @@
     {
       "command": "npm run setup:python",
       "exit_status": 0,
-      "seconds": 25.8,
+      "seconds": 36.8,
       "last_lines": [
         "Collecting iniconfig==2.3.1 (from -r requirements-dev.txt (line 4))",
         "  Using cached iniconfig-2.3.1-py3-none-any.whl (7.6 kB)",
@@ -136,7 +142,7 @@
     {
       "command": "npm run pipeline:repeat",
       "exit_status": 0,
-      "seconds": 28.8,
+      "seconds": 42.1,
       "last_lines": [
         "> constellation@0.0.0 pipeline:repeat",
         "> node tools/py.mjs -m pipeline repeat",
@@ -149,20 +155,20 @@
     {
       "command": "npm run check",
       "exit_status": 0,
-      "seconds": 522.8,
+      "seconds": 984.8,
       "last_lines": [
-        "  ok 124 tests\\e2e\\story.spec.ts:565:3 › with reduced motion › each change is one cut where no words show, and the camera does not float (5.4s)",
-        "  ok 125 tests\\e2e\\story.spec.ts:620:3 › with reduced motion › the dial still follows the scroll, and nothing just lit stands out (3.6s)",
-        "  ok 122 tests\\e2e\\story.spec.ts:527:5 › the keyboard › Space lands on words at every press, from the top to the end (17.1s)",
-        "  ok 123 tests\\e2e\\story.spec.ts:527:5 › the keyboard › PageDown lands on words at every press, from the top to the end (17.4s)",
-        "  ok 128 tests\\e2e\\story.spec.ts:711:1 › without the yearly history the first screen stays whole, the later words stay away and the page says why (3.9s)",
-        "  ok 126 tests\\e2e\\story.spec.ts:638:1 › a window that changes size keeps the reader’s place in the story (11.1s)",
-        "  ok 130 tests\\e2e\\story.spec.ts:848:3 › the layout of both stops stands where the design puts it at 1440x900 (6.3s)",
-        "  ok 127 tests\\e2e\\story.spec.ts:667:1 › a scroll through both stops and back makes no error and asks for nothing outside the page’s own address (15.0s)",
-        "  ok 129 tests\\e2e\\story.spec.ts:751:1 › a story that arrives after the reader comes in over a moment, and no sentence stands before its number (11.3s)",
-        "  ok 131 tests\\e2e\\story.spec.ts:848:3 › the layout of both stops stands where the design puts it at 1280x720 (6.1s)",
-        "  ok 132 tests\\e2e\\story.spec.ts:848:3 › the layout of both stops stands where the design puts it at 1920x1080 (6.1s)",
-        "  132 passed (5.6m)"
+        "  ok 162 tests\\e2e\\refresh.spec.ts:625:3 › newer orbit data › a body that is not the expected CSV is refused, and no second request follows it (21.2s)",
+        "  ok 163 tests\\e2e\\refresh.spec.ts:648:3 › newer orbit data › a cut-off body is refused: a file with far fewer rows than the snapshot’s is not plausible (10.9s)",
+        "  ok 164 tests\\e2e\\refresh.spec.ts:665:3 › newer orbit data › with the data site blocked the page uses its bundled snapshot and shows the snapshot’s date (23.9s)",
+        "  ok 165 tests\\e2e\\refresh.spec.ts:697:3 › newer orbit data › replaces the element sets without moving the reader or letting go of a picked object (20.9s)",
+        "  ok 160 tests\\e2e\\refresh.spec.ts:537:3 › newer orbit data › is asked for once in six hours, however often the page is reloaded or visited again (1.3m)",
+        "  ok 166 tests\\e2e\\refresh.spec.ts:769:3 › newer orbit data › lets go of a picked object that leaves the data, and its shortcut can no longer be pressed (21.1s)",
+        "  ok 168 tests\\e2e\\refresh.spec.ts:878:1 › a shared location is neither stored nor sent, with the refresh at work (14.7s)",
+        "  ok 169 tests\\e2e\\refresh.spec.ts:928:1 › two tabs opened together make one round between them (13.5s)",
+        "  ok 167 tests\\e2e\\refresh.spec.ts:827:3 › newer orbit data › a round that is refused leaves the data of an earlier round in use, stated by its age (32.7s)",
+        "  ok 170 tests\\e2e\\refresh.spec.ts:949:5 › a page that is not to refresh › with data=snapshot in its address asks for nothing and stores nothing (13.5s)",
+        "  ok 171 tests\\e2e\\refresh.spec.ts:949:5 › a page that is not to refresh › served from the machine it is read on, with no parameter asks for nothing and stores nothing (13.4s)",
+        "  171 passed (11.3m)"
       ]
     }
   ]
