@@ -180,5 +180,6 @@ For each rule: one edit that breaks it, the tests required to fail, the file put
 | `questions.md`    | The questions, the database, what an answer lights                                              |
 | `chrome.md`       | The name, the marker of places, the foot, the method page, the link preview                     |
 | `phone.md`        | The phone layout, the lighter picture, the still pictures, what only a real phone can show      |
+| `WALKTHROUGH.md`  | One visitor's way through the main screens of the page, with a picture of each                  |
 | `../NOTICE.md`    | Third-party data, imagery, software and typefaces, and their terms                              |
 | `../README.md`    | The question, the answer with its numbers, the limits, setup and usage                          |

@@ -2,7 +2,7 @@
 
 **What is over Penang right now, whose is it, and how did the sky get this way?**
 
-A static web page, with no server behind it, that computes where the objects in Earth orbit are this second and shows which of them are above Penang's horizon.
+A web page that computes, in your own browser, where the objects in Earth orbit are this second and shows which of them are above Penang's horizon.
 
 ![The first screen at a desk: the Earth from orbit above Penang, the objects in orbit as points, and the sentence stating how many are above Penang](docs/images/first-screen-1440x900.png)
 
@@ -63,6 +63,8 @@ What the result is not, as found:
 - **Untested:** a WebGL context lost after the page has started, which is not handled either; a connection for the names file that stalls for ever, which holds back the dashboard and the questions with no words on the page; a picked object's layout on a phone at the questions; the pipeline's bytes on a second operating system, apart from the hosted workflow's own comparison on Linux, which leaves no evidence file here.
 
 ## What it looks like
+
+[`docs/WALKTHROUGH.md`](docs/WALKTHROUGH.md) follows one visitor through the main screens of the page, from the first screen to the method page and a phone's size, with a picture of each.
 
 The dashboard, reached at the end of the story or directly at `?view=dashboard`:
 
@@ -150,7 +152,7 @@ Libraries shipped with the page: three, satellite.js and sql.js, each under the 
 
 ## Documentation
 
-`docs/README.md` is the entry point to the engineering documents: requirements, acceptance checks and their tests, the risks, one operation traced through the code, operating guidance and the release assessment.
+`docs/README.md` is the entry point to the engineering documents: requirements, acceptance checks and their tests, the risks, one operation traced through the code, operating guidance and the release assessment. `docs/WALKTHROUGH.md` follows one visitor through the main screens of the page, with a picture of each.
 
 ## Licence
 
