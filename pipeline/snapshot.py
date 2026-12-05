@@ -30,7 +30,7 @@ from pathlib import Path
 
 from . import accounting_report, files, geography, paths, rawfiles, staging
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 # The object kinds in the order the page lists them (ObjectClass in src/core/types.ts).
 OBJECT_CLASSES = (
@@ -75,8 +75,27 @@ CATALOGUE_HEADER = (
     "launch_year",
 )
 DRAWN_HEADER = ("norad_cat_id", "object_class", "operator", "launch_year")
-# The element sets written column by column: the rows of elements.csv, in the same order.
-ELEMENT_COLUMNS_FILE = "elements.columns.txt"
+# The element sets written column by column, in two files: the rows of elements.csv, in
+# the same order. The first holds the columns an orbit is computed from, which the first
+# picture waits for; the second holds the other columns, asked for after the first points.
+ELEMENT_ORBIT_FILE = "elements.orbit.txt"
+ELEMENT_OTHER_FILE = "elements.other.txt"
+# What the orbit model reads of an element set, with the catalogue number and the kind of
+# model the set is for. Every column not named here goes to the second file.
+ELEMENT_ORBIT_COLUMNS = (
+    "EPOCH",
+    "MEAN_MOTION",
+    "ECCENTRICITY",
+    "INCLINATION",
+    "RA_OF_ASC_NODE",
+    "ARG_OF_PERICENTER",
+    "MEAN_ANOMALY",
+    "EPHEMERIS_TYPE",
+    "NORAD_CAT_ID",
+    "BSTAR",
+    "MEAN_MOTION_DOT",
+    "MEAN_MOTION_DDOT",
+)
 HISTORY_HEADER = (
     "year",
     "through_date",
@@ -357,11 +376,28 @@ def build(root: Path, data_root: Path | None = None) -> Build:
             ["no payload or rocket body in the catalogue was in Earth orbit at the end of any year"],
         )
     result.snapshot["elements.csv"] = files.csv_bytes(staging.ELEMENT_COLUMNS, element_rows)
-    # The same rows once more, column by column: what the first picture loads, because it
-    # arrives sooner. elements.csv stays the file to read and to check against.
-    result.snapshot[ELEMENT_COLUMNS_FILE] = files.columns_bytes(
-        staging.ELEMENT_COLUMNS, element_rows
-    )
+    # The same rows once more, column by column and in two files that share no column:
+    # what the first picture loads, because it arrives sooner, and what follows it.
+    # elements.csv stays the file to read and to check against.
+    unknown = [name for name in ELEMENT_ORBIT_COLUMNS if name not in staging.ELEMENT_COLUMNS]
+    if unknown:
+        raise BuildError(
+            "the columns of the first element file are not all columns of an element set",
+            [f"not a column: {name}" for name in unknown],
+        )
+    for name, wanted in (
+        (ELEMENT_ORBIT_FILE, True),
+        (ELEMENT_OTHER_FILE, False),
+    ):
+        places = [
+            at
+            for at, column in enumerate(staging.ELEMENT_COLUMNS)
+            if (column in ELEMENT_ORBIT_COLUMNS) == wanted
+        ]
+        result.snapshot[name] = files.columns_bytes(
+            [staging.ELEMENT_COLUMNS[at] for at in places],
+            ([row[at] for at in places] for row in element_rows),
+        )
     result.snapshot["catalogue.csv"] = files.csv_bytes(CATALOGUE_HEADER, catalogue_rows)
     result.snapshot["drawn.csv"] = files.csv_bytes(DRAWN_HEADER, drawn_rows)
     result.snapshot["history.csv"] = files.csv_bytes(HISTORY_HEADER, history_rows)
@@ -468,7 +504,8 @@ def build(root: Path, data_root: Path | None = None) -> Build:
 
     row_counts = {
         "elements.csv": rows_kept,
-        ELEMENT_COLUMNS_FILE: rows_kept,
+        ELEMENT_ORBIT_FILE: rows_kept,
+        ELEMENT_OTHER_FILE: rows_kept,
         "catalogue.csv": len(catalogue_rows),
         "drawn.csv": len(drawn_rows),
         "history.csv": len(history_rows),

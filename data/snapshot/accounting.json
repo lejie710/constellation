@@ -79,6 +79,6 @@
       "sql_file": "pipeline/sql/rules/active_group_not_working.sql"
     }
   ],
-  "schema_version": 1,
+  "schema_version": 2,
   "unaccounted": 0
 }

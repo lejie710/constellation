@@ -151,8 +151,10 @@ export interface DashboardHost {
   readonly orbit: OrbitClient;
   /** Catalogue number of each of the worker's objects. */
   readonly objectIds: Uint32Array;
-  /** The element sets written column by column, as the first picture loaded them. */
-  readonly elementColumns: string;
+  /** The columns of the element sets an orbit is computed from, as the first picture loaded them. */
+  readonly elementOrbit: string;
+  /** The other columns of the element sets, for the objects' names. */
+  readonly elementOther: string;
   /** Class code, story group and launch year of each object, in the worker's order. */
   readonly classCodes: Uint8Array;
   readonly groups: Uint8Array;
@@ -279,7 +281,7 @@ const put = (target: Element, text: string): void => {
 
 export function mountDashboard(host: DashboardHost): Dashboard {
   const { container, orbit, objectIds } = host;
-  const { names, periodMinutes } = elementFacts(host.elementColumns, objectIds);
+  const { names, periodMinutes } = elementFacts(host.elementOrbit, host.elementOther, objectIds);
   const indexByNumber = new Map<number, number>();
   for (let i = 0; i < objectIds.length; i++) indexByNumber.set(objectIds[i] ?? 0, i);
   const indexOf = (noradId: number): number => indexByNumber.get(noradId) ?? -1;

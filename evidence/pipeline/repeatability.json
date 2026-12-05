@@ -5,20 +5,20 @@
   "files": [
     {
       "bytes": 3307,
-      "data_snapshot_sha256": "9625d62096dec16f37c1d26e513d8dd60238d6c370bf10cd1068fc72888d29ac",
+      "data_snapshot_sha256": "91d3d3fc42e8a81717208272f429e45220fda2d621223047de5684fd730bcd6f",
       "file": "accounting.json",
       "identical_to_data_snapshot": true,
-      "run_1_sha256": "9625d62096dec16f37c1d26e513d8dd60238d6c370bf10cd1068fc72888d29ac",
-      "run_2_sha256": "9625d62096dec16f37c1d26e513d8dd60238d6c370bf10cd1068fc72888d29ac",
+      "run_1_sha256": "91d3d3fc42e8a81717208272f429e45220fda2d621223047de5684fd730bcd6f",
+      "run_2_sha256": "91d3d3fc42e8a81717208272f429e45220fda2d621223047de5684fd730bcd6f",
       "runs_identical": true
     },
     {
       "bytes": 4701,
-      "data_snapshot_sha256": "604ff1abde26a9e1158bc1b92fbf174e65dacb503c46a572ea29f407b0ea6628",
+      "data_snapshot_sha256": "fd50f61043eaee0d791f66b28684af38d72e75ad1a73b73077abe88d55e659e6",
       "file": "answers.json",
       "identical_to_data_snapshot": true,
-      "run_1_sha256": "604ff1abde26a9e1158bc1b92fbf174e65dacb503c46a572ea29f407b0ea6628",
-      "run_2_sha256": "604ff1abde26a9e1158bc1b92fbf174e65dacb503c46a572ea29f407b0ea6628",
+      "run_1_sha256": "fd50f61043eaee0d791f66b28684af38d72e75ad1a73b73077abe88d55e659e6",
+      "run_2_sha256": "fd50f61043eaee0d791f66b28684af38d72e75ad1a73b73077abe88d55e659e6",
       "runs_identical": true
     },
     {
@@ -50,20 +50,29 @@
     },
     {
       "bytes": 4350154,
-      "data_snapshot_sha256": "f5e8309ea091e22d12e735c686f6f96897cdc11a68662fddeb1271e134f38005",
-      "file": "elements.columns.txt",
-      "identical_to_data_snapshot": true,
-      "run_1_sha256": "f5e8309ea091e22d12e735c686f6f96897cdc11a68662fddeb1271e134f38005",
-      "run_2_sha256": "f5e8309ea091e22d12e735c686f6f96897cdc11a68662fddeb1271e134f38005",
-      "runs_identical": true
-    },
-    {
-      "bytes": 4350154,
       "data_snapshot_sha256": "f2b6fa3a150b7dda0c51139cd2608da14e4dbdb4de8ae374615b9d4fba958e39",
       "file": "elements.csv",
       "identical_to_data_snapshot": true,
       "run_1_sha256": "f2b6fa3a150b7dda0c51139cd2608da14e4dbdb4de8ae374615b9d4fba958e39",
       "run_2_sha256": "f2b6fa3a150b7dda0c51139cd2608da14e4dbdb4de8ae374615b9d4fba958e39",
+      "runs_identical": true
+    },
+    {
+      "bytes": 3289915,
+      "data_snapshot_sha256": "b6687077da544df0e6b536b99a0fc62124e7c2a4ccc0c5538175124fa4347af2",
+      "file": "elements.orbit.txt",
+      "identical_to_data_snapshot": true,
+      "run_1_sha256": "b6687077da544df0e6b536b99a0fc62124e7c2a4ccc0c5538175124fa4347af2",
+      "run_2_sha256": "b6687077da544df0e6b536b99a0fc62124e7c2a4ccc0c5538175124fa4347af2",
+      "runs_identical": true
+    },
+    {
+      "bytes": 1060239,
+      "data_snapshot_sha256": "62b3ae573dc6071c6175f912124271cd47141c134c48f1fdb64a31e51a232452",
+      "file": "elements.other.txt",
+      "identical_to_data_snapshot": true,
+      "run_1_sha256": "62b3ae573dc6071c6175f912124271cd47141c134c48f1fdb64a31e51a232452",
+      "run_2_sha256": "62b3ae573dc6071c6175f912124271cd47141c134c48f1fdb64a31e51a232452",
       "runs_identical": true
     },
     {
@@ -76,12 +85,12 @@
       "runs_identical": true
     },
     {
-      "bytes": 4225,
-      "data_snapshot_sha256": "6aba83d9b6a525446e965c529a067cb2b8592b62d40a648056afee53106d2ffa",
+      "bytes": 4386,
+      "data_snapshot_sha256": "9fcfc06ed570356c1753bf277f5344e813192eaa775f607a3f1dd1e8b4410d34",
       "file": "meta.json",
       "identical_to_data_snapshot": true,
-      "run_1_sha256": "6aba83d9b6a525446e965c529a067cb2b8592b62d40a648056afee53106d2ffa",
-      "run_2_sha256": "6aba83d9b6a525446e965c529a067cb2b8592b62d40a648056afee53106d2ffa",
+      "run_1_sha256": "9fcfc06ed570356c1753bf277f5344e813192eaa775f607a3f1dd1e8b4410d34",
+      "run_2_sha256": "9fcfc06ed570356c1753bf277f5344e813192eaa775f607a3f1dd1e8b4410d34",
       "runs_identical": true
     },
     {
@@ -94,9 +103,9 @@
       "runs_identical": true
     }
   ],
-  "files_compared": 10,
+  "files_compared": 11,
   "measure": "Two runs on the same raw files give output files with identical SHA-256 hashes, with no difference allowed.",
-  "measured_utc": "2026-12-04T13:31:36Z",
+  "measured_utc": "2026-12-04T15:52:54Z",
   "not_shown_here": "A second operating system and another SQLite version: this run compares two runs on one machine in one working folder. The same command run in a clean copy of the repository is recorded in evidence/clean-copy/report.json.",
   "python": "3.12.10",
   "result": "pass",

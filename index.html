@@ -42,6 +42,10 @@
       type="font/woff2"
       crossorigin
     />
+    <!-- The two small pictures of the Earth are asked for beside the first script, not after it:
+         the Earth is then drawn as soon as the script has run. -->
+    <link rel="preload" href="/earth/day-1024.jpg" as="image" />
+    <link rel="preload" href="/earth/night-1024.jpg" as="image" />
     <link rel="stylesheet" href="/src/styles/fonts.css" />
     <link rel="stylesheet" href="/src/styles/page.css" />
     <!-- The marker of places. -->

@@ -158,13 +158,14 @@ The operator rule (`pipeline/sql/reports/operator_starlink.sql`): of 17,482 work
 
 | File in `data/snapshot` | Rows or entries | Bytes | SHA-256 |
 |---|---|---|---|
-| `accounting.json` | 8 | 3,307 | `9625d62096dec16f37c1d26e513d8dd60238d6c370bf10cd1068fc72888d29ac` |
-| `answers.json` | 7 | 4,701 | `604ff1abde26a9e1158bc1b92fbf174e65dacb503c46a572ea29f407b0ea6628` |
+| `accounting.json` | 8 | 3,307 | `91d3d3fc42e8a81717208272f429e45220fda2d621223047de5684fd730bcd6f` |
+| `answers.json` | 7 | 4,701 | `fd50f61043eaee0d791f66b28684af38d72e75ad1a73b73077abe88d55e659e6` |
 | `catalogue.csv` | 71,478 | 5,922,160 | `b064a4f08b4e93335e01704c45b93bb466bd8e2eb4ca5bf4ffcaaa4b18e6556d` |
 | `cities.csv` | 1,251 | 53,473 | `83dbd573aafe09ad4a57ccb6a02add277b878296dee00034feffb6626d6e7e26` |
 | `drawn.csv` | 29,401 | 811,124 | `197311991cd1f78d19944d758083e2d2759a2b46142f3cf7500879fff6f78f1d` |
-| `elements.columns.txt` | 29,401 | 4,350,154 | `f5e8309ea091e22d12e735c686f6f96897cdc11a68662fddeb1271e134f38005` |
 | `elements.csv` | 29,401 | 4,350,154 | `f2b6fa3a150b7dda0c51139cd2608da14e4dbdb4de8ae374615b9d4fba958e39` |
+| `elements.orbit.txt` | 29,401 | 3,289,915 | `b6687077da544df0e6b536b99a0fc62124e7c2a4ccc0c5538175124fa4347af2` |
+| `elements.other.txt` | 29,401 | 1,060,239 | `62b3ae573dc6071c6175f912124271cd47141c134c48f1fdb64a31e51a232452` |
 | `history.csv` | 70 | 2,380 | `09b048059b9554222a8b822a9bf445383303776e6112a9fc633b5e23d1b2c85d` |
 | `places.json` | 50,665 | 444,361 | `7f3d9b3e15e2911c10784614f00b4d2f7bcfdf043d83f89b88aaa9d381368556` |
 

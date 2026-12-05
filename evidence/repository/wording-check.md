@@ -4,9 +4,9 @@ Written by `node tools/wording-check.mjs --words <word list kept outside the rep
 
 Every file git would hold was searched for wording that must not be in this repository (`docs/conventions.md`, section 1). The words searched for are not written here or anywhere in the repository; they are in a list kept outside it, identified below by its SHA-256. A match is given as a file and a line, never as the word or the text of the line. Line 0 means the path of the file itself.
 
-- Run: 2026-12-04T13:25:31Z
+- Run: 2026-12-04T16:44:07Z
 - Word list: 7358 bytes, SHA-256 `a79582403315ac71ded39e613be309fb9a6332ed53900396b77b71402119b9d2`
-- Files git would hold: 466. Searched: 390. Not searched as binary: 31. Not searched as a publisher's own: 45. The path of every file was searched.
+- Files git would hold: 467. Searched: 390. Not searched as binary: 31. Not searched as a publisher's own: 46. The path of every file was searched.
 - Result: **no match besides 1 accepted with a stated reason**
 
 ## What was searched for
@@ -30,7 +30,8 @@ Files that are a publisher's own, kept byte for byte or written by a tool from a
 | `data/raw/nasa/` | 2 | the publisher's imagery |
 | `data/raw/naturalearth/` | 8 | the publisher's map data |
 | `data/snapshot/elements.csv` | 1 | lines of the publisher's files, unchanged |
-| `data/snapshot/elements.columns.txt` | 1 | the same lines of the publisher's files, column by column |
+| `data/snapshot/elements.orbit.txt` | 1 | fields of the same lines of the publisher's files, column by column |
+| `data/snapshot/elements.other.txt` | 1 | the other fields of the same lines, column by column |
 | `data/snapshot/catalogue.csv` | 1 | the publisher's catalogue with derived columns |
 | `verification/sgp4/reference/SGP4-VER.TLE` | 1 | published test data |
 | `verification/sgp4/reference/tforverf.out` | 1 | published test data |

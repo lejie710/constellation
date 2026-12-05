@@ -24,11 +24,16 @@ export async function fetchMeta(): Promise<SnapshotMeta> {
 }
 
 /**
- * The element sets written column by column, as the text the orbit worker
- * reads with `loadColumns`: the form that arrives soonest.
+ * The columns of the element sets an orbit is computed from, as the text the
+ * orbit worker reads with `loadColumns`: the form that arrives soonest.
  */
-export async function fetchElementColumns(): Promise<string> {
-  return (await get(snapshotUrl('elementColumns'))).text();
+export async function fetchElementOrbit(): Promise<string> {
+  return (await get(snapshotUrl('elementOrbit'))).text();
+}
+
+/** The other columns of the element sets, the names among them, for `elementFacts`. */
+export async function fetchElementOther(): Promise<string> {
+  return (await get(snapshotUrl('elementOther'))).text();
 }
 
 /** What each drawn object is, as text for `parseDrawnCsv`. */

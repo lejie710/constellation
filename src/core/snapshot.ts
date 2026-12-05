@@ -6,21 +6,28 @@
  * `tests/unit/snapshot-contract.test.ts` holds this file to the snapshot the
  * pipeline actually wrote.
  */
-import type { ObjectClass } from './types.ts';
+import type { ElementSetRow, ObjectClass } from './types.ts';
 
 /** Version of this contract. Raised whenever a file, column or field changes meaning. */
-export const SNAPSHOT_SCHEMA_VERSION = 1;
+export const SNAPSHOT_SCHEMA_VERSION = 2;
 
 /** File names inside `data/snapshot/`; the site reads them from `data/<name>`. */
 export const SNAPSHOT_FILES = {
   /** Orbit element sets of the objects that are drawn. Same columns as the published CSV. */
   elements: 'elements.csv',
   /**
-   * The rows of `elements.csv` once more, written column by column: the same
-   * fields, smaller once a server has compressed them. The first picture
-   * loads this file; `elements.csv` stays the one to read and to check against.
+   * Rows of `elements.csv` once more, written column by column: the columns
+   * an orbit is computed from (`ELEMENT_ORBIT_COLUMNS`), smaller once a server
+   * has compressed them. The first picture loads this file and no other
+   * element file; `elements.csv` stays the one to read and to check against.
    */
-  elementColumns: 'elements.columns.txt',
+  elementOrbit: 'elements.orbit.txt',
+  /**
+   * The other columns of the same rows, in the same form and the same order:
+   * the names among them. The page asks for it after the first points. The
+   * two files together hold exactly the fields of `elements.csv`.
+   */
+  elementOther: 'elements.other.txt',
   /** What each drawn object is: one row per row of `elements.csv`, in the same order. */
   drawn: 'drawn.csv',
   /** One row for every object ever catalogued, with the pipeline's derived columns. */
@@ -40,11 +47,32 @@ export const SNAPSHOT_FILES = {
 } as const;
 
 /**
- * What stands between two fields of one column in `elements.columns.txt`:
- * the ASCII unit separator. The file's first line is the column names with
- * commas between them; each following line is one column.
+ * What stands between two fields of one column in `elements.orbit.txt` and
+ * `elements.other.txt`: the ASCII unit separator. A file's first line is its
+ * column names with commas between them; each following line is one column.
  */
 export const ELEMENT_COLUMNS_SEPARATOR = '\u001f';
+
+/**
+ * The columns of `elements.orbit.txt`: what the orbit model reads of an
+ * element set, with the catalogue number and the kind of model the set is
+ * for. The file holds them in the order of the published header. Every other
+ * column is in `elements.other.txt`.
+ */
+export const ELEMENT_ORBIT_COLUMNS = [
+  'EPOCH',
+  'MEAN_MOTION',
+  'ECCENTRICITY',
+  'INCLINATION',
+  'RA_OF_ASC_NODE',
+  'ARG_OF_PERICENTER',
+  'MEAN_ANOMALY',
+  'EPHEMERIS_TYPE',
+  'NORAD_CAT_ID',
+  'BSTAR',
+  'MEAN_MOTION_DOT',
+  'MEAN_MOTION_DDOT',
+] as const satisfies readonly (keyof ElementSetRow)[];
 
 /** Columns of `catalogue.csv`, in order. The first eleven are copied from the source unchanged. */
 export const CATALOGUE_COLUMNS = [

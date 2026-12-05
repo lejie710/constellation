@@ -121,7 +121,7 @@ test('the sentence is on the page before any data, with the number’s place hel
   const held = new Promise<void>((done) => {
     release = done;
   });
-  await page.route('**/data/elements.columns.txt', async (route) => {
+  await page.route('**/data/elements.orbit.txt', async (route) => {
     await held;
     await route.continue();
   });
@@ -147,6 +147,89 @@ test('the sentence is on the page before any data, with the number’s place hel
   // The number arrives without moving the sentence.
   expect(after?.height).toBe(before?.height);
   expect(after?.y).toBe(before?.y);
+});
+
+test('the small pictures of the Earth are asked for by the page itself, before its script has arrived, and once', async ({
+  page,
+}) => {
+  // The first script is held back: whatever is asked for meanwhile, the page itself asked for.
+  let release: () => void = () => undefined;
+  const held = new Promise<void>((done) => {
+    release = done;
+  });
+  await page.route('**/assets/index-*.js', async (route) => {
+    await held;
+    await route.continue();
+  });
+  const asked: string[] = [];
+  page.on('request', (request) => asked.push(new URL(request.url()).pathname));
+  const pictures = (): string[] =>
+    asked
+      .filter((path) => path.includes('/earth/'))
+      .map((path) => path.slice(path.lastIndexOf('/') + 1))
+      .sort();
+  await page.goto('./?probe', { waitUntil: 'commit' });
+  await expect.poll(pictures, { timeout: 30_000 }).toEqual(['day-1024.jpg', 'night-1024.jpg']);
+  // Nothing of the element sets is asked for until the script runs.
+  expect(asked.filter((path) => path.includes('/data/'))).toEqual([]);
+  release();
+  await expect(page.locator('html')).toHaveClass(/has-picture/, { timeout: 30_000 });
+  await untilLive(page);
+  // The script drew the Earth from the pictures already asked for: neither was asked for again.
+  expect(pictures().filter((name) => name.includes('1024'))).toEqual([
+    'day-1024.jpg',
+    'night-1024.jpg',
+  ]);
+});
+
+test('the first points wait for the orbit columns alone; the names are asked for after them', async ({
+  page,
+}) => {
+  // The second element file is held back: the points must move without it.
+  let release: () => void = () => undefined;
+  const held = new Promise<void>((done) => {
+    release = done;
+  });
+  await page.route('**/data/elements.other.txt', async (route) => {
+    await held;
+    await route.continue();
+  });
+  const asked: string[] = [];
+  /** For the request of the second element file: whether the first points were already drawn. */
+  const afterPoints: Promise<boolean>[] = [];
+  page.on('request', (request) => {
+    const path = new URL(request.url()).pathname;
+    if (!path.includes('/data/elements.')) return;
+    asked.push(path.slice(path.lastIndexOf('/') + 1));
+    if (path.endsWith('elements.other.txt')) {
+      afterPoints.push(page.evaluate(() => document.documentElement.classList.contains('is-live')));
+    }
+  });
+  await page.goto('./?probe');
+  await untilLive(page);
+  expect((await probe(page)).objects).toBe(META.counts.drawn);
+  await expect.poll(() => afterPoints.length, { timeout: 30_000 }).toBe(1);
+  expect(await Promise.all(afterPoints)).toEqual([true]);
+  // The first picture asked for one element file, and never for the whole CSV.
+  expect(asked).toEqual(['elements.orbit.txt', 'elements.other.txt']);
+  // While the names are held back the page blames nothing and waits with what needs them.
+  const waiting = await page.evaluate(() => {
+    const state = (
+      window as unknown as { __constellationProbe: { dash: unknown; problems: string[] } }
+    ).__constellationProbe;
+    return { dash: state.dash === null, problems: state.problems };
+  });
+  expect(waiting).toEqual({ dash: true, problems: [] });
+  release();
+  // With the names the dashboard is written.
+  await page.waitForFunction(
+    () =>
+      (window as unknown as { __constellationProbe: { dash: unknown } }).__constellationProbe
+        .dash !== null,
+    null,
+    { timeout: 60_000 },
+  );
+  expect((await probe(page)).problems).toEqual([]);
 });
 
 test('the orbit worker runs in the browser and the sentence states its own count', async ({
@@ -441,7 +524,7 @@ test.describe('when something does not arrive', () => {
   test('the element sets: the sentence stands without a number and the page says why', async ({
     page,
   }) => {
-    await page.route('**/data/elements.columns.txt', (route) => route.abort());
+    await page.route('**/data/elements.orbit.txt', (route) => route.abort());
     await page.goto('./?probe');
     await expect(page.locator('html')).toHaveClass(/no-objects/, { timeout: 30_000 });
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(WITHOUT_NUMBER);
@@ -460,7 +543,7 @@ test.describe('when something does not arrive', () => {
   });
 
   test('the element sets, answered with an error: the same state', async ({ page }) => {
-    await page.route('**/data/elements.columns.txt', (route) =>
+    await page.route('**/data/elements.orbit.txt', (route) =>
       route.fulfill({ status: 404, body: 'not here' }),
     );
     await page.goto('./?probe');
@@ -492,6 +575,98 @@ test.describe('when something does not arrive', () => {
     const problems = (await probe(page)).problems;
     expect(problems).toHaveLength(1);
     expect(problems[0]).toMatch(/^What each object is did not arrive/);
+  });
+
+  // The names of the objects, in the second element file. Whether the file does not arrive or
+  // arrives as another file than the manifest lists, the outcome is the same and is said once.
+  interface Later {
+    dash: unknown;
+    ask: unknown;
+    askTouch: unknown;
+    story: { ready: boolean };
+  }
+  const later = (page: Page): Promise<Later> =>
+    page.evaluate(() => {
+      const state = (window as unknown as { __constellationProbe: Later }).__constellationProbe;
+      return {
+        dash: state.dash,
+        ask: state.ask === null ? null : true,
+        askTouch: state.askTouch,
+        story: { ready: state.story.ready },
+      };
+    });
+  /** The page without names: live, the questions written without a globe to touch, no dashboard. */
+  const withoutNames = async (page: Page, address: string, said: RegExp): Promise<void> => {
+    const dashboardScript = page.waitForResponse(/assets\/dashboard-[^/]*\.js$/, {
+      timeout: 60_000,
+    });
+    await page.goto(address);
+    await untilLive(page);
+    await expect
+      .poll(async () => (await probe(page)).trailEnds, { timeout: 60_000 })
+      .toBeGreaterThan(0);
+    await expect(page.locator('html')).not.toHaveClass(/no-objects/);
+    await dashboardScript;
+    await expect.poll(async () => (await later(page)).ask, { timeout: 60_000 }).toBe(true);
+    expect(await later(page)).toEqual({
+      dash: null,
+      ask: true,
+      askTouch: null,
+      story: { ready: true },
+    });
+    await expect(page.locator('#dash')).toBeHidden();
+    const problems = (await probe(page)).problems;
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toMatch(said);
+  };
+
+  test('the names of the objects: the page stays live, says so once and writes no part that names an object', async ({
+    page,
+  }) => {
+    await page.route('**/data/elements.other.txt', (route) => route.abort());
+    await withoutNames(page, './?probe', /^The names of the objects did not arrive/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(LIVE_SENTENCE);
+  });
+
+  test('the names of the objects, at the dashboard’s own address: the same outcome, and the questions below are still written', async ({
+    page,
+  }) => {
+    await page.route('**/data/elements.other.txt', (route) => route.abort());
+    await withoutNames(page, './?view=dashboard&probe', /^The names of the objects did not arrive/);
+  });
+
+  test('names that are not those of the manifest: two names changed places, and no part reads a name', async ({
+    page,
+  }) => {
+    // The same rows and the same length, so only the comparison with the manifest can notice.
+    await page.route('**/data/elements.other.txt', async (route) => {
+      const response = await route.fetch();
+      const lines = (await response.text()).split('\n');
+      const names = (lines[1] ?? '').split('\u001f');
+      const second = names.findIndex((name) => name !== names[0]);
+      expect(second).toBeGreaterThan(0);
+      [names[0], names[second]] = [names[second] ?? '', names[0] ?? ''];
+      lines[1] = names.join('\u001f');
+      await route.fulfill({ response, body: lines.join('\n') });
+    });
+    await withoutNames(
+      page,
+      './?probe',
+      /^The names of the objects are not those of the objects drawn: elements\.other\.txt is not the file the manifest lists/,
+    );
+  });
+
+  test('a names file that holds fewer rows: the same outcome, and the questions are still written', async ({
+    page,
+  }) => {
+    await page.route('**/data/elements.other.txt', (route) =>
+      route.fulfill({ contentType: 'text/plain', body: 'OBJECT_NAME\nONE\u001fTWO\n' }),
+    );
+    await withoutNames(
+      page,
+      './?probe',
+      /^The names of the objects are not those of the objects drawn: The two element files do not hold the same rows/,
+    );
   });
 
   test('the larger pictures of the Earth: the page stays live with the small ones', async ({

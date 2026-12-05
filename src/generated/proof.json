@@ -54,7 +54,7 @@
     "evidence": "evidence/station/summary.md"
   },
   "pipeline": {
-    "filesCompared": 10,
+    "filesCompared": 11,
     "filesDifferent": 0,
     "elementSetsRead": 29437,
     "elementSetsKept": 29401,

@@ -132,7 +132,7 @@
         "sql_file": "pipeline/sql/rules/active_group_not_working.sql"
       }
     ],
-    "schema_version": 1,
+    "schema_version": 2,
     "unaccounted": 0
   },
   "geography": {
@@ -216,12 +216,12 @@
     "accounting.json": {
       "bytes": 3307,
       "rows": 8,
-      "sha256": "9625d62096dec16f37c1d26e513d8dd60238d6c370bf10cd1068fc72888d29ac"
+      "sha256": "91d3d3fc42e8a81717208272f429e45220fda2d621223047de5684fd730bcd6f"
     },
     "answers.json": {
       "bytes": 4701,
       "rows": 7,
-      "sha256": "604ff1abde26a9e1158bc1b92fbf174e65dacb503c46a572ea29f407b0ea6628"
+      "sha256": "fd50f61043eaee0d791f66b28684af38d72e75ad1a73b73077abe88d55e659e6"
     },
     "catalogue.csv": {
       "bytes": 5922160,
@@ -238,15 +238,20 @@
       "rows": 29401,
       "sha256": "197311991cd1f78d19944d758083e2d2759a2b46142f3cf7500879fff6f78f1d"
     },
-    "elements.columns.txt": {
-      "bytes": 4350154,
-      "rows": 29401,
-      "sha256": "f5e8309ea091e22d12e735c686f6f96897cdc11a68662fddeb1271e134f38005"
-    },
     "elements.csv": {
       "bytes": 4350154,
       "rows": 29401,
       "sha256": "f2b6fa3a150b7dda0c51139cd2608da14e4dbdb4de8ae374615b9d4fba958e39"
+    },
+    "elements.orbit.txt": {
+      "bytes": 3289915,
+      "rows": 29401,
+      "sha256": "b6687077da544df0e6b536b99a0fc62124e7c2a4ccc0c5538175124fa4347af2"
+    },
+    "elements.other.txt": {
+      "bytes": 1060239,
+      "rows": 29401,
+      "sha256": "62b3ae573dc6071c6175f912124271cd47141c134c48f1fdb64a31e51a232452"
     },
     "history.csv": {
       "bytes": 2380,
