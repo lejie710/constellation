@@ -153,7 +153,7 @@ const highest = Math.max(...deskCases.map((one) => one.picturesPerSecond));
 const longest = Math.max(...deskCases.map((one) => one.longestFrameMs));
 figure(
   DESK,
-  `${String(lowest)} to ${String(highest)} pictures a second in every case of ${String(desk.runs.length)} runs, the longest frame ${String(longest)} ms, with ${count(desk.objects)} objects drawn`,
+  `${String(lowest)} to ${String(highest)} frames per second in every case of ${String(desk.runs.length)} runs, the longest frame ${String(longest)} ms, with ${count(desk.objects)} objects drawn`,
 );
 figure(DESK, desk.passes ? 'met, headless' : 'missed, headless');
 const PHONE_PARTS = [
@@ -172,7 +172,7 @@ const phoneAt = (rate) => {
 const target = phone.target_pictures_per_second;
 figure(
   PHONE,
-  `slowed four times, the lowest figure is ${String(Math.min(...phoneAt(4)))} pictures a second`,
+  `slowed four times, the lowest figure is ${String(Math.min(...phoneAt(4)))} frames per second`,
 );
 const under = phoneAt(6).filter((value) => value < target);
 figure(
@@ -189,7 +189,7 @@ const none = paintCase('none', true);
 const open = paintCase('gzip, level 6', false);
 figure(
   PAINT,
-  `the Earth fully shown at ${count(gzip.worstEarthMs)} ms against ${count(paint.limits.throttled.earthMs)}, and the points moving at ${count(gzip.worstPointsMs)} ms against ${count(paint.limits.throttled.pointsMs)}`,
+  `the Earth rendered at ${count(gzip.worstEarthMs)} ms against ${count(paint.limits.throttled.earthMs)}, and the points moving at ${count(gzip.worstPointsMs)} ms against ${count(paint.limits.throttled.pointsMs)}`,
 );
 figure(PAINT, `${count(brotli.worstEarthMs)} and ${count(brotli.worstPointsMs)} ms with brotli`);
 figure(

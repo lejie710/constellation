@@ -6,7 +6,7 @@ The counts in the pictures are those of the instant each was taken: the page com
 
 ## 1. Now, over Penang
 
-![The first screen at a desk: the Earth seen from orbit above the Malay Peninsula, an amber ring around Penang, amber points with short trails inside and around the ring, pale points along the Earth's edge, and the sentence "Right now, 1,570 objects are above Penang." top left](walkthrough/01-now-1440x900.png)
+![The first screen at desktop size: the Earth seen from orbit above the Malay Peninsula, an amber ring around Penang, amber points with short trails inside and around the ring, pale points along the Earth's edge, and the sentence "Right now, 1,570 objects are above Penang." top left](walkthrough/01-now-1440x900.png)
 
 The page opens here and needs no action. The sentence states how many objects are above Penang this second, the amber points are those objects, the ring marks 10 degrees above the horizon for an object 550 km up, and the clock beside Penang's name is Penang's time. The visitor can scroll down, as the line "Below: whose they are" says, or use the five marks on the right edge, which are links to the five places of the page: Now, Whose, How, Overhead and Ask ([`chrome.md`](chrome.md), section 2). The longer mark is the place the visitor is at: the first here, the second in picture 2, the third in pictures 3 to 5, the fourth on the dashboard in pictures 6 and 7, and the fifth in the section of the questions and at the foot, pictures 8 and 9. An object is above a place when its elevation is greater than 10 degrees; the rule and the code that applies it are in [`orbit.md`](orbit.md), section 6.
 
@@ -26,13 +26,13 @@ The third stop answers how the sky got this way, in two parts: a year dial, in t
 
 ![The third stop with the year dial at 2026: the whole Earth with a dense cloud of white points, the sentence "More than three in five working satellites drawn here were launched since 2024." top left, the year 2026 in large figures bottom left, and the curve from 1957 to 2026 with a mark at its end labelled 22,746](walkthrough/04-dial-last-1440x900.png)
 
-At the end of its stretch the dial rests on its last year, 2026, with every object drawn, and the page shows the story's second sentence: "More than three in five working satellites drawn here were launched since 2024." The line beside the year that counted the objects launched by each year is not shown here. The count behind the sentence, 10,318 of 16,913, is under "The answer, with its numbers" in the [README](../README.md#the-answer-with-its-numbers).
+At the end of its stretch the dial rests on its last year, 2026, with every object drawn, and the page shows the story's second sentence: "More than three in five working satellites drawn here were launched since 2024." The line beside the year that counted the objects launched by each year is not shown here. The count behind the sentence, 10,318 of 16,913, is under "The answer" in the [README](../README.md#the-answer).
 
 ## 5. The junk
 
 ![The third stop at the present: the whole Earth surrounded by green points, and on the left the sentence "46 percent of everything tracked in orbit is debris, spent rocket bodies, or satellites that no longer work." with a key of two counts and the line "16,325 of the 35,293 objects catalogued in Earth orbit."](walkthrough/05-junk-1440x900.png)
 
-Past the dial's last year the colour changes its meaning once more: green is what the catalogue records as junk, and everything else drawn is faint. The sentence counts the whole catalogue, 16,325 of 35,293, and the key counts what is drawn, so the two differ: not every catalogued object has public orbit data. What counts as junk, and that a satellite with no status recorded does not, is stated under "The answer, with its numbers" in the [README](../README.md#the-answer-with-its-numbers) and in the rules of [`data.md`](data.md), section 2.
+Past the dial's last year the colour changes its meaning once more: green is what the catalogue records as junk, and everything else drawn is faint. The sentence counts the whole catalogue, 16,325 of 35,293, and the key counts what is drawn, so the two differ: not every catalogued object has public orbit data. What counts as junk, and that a satellite with no status recorded does not, is stated under "The numbers in full" in the [README](../README.md#the-numbers-in-full) and in the rules of [`data.md`](data.md), section 2.
 
 ## 6. The dashboard
 
