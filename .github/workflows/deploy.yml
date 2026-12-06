@@ -1,0 +1,75 @@
+name: deploy
+
+# Checks, builds and publishes the site to GitHub Pages on every push to main.
+# The repository's Pages source must be set to "GitHub Actions" (Settings, Pages).
+#
+# Only main is published. A run started by hand on the Actions page can be started
+# from any branch; the job below runs only when the branch is main, so a run started
+# from another branch does nothing.
+#
+# How this shares work with check.yml: a pull request is checked by check.yml, and
+# main is checked here, once, as the first part of a deployment. check.yml does not
+# run on a push to main, so nothing on main is checked twice.
+#
+# What is published is the build the check made and tested: `npm run check:hosted`
+# ends by building the site into dist/ and running the method page's end-to-end
+# tests against that folder, and that folder is uploaded as it stands. The tests
+# that draw the globe need a graphics processor and are run on a development
+# machine with `npm run check`. See docs/decisions.md, decisions 60 and 63.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deployment at a time; a newer one replaces one still under way.
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    # Only main is published, also when the run is started by hand.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Node packages from the lockfile
+        run: npm ci
+
+      - name: Create the Python environment with the pinned test tools
+        run: npm run setup:python
+
+      # A failing check stops the deployment: nothing is published that a check rejects.
+      - name: Every check that needs no graphics processor, ending with the build and its tests
+        run: npm run check:hosted
+
+      - uses: actions/configure-pages@v5
+
+      - name: Upload the build the check made
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+      - name: Publish it
+        id: deployment
+        uses: actions/deploy-pages@v4

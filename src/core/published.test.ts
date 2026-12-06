@@ -50,7 +50,23 @@ describe('where the project is published', () => {
     ).toBe('https://f.example/evidence/a.md');
   });
 
-  it('is unset, both addresses, until the project is public', () => {
-    expect(PUBLISHED_AT).toEqual({ siteUrl: null, repositoryFilesUrl: null });
+  it('is set, both addresses, to where the site and its repository are public, and the page is written from them', () => {
+    expect(PUBLISHED_AT).toEqual({
+      siteUrl: 'https://lejie710.github.io/constellation/',
+      repositoryFilesUrl: 'https://github.com/lejie710/constellation/blob/main/',
+    });
+    // What is written with no address given is written from those two.
+    expect(linkPreviewTags()).toContain(
+      '<meta property="og:url" content="https://lejie710.github.io/constellation/" />',
+    );
+    expect(linkPreviewTags()).toContain(
+      `<meta property="og:image" content="https://lejie710.github.io/constellation/${LINK_PREVIEW_IMAGE.file}" />`,
+    );
+    expect(linkPreviewTags(undefined, 'method.html')).toContain(
+      '<meta property="og:url" content="https://lejie710.github.io/constellation/method.html" />',
+    );
+    expect(repositoryFileUrl('evidence/station/summary.md')).toBe(
+      'https://github.com/lejie710/constellation/blob/main/evidence/station/summary.md',
+    );
   });
 });

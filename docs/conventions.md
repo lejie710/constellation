@@ -7,7 +7,7 @@ The rules for anyone who changes this repository. The project's claim is that ev
 - Everything is in English: code, comments, tests, documentation, file names, commit messages.
 - Write what was made and why. Do not write how the work was organised, reviewed or handed over, or who or what produced it.
 - No employer or client is named anywhere, and no other repository or planning document of the project.
-- No account name, no path of a particular machine and no address for electronic mail.
+- No account name, no path of a particular machine and no address for electronic mail. The one exception is the project's own two public addresses, which carry the name of the account that publishes it: they are set in `src/core/published.ts` and written where a document says where the site is published.
 - A date appears only where it is evidence: when a file was downloaded, when a measurement was taken.
 - The site has no analytics, no cookies and no tracker. A visitor's location is used in the browser and is never sent or stored. The one thing the site stores in a browser is public orbit data it fetched from the publisher and the time it fetched it (`data.md`, section 8); nothing about the visitor is stored. A change that would break any of these is not made.
 - A page served from the loopback address, from an address of a private network or by the development server does not ask the publisher for anything unless its address carries `data=live`. No test, tool or measurement of this repository sends a request to the publisher: a test of the refresh intercepts the three addresses and answers from files in the repository.
