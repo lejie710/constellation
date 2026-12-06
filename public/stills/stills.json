@@ -1,9 +1,9 @@
 {
   "made_by": "node tools/capture-stills.mjs",
-  "browser": "Chrome 158.0.8127.89",
-  "made_ms": 1796311557910,
-  "drawn": 29398,
-  "above": 1545,
+  "browser": "Chrome 158.0.8127.108",
+  "made_ms": 1796449503573,
+  "drawn": 29397,
+  "above": 1481,
   "jpeg_quality": 84,
   "shapes": {
     "desk": {
@@ -23,78 +23,86 @@
       }
     }
   },
-  "places": ["now", "whose", "bare", "today", "junk", "dash", "ask"],
+  "places": [
+    "now",
+    "whose",
+    "bare",
+    "today",
+    "junk",
+    "dash",
+    "ask"
+  ],
   "files": [
     {
       "path": "public/stills/desk-now.jpg",
-      "bytes": 207436,
-      "sha256": "dfc18ad9ad0b24a16a8c83f5e6a626289f057b3d4c4a2a4e762d2eee28d49e7f"
+      "bytes": 196206,
+      "sha256": "60eec7ea1f0af7342da19cfa73b41c60210b53e2835cd7c15eaedb489f3936db"
     },
     {
       "path": "public/stills/desk-whose.jpg",
-      "bytes": 220302,
-      "sha256": "490f64681cdb0df608c3e05233bb56b9a09dbb7bbcd19dbd1581539e7d88e971"
+      "bytes": 221086,
+      "sha256": "817b8691e5adc53c24518a3ed638a150232b51e04a45b0120226275ee806bad2"
     },
     {
       "path": "public/stills/desk-bare.jpg",
-      "bytes": 53569,
-      "sha256": "fd1d8519c35c06e30b71dda662ec750be0237e34a87688f5883b19e6065b8791"
+      "bytes": 58701,
+      "sha256": "360b5e1a19838775bbe210a80ed2103f2efd989352cd155a78f3238e06c91ba5"
     },
     {
       "path": "public/stills/desk-today.jpg",
-      "bytes": 245112,
-      "sha256": "4bc0b024e5d9c9f0c1603e1a3147b8eeaf0f285bccd3ee855851e0d4dad244ac"
+      "bytes": 243035,
+      "sha256": "103418ddc87c9ad0d46b3dd444e9cf83ebe58390cf734f0a0638f22443a87187"
     },
     {
       "path": "public/stills/desk-junk.jpg",
-      "bytes": 181356,
-      "sha256": "ce70eb087ef277f06e485044b17b2c58a823f8a0752d733330f22142b9c3259b"
+      "bytes": 179135,
+      "sha256": "f45ff7e290b94fa5d6c8a732125196198e2be15efadeea288f199a2a244c83af"
     },
     {
       "path": "public/stills/desk-dash.jpg",
-      "bytes": 189987,
-      "sha256": "88639f44de83b2f3ff9b6d2683a48c24a8ba2529f25e1a3f2eb9a5d5a978fa2b"
+      "bytes": 181407,
+      "sha256": "c55ce0bbdb1e9bddcfdf6badcb72c5026fc8ab5e1b43b14ad77f544e9c10a903"
     },
     {
       "path": "public/stills/desk-ask.jpg",
-      "bytes": 119215,
-      "sha256": "aab9aa22bdb0b4884210274035cb60a048566921622b1bc16bc9a8f7ef2d702b"
+      "bytes": 118949,
+      "sha256": "f3d5da399a7a97c13fcfd3885ac404b62afae5709e3986e0b59f586ab643dc30"
     },
     {
       "path": "public/stills/port-now.jpg",
-      "bytes": 164297,
-      "sha256": "9d051d664dfdd5f5f534a5b4029fa3c6ec633877c8330680ae619e0c6fec9553"
+      "bytes": 160016,
+      "sha256": "fb2d15605ae36cf02a6700491780c82b99c1df32f37add79fbf574c1f39fba4d"
     },
     {
       "path": "public/stills/port-whose.jpg",
-      "bytes": 213401,
-      "sha256": "3f40ee04c550bdb306b0dd917f6c9afd7a59750e2a5477f5c514ccb200e32a1e"
+      "bytes": 210809,
+      "sha256": "138d77b5a7606ab4316b510335ecba213d081747ed8f55be9f286211dedf4c63"
     },
     {
       "path": "public/stills/port-bare.jpg",
-      "bytes": 43835,
-      "sha256": "db90926fb1ba09e798d45e7836cabcace1479a92ab523981d3db95e121a2320e"
+      "bytes": 49978,
+      "sha256": "c4c4ac8987094b48d294bc8bf080b12a45ad6ebe1c8ea0b45fc23beabab4b7d9"
     },
     {
       "path": "public/stills/port-today.jpg",
-      "bytes": 212141,
-      "sha256": "4b9ccc18627ba3dc83883954dc5848f81616bf76cfa32b27532974ccf7ba8135"
+      "bytes": 212378,
+      "sha256": "0bc4f8761b400441f70ba6d84fc02e43696be9cb26a221ab9ae5a9c17abd629e"
     },
     {
       "path": "public/stills/port-junk.jpg",
-      "bytes": 221855,
-      "sha256": "8f36d9498484a8d30b4d81adc812e66e3252e6c33330978ed6d1ce606c873baf"
+      "bytes": 219296,
+      "sha256": "f3d3c17c0eb3e5eafd46cd74aaf90a10f0826ac0c68d0f44e935cf802820f1fe"
     },
     {
       "path": "public/stills/port-dash.jpg",
-      "bytes": 153082,
-      "sha256": "a8530d4cdfab297c0aa77ad59f6a182373f95bfec479b721eb051a7cfd6f4feb"
+      "bytes": 149039,
+      "sha256": "c85e83fcfb033dd457a0361cf63af82d5847873d8ec50ef8c949eea19fa4f81a"
     },
     {
       "path": "public/stills/port-ask.jpg",
-      "bytes": 146367,
-      "sha256": "9d88103fe81eeb7c3173a5ade300a0c34236f533c232c0f0188afa43decf4b77"
+      "bytes": 146794,
+      "sha256": "9812765fd6c50f6840cf772b9449a25dc75be9f7c1b6bc8129bc3ef571f0754e"
     }
   ],
-  "bytes": 2371955
+  "bytes": 2346829
 }

@@ -137,7 +137,10 @@ export const HORIZON_RING = {
 export const OBSERVER_MARKER = {
   colour: '#fff3dc',
   sizePx: 20,
-  /** Lifted off the ground by this factor so the ground does not cut it. */
+  /**
+   * Its centre is lifted off the ground by this factor. The mark itself is not tested against
+   * the ground: it is drawn whole, or not at all while its place is behind the Earth.
+   */
   lift: 1.003,
   /** The place label starts this many CSS pixels right of the mark. */
   labelOffsetPx: 14,
