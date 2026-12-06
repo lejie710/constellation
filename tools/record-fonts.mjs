@@ -3,9 +3,10 @@
 //   node tools/record-fonts.mjs
 //
 // For each file in public/fonts it writes the size and the SHA-256, and for
-// each family the upstream project and the copyright line, read from the
-// licence text that is shipped beside the files. What a file holds can be
-// checked against this record at any time.
+// each family the copyright lines, read from the first paragraph of the
+// licence text that is shipped beside the files. Those lines name the upstream
+// project of Newsreader and of Sofia Sans; that of Cascadia Mono is named in
+// NOTICE.md. What a file holds can be checked against this record at any time.
 //
 // What the record cannot say is stated in it: the address and the time of the
 // download were not written down when the files were fetched.
@@ -40,7 +41,12 @@ const families = FAMILIES.map(({ family, licence, files }) => {
   return {
     family,
     licence: 'SIL Open Font Licence 1.1',
-    copyright: (text.split('\n')[0] ?? '').trim(),
+    // The copyright lines are the text's first paragraph: one line, or several joined by a space.
+    copyright: (text.split(/\r?\n\r?\n/)[0] ?? '')
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .join(' ')
+      .trim(),
     licence_file: describe(licence),
     files: names.filter((name) => files.test(name)).map(describe),
   };
@@ -58,7 +64,7 @@ const record = {
   command: 'node tools/record-fonts.mjs',
   what: 'Latin subsets in WOFF2 form, one file per weight the page uses',
   not_recorded:
-    'The address and the time of the download were not written down when the files were fetched. The upstream project of each family is named in its copyright line.',
+    'The address and the time of the download were not written down when the files were fetched. The upstream project of Newsreader and of Sofia Sans is named in its copyright line; that of Cascadia Mono, github.com/microsoft/cascadia-code, is named in NOTICE.md.',
   families,
 };
 mkdirSync(resolve(ROOT, 'evidence/downloads'), { recursive: true });

@@ -1,10 +1,10 @@
 /**
  * Where the project is published: the one place an outside address is set.
  *
- * Both are unset until the site and its repository are public. While an
- * address is unset nothing on the page pretends to it: an evidence file is
- * named in plain text without a link, and the page carries no address of a
- * link-preview picture.
+ * Both are set: the site is published from its public repository. An address
+ * may be unset (null), as both were before publication, and while one is
+ * nothing on the page pretends to it: an evidence file is named in plain text
+ * without a link, and the page carries no address of a link-preview picture.
  */
 export interface PublishedAt {
   /** The site's own address, ending in a slash, such as `https://example.org/constellation/`. */
@@ -17,8 +17,8 @@ export interface PublishedAt {
 }
 
 export const PUBLISHED_AT: PublishedAt = {
-  siteUrl: null,
-  repositoryFilesUrl: null,
+  siteUrl: 'https://lejie710.github.io/constellation/',
+  repositoryFilesUrl: 'https://github.com/lejie710/constellation/blob/main/',
 };
 
 /** The link-preview picture, a file of the site's own folder. */

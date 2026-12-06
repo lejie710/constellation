@@ -1,12 +1,13 @@
 name: check
 
-# Runs, on Linux, every check that does not need a graphics processor.
+# Runs, on Linux, every check that does not need a graphics processor, for a pull request.
 # The end-to-end tests that draw the globe need one and are run on a development
 # machine with `npm run check`. See docs/decisions.md, decision 60.
+#
+# A push to main is not checked here: deploy.yml runs the same check there, once, before
+# it publishes (decision 63).
 
 on:
-  push:
-    branches: [main]
   pull_request:
 
 permissions:
