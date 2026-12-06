@@ -538,6 +538,8 @@ test.describe('newer orbit data', () => {
     context,
     page,
   }) => {
+    // Seven visits in a row take over a minute alone: a wait of the suite, not a declared tolerance.
+    test.setTimeout(180_000);
     const wire = await intercept(context);
     await page.goto(LIVE);
     expect((await untilDone(page)).outcome).toBe('fetched');

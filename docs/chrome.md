@@ -144,3 +144,4 @@ Two older tests took the page's end for the dashboard's rest, which it was until
 - The method page states what the refresh rule is, from the rule's constants. It does not show whether a visitor's page has fetched newer data; the main page's credit does.
 - The icon's heavier C is the regular outline with a stroke round it, not a bold cut of the typeface.
 - Until the two addresses in `src/core/published.ts` are set, evidence files are named without links and link previews have no picture.
+- The method page states first paint as it was measured with the built site served locally (`evidence/first-paint/report.json`, `phone.json`). The measurement of the published site, in which the Earth misses its limit (`evidence/first-paint/live.md`, decision 64), is not on the page, and the page's sentence that a host's own compression settings were not measured is true of the local measurement it stands under only.
