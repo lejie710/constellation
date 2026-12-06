@@ -272,6 +272,8 @@
     "evidence/downloads/fonts.json",
     "evidence/downloads/npm-packages.json",
     "evidence/downloads/python-packages.json",
+    "evidence/first-paint/live.json",
+    "evidence/first-paint/live.md",
     "evidence/first-paint/phone.json",
     "evidence/first-paint/phone.md",
     "evidence/first-paint/report.json",

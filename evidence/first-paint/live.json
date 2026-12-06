@@ -1,0 +1,118 @@
+{
+  "made_by": "node tools/measure-first-paint.mjs --live https://lejie710.github.io/constellation/",
+  "address": "https://lejie710.github.io/constellation/",
+  "asked_elsewhere_and_not_reached": [],
+  "measured_utc": "2026-12-06T11:39:09Z",
+  "system": "Windows_NT 10.0.26100, x64, 16 logical processors",
+  "browser": "Chrome 158.0.8127.108, headless, 1440 by 900",
+  "graphics": "the machine’s graphics processor, through Direct3D 11",
+  "throttle": {
+    "megabitsPerSecond": 1.6,
+    "delayMs": 150
+  },
+  "limits": {
+    "throttled": {
+      "earthMs": 3000,
+      "pointsMs": 10000
+    },
+    "unthrottled": {
+      "pointsMs": 3000
+    }
+  },
+  "runs_per_case": 3,
+  "objects": 29401,
+  "cases": [
+    {
+      "compression": "the host's own: gzip",
+      "throttled": true,
+      "runs": [
+        {
+          "sentenceMs": 1704,
+          "earthBeginsMs": 2936,
+          "earthMs": 3340,
+          "pointsMs": 9679,
+          "objects": 29401,
+          "graphics": "the machine’s graphics processor, through Direct3D 11",
+          "bytesBeforePoints": 1464807,
+          "elementsEncoding": "gzip",
+          "askedElsewhereAndNotReached": []
+        },
+        {
+          "sentenceMs": 1188,
+          "earthBeginsMs": 2652,
+          "earthMs": 3057,
+          "pointsMs": 9702,
+          "objects": 29401,
+          "graphics": "the machine’s graphics processor, through Direct3D 11",
+          "bytesBeforePoints": 1464807,
+          "elementsEncoding": "gzip",
+          "askedElsewhereAndNotReached": []
+        },
+        {
+          "sentenceMs": 1140,
+          "earthBeginsMs": 2597,
+          "earthMs": 3009,
+          "pointsMs": 9480,
+          "objects": 29401,
+          "graphics": "the machine’s graphics processor, through Direct3D 11",
+          "bytesBeforePoints": 1464807,
+          "elementsEncoding": "gzip",
+          "askedElsewhereAndNotReached": []
+        }
+      ],
+      "sentenceMs": 1188,
+      "earthBeginsMs": 2652,
+      "earthMs": 3057,
+      "pointsMs": 9679,
+      "worstPointsMs": 9702,
+      "worstEarthMs": 3340,
+      "bytesBeforePoints": 1464807
+    },
+    {
+      "compression": "the host's own: gzip",
+      "throttled": false,
+      "runs": [
+        {
+          "sentenceMs": 672,
+          "earthBeginsMs": 831,
+          "earthMs": 1239,
+          "pointsMs": 1888,
+          "objects": 29401,
+          "graphics": "the machine’s graphics processor, through Direct3D 11",
+          "bytesBeforePoints": 1464807,
+          "elementsEncoding": "gzip",
+          "askedElsewhereAndNotReached": []
+        },
+        {
+          "sentenceMs": 652,
+          "earthBeginsMs": 819,
+          "earthMs": 1219,
+          "pointsMs": 1982,
+          "objects": 29401,
+          "graphics": "the machine’s graphics processor, through Direct3D 11",
+          "bytesBeforePoints": 1464807,
+          "elementsEncoding": "gzip",
+          "askedElsewhereAndNotReached": []
+        },
+        {
+          "sentenceMs": 856,
+          "earthBeginsMs": 1018,
+          "earthMs": 1423,
+          "pointsMs": 2206,
+          "objects": 29401,
+          "graphics": "the machine’s graphics processor, through Direct3D 11",
+          "bytesBeforePoints": 1464807,
+          "elementsEncoding": "gzip",
+          "askedElsewhereAndNotReached": []
+        }
+      ],
+      "sentenceMs": 672,
+      "earthBeginsMs": 831,
+      "earthMs": 1239,
+      "pointsMs": 1982,
+      "worstPointsMs": 2206,
+      "worstEarthMs": 1423,
+      "bytesBeforePoints": 1464807
+    }
+  ]
+}

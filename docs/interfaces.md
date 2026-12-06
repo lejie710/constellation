@@ -189,6 +189,7 @@ Each measured or verified claim has a file in `evidence/<topic>/`, written by a 
 | `downloads`      | `fonts.json`                                                          | `node tools/record-fonts.mjs`                                                         |
 | `first-paint`    | `report.md`, `report.json`                                            | `node tools/measure-first-paint.mjs`, after `npm run build`                           |
 | `first-paint`    | `phone.md`, `phone.json`                                              | `node tools/measure-first-paint.mjs --phone`, after `npm run build`                   |
+| `first-paint`    | `live.md`, `live.json`                                                | `node tools/measure-first-paint.mjs --live <address>`, of the published site          |
 | `frame-rate`     | `desktop.md`, `desktop.json`                                          | `node tools/measure-desktop-frames.mjs`, after `npm run build`                        |
 | `phone`          | `frame-rate.md`, `frame-rate.json`                                    | `node tools/measure-phone-frames.mjs`, after `npm run build`                          |
 

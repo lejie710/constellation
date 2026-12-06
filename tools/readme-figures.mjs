@@ -41,6 +41,7 @@ const ANSWERS = 'data/snapshot/answers.json';
 const PROOF = 'src/generated/proof.json';
 const ACCOUNTING = 'data/snapshot/accounting.json';
 const PAINT = 'evidence/first-paint/report.json';
+const LIVE = 'evidence/first-paint/live.json';
 const DESK = 'evidence/frame-rate/desktop.json';
 const PHONE = 'evidence/phone/frame-rate.json';
 const PROVED = 'evidence/tests-can-fail/report.json';
@@ -204,6 +205,86 @@ figure(
 figure(
   PAINT,
   `${count(gzip.bytesBeforePoints)} bytes with gzip, ${count(brotli.bytesBeforePoints)} with brotli, ${count(none.bytesBeforePoints)} uncompressed`,
+);
+
+// ---- first paint on the published site
+const live = json(LIVE);
+const liveCase = (throttled) => live.cases.find((one) => one.throttled === throttled);
+const slow = liveCase(true);
+const fast = liveCase(false);
+const earthLimit = live.limits.throttled.earthMs;
+const pointsLimit = live.limits.throttled.pointsMs;
+// A case is judged by its slowest run, and a miss is written as a miss.
+const earthOver = slow.worstEarthMs - earthLimit;
+const pointsOver = slow.worstPointsMs - pointsLimit;
+const earthRuns = slow.runs.map((run) => run.earthMs).sort((a, b) => a - b);
+figure(
+  LIVE,
+  earthOver > 0
+    ? `the Earth fully shown at ${count(slow.worstEarthMs)} ms, ${count(earthOver)} over its limit`
+    : `the Earth fully shown at ${count(slow.worstEarthMs)} ms, met`,
+);
+figure(LIVE, `the points at ${count(slow.worstPointsMs)} ms, ${pointsOver > 0 ? 'a miss' : 'met'}`);
+figure(
+  LIVE,
+  earthOver > 0
+    ? `the Earth misses its limit by ${count(earthOver)} ms`
+    : `the Earth is inside its limit by ${count(-earthOver)} ms`,
+);
+figure(
+  LIVE,
+  `its three runs were ${earthRuns
+    .slice(0, -1)
+    .map((ms) => count(ms))
+    .join(', ')} and ${count(earthRuns.at(-1))} ms against ${count(earthLimit)}`,
+);
+figure(
+  LIVE,
+  pointsOver > 0
+    ? `the points are outside their limit by ${count(pointsOver)} ms`
+    : `the points are inside their limit by ${count(-pointsOver)} ms`,
+);
+figure(
+  LIVE,
+  `the Earth fully shown at ${count(slow.worstEarthMs)} ms against ${count(earthLimit)}, ${
+    earthOver > 0 ? `a miss by ${count(earthOver)} ms` : 'met'
+  } (${count(slow.earthMs)} ms at the middle run), and the points moving at ${count(slow.worstPointsMs)} ms against ${count(pointsLimit)}: ${
+    pointsOver > 0 ? 'a miss' : 'met'
+  }`,
+);
+figure(
+  LIVE,
+  `${count(fast.worstPointsMs)} ms on an unthrottled connection to the published site, against ${count(live.limits.unthrottled.pointsMs)}: ${
+    fast.worstPointsMs > live.limits.unthrottled.pointsMs ? 'a miss' : 'met'
+  }`,
+);
+figure(LIVE, `Measured on ${day(live.measured_utc)} in Chrome`);
+if (
+  live.throttle.megabitsPerSecond !== paint.throttle.megabitsPerSecond ||
+  live.throttle.delayMs !== paint.throttle.delayMs
+) {
+  throw new Error('The published and the local first paint were not throttled alike.');
+}
+figure(LIVE, 'Both were measured with the same throttle');
+const liveEncoding = slow.compression.replace("the host's own: ", '');
+// The encoding was recorded for the element file only, and is stated of that file only.
+figure(
+  LIVE,
+  `the published host sends ${count(slow.bytesBeforePoints)} bytes; it answered with ${liveEncoding} for the element file, the only file whose encoding was recorded`,
+);
+figure(LIVE, `whose host answered with ${liveEncoding} for the element file`);
+// A measurement written before the tool watched the page's workers has no such field, and says
+// of other hosts only what was seen from the page itself.
+const elsewhere = live.asked_elsewhere_and_not_reached;
+figure(
+  LIVE,
+  live.other_hosts_watched_for === undefined
+    ? elsewhere.length === 0
+      ? "no request to another host was seen from the page itself, and a worker's requests were not watched"
+      : `the page itself asked for ${elsewhere.join(', ')} and did not reach it, and a worker's requests were not watched`
+    : elsewhere.length === 0
+      ? 'the page and its workers asked for nothing elsewhere before the measurement ended'
+      : `${elsewhere.join(', ')} was asked for and not reached`,
 );
 
 // ---- the tests can fail
