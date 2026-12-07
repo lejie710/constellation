@@ -121,12 +121,70 @@ figure(
   PROOF,
   `${count(station.samplesCounted)} samples, the largest difference ${station.largestKm.toFixed(2)} km against a limit of ${String(station.toleranceKm)} km`,
 );
-const notCounted = station.days.filter((one) => !one.counted);
-for (const one of notCounted) {
+// A sample beyond the limit on a counted day makes the measure a miss before it is complete.
+const beyond = station.beyondToleranceCounted;
+if (beyond > 0) {
   figure(
     PROOF,
-    `${count(one.samples)} samples, largest ${one.largestKm.toFixed(2)} km, on ${day(one.date)}`,
+    `already a miss: ${count(beyond)} ${beyond === 1 ? 'sample is' : 'samples are'} beyond the limit`,
   );
+}
+for (const one of station.days) {
+  const beyondWords = !one.counted
+    ? ''
+    : one.beyondTolerance === 0
+      ? ', none beyond the limit'
+      : `, ${count(one.beyondTolerance)} of them beyond the limit`;
+  figure(
+    PROOF,
+    `${count(one.samples)} samples, largest ${one.largestKm.toFixed(2)} km, on ${day(one.date)}${beyondWords}`,
+  );
+}
+// What the README says of a counted day with a sample beyond the limit, from that day's own file.
+const dayAndMonth = (iso) => day(iso).slice(0, -5);
+const countedDays = station.days.filter((one) => one.counted);
+const firstCounted = countedDays[0];
+for (const one of countedDays.filter((each) => each.beyondTolerance > 0)) {
+  const source = `evidence/station/${one.date}.json`;
+  const { summary, samples, declared } = json(source).computation;
+  const fileAge = summary.trajectory_file_age_hours;
+  figure(
+    source,
+    `On ${dayAndMonth(one.date)} NASA's file was ${fileAge.smallest.toFixed(1)} to ${fileAge.largest.toFixed(1)} hours old at the samples`,
+  );
+  const sideways = Math.max(
+    ...[summary.radial_km, summary.cross_track_km].flatMap((part) => [
+      Math.abs(part.smallest),
+      Math.abs(part.largest),
+    ]),
+  );
+  // Rounded up, so that "within" stays true of the figure as written.
+  figure(
+    source,
+    `across it and in height it stays within ${(Math.ceil(sideways * 100) / 100).toFixed(2)} km`,
+  );
+  figure(
+    source,
+    `from ${samples[0].difference_km.toFixed(2)} km at the first sample to ${samples.at(-1).difference_km.toFixed(2)} km at the last`,
+  );
+  const over = samples.filter((sample) => sample.difference_km > declared.tolerance_km);
+  if (over.length !== one.beyondTolerance) {
+    throw new Error(`${source} and ${PROOF} do not count the same samples beyond the limit.`);
+  }
+  const fileAges = over.map((sample) => sample.trajectory_file_age_hours);
+  const setAges = over.map((sample) => sample.element_set_age_hours);
+  figure(
+    source,
+    `the ${count(over.length)} are among the last ${count(samples.length - samples.indexOf(over[0]))} samples, where the file was ${Math.min(...fileAges).toFixed(1)} to ${Math.max(...fileAges).toFixed(1)} hours old and the element set ${Math.min(...setAges).toFixed(1)} to ${Math.max(...setAges).toFixed(1)} hours past its epoch`,
+  );
+  if (firstCounted !== one) {
+    const firstSource = `evidence/station/${firstCounted.date}.json`;
+    const firstAge = json(firstSource).computation.summary.trajectory_file_age_hours;
+    figure(
+      firstSource,
+      `against ${firstAge.smallest.toFixed(1)} to ${firstAge.largest.toFixed(1)} hours on ${dayAndMonth(firstCounted.date)}`,
+    );
+  }
 }
 figure(PROOF, `amended on ${day(station.amendedOn)}`);
 figure(
