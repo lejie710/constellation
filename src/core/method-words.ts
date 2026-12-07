@@ -14,6 +14,7 @@
  * day of that data.
  */
 import { ALTITUDE_BANDS } from './altitude-bands.ts';
+import { CURTAIN_CAP_MS, CURTAIN_LIFT_MS } from './curtain-words.ts';
 import {
   backHomeWords,
   HOME_NAME,
@@ -157,16 +158,35 @@ export interface PhoneFrames extends MeasuredOn {
   readonly evidence: string;
 }
 
-/** One case of the first-paint measurement: a compression, throttled or not. */
+/**
+ * One case of the first-paint measurement: a compression, throttled or not.
+ * The sentence, the Earth and the points are each timed from the moment a
+ * visitor can see them, which is never before the opening curtain is gone.
+ */
 export interface FirstPaintCase {
   readonly compression: string;
   readonly throttled: boolean;
+  /** In how many of the case's loads the opening curtain was up. */
+  readonly curtainShownRuns: number;
   readonly sentenceMs: number;
+  readonly worstSentenceMs: number;
   readonly earthMs: number;
   readonly worstEarthMs: number;
   readonly pointsMs: number;
   readonly worstPointsMs: number;
+  /** The slowest moment the page was live, whether or not the curtain was still up. */
+  readonly worstPointsLiveMs: number;
   readonly bytesBeforePoints: number;
+}
+
+/** The measurement taken at the published address, as far as the method page states it. */
+export interface PublishedPaint {
+  readonly measuredUtc: string;
+  /** In how many of its loads the opening curtain was up: none when it was taken before the curtain. */
+  readonly curtainShownRuns: number;
+  /** A case of it was outside a declared limit at its slowest load. */
+  readonly miss: boolean;
+  readonly evidence: string;
 }
 
 /** The first-paint measurement in one window. */
@@ -205,7 +225,11 @@ export interface MethodFigures {
   readonly snapshot: SnapshotCounts;
   readonly database: QuestionsDatabase;
   readonly frameRate: { readonly desktop: DesktopFrames; readonly phone: PhoneFrames };
-  readonly firstPaint: { readonly desktop: FirstPaint; readonly phone: FirstPaint };
+  readonly firstPaint: {
+    readonly desktop: FirstPaint;
+    readonly phone: FirstPaint;
+    readonly published: PublishedPaint;
+  };
   readonly sources: readonly SourceRecord[];
   readonly libraries: readonly LibraryRecord[];
   /** The path of every evidence file, sorted. */
@@ -612,19 +636,55 @@ export function firstPaintCaseWords(
   const ms = (value: number): string => `${formatCount(value)} ms`;
   if (!each.throttled) {
     const miss = each.worstPointsMs > limits.unthrottled.pointsMs;
+    // The page can be live before a visitor sees it: the curtain may still be lifting.
+    const under =
+      each.curtainShownRuns > 0 && each.worstPointsLiveMs < each.worstPointsMs
+        ? ` The page had drawn them after ${ms(each.worstPointsLiveMs)}, under the opening curtain.`
+        : '';
     return {
-      text: `Not throttled, ${each.compression}: points moving after ${ms(each.worstPointsMs)}, ${miss ? 'a miss' : 'within the limit'}.`,
+      text: `Not throttled, ${each.compression}: points moving after ${ms(each.worstPointsMs)}, ${miss ? 'a miss' : 'within the limit'}.${under}`,
       miss,
     };
   }
-  const miss =
+  const judged = (worstMs: number, limitMs: number): string =>
+    `${ms(worstMs)} (${worstMs > limitMs ? 'a miss' : 'within'})`;
+  const late =
     each.worstEarthMs > limits.throttled.earthMs || each.worstPointsMs > limits.throttled.pointsMs;
+  // The sentence and the Earth share one limit.
+  const miss = late || each.worstSentenceMs > limits.throttled.earthMs;
   return {
     text:
-      `Throttled, ${each.compression === 'none' ? 'no compression' : each.compression}: the Earth fully shown after ${ms(each.worstEarthMs)}, points moving after ${ms(each.worstPointsMs)}, ` +
+      `Throttled, ${each.compression === 'none' ? 'no compression' : each.compression}: the sentence readable after ${judged(each.worstSentenceMs, limits.throttled.earthMs)}, ` +
+      `the Earth fully shown after ${judged(each.worstEarthMs, limits.throttled.earthMs)}, points moving after ${judged(each.worstPointsMs, limits.throttled.pointsMs)}, ` +
       `${formatCount(each.bytesBeforePoints)} bytes sent before the points; ${miss ? 'a miss' : 'within the limits'}.`,
     miss,
   };
+}
+
+/**
+ * What the opening curtain does to a first-paint measurement, where it was up
+ * in a load: what it covers, how a time is counted under it, and that a
+ * curtain that stands longer than a limit makes that limit a miss.
+ */
+export function curtainPaintWords(paint: FirstPaint): string {
+  if (!paint.cases.some((each) => each.curtainShownRuns > 0)) return '';
+  const ms = (value: number): string => `${formatCount(value)} ms`;
+  const limitMs = paint.limits.throttled.earthMs;
+  return (
+    `A visit that begins at the first screen begins under the opening curtain: a dark ground with the name on it, which covers the sentence, the Earth and the points until the points are ready or ${ms(CURTAIN_CAP_MS)} after the visit began, whichever is first. ` +
+    `It then takes about ${ms(CURTAIN_LIFT_MS)} to lift, and nothing below is counted as seen before it is gone: each time is the moment a visitor can see the thing. ` +
+    (CURTAIN_CAP_MS > limitMs
+      ? `The limits were written down before the curtain and are not moved: wherever the points take longer than ${ms(limitMs)}, the curtain is still up at that limit, so the sentence and the Earth are a miss, and are stated as one. `
+      : '')
+  );
+}
+
+/** Where the published site's own measurement is, and whether it is of the page with the curtain. */
+export function publishedPaintWords(published: PublishedPaint): string {
+  const result = published.miss ? 'missed a limit there' : 'was within its limits there';
+  return published.curtainShownRuns > 0
+    ? `The published site was measured on ${utcDay(published.measuredUtc)}, with the opening curtain, and ${result}: ${published.evidence}.`
+    : `The published site was last measured on ${utcDay(published.measuredUtc)}, before it had the opening curtain, and ${result}: ${published.evidence}. With the curtain it has not been measured.`;
 }
 
 /** First paint in one window: the limits, then each case. `where` names the window: "a desktop window". */
@@ -643,6 +703,7 @@ export function firstPaintWords(
     text:
       `The built site was loaded with a cold cache in ${where}, ${formatCount(paint.runsPerCase)} times for each case, and each case is judged by its slowest load. ` +
       `The limits, written down before measuring: on a connection throttled to ${String(paint.megabitsPerSecond)} megabits a second with ${ms(paint.delayMs)} of delay, the sentence and the picture of the Earth within ${ms(paint.limits.throttled.earthMs)} and points moving within ${ms(paint.limits.throttled.pointsMs)}; not throttled, points moving within ${ms(paint.limits.unthrottled.pointsMs)}. ` +
+      curtainPaintWords(paint) +
       'Times are from the start of the navigation.',
     cases,
     on: measuredOnWords(paint),
@@ -662,14 +723,14 @@ export function measureWords(figures: MethodFigures): readonly MeasureWords[] {
       'paint-desk',
       'First paint, a desktop window',
       'a desktop window',
-      'Not measured: a real slow connection, a host’s own compression settings, and a second machine.',
+      `Not measured here: a real slow connection, a host’s own compression settings, and a second machine. ${publishedPaintWords(figures.firstPaint.published)}`,
     ),
     firstPaintWords(
       figures.firstPaint.phone,
       'paint-phone',
       'First paint, a window the size of a phone’s',
       'a window the size of a phone’s, with touch and the lighter picture',
-      'This is not a measurement on a phone: the processor, the graphics and the browser are the measuring machine’s. Not measured: a real phone, a real slow connection, a host’s own compression settings, and a second machine.',
+      'This is not a measurement on a phone: the processor, the graphics and the browser are the measuring machine’s. Not measured: a real phone, a real slow connection, a host’s own compression settings, and a second machine. The published site has not been measured in a window of this size.',
     ),
   ];
 }

@@ -305,19 +305,44 @@ const firstPaintOf = (path, read) => {
     cases: record.cases.map((each) => ({
       compression: each.compression,
       throttled: each.throttled,
+      curtainShownRuns: each.curtainShownRuns,
       sentenceMs: each.sentenceMs,
+      worstSentenceMs: each.worstSentenceMs,
       earthMs: each.earthMs,
       worstEarthMs: each.worstEarthMs,
       pointsMs: each.pointsMs,
       worstPointsMs: each.worstPointsMs,
+      worstPointsLiveMs: each.worstPointsLiveMs,
       bytesBeforePoints: each.bytesBeforePoints,
     })),
+    evidence: read,
+  };
+};
+// The measurement at the published address: when it was taken, whether the curtain was up in it,
+// and whether a case was outside a limit at its slowest load. A measurement written before the
+// curtain has no record of one, and no time of the sentence apart from the first content.
+const publishedPaintOf = (path, read) => {
+  const record = readJson(path);
+  const over = (value, limit) => typeof value === 'number' && value > limit;
+  return {
+    measuredUtc: record.measured_utc,
+    curtainShownRuns: record.cases
+      .flatMap((each) => each.runs)
+      .filter((run) => run.curtainShown === true).length,
+    miss: record.cases.some((each) =>
+      each.throttled
+        ? over(each.worstSentenceMs ?? each.sentenceMs, record.limits.throttled.earthMs) ||
+          over(each.worstEarthMs, record.limits.throttled.earthMs) ||
+          over(each.worstPointsMs, record.limits.throttled.pointsMs)
+        : over(each.worstPointsMs, record.limits.unthrottled.pointsMs),
+    ),
     evidence: read,
   };
 };
 const firstPaint = {
   desktop: firstPaintOf('evidence/first-paint/report.json', 'evidence/first-paint/report.md'),
   phone: firstPaintOf('evidence/first-paint/phone.json', 'evidence/first-paint/phone.md'),
+  published: publishedPaintOf('evidence/first-paint/live.json', 'evidence/first-paint/live.md'),
 };
 
 // ---- the publishers of the raw data, their terms and when their files were downloaded

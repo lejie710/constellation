@@ -28,10 +28,18 @@
 // seconds. A result outside a limit is written as a miss.
 //
 // What is measured, in milliseconds from the start of the navigation:
-//   sentence  the browser's first contentful paint: the sentence is in the page itself
-//   earth     the Earth, drawn from its pictures, fully shown: the canvas has ended its fade-in.
-//             The moment the fade begins is recorded beside it and is not what is judged
-//   points    the first picture with every object placed by the orbit worker
+//   sentence  the sentence can be read by a visitor: it has been painted, and the opening
+//             curtain over the first screen is gone or fully transparent. The browser's first
+//             contentful paint is recorded beside it under its own name and is not what is
+//             judged: with the curtain up it is the curtain's name, not the sentence
+//   earth     the Earth, drawn from its pictures, fully shown to a visitor: the canvas has
+//             ended its fade-in and the curtain is gone. The moment the fade begins, and the
+//             moment it ends whether or not the curtain is still up, are recorded beside it
+//             and are not what is judged
+//   points    the points can be seen moving by a visitor: every object has been placed by
+//             the orbit worker and handed to the picture, and the curtain is gone. The moment
+//             the page is live, whether or not the curtain is still up, is recorded beside it
+//             as "points live" and is not what is judged
 //
 // The site is served by this script on 127.0.0.1 from dist/, with its text
 // files compressed beforehand. Which compression a host uses decides the
@@ -46,6 +54,7 @@ import { extname, join, relative, resolve } from 'node:path';
 import { arch, cpus, release, type } from 'node:os';
 import { brotliCompressSync, constants, gzipSync } from 'node:zlib';
 import { chromium } from '@playwright/test';
+import { CURTAIN_CAP_MS, CURTAIN_LIFT_MS } from '../src/core/curtain-words.ts';
 
 const ROOT = resolve(import.meta.dirname, '..');
 const DIST = resolve(ROOT, 'dist');
@@ -139,26 +148,67 @@ function serve(site, encoding) {
 
 /** Runs in the page before anything else: notes when each state of the page begins. */
 function watch() {
-  window.__firstPaint = {};
+  window.__firstPaint = { curtainShown: false };
+  /**
+   * Whether the opening curtain hides the page from a visitor at this moment. Its dark ground
+   * is the root element's own first box (src/styles/page.css): the page is covered while that
+   * box exists, is visible and is not fully transparent. Read from the computed style, so a
+   * fade that has not ended still counts as covered. Before the page has a body nothing of it
+   * can be read, and the answer is null: not yet known, which is neither covered nor shown.
+   */
+  const covered = () => {
+    const root = document.documentElement;
+    if (root === null || document.body === null) return null;
+    const ground = window.getComputedStyle(root, '::before');
+    return (
+      ground.content !== 'none' &&
+      ground.display !== 'none' &&
+      ground.position === 'fixed' &&
+      ground.visibility !== 'hidden' &&
+      Number(ground.opacity) > 0.01
+    );
+  };
+  // The curtain is looked at every picture from the start: whether it was ever up, and the
+  // moment from which the page is no longer covered. The page is not covered before its style
+  // sheet has arrived either, when nothing is painted at all: a moment noted then is dropped
+  // as soon as the curtain is seen up, and the looking ends only once it has come and gone.
+  // The curtain counts as shown only when its ground was really read there.
+  const look = () => {
+    const marks = window.__firstPaint;
+    const now = covered();
+    if (now === true) {
+      marks.curtainShown = true;
+      marks.uncovered = undefined;
+    } else if (now === false) {
+      marks.uncovered ??= performance.now();
+      if (marks.curtainShown) return;
+    }
+    window.requestAnimationFrame(look);
+  };
+  look();
   const note = () => {
     const marks = window.__firstPaint;
     const root = document.documentElement;
     if (root === null) return;
     if (root.classList.contains('has-picture') && marks.earthBegins === undefined) {
       marks.earthBegins = performance.now();
-      // The Earth counts from when it is fully shown: the canvas's own opacity, read every picture.
+      // The Earth counts from when it is fully shown: the canvas's own opacity, read every
+      // picture, and then the curtain, which may still be over it.
       const canvas = document.querySelector('#picture');
       const shown = () => {
         if (canvas !== null && Number(window.getComputedStyle(canvas).opacity) >= 0.99) {
-          marks.earth = performance.now();
-        } else {
-          window.requestAnimationFrame(shown);
+          marks.earthFaded ??= performance.now();
+          if (covered() === false) {
+            marks.earth = performance.now();
+            return;
+          }
         }
+        window.requestAnimationFrame(shown);
       };
       shown();
     }
-    if (root.classList.contains('is-live') && marks.points === undefined) {
-      marks.points = performance.now();
+    if (root.classList.contains('is-live') && marks.pointsLive === undefined) {
+      marks.pointsLive = performance.now();
     }
   };
   // The document has no root element yet when this runs, so the whole document is watched.
@@ -224,7 +274,11 @@ async function run(browser, site, encoding, throttled) {
   }
   await page.goto(url, { waitUntil: 'commit' });
   await page.waitForFunction(
-    () => window.__firstPaint?.points !== undefined && window.__firstPaint.earth !== undefined,
+    () =>
+      window.__firstPaint?.pointsLive !== undefined &&
+      window.__firstPaint.earth !== undefined &&
+      window.__firstPaint.uncovered !== undefined &&
+      performance.getEntriesByName('first-contentful-paint').length > 0,
     null,
     { timeout: 60_000 },
   );
@@ -240,42 +294,87 @@ async function run(browser, site, encoding, throttled) {
           const info = gl?.getExtension('WEBGL_debug_renderer_info');
           return info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : 'not reported';
         })();
+        const firstContentfulPaint = paint?.startTime ?? Number.NaN;
         done({
-          sentenceMs: Math.round(paint?.startTime ?? Number.NaN),
+          // The sentence is in the page itself, so it is painted with the first content; a
+          // visitor reads it from then, or from when the curtain over it is gone if that is later.
+          sentenceMs: Math.round(Math.max(firstContentfulPaint, window.__firstPaint.uncovered)),
+          firstContentfulPaintMs: Math.round(firstContentfulPaint),
+          curtainShown: window.__firstPaint.curtainShown,
+          curtainGoneMs: window.__firstPaint.curtainShown
+            ? Math.round(window.__firstPaint.uncovered)
+            : null,
           earthBeginsMs: Math.round(window.__firstPaint.earthBegins),
+          earthFadedInMs: Math.round(window.__firstPaint.earthFaded),
           earthMs: Math.round(window.__firstPaint.earth),
-          pointsMs: Math.round(window.__firstPaint.points),
-          askedBeforePoints: performance
-            .getEntriesByType('resource')
-            .filter((entry) => entry.startTime < window.__firstPaint.points)
-            .map((entry) => new URL(entry.name).pathname),
+          // The points are in the picture from the moment the page is live; a visitor sees them
+          // from then, or from when the curtain over them is gone if that is later.
+          pointsMs: Math.round(
+            Math.max(window.__firstPaint.pointsLive, window.__firstPaint.uncovered),
+          ),
+          pointsLiveMs: Math.round(window.__firstPaint.pointsLive),
           objects: window.__constellationProbe.objects,
           graphics,
         });
       }),
   );
-  /** What the page is known to ask for after the points, and so is left out of the bytes before them. */
+  // What is sent before the points is counted to the moment the page is live: the page itself
+  // and every file asked for before that moment, by the browser's own record of when each
+  // request began. With the curtain the measurement goes on past that moment and the page asks
+  // for more in that time, so what was sent by the end is not what was sent before the points.
+  // The browser records a request only once its answer has ended, so every file asked for by
+  // now is waited for first: one still on its way has no known moment yet.
+  const pagePath = new URL(url).pathname;
+  const askedFor = () =>
+    (local !== null
+      ? local.sent.map((file) => file.path)
+      : [...asked.values()]
+          .filter((one) => one.url.startsWith('http') && new URL(one.url).hostname === LIVE_HOST)
+          .map((one) => new URL(one.url).pathname)
+    ).filter((path) => path !== pagePath && !path.endsWith('.map'));
+  const recorded = () =>
+    page.evaluate(() =>
+      performance.getEntriesByType('resource').map((entry) => ({
+        path: new URL(entry.name).pathname,
+        beforePoints: entry.startTime < window.__firstPaint.pointsLive,
+      })),
+    );
+  let record = await recorded();
+  const unrecorded = () => {
+    const known = new Set(record.map((entry) => entry.path));
+    return askedFor().filter((path) => !known.has(path));
+  };
+  for (const until = Date.now() + 120_000; unrecorded().length > 0; record = await recorded()) {
+    if (Date.now() > until) {
+      throw new Error(
+        `Asked for, and not in the browser's record of when: ${unrecorded().join(', ')}. The bytes before the points cannot be counted.`,
+      );
+    }
+    await page.waitForTimeout(250);
+  }
+  const before = new Set(record.filter((entry) => entry.beforePoints).map((entry) => entry.path));
+  /** What the page is known to ask for after the points: the largest of what is left out. */
   const later = (path) =>
     path.includes('4096') || path.endsWith('drawn.csv') || path.endsWith('elements.other.txt');
-  // The figure is only true while those files really are asked for afterwards: the browser's own
-  // record of when each request began is held against the moment of the points.
-  const early = result.askedBeforePoints.filter(later);
-  delete result.askedBeforePoints;
+  // The report names those files as left out, which is only true while they really are asked
+  // for afterwards.
+  const early = [...before].filter(later);
   if (early.length > 0) {
     throw new Error(
-      `Asked for before the points, and counted as after them: ${early.join(', ')}. The bytes before the points would be understated.`,
+      `Asked for before the points, and named as asked for after them: ${early.join(', ')}. The report would say what is not so.`,
     );
   }
+  const counted = (path) => path === pagePath || before.has(path);
   if (local !== null) {
     const firstPicture = local.sent.filter(
-      (file) => !later(file.path) && !file.path.endsWith('.map'),
+      (file) => counted(file.path) && !file.path.endsWith('.map'),
     );
     result.bytesBeforePoints = firstPicture.reduce((sum, file) => sum + file.bytes, 0);
   } else {
     const fromHost = [...asked.values()]
       .filter((one) => one.url.startsWith('http') && new URL(one.url).hostname === LIVE_HOST)
       .map((one) => ({ ...one, path: new URL(one.url).pathname }));
-    const firstPicture = fromHost.filter((one) => !later(one.path) && !one.path.endsWith('.map'));
+    const firstPicture = fromHost.filter((one) => counted(one.path) && !one.path.endsWith('.map'));
     // The browser reports no answer on this session for a worker's script, or for a file still
     // on its way when the points showed; the host is asked for the length of each of those.
     for (const one of firstPicture.filter((file) => file.bytes === undefined)) {
@@ -373,17 +472,26 @@ for (const [encoding, throttled] of LIVE === null
     throttled,
     runs,
     sentenceMs: median(runs.map((r) => r.sentenceMs)),
+    worstSentenceMs: Math.max(...runs.map((r) => r.sentenceMs)),
+    firstContentfulPaintMs: median(runs.map((r) => r.firstContentfulPaintMs)),
+    curtainShownRuns: runs.filter((r) => r.curtainShown).length,
     earthBeginsMs: median(runs.map((r) => r.earthBeginsMs)),
+    earthFadedInMs: median(runs.map((r) => r.earthFadedInMs)),
     earthMs: median(runs.map((r) => r.earthMs)),
     pointsMs: median(runs.map((r) => r.pointsMs)),
     worstPointsMs: Math.max(...runs.map((r) => r.pointsMs)),
+    pointsLiveMs: median(runs.map((r) => r.pointsLiveMs)),
+    worstPointsLiveMs: Math.max(...runs.map((r) => r.pointsLiveMs)),
     worstEarthMs: Math.max(...runs.map((r) => r.earthMs)),
     bytesBeforePoints: runs[0].bytesBeforePoints,
   };
   cases.push(row);
   console.log(
-    `${NAMES[encoding]}${throttled ? ', throttled' : ', unthrottled'}: sentence ${String(row.sentenceMs)} ms, ` +
-      `Earth ${String(row.earthMs)} ms, points ${String(row.pointsMs)} ms (worst ${String(row.worstPointsMs)})`,
+    `${NAMES[encoding]}${throttled ? ', throttled' : ', unthrottled'}: first contentful paint ${String(row.firstContentfulPaintMs)} ms, ` +
+      `sentence ${String(row.sentenceMs)} ms (worst ${String(row.worstSentenceMs)}), ` +
+      `Earth ${String(row.earthMs)} ms (worst ${String(row.worstEarthMs)}), points live ${String(row.pointsLiveMs)} ms, ` +
+      `points seen ${String(row.pointsMs)} ms (worst ${String(row.worstPointsMs)}), ` +
+      `curtain up in ${String(row.curtainShownRuns)} of ${String(runs.length)} runs`,
   );
 }
 const browserName = `Chrome ${browser.version()}`;
@@ -416,15 +524,22 @@ const report = {
 };
 const line = (row) => {
   const limits = row.throttled ? LIMITS.throttled : LIMITS.unthrottled;
-  const earth = row.throttled
-    ? `${String(row.worstEarthMs)} (${verdict(row.worstEarthMs, limits.earthMs)})`
-    : String(row.worstEarthMs);
+  // The sentence and the Earth share one declared limit, and only on the throttled connection.
+  const judged = (worstMs) =>
+    row.throttled ? `${String(worstMs)} (${verdict(worstMs, limits.earthMs)})` : String(worstMs);
   return (
     `| ${row.compression} | ${row.throttled ? 'yes' : 'no'} | ${row.bytesBeforePoints.toLocaleString('en-US')} | ` +
-    `${String(row.sentenceMs)} | ${String(row.earthBeginsMs)} | ${String(row.earthMs)} | ${earth} | ${String(row.pointsMs)} | ` +
+    `${String(row.firstContentfulPaintMs)} | ${String(row.sentenceMs)} | ${judged(row.worstSentenceMs)} | ` +
+    `${String(row.earthBeginsMs)} | ${String(row.earthFadedInMs)} | ${String(row.earthMs)} | ${judged(row.worstEarthMs)} | ${String(row.pointsLiveMs)} | ${String(row.pointsMs)} | ` +
     `${String(row.worstPointsMs)} (${verdict(row.worstPointsMs, limits.pointsMs)}) |`
   );
 };
+const allRuns = cases.flatMap((row) => row.runs);
+const curtainRuns = allRuns.filter((r) => r.curtainShown).length;
+const curtainWords =
+  curtainRuns === 0
+    ? 'The opening curtain was not up in any load.'
+    : `The opening curtain was up in ${curtainRuns === allRuns.length ? `all ${String(allRuns.length)}` : `${String(curtainRuns)} of ${String(allRuns.length)}`} loads.`;
 const how =
   LIVE === null
     ? `The built site was served on 127.0.0.1 with its text files compressed beforehand (gzip level 6, gzip level 9, brotli quality 11, or not at all) and loaded with a cold cache, ${String(RUNS)} times for each case.`
@@ -445,11 +560,11 @@ Written by \`${report.made_by}\`. ${how}
 
 The limits, written down before the measurement: throttled, the sentence and the picture of the Earth within ${String(LIMITS.throttled.earthMs)} ms and points moving within ${String(LIMITS.throttled.pointsMs)} ms; unthrottled, points moving within ${String(LIMITS.unthrottled.pointsMs)} ms. A case is judged by its slowest run.
 
-| Compression | Throttled | Bytes sent before the points | Sentence, median ms | Earth begins to show, median ms | Earth fully shown, median ms | Earth fully shown, slowest ms | Points, median ms | Points, slowest ms |
-|---|---|---|---|---|---|---|---|---|
+| Compression | Throttled | Bytes sent before the points | First contentful paint, median ms | Sentence readable, median ms | Sentence readable, slowest ms | Earth begins to show, median ms | Earth faded in, median ms | Earth fully shown, median ms | Earth fully shown, slowest ms | Points live, median ms | Points seen, median ms | Points seen, slowest ms |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
 ${cases.map(line).join('\n')}
 
-Times are from the start of the navigation. "Sentence" is the browser's first contentful paint; the sentence is in the page itself. "Earth begins to show" is the moment the page has drawn the Earth from its pictures and starts to fade the canvas in; "Earth fully shown" is the moment that fade has ended, and it is the one judged. ${LIVE === null ? 'Gzip at level 6 is what a host does when it compresses as it serves; level 9 and brotli at quality 11 need files compressed ahead of time. ' : 'The compression named is what the host answered with for the elements file. '}"Points" is the moment the first answer of the orbit worker has been handed to the picture. "Bytes sent before the points" ${LIVE === null ? '' : 'is the sum of the lengths the host declared for the bodies it sent, compressed where it compressed them, and '}leaves out what the page asks for afterwards: the large pictures of the Earth, \`drawn.csv\` and \`elements.other.txt\`.
+Times are from the start of the navigation. A visit that begins at the first screen begins under the opening curtain, a dark ground with the name on it that covers the sentence, the Earth and the points until the points are ready or ${CURTAIN_CAP_MS.toLocaleString('en-US')} ms after the visit began, whichever is first; it then takes about ${String(CURTAIN_LIFT_MS)} ms to lift, and nothing is counted as seen before it is gone. ${curtainWords} "First contentful paint" is the browser's own figure and is not judged: with the curtain up it is the curtain, not the sentence. "Sentence readable" is the moment a visitor can read the sentence: it has been painted and the curtain is gone or fully transparent; it is judged on the throttled connection against the limit it shares with the Earth. "Earth begins to show" is the moment the page has drawn the Earth from its pictures and starts to fade the canvas in; "Earth faded in" is the moment that fade has ended, whether or not the curtain is still over it; "Earth fully shown" is the moment the fade has ended and the curtain is gone, and it is the one judged. ${LIVE === null ? 'Gzip at level 6 is what a host does when it compresses as it serves; level 9 and brotli at quality 11 need files compressed ahead of time. ' : 'The compression named is what the host answered with for the elements file. '}"Points live" is the moment the first answer of the orbit worker has been handed to the picture, whether or not the curtain is still over it, and is not judged; "Points seen" is the moment a visitor can see them: the page is live and the curtain is gone, and it is the one judged. "Bytes sent before the points" is counted to the moment the page is live: the page itself and every file it asked for before that moment, by the browser's own record of when each request began${LIVE === null ? '' : ', as the sum of the lengths the host declared for the bodies it sent, compressed where it compressed them'}. What the page asks for afterwards is left out, the large pictures of the Earth, \`drawn.csv\` and \`elements.other.txt\` among it.
 
 ${
   PHONE

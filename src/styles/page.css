@@ -699,15 +699,164 @@ body {
   pointer-events: none;
 }
 
+/* ---------------------------------------------------------------- the opening curtain
+   A dark ground over the first screen from the first paint, with the name, a thin progress line
+   and one line of words, until the points are ready. The first script of the page puts it up
+   (index.html), so without a script none of this applies.
+
+   The ground is the root's own: it is there as soon as the class is, whatever of the page has
+   been read by then. It is a hair short of opaque, so the browser keeps drawing the page
+   underneath and the lift does not begin with the cost of the page's first drawn picture.
+
+   The lift is three animations that begin at one moment, --curtain-lifts, counted from the
+   start of the visit: the cap, unless a script names a sooner one. They are animations and not
+   transitions so that the cap needs no script at its moment: the browser fades the curtain on
+   time while the page's script is at its busiest. The name, the line and the words go first,
+   then the dark ground, so nothing of the curtain is ever legible over the page; each part is
+   then hidden, takes no pointer and is read by nothing. */
+.curtain {
+  display: none;
+}
+html.has-curtain::before {
+  content: '';
+  position: fixed;
+  z-index: 8;
+  inset: 0;
+  background: var(--space);
+  opacity: 0.999;
+  animation:
+    curtain-fade 380ms ease-out calc(var(--curtain-lifts, 4000ms) + 120ms) forwards,
+    curtain-gone 0s linear calc(var(--curtain-lifts, 4000ms) + 500ms) forwards;
+}
+.has-curtain .curtain {
+  position: fixed;
+  z-index: 9;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  animation: curtain-gone 0s linear calc(var(--curtain-lifts, 4000ms) + 140ms) forwards;
+}
+.curtain__in {
+  display: grid;
+  justify-items: center;
+  animation: curtain-rise 140ms ease-out var(--curtain-lifts, 4000ms) forwards;
+}
+@keyframes curtain-fade {
+  from {
+    opacity: 0.999;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes curtain-rise {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+@keyframes curtain-gone {
+  to {
+    visibility: hidden;
+  }
+}
+.curtain__name {
+  font-size: clamp(27px, 2.5vw, 40px);
+  line-height: 0;
+  color: var(--ink);
+}
+.curtain__name svg {
+  display: block;
+  height: 0.9em;
+  width: auto;
+}
+/* The line is as wide as the name. */
+.curtain__track {
+  position: relative;
+  width: 100%;
+  height: 1px;
+  margin-top: clamp(22px, 3vh, 30px);
+  background: var(--hair);
+  overflow: hidden;
+}
+.curtain__fill {
+  position: absolute;
+  inset: 0;
+  background: var(--ink);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  transition: transform 600ms cubic-bezier(0.2, 0.6, 0.35, 1);
+}
+/* The words are centred under the line and never set its width. Two lines of words share one
+   place for the moment one gives way to the other. */
+.curtain__words {
+  display: grid;
+  justify-content: center;
+  justify-items: center;
+  justify-self: center;
+  width: 0;
+  margin: 14px 0 0;
+  min-height: 1.5em;
+  font-size: var(--size-small);
+  font-weight: 300;
+  line-height: 1.5;
+  letter-spacing: 0.012em;
+  color: var(--quiet);
+  text-align: center;
+}
+.curtain__words > span {
+  grid-area: 1 / 1;
+  width: max-content;
+  max-width: calc(100vw - 2 * var(--edge));
+}
+/* A curtain that is leaving takes no pointer from its first moment. */
+html.curtain-lifted::before,
+.curtain-lifted .curtain {
+  pointer-events: none;
+}
+/* Forced colours replace every ground with the canvas's own, so the line is drawn there in the
+   system's colours. */
+@media (forced-colors: active) {
+  .curtain__track,
+  .curtain__fill {
+    forced-color-adjust: none;
+  }
+  .curtain__track {
+    background: GrayText;
+  }
+  .curtain__fill {
+    background: CanvasText;
+  }
+}
+/* A curtain that stood too briefly to be read is taken away with no fade. */
+html.curtain-cut::before {
+  content: none;
+}
+.curtain-cut .curtain {
+  display: none;
+}
+
 /* ---------------------------------------------------------------- reduced motion
    Nothing travels and nothing pulses: the camera does not move in (the script), the labels and
-   the picture appear at once, the cue's line stands still. */
+   the picture appear at once, the cue's line stands still, the opening curtain is simply gone. */
 @media (prefers-reduced-motion: reduce) {
   .stage__picture,
   .pin,
   .pin__clock,
-  .chrome__name {
+  .chrome__name,
+  .curtain__fill {
     transition: none;
+  }
+  /* Every part of the curtain is gone at the one moment, with no fade between. */
+  html.has-curtain::before,
+  .has-curtain .curtain,
+  .curtain__in {
+    animation-duration: 0s;
+    animation-delay: var(--curtain-lifts, 4000ms);
   }
   .cue__line::after,
   .num--above:empty {

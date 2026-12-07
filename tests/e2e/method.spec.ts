@@ -293,20 +293,50 @@ test.describe('the method page', () => {
 
     const paint = readJson('evidence/first-paint/report.json') as {
       limits: { throttled: { earthMs: number; pointsMs: number } };
-      cases: { throttled: boolean; worstEarthMs: number; worstPointsMs: number }[];
+      cases: {
+        throttled: boolean;
+        curtainShownRuns: number;
+        worstSentenceMs: number;
+        worstEarthMs: number;
+        worstPointsMs: number;
+        worstPointsLiveMs: number;
+      }[];
     };
     const lines = await page.locator('#measured-paint-desk .cases li').allTextContents();
     expect(lines).toHaveLength(paint.cases.length);
     for (const [index, each] of paint.cases.entries()) {
       const line = lines[index] ?? '';
       expect(line).toContain(`points moving after ${formatCount(each.worstPointsMs)} ms`);
-      if (!each.throttled) continue;
-      expect(line).toContain(`the Earth fully shown after ${formatCount(each.worstEarthMs)} ms`);
+      if (!each.throttled) {
+        // Where the curtain was still up when the page was live, the line says when that was.
+        expect(line.includes('under the opening curtain')).toBe(
+          each.curtainShownRuns > 0 && each.worstPointsLiveMs < each.worstPointsMs,
+        );
+        continue;
+      }
+      // The sentence and the Earth share one limit, and each is judged in its own words.
+      const judged = (ms: number, limit: number): string =>
+        `${formatCount(ms)} ms (${ms > limit ? 'a miss' : 'within'})`;
+      const { earthMs, pointsMs } = paint.limits.throttled;
+      expect(line).toContain(
+        `the sentence readable after ${judged(each.worstSentenceMs, earthMs)}`,
+      );
+      expect(line).toContain(`the Earth fully shown after ${judged(each.worstEarthMs, earthMs)}`);
+      expect(line).toContain(`points moving after ${judged(each.worstPointsMs, pointsMs)}`);
       const miss =
-        each.worstEarthMs > paint.limits.throttled.earthMs ||
-        each.worstPointsMs > paint.limits.throttled.pointsMs;
+        each.worstSentenceMs > earthMs ||
+        each.worstEarthMs > earthMs ||
+        each.worstPointsMs > pointsMs;
       expect(line.endsWith(miss ? 'a miss.' : 'within the limits.')).toBe(true);
     }
+    // The measurement of the published site is pointed to, with whether it had the curtain.
+    const live = readJson('evidence/first-paint/live.json') as {
+      cases: { runs: { curtainShown?: boolean }[] }[];
+    };
+    const withCurtain = live.cases.some((each) => each.runs.some((run) => run.curtainShown));
+    const localPaint = await textOf(page, '#measured-paint-desk');
+    expect(localPaint).toContain('evidence/first-paint/live.md');
+    expect(localPaint.includes('With the curtain it has not been measured.')).toBe(!withCurtain);
     expect(await textOf(page, '#measured-frames-phone')).toContain(
       'This is not a measurement on a phone',
     );

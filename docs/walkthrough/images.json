@@ -3,6 +3,18 @@
   "browser": "Chrome 158.0.8127.108, headless",
   "files": [
     {
+      "file": "00-opening-1440x900.png",
+      "what": "The opening curtain, with the file of orbit data held back for three seconds",
+      "made_utc": "2026-12-07T12:55:05.417Z",
+      "window": {
+        "width": 1440,
+        "height": 900
+      },
+      "device_pixels_per_css_pixel": 1,
+      "bytes": 23550,
+      "sha256": "e8768ebecb019d38305337ff7657270ef501fb11fc136d587b3341a5e8227ce3"
+    },
+    {
       "file": "01-now-1440x900.png",
       "what": "The first screen: now, over Penang",
       "made_utc": "2026-12-05T05:20:50.966Z",
