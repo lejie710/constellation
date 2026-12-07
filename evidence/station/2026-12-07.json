@@ -1,0 +1,3400 @@
+{
+  "schema": 1,
+  "what": "The station's position from its published element set, compared against NASA's published ISS trajectory at the trajectory's own times. Distances in kilometres.",
+  "command": "node verification/station/run.ts",
+  "date": "2026-12-07",
+  "computed_utc": "2026-12-07T06:25:40.750Z",
+  "system": {
+    "platform": "win32-x64",
+    "node": "v24.22.0"
+  },
+  "propagator": {
+    "name": "the site's propagation module (src/orbit: buildRecord and propagateTeme)",
+    "uses_site_code": true,
+    "library": "satellite.js",
+    "library_version": "7.2.0"
+  },
+  "frame_conversion": "TEME of date to J2000 with IAU 1976 precession and IAU 1980 nutation (106 terms), after Vallado, Crawford, Hujsak and Kelso, AIAA 2006-6753, Appendix C; see verification/station/frames.ts for what is left out (reasoned at under about 10 metres).",
+  "inputs": {
+    "trajectory": {
+      "what": "NASA ISS trajectory (CCSDS OEM, J2000)",
+      "url": "https://nasa-public-data.s3.amazonaws.com/iss-coords/current/ISS_OEM/ISS.OEM_J2K_EPH.txt",
+      "run_date": "2026-12-07",
+      "started_utc": "2026-12-07T06:25:36.687Z",
+      "finished_utc": "2026-12-07T06:25:39.458Z",
+      "status": 200,
+      "etag": "\"922e450208b41b4d70f559aa9ae538f5\"",
+      "last_modified": "Fri, 04 Dec 2026 22:05:14 GMT",
+      "content_length": 717436,
+      "bytes": 717436,
+      "sha256": "edfd0c0cae3ccfe0bc5fef761b6da7aabe71a756b38a446d486f3fd2450d3250",
+      "saved_as": "verification/station/runs/2026-12-07/ISS.OEM_J2K_EPH.txt",
+      "headers_saved_as": "verification/station/runs/2026-12-07/ISS.OEM_J2K_EPH.txt.headers.txt",
+      "ok": true,
+      "problem": null
+    },
+    "element_set": {
+      "what": "Standard element set for catalogue number 25544 (CSV)",
+      "url": "https://celestrak.org/NORAD/elements/gp.php?CATNR=25544&FORMAT=csv",
+      "run_date": "2026-12-07",
+      "started_utc": "2026-12-07T06:25:39.485Z",
+      "finished_utc": "2026-12-07T06:25:40.692Z",
+      "status": 200,
+      "etag": null,
+      "last_modified": null,
+      "content_length": 378,
+      "bytes": 378,
+      "sha256": "443d95c64bfd21a4133dd5418e6ca29088aedcf1f6983009956b7eae08d43dd6",
+      "saved_as": "verification/station/runs/2026-12-07/gp_25544.csv",
+      "headers_saved_as": "verification/station/runs/2026-12-07/gp_25544.csv.headers.txt",
+      "ok": true,
+      "problem": null
+    }
+  },
+  "no_result": null,
+  "computation": {
+    "trajectory_header": {
+      "creation_date": "2026-12-04T21:27:28.622",
+      "usable_start": "2026-12-04T12:00:00.000",
+      "usable_stop": "2026-12-19T12:00:00.000",
+      "state_vectors": 5403,
+      "comments": [
+        "Source: This file was produced by the TOPO office within FOD at JSC.",
+        "Units are in kg and m^2",
+        "MASS=477610.00",
+        "DRAG_AREA=1378.30",
+        "DRAG_COEFF=1.70",
+        "SOLAR_RAD_AREA=0.00",
+        "SOLAR_RAD_COEFF=0.00",
+        "Orbits start at the ascending node epoch",
+        "ISS first asc. node: EPOCH = 2026-12-04T13:17:03.880 $ ORBIT = 3816 $ LAN(DEG) = -95.68135",
+        "ISS last asc. node : EPOCH = 2026-12-19T10:46:09.235 $ ORBIT = 4047 $ LAN(DEG) = -146.42227"
+      ],
+      "events": [],
+      "manoeuvres_listed": 0,
+      "unrecognised_comments": []
+    },
+    "element_set": {
+      "epoch_utc": "2026-12-06T20:59:56.422176",
+      "row": {
+        "OBJECT_NAME": "ISS (ZARYA)",
+        "OBJECT_ID": "1998-067A",
+        "EPOCH": "2026-12-06T20:59:56.422176",
+        "MEAN_MOTION": "15.49758380",
+        "ECCENTRICITY": ".00073685",
+        "INCLINATION": "51.6298",
+        "RA_OF_ASC_NODE": "165.4565",
+        "ARG_OF_PERICENTER": "102.6523",
+        "MEAN_ANOMALY": "257.5290",
+        "EPHEMERIS_TYPE": "0",
+        "CLASSIFICATION_TYPE": "U",
+        "NORAD_CAT_ID": "25544",
+        "ELEMENT_SET_NO": "999",
+        "REV_AT_EPOCH": "59852",
+        "BSTAR": ".17591258E-3",
+        "MEAN_MOTION_DOT": ".9517E-4",
+        "MEAN_MOTION_DDOT": "0"
+      }
+    },
+    "person_inputs": {
+      "manoeuvres": [],
+      "accept_comments": false
+    },
+    "selection": {
+      "statesInFile": 5403,
+      "insideUsableSpan": 5403,
+      "withinWindowOfEpoch": 360,
+      "removedAsAfterAManoeuvre": 0,
+      "selected": 360,
+      "earliest_manoeuvre_utc": null,
+      "epoch_minus_creation_hours": 47.541056
+    },
+    "held_because": [],
+    "declared": {
+      "tolerance_km": 10,
+      "window_hours": 12,
+      "min_samples_per_day": 30
+    },
+    "summary": {
+      "difference_km": {
+        "count": 360,
+        "smallest": 3.306567,
+        "median": 6.685015,
+        "largest": 10.403776
+      },
+      "radial_km": {
+        "count": 360,
+        "smallest": -0.297402,
+        "median": -0.06387,
+        "largest": 0.244396
+      },
+      "along_track_km": {
+        "count": 360,
+        "smallest": 3.303552,
+        "median": 6.684183,
+        "largest": 10.400938
+      },
+      "cross_track_km": {
+        "count": 360,
+        "smallest": -0.504546,
+        "median": -0.011002,
+        "largest": 0.479127
+      },
+      "element_set_age_hours": {
+        "count": 360,
+        "smallest": -11.999006,
+        "median": -0.032339,
+        "largest": 11.934327
+      },
+      "trajectory_file_age_hours": {
+        "count": 360,
+        "smallest": 35.542049,
+        "median": 47.508716,
+        "largest": 59.475383
+      }
+    },
+    "samples_beyond_tolerance": 28,
+    "samples": [
+      {
+        "time_utc": "2026-12-06T09:00:00.000",
+        "element_set_age_hours": -11.999006,
+        "trajectory_file_age_hours": 35.542049,
+        "difference_km": 3.415722,
+        "radial_km": -0.080268,
+        "along_track_km": 3.411784,
+        "cross_track_km": -0.142977
+      },
+      {
+        "time_utc": "2026-12-06T09:04:00.000",
+        "element_set_age_hours": -11.932339,
+        "trajectory_file_age_hours": 35.608716,
+        "difference_km": 3.470942,
+        "radial_km": -0.103744,
+        "along_track_km": 3.463675,
+        "cross_track_km": -0.199069
+      },
+      {
+        "time_utc": "2026-12-06T09:08:00.000",
+        "element_set_age_hours": -11.865673,
+        "trajectory_file_age_hours": 35.675383,
+        "difference_km": 3.546652,
+        "radial_km": -0.125682,
+        "along_track_km": 3.536227,
+        "cross_track_km": -0.240922
+      },
+      {
+        "time_utc": "2026-12-06T09:12:00.000",
+        "element_set_age_hours": -11.799006,
+        "trajectory_file_age_hours": 35.742049,
+        "difference_km": 3.635233,
+        "radial_km": -0.149215,
+        "along_track_km": 3.622574,
+        "cross_track_km": -0.263846
+      },
+      {
+        "time_utc": "2026-12-06T09:16:00.000",
+        "element_set_age_hours": -11.732339,
+        "trajectory_file_age_hours": 35.808716,
+        "difference_km": 3.727544,
+        "radial_km": -0.169691,
+        "along_track_km": 3.714061,
+        "cross_track_km": -0.267472
+      },
+      {
+        "time_utc": "2026-12-06T09:20:00.000",
+        "element_set_age_hours": -11.665673,
+        "trajectory_file_age_hours": 35.875383,
+        "difference_km": 3.813005,
+        "radial_km": -0.179607,
+        "along_track_km": 3.800211,
+        "cross_track_km": -0.255224
+      },
+      {
+        "time_utc": "2026-12-06T09:24:00.000",
+        "element_set_age_hours": -11.599006,
+        "trajectory_file_age_hours": 35.942049,
+        "difference_km": 3.886131,
+        "radial_km": -0.168575,
+        "along_track_km": 3.875923,
+        "cross_track_km": -0.225436
+      },
+      {
+        "time_utc": "2026-12-06T09:28:00.000",
+        "element_set_age_hours": -11.532339,
+        "trajectory_file_age_hours": 36.008716,
+        "difference_km": 3.944429,
+        "radial_km": -0.136705,
+        "along_track_km": 3.937698,
+        "cross_track_km": -0.185393
+      },
+      {
+        "time_utc": "2026-12-06T09:32:00.000",
+        "element_set_age_hours": -11.465673,
+        "trajectory_file_age_hours": 36.075383,
+        "difference_km": 3.983363,
+        "radial_km": -0.088819,
+        "along_track_km": 3.979861,
+        "cross_track_km": -0.14141
+      },
+      {
+        "time_utc": "2026-12-06T09:36:00.000",
+        "element_set_age_hours": -11.399006,
+        "trajectory_file_age_hours": 36.142049,
+        "difference_km": 3.999246,
+        "radial_km": -0.03239,
+        "along_track_km": 3.997955,
+        "cross_track_km": -0.096333
+      },
+      {
+        "time_utc": "2026-12-06T09:40:00.000",
+        "element_set_age_hours": -11.332339,
+        "trajectory_file_age_hours": 36.208716,
+        "difference_km": 3.989036,
+        "radial_km": 0.025239,
+        "along_track_km": 3.988604,
+        "cross_track_km": -0.053046
+      },
+      {
+        "time_utc": "2026-12-06T09:44:00.000",
+        "element_set_age_hours": -11.265673,
+        "trajectory_file_age_hours": 36.275383,
+        "difference_km": 3.954823,
+        "radial_km": 0.078793,
+        "along_track_km": 3.954019,
+        "cross_track_km": -0.012476
+      },
+      {
+        "time_utc": "2026-12-06T09:48:00.000",
+        "element_set_age_hours": -11.199006,
+        "trajectory_file_age_hours": 36.342049,
+        "difference_km": 3.897,
+        "radial_km": 0.121929,
+        "along_track_km": 3.895005,
+        "cross_track_km": 0.025966
+      },
+      {
+        "time_utc": "2026-12-06T09:52:00.000",
+        "element_set_age_hours": -11.132339,
+        "trajectory_file_age_hours": 36.408716,
+        "difference_km": 3.818996,
+        "radial_km": 0.152811,
+        "along_track_km": 3.815407,
+        "cross_track_km": 0.063624
+      },
+      {
+        "time_utc": "2026-12-06T09:56:00.000",
+        "element_set_age_hours": -11.065673,
+        "trajectory_file_age_hours": 36.475383,
+        "difference_km": 3.727403,
+        "radial_km": 0.169472,
+        "along_track_km": 3.722216,
+        "cross_track_km": 0.099596
+      },
+      {
+        "time_utc": "2026-12-06T10:00:00.000",
+        "element_set_age_hours": -10.999006,
+        "trajectory_file_age_hours": 36.542049,
+        "difference_km": 3.629183,
+        "radial_km": 0.169611,
+        "along_track_km": 3.622838,
+        "cross_track_km": 0.13133
+      },
+      {
+        "time_utc": "2026-12-06T10:04:00.000",
+        "element_set_age_hours": -10.932339,
+        "trajectory_file_age_hours": 36.608716,
+        "difference_km": 3.531009,
+        "radial_km": 0.154125,
+        "along_track_km": 3.524187,
+        "cross_track_km": 0.156135
+      },
+      {
+        "time_utc": "2026-12-06T10:08:00.000",
+        "element_set_age_hours": -10.865673,
+        "trajectory_file_age_hours": 36.675383,
+        "difference_km": 3.44037,
+        "radial_km": 0.130792,
+        "along_track_km": 3.433597,
+        "cross_track_km": 0.171602
+      },
+      {
+        "time_utc": "2026-12-06T10:12:00.000",
+        "element_set_age_hours": -10.799006,
+        "trajectory_file_age_hours": 36.742049,
+        "difference_km": 3.371164,
+        "radial_km": 0.09911,
+        "along_track_km": 3.365302,
+        "cross_track_km": 0.172237
+      },
+      {
+        "time_utc": "2026-12-06T10:16:00.000",
+        "element_set_age_hours": -10.732339,
+        "trajectory_file_age_hours": 36.808716,
+        "difference_km": 3.327627,
+        "radial_km": 0.052229,
+        "along_track_km": 3.323327,
+        "cross_track_km": 0.16086
+      },
+      {
+        "time_utc": "2026-12-06T10:20:00.000",
+        "element_set_age_hours": -10.665673,
+        "trajectory_file_age_hours": 36.875383,
+        "difference_km": 3.306567,
+        "radial_km": -0.005813,
+        "along_track_km": 3.303552,
+        "cross_track_km": 0.14105
+      },
+      {
+        "time_utc": "2026-12-06T10:24:00.000",
+        "element_set_age_hours": -10.599006,
+        "trajectory_file_age_hours": 36.942049,
+        "difference_km": 3.308224,
+        "radial_km": -0.062651,
+        "along_track_km": 3.305768,
+        "cross_track_km": 0.111
+      },
+      {
+        "time_utc": "2026-12-06T10:28:00.000",
+        "element_set_age_hours": -10.532339,
+        "trajectory_file_age_hours": 37.008716,
+        "difference_km": 3.335893,
+        "radial_km": -0.11098,
+        "along_track_km": 3.3333,
+        "cross_track_km": 0.070519
+      },
+      {
+        "time_utc": "2026-12-06T10:32:00.000",
+        "element_set_age_hours": -10.465673,
+        "trajectory_file_age_hours": 37.075383,
+        "difference_km": 3.390138,
+        "radial_km": -0.149781,
+        "along_track_km": 3.386729,
+        "cross_track_km": 0.025793
+      },
+      {
+        "time_utc": "2026-12-06T10:36:00.000",
+        "element_set_age_hours": -10.399006,
+        "trajectory_file_age_hours": 37.142049,
+        "difference_km": 3.468963,
+        "radial_km": -0.176663,
+        "along_track_km": 3.464427,
+        "cross_track_km": -0.015554
+      },
+      {
+        "time_utc": "2026-12-06T10:40:00.000",
+        "element_set_age_hours": -10.332339,
+        "trajectory_file_age_hours": 37.208716,
+        "difference_km": 3.569531,
+        "radial_km": -0.19347,
+        "along_track_km": 3.563921,
+        "cross_track_km": -0.050846
+      },
+      {
+        "time_utc": "2026-12-06T10:44:00.000",
+        "element_set_age_hours": -10.265673,
+        "trajectory_file_age_hours": 37.275383,
+        "difference_km": 3.684995,
+        "radial_km": -0.20317,
+        "along_track_km": 3.678564,
+        "cross_track_km": -0.077928
+      },
+      {
+        "time_utc": "2026-12-06T10:48:00.000",
+        "element_set_age_hours": -10.199006,
+        "trajectory_file_age_hours": 37.342049,
+        "difference_km": 3.803873,
+        "radial_km": -0.199577,
+        "along_track_km": 3.797362,
+        "cross_track_km": -0.098276
+      },
+      {
+        "time_utc": "2026-12-06T10:52:00.000",
+        "element_set_age_hours": -10.132339,
+        "trajectory_file_age_hours": 37.408716,
+        "difference_km": 3.91702,
+        "radial_km": -0.186467,
+        "along_track_km": 3.910796,
+        "cross_track_km": -0.118128
+      },
+      {
+        "time_utc": "2026-12-06T10:56:00.000",
+        "element_set_age_hours": -10.065673,
+        "trajectory_file_age_hours": 37.475383,
+        "difference_km": 4.008567,
+        "radial_km": -0.164231,
+        "along_track_km": 4.002859,
+        "cross_track_km": -0.136949
+      },
+      {
+        "time_utc": "2026-12-06T11:00:00.000",
+        "element_set_age_hours": -9.999006,
+        "trajectory_file_age_hours": 37.542049,
+        "difference_km": 4.073409,
+        "radial_km": -0.124867,
+        "along_track_km": 4.068458,
+        "cross_track_km": -0.157211
+      },
+      {
+        "time_utc": "2026-12-06T11:04:00.000",
+        "element_set_age_hours": -9.932339,
+        "trajectory_file_age_hours": 37.608716,
+        "difference_km": 4.115042,
+        "radial_km": -0.075748,
+        "along_track_km": 4.110304,
+        "cross_track_km": -0.182285
+      },
+      {
+        "time_utc": "2026-12-06T11:08:00.000",
+        "element_set_age_hours": -9.865673,
+        "trajectory_file_age_hours": 37.675383,
+        "difference_km": 4.13253,
+        "radial_km": -0.027074,
+        "along_track_km": 4.12718,
+        "cross_track_km": -0.208474
+      },
+      {
+        "time_utc": "2026-12-06T11:12:00.000",
+        "element_set_age_hours": -9.799006,
+        "trajectory_file_age_hours": 37.742049,
+        "difference_km": 4.125214,
+        "radial_km": 0.01556,
+        "along_track_km": 4.118702,
+        "cross_track_km": -0.23117
+      },
+      {
+        "time_utc": "2026-12-06T11:16:00.000",
+        "element_set_age_hours": -9.732339,
+        "trajectory_file_age_hours": 37.808716,
+        "difference_km": 4.097281,
+        "radial_km": 0.049684,
+        "along_track_km": 4.089711,
+        "cross_track_km": -0.243939
+      },
+      {
+        "time_utc": "2026-12-06T11:20:00.000",
+        "element_set_age_hours": -9.665673,
+        "trajectory_file_age_hours": 37.875383,
+        "difference_km": 4.055292,
+        "radial_km": 0.073204,
+        "along_track_km": 4.047186,
+        "cross_track_km": -0.245601
+      },
+      {
+        "time_utc": "2026-12-06T11:24:00.000",
+        "element_set_age_hours": -9.599006,
+        "trajectory_file_age_hours": 37.942049,
+        "difference_km": 4.003836,
+        "radial_km": 0.083539,
+        "along_track_km": 3.996144,
+        "cross_track_km": -0.233573
+      },
+      {
+        "time_utc": "2026-12-06T11:28:00.000",
+        "element_set_age_hours": -9.532339,
+        "trajectory_file_age_hours": 38.008716,
+        "difference_km": 3.949043,
+        "radial_km": 0.081437,
+        "along_track_km": 3.942911,
+        "cross_track_km": -0.204344
+      },
+      {
+        "time_utc": "2026-12-06T11:32:00.000",
+        "element_set_age_hours": -9.465673,
+        "trajectory_file_age_hours": 38.075383,
+        "difference_km": 3.897757,
+        "radial_km": 0.066919,
+        "along_track_km": 3.89396,
+        "cross_track_km": -0.15843
+      },
+      {
+        "time_utc": "2026-12-06T11:36:00.000",
+        "element_set_age_hours": -9.399006,
+        "trajectory_file_age_hours": 38.142049,
+        "difference_km": 3.855875,
+        "radial_km": 0.041625,
+        "along_track_km": 3.854343,
+        "cross_track_km": -0.1004
+      },
+      {
+        "time_utc": "2026-12-06T11:40:00.000",
+        "element_set_age_hours": -9.332339,
+        "trajectory_file_age_hours": 38.208716,
+        "difference_km": 3.829998,
+        "radial_km": 0.00842,
+        "along_track_km": 3.829834,
+        "cross_track_km": -0.034395
+      },
+      {
+        "time_utc": "2026-12-06T11:44:00.000",
+        "element_set_age_hours": -9.265673,
+        "trajectory_file_age_hours": 38.275383,
+        "difference_km": 3.823147,
+        "radial_km": -0.030873,
+        "along_track_km": 3.822852,
+        "cross_track_km": 0.036066
+      },
+      {
+        "time_utc": "2026-12-06T11:48:00.000",
+        "element_set_age_hours": -9.199006,
+        "trajectory_file_age_hours": 38.342049,
+        "difference_km": 3.840206,
+        "radial_km": -0.067426,
+        "along_track_km": 3.838136,
+        "cross_track_km": 0.106538
+      },
+      {
+        "time_utc": "2026-12-06T11:52:00.000",
+        "element_set_age_hours": -9.132339,
+        "trajectory_file_age_hours": 38.408716,
+        "difference_km": 3.888347,
+        "radial_km": -0.106766,
+        "along_track_km": 3.88317,
+        "cross_track_km": 0.169807
+      },
+      {
+        "time_utc": "2026-12-06T11:56:00.000",
+        "element_set_age_hours": -9.065673,
+        "trajectory_file_age_hours": 38.475383,
+        "difference_km": 3.957126,
+        "radial_km": -0.151681,
+        "along_track_km": 3.947987,
+        "cross_track_km": 0.221888
+      },
+      {
+        "time_utc": "2026-12-06T12:00:00.000",
+        "element_set_age_hours": -8.999006,
+        "trajectory_file_age_hours": 38.542049,
+        "difference_km": 4.036421,
+        "radial_km": -0.190926,
+        "along_track_km": 4.023395,
+        "cross_track_km": 0.261795
+      },
+      {
+        "time_utc": "2026-12-06T12:04:00.000",
+        "element_set_age_hours": -8.932339,
+        "trajectory_file_age_hours": 38.608716,
+        "difference_km": 4.123708,
+        "radial_km": -0.212625,
+        "along_track_km": 4.108276,
+        "cross_track_km": 0.286054
+      },
+      {
+        "time_utc": "2026-12-06T12:08:00.000",
+        "element_set_age_hours": -8.865673,
+        "trajectory_file_age_hours": 38.675383,
+        "difference_km": 4.218483,
+        "radial_km": -0.217028,
+        "along_track_km": 4.202806,
+        "cross_track_km": 0.291407
+      },
+      {
+        "time_utc": "2026-12-06T12:12:00.000",
+        "element_set_age_hours": -8.799006,
+        "trajectory_file_age_hours": 38.742049,
+        "difference_km": 4.315379,
+        "radial_km": -0.206142,
+        "along_track_km": 4.301255,
+        "cross_track_km": 0.281436
+      },
+      {
+        "time_utc": "2026-12-06T12:16:00.000",
+        "element_set_age_hours": -8.732339,
+        "trajectory_file_age_hours": 38.808716,
+        "difference_km": 4.408952,
+        "radial_km": -0.181373,
+        "along_track_km": 4.397555,
+        "cross_track_km": 0.25974
+      },
+      {
+        "time_utc": "2026-12-06T12:20:00.000",
+        "element_set_age_hours": -8.665673,
+        "trajectory_file_age_hours": 38.875383,
+        "difference_km": 4.493003,
+        "radial_km": -0.144035,
+        "along_track_km": 4.484931,
+        "cross_track_km": 0.227445
+      },
+      {
+        "time_utc": "2026-12-06T12:24:00.000",
+        "element_set_age_hours": -8.599006,
+        "trajectory_file_age_hours": 38.942049,
+        "difference_km": 4.563291,
+        "radial_km": -0.099931,
+        "along_track_km": 4.558648,
+        "cross_track_km": 0.179921
+      },
+      {
+        "time_utc": "2026-12-06T12:28:00.000",
+        "element_set_age_hours": -8.532339,
+        "trajectory_file_age_hours": 39.008716,
+        "difference_km": 4.617854,
+        "radial_km": -0.062348,
+        "along_track_km": 4.615963,
+        "cross_track_km": 0.116516
+      },
+      {
+        "time_utc": "2026-12-06T12:32:00.000",
+        "element_set_age_hours": -8.465673,
+        "trajectory_file_age_hours": 39.075383,
+        "difference_km": 4.651543,
+        "radial_km": -0.03854,
+        "along_track_km": 4.651227,
+        "cross_track_km": 0.038178
+      },
+      {
+        "time_utc": "2026-12-06T12:36:00.000",
+        "element_set_age_hours": -8.399006,
+        "trajectory_file_age_hours": 39.142049,
+        "difference_km": 4.668468,
+        "radial_km": -0.02518,
+        "along_track_km": 4.668115,
+        "cross_track_km": -0.051617
+      },
+      {
+        "time_utc": "2026-12-06T12:40:00.000",
+        "element_set_age_hours": -8.332339,
+        "trajectory_file_age_hours": 39.208716,
+        "difference_km": 4.67914,
+        "radial_km": -0.022758,
+        "along_track_km": 4.676891,
+        "cross_track_km": -0.143266
+      },
+      {
+        "time_utc": "2026-12-06T12:44:00.000",
+        "element_set_age_hours": -8.265673,
+        "trajectory_file_age_hours": 39.275383,
+        "difference_km": 4.691036,
+        "radial_km": -0.03267,
+        "along_track_km": 4.685402,
+        "cross_track_km": -0.227513
+      },
+      {
+        "time_utc": "2026-12-06T12:48:00.000",
+        "element_set_age_hours": -8.199006,
+        "trajectory_file_age_hours": 39.342049,
+        "difference_km": 4.70834,
+        "radial_km": -0.052508,
+        "along_track_km": 4.698787,
+        "cross_track_km": -0.295146
+      },
+      {
+        "time_utc": "2026-12-06T12:52:00.000",
+        "element_set_age_hours": -8.132339,
+        "trajectory_file_age_hours": 39.408716,
+        "difference_km": 4.735614,
+        "radial_km": -0.077154,
+        "along_track_km": 4.722573,
+        "cross_track_km": -0.342625
+      },
+      {
+        "time_utc": "2026-12-06T12:56:00.000",
+        "element_set_age_hours": -8.065673,
+        "trajectory_file_age_hours": 39.475383,
+        "difference_km": 4.776325,
+        "radial_km": -0.104352,
+        "along_track_km": 4.760752,
+        "cross_track_km": -0.370988
+      },
+      {
+        "time_utc": "2026-12-06T13:00:00.000",
+        "element_set_age_hours": -7.999006,
+        "trajectory_file_age_hours": 39.542049,
+        "difference_km": 4.830539,
+        "radial_km": -0.132794,
+        "along_track_km": 4.813879,
+        "cross_track_km": -0.378214
+      },
+      {
+        "time_utc": "2026-12-06T13:04:00.000",
+        "element_set_age_hours": -7.932339,
+        "trajectory_file_age_hours": 39.608716,
+        "difference_km": 4.898129,
+        "radial_km": -0.158724,
+        "along_track_km": 4.882283,
+        "cross_track_km": -0.360256
+      },
+      {
+        "time_utc": "2026-12-06T13:08:00.000",
+        "element_set_age_hours": -7.865673,
+        "trajectory_file_age_hours": 39.675383,
+        "difference_km": 4.97744,
+        "radial_km": -0.180832,
+        "along_track_km": 4.964068,
+        "cross_track_km": -0.316613
+      },
+      {
+        "time_utc": "2026-12-06T13:12:00.000",
+        "element_set_age_hours": -7.799006,
+        "trajectory_file_age_hours": 39.742049,
+        "difference_km": 5.064624,
+        "radial_km": -0.195972,
+        "along_track_km": 5.054656,
+        "cross_track_km": -0.249925
+      },
+      {
+        "time_utc": "2026-12-06T13:16:00.000",
+        "element_set_age_hours": -7.732339,
+        "trajectory_file_age_hours": 39.808716,
+        "difference_km": 5.157911,
+        "radial_km": -0.201268,
+        "along_track_km": 5.151383,
+        "cross_track_km": -0.163676
+      },
+      {
+        "time_utc": "2026-12-06T13:20:00.000",
+        "element_set_age_hours": -7.665673,
+        "trajectory_file_age_hours": 39.875383,
+        "difference_km": 5.252462,
+        "radial_km": -0.197123,
+        "along_track_km": 5.248387,
+        "cross_track_km": -0.062726
+      },
+      {
+        "time_utc": "2026-12-06T13:24:00.000",
+        "element_set_age_hours": -7.599006,
+        "trajectory_file_age_hours": 39.942049,
+        "difference_km": 5.343725,
+        "radial_km": -0.181217,
+        "along_track_km": 5.340445,
+        "cross_track_km": 0.046995
+      },
+      {
+        "time_utc": "2026-12-06T13:28:00.000",
+        "element_set_age_hours": -7.532339,
+        "trajectory_file_age_hours": 40.008716,
+        "difference_km": 5.430929,
+        "radial_km": -0.157911,
+        "along_track_km": 5.426371,
+        "cross_track_km": 0.156676
+      },
+      {
+        "time_utc": "2026-12-06T13:32:00.000",
+        "element_set_age_hours": -7.465673,
+        "trajectory_file_age_hours": 40.075383,
+        "difference_km": 5.506617,
+        "radial_km": -0.133042,
+        "along_track_km": 5.499155,
+        "cross_track_km": 0.253828
+      },
+      {
+        "time_utc": "2026-12-06T13:36:00.000",
+        "element_set_age_hours": -7.399006,
+        "trajectory_file_age_hours": 40.142049,
+        "difference_km": 5.558393,
+        "radial_km": -0.105651,
+        "along_track_km": 5.547346,
+        "cross_track_km": 0.333947
+      },
+      {
+        "time_utc": "2026-12-06T13:40:00.000",
+        "element_set_age_hours": -7.332339,
+        "trajectory_file_age_hours": 40.208716,
+        "difference_km": 5.58301,
+        "radial_km": -0.068651,
+        "along_track_km": 5.56878,
+        "cross_track_km": 0.392401
+      },
+      {
+        "time_utc": "2026-12-06T13:44:00.000",
+        "element_set_age_hours": -7.265673,
+        "trajectory_file_age_hours": 40.275383,
+        "difference_km": 5.586358,
+        "radial_km": -0.024995,
+        "along_track_km": 5.570127,
+        "cross_track_km": 0.424804
+      },
+      {
+        "time_utc": "2026-12-06T13:48:00.000",
+        "element_set_age_hours": -7.199006,
+        "trajectory_file_age_hours": 40.342049,
+        "difference_km": 5.568707,
+        "radial_km": 0.019492,
+        "along_track_km": 5.552091,
+        "cross_track_km": 0.42943
+      },
+      {
+        "time_utc": "2026-12-06T13:52:00.000",
+        "element_set_age_hours": -7.132339,
+        "trajectory_file_age_hours": 40.408716,
+        "difference_km": 5.531507,
+        "radial_km": 0.061146,
+        "along_track_km": 5.516484,
+        "cross_track_km": 0.402781
+      },
+      {
+        "time_utc": "2026-12-06T13:56:00.000",
+        "element_set_age_hours": -7.065673,
+        "trajectory_file_age_hours": 40.475383,
+        "difference_km": 5.477917,
+        "radial_km": 0.096156,
+        "along_track_km": 5.46595,
+        "cross_track_km": 0.348876
+      },
+      {
+        "time_utc": "2026-12-06T14:00:00.000",
+        "element_set_age_hours": -6.999006,
+        "trajectory_file_age_hours": 40.542049,
+        "difference_km": 5.415055,
+        "radial_km": 0.120194,
+        "along_track_km": 5.406725,
+        "cross_track_km": 0.275126
+      },
+      {
+        "time_utc": "2026-12-06T14:04:00.000",
+        "element_set_age_hours": -6.932339,
+        "trajectory_file_age_hours": 40.608716,
+        "difference_km": 5.348602,
+        "radial_km": 0.12624,
+        "along_track_km": 5.34387,
+        "cross_track_km": 0.186169
+      },
+      {
+        "time_utc": "2026-12-06T14:08:00.000",
+        "element_set_age_hours": -6.865673,
+        "trajectory_file_age_hours": 40.675383,
+        "difference_km": 5.282232,
+        "radial_km": 0.112782,
+        "along_track_km": 5.280195,
+        "cross_track_km": 0.093812
+      },
+      {
+        "time_utc": "2026-12-06T14:12:00.000",
+        "element_set_age_hours": -6.799006,
+        "trajectory_file_age_hours": 40.742049,
+        "difference_km": 5.222904,
+        "radial_km": 0.084265,
+        "along_track_km": 5.222221,
+        "cross_track_km": 0.006207
+      },
+      {
+        "time_utc": "2026-12-06T14:16:00.000",
+        "element_set_age_hours": -6.732339,
+        "trajectory_file_age_hours": 40.808716,
+        "difference_km": 5.180713,
+        "radial_km": 0.044126,
+        "along_track_km": 5.180035,
+        "cross_track_km": -0.071255
+      },
+      {
+        "time_utc": "2026-12-06T14:20:00.000",
+        "element_set_age_hours": -6.665673,
+        "trajectory_file_age_hours": 40.875383,
+        "difference_km": 5.163904,
+        "radial_km": -0.006272,
+        "along_track_km": 5.162189,
+        "cross_track_km": -0.132946
+      },
+      {
+        "time_utc": "2026-12-06T14:24:00.000",
+        "element_set_age_hours": -6.599006,
+        "trajectory_file_age_hours": 40.942049,
+        "difference_km": 5.177037,
+        "radial_km": -0.064194,
+        "along_track_km": 5.173574,
+        "cross_track_km": -0.178112
+      },
+      {
+        "time_utc": "2026-12-06T14:28:00.000",
+        "element_set_age_hours": -6.532339,
+        "trajectory_file_age_hours": 41.008716,
+        "difference_km": 5.221644,
+        "radial_km": -0.12449,
+        "along_track_km": 5.215963,
+        "cross_track_km": -0.209277
+      },
+      {
+        "time_utc": "2026-12-06T14:32:00.000",
+        "element_set_age_hours": -6.465673,
+        "trajectory_file_age_hours": 41.075383,
+        "difference_km": 5.296444,
+        "radial_km": -0.181995,
+        "along_track_km": 5.288355,
+        "cross_track_km": -0.229135
+      },
+      {
+        "time_utc": "2026-12-06T14:36:00.000",
+        "element_set_age_hours": -6.399006,
+        "trajectory_file_age_hours": 41.142049,
+        "difference_km": 5.398184,
+        "radial_km": -0.230695,
+        "along_track_km": 5.387914,
+        "cross_track_km": -0.239906
+      },
+      {
+        "time_utc": "2026-12-06T14:40:00.000",
+        "element_set_age_hours": -6.332339,
+        "trajectory_file_age_hours": 41.208716,
+        "difference_km": 5.523192,
+        "radial_km": -0.267433,
+        "along_track_km": 5.511564,
+        "cross_track_km": -0.238307
+      },
+      {
+        "time_utc": "2026-12-06T14:44:00.000",
+        "element_set_age_hours": -6.265673,
+        "trajectory_file_age_hours": 41.275383,
+        "difference_km": 5.664303,
+        "radial_km": -0.290738,
+        "along_track_km": 5.652428,
+        "cross_track_km": -0.223273
+      },
+      {
+        "time_utc": "2026-12-06T14:48:00.000",
+        "element_set_age_hours": -6.199006,
+        "trajectory_file_age_hours": 41.342049,
+        "difference_km": 5.812394,
+        "radial_km": -0.297402,
+        "along_track_km": 5.801455,
+        "cross_track_km": -0.196457
+      },
+      {
+        "time_utc": "2026-12-06T14:52:00.000",
+        "element_set_age_hours": -6.132339,
+        "trajectory_file_age_hours": 41.408716,
+        "difference_km": 5.961759,
+        "radial_km": -0.285662,
+        "along_track_km": 5.952818,
+        "cross_track_km": -0.157871
+      },
+      {
+        "time_utc": "2026-12-06T14:56:00.000",
+        "element_set_age_hours": -6.065673,
+        "trajectory_file_age_hours": 41.475383,
+        "difference_km": 6.105254,
+        "radial_km": -0.261218,
+        "along_track_km": 6.098728,
+        "cross_track_km": -0.106772
+      },
+      {
+        "time_utc": "2026-12-06T15:00:00.000",
+        "element_set_age_hours": -5.999006,
+        "trajectory_file_age_hours": 41.542049,
+        "difference_km": 6.231381,
+        "radial_km": -0.225792,
+        "along_track_km": 6.227131,
+        "cross_track_km": -0.044449
+      },
+      {
+        "time_utc": "2026-12-06T15:04:00.000",
+        "element_set_age_hours": -5.932339,
+        "trajectory_file_age_hours": 41.608716,
+        "difference_km": 6.336099,
+        "radial_km": -0.178678,
+        "along_track_km": 6.33354,
+        "cross_track_km": 0.022346
+      },
+      {
+        "time_utc": "2026-12-06T15:08:00.000",
+        "element_set_age_hours": -5.865673,
+        "trajectory_file_age_hours": 41.675383,
+        "difference_km": 6.415537,
+        "radial_km": -0.126059,
+        "along_track_km": 6.413679,
+        "cross_track_km": 0.089104
+      },
+      {
+        "time_utc": "2026-12-06T15:12:00.000",
+        "element_set_age_hours": -5.799006,
+        "trajectory_file_age_hours": 41.742049,
+        "difference_km": 6.459013,
+        "radial_km": -0.071506,
+        "along_track_km": 6.456831,
+        "cross_track_km": 0.151861
+      },
+      {
+        "time_utc": "2026-12-06T15:16:00.000",
+        "element_set_age_hours": -5.732339,
+        "trajectory_file_age_hours": 41.808716,
+        "difference_km": 6.461647,
+        "radial_km": -0.009982,
+        "along_track_km": 6.458433,
+        "cross_track_km": 0.20351
+      },
+      {
+        "time_utc": "2026-12-06T15:20:00.000",
+        "element_set_age_hours": -5.665673,
+        "trajectory_file_age_hours": 41.875383,
+        "difference_km": 6.430608,
+        "radial_km": 0.056154,
+        "along_track_km": 6.425821,
+        "cross_track_km": 0.241655
+      },
+      {
+        "time_utc": "2026-12-06T15:24:00.000",
+        "element_set_age_hours": -5.599006,
+        "trajectory_file_age_hours": 41.942049,
+        "difference_km": 6.368957,
+        "radial_km": 0.118149,
+        "along_track_km": 6.362394,
+        "cross_track_km": 0.263819
+      },
+      {
+        "time_utc": "2026-12-06T15:28:00.000",
+        "element_set_age_hours": -5.532339,
+        "trajectory_file_age_hours": 42.008716,
+        "difference_km": 6.280393,
+        "radial_km": 0.168953,
+        "along_track_km": 6.272423,
+        "cross_track_km": 0.267389
+      },
+      {
+        "time_utc": "2026-12-06T15:32:00.000",
+        "element_set_age_hours": -5.465673,
+        "trajectory_file_age_hours": 42.075383,
+        "difference_km": 6.171237,
+        "radial_km": 0.204696,
+        "along_track_km": 6.162675,
+        "cross_track_km": 0.252396
+      },
+      {
+        "time_utc": "2026-12-06T15:36:00.000",
+        "element_set_age_hours": -5.399006,
+        "trajectory_file_age_hours": 42.142049,
+        "difference_km": 6.050375,
+        "radial_km": 0.221326,
+        "along_track_km": 6.042357,
+        "cross_track_km": 0.219041
+      },
+      {
+        "time_utc": "2026-12-06T15:40:00.000",
+        "element_set_age_hours": -5.332339,
+        "trajectory_file_age_hours": 42.208716,
+        "difference_km": 5.927282,
+        "radial_km": 0.214873,
+        "along_track_km": 5.920838,
+        "cross_track_km": 0.173723
+      },
+      {
+        "time_utc": "2026-12-06T15:44:00.000",
+        "element_set_age_hours": -5.265673,
+        "trajectory_file_age_hours": 42.275383,
+        "difference_km": 5.807936,
+        "radial_km": 0.187814,
+        "along_track_km": 5.803625,
+        "cross_track_km": 0.121542
+      },
+      {
+        "time_utc": "2026-12-06T15:48:00.000",
+        "element_set_age_hours": -5.199006,
+        "trajectory_file_age_hours": 42.342049,
+        "difference_km": 5.702567,
+        "radial_km": 0.146404,
+        "along_track_km": 5.700285,
+        "cross_track_km": 0.067721
+      },
+      {
+        "time_utc": "2026-12-06T15:52:00.000",
+        "element_set_age_hours": -5.132339,
+        "trajectory_file_age_hours": 42.408716,
+        "difference_km": 5.621847,
+        "radial_km": 0.095308,
+        "along_track_km": 5.62101,
+        "cross_track_km": 0.01812
+      },
+      {
+        "time_utc": "2026-12-06T15:56:00.000",
+        "element_set_age_hours": -5.065673,
+        "trajectory_file_age_hours": 42.475383,
+        "difference_km": 5.574696,
+        "radial_km": 0.037489,
+        "along_track_km": 5.574523,
+        "cross_track_km": -0.022847
+      },
+      {
+        "time_utc": "2026-12-06T16:00:00.000",
+        "element_set_age_hours": -4.999006,
+        "trajectory_file_age_hours": 42.542049,
+        "difference_km": 5.565726,
+        "radial_km": -0.027196,
+        "along_track_km": 5.565389,
+        "cross_track_km": -0.05485
+      },
+      {
+        "time_utc": "2026-12-06T16:04:00.000",
+        "element_set_age_hours": -4.932339,
+        "trajectory_file_age_hours": 42.608716,
+        "difference_km": 5.593651,
+        "radial_km": -0.096245,
+        "along_track_km": 5.592247,
+        "cross_track_km": -0.080278
+      },
+      {
+        "time_utc": "2026-12-06T16:08:00.000",
+        "element_set_age_hours": -4.865673,
+        "trajectory_file_age_hours": 42.675383,
+        "difference_km": 5.655482,
+        "radial_km": -0.164938,
+        "along_track_km": 5.652165,
+        "cross_track_km": -0.101543
+      },
+      {
+        "time_utc": "2026-12-06T16:12:00.000",
+        "element_set_age_hours": -4.799006,
+        "trajectory_file_age_hours": 42.742049,
+        "difference_km": 5.746108,
+        "radial_km": -0.222878,
+        "along_track_km": 5.740513,
+        "cross_track_km": -0.120795
+      },
+      {
+        "time_utc": "2026-12-06T16:16:00.000",
+        "element_set_age_hours": -4.732339,
+        "trajectory_file_age_hours": 42.808716,
+        "difference_km": 5.86366,
+        "radial_km": -0.263686,
+        "along_track_km": 5.856061,
+        "cross_track_km": -0.139727
+      },
+      {
+        "time_utc": "2026-12-06T16:20:00.000",
+        "element_set_age_hours": -4.665673,
+        "trajectory_file_age_hours": 42.875383,
+        "difference_km": 6.000678,
+        "radial_km": -0.287977,
+        "along_track_km": 5.991762,
+        "cross_track_km": -0.154929
+      },
+      {
+        "time_utc": "2026-12-06T16:24:00.000",
+        "element_set_age_hours": -4.599006,
+        "trajectory_file_age_hours": 42.942049,
+        "difference_km": 6.145188,
+        "radial_km": -0.291835,
+        "along_track_km": 6.136103,
+        "cross_track_km": -0.162521
+      },
+      {
+        "time_utc": "2026-12-06T16:28:00.000",
+        "element_set_age_hours": -4.532339,
+        "trajectory_file_age_hours": 43.008716,
+        "difference_km": 6.290154,
+        "radial_km": -0.274602,
+        "along_track_km": 6.282121,
+        "cross_track_km": -0.159977
+      },
+      {
+        "time_utc": "2026-12-06T16:32:00.000",
+        "element_set_age_hours": -4.465673,
+        "trajectory_file_age_hours": 43.075383,
+        "difference_km": 6.427154,
+        "radial_km": -0.241652,
+        "along_track_km": 6.420906,
+        "cross_track_km": -0.147915
+      },
+      {
+        "time_utc": "2026-12-06T16:36:00.000",
+        "element_set_age_hours": -4.399006,
+        "trajectory_file_age_hours": 43.142049,
+        "difference_km": 6.544124,
+        "radial_km": -0.198031,
+        "along_track_km": 6.539908,
+        "cross_track_km": -0.1263
+      },
+      {
+        "time_utc": "2026-12-06T16:40:00.000",
+        "element_set_age_hours": -4.332339,
+        "trajectory_file_age_hours": 43.208716,
+        "difference_km": 6.632096,
+        "radial_km": -0.140843,
+        "along_track_km": 6.629916,
+        "cross_track_km": -0.09529
+      },
+      {
+        "time_utc": "2026-12-06T16:44:00.000",
+        "element_set_age_hours": -4.265673,
+        "trajectory_file_age_hours": 43.275383,
+        "difference_km": 6.690912,
+        "radial_km": -0.076933,
+        "along_track_km": 6.690243,
+        "cross_track_km": -0.054974
+      },
+      {
+        "time_utc": "2026-12-06T16:48:00.000",
+        "element_set_age_hours": -4.199006,
+        "trajectory_file_age_hours": 43.342049,
+        "difference_km": 6.711521,
+        "radial_km": -0.015584,
+        "along_track_km": 6.711496,
+        "cross_track_km": -0.009528
+      },
+      {
+        "time_utc": "2026-12-06T16:52:00.000",
+        "element_set_age_hours": -4.132339,
+        "trajectory_file_age_hours": 43.408716,
+        "difference_km": 6.689988,
+        "radial_km": 0.04712,
+        "along_track_km": 6.689745,
+        "cross_track_km": 0.032018
+      },
+      {
+        "time_utc": "2026-12-06T16:56:00.000",
+        "element_set_age_hours": -4.065673,
+        "trajectory_file_age_hours": 43.475383,
+        "difference_km": 6.632666,
+        "radial_km": 0.111955,
+        "along_track_km": 6.631381,
+        "cross_track_km": 0.067164
+      },
+      {
+        "time_utc": "2026-12-06T17:00:00.000",
+        "element_set_age_hours": -3.999006,
+        "trajectory_file_age_hours": 43.542049,
+        "difference_km": 6.544921,
+        "radial_km": 0.169485,
+        "along_track_km": 6.542035,
+        "cross_track_km": 0.095115
+      },
+      {
+        "time_utc": "2026-12-06T17:04:00.000",
+        "element_set_age_hours": -3.932339,
+        "trajectory_file_age_hours": 43.608716,
+        "difference_km": 6.431453,
+        "radial_km": 0.212504,
+        "along_track_km": 6.426899,
+        "cross_track_km": 0.115751
+      },
+      {
+        "time_utc": "2026-12-06T17:08:00.000",
+        "element_set_age_hours": -3.865673,
+        "trajectory_file_age_hours": 43.675383,
+        "difference_km": 6.300151,
+        "radial_km": 0.238809,
+        "along_track_km": 6.294309,
+        "cross_track_km": 0.12863
+      },
+      {
+        "time_utc": "2026-12-06T17:12:00.000",
+        "element_set_age_hours": -3.799006,
+        "trajectory_file_age_hours": 43.742049,
+        "difference_km": 6.16122,
+        "radial_km": 0.244396,
+        "along_track_km": 6.154865,
+        "cross_track_km": 0.136177
+      },
+      {
+        "time_utc": "2026-12-06T17:16:00.000",
+        "element_set_age_hours": -3.732339,
+        "trajectory_file_age_hours": 43.808716,
+        "difference_km": 6.022618,
+        "radial_km": 0.229425,
+        "along_track_km": 6.016598,
+        "cross_track_km": 0.140867
+      },
+      {
+        "time_utc": "2026-12-06T17:20:00.000",
+        "element_set_age_hours": -3.665673,
+        "trajectory_file_age_hours": 43.875383,
+        "difference_km": 5.893682,
+        "radial_km": 0.196204,
+        "along_track_km": 5.888677,
+        "cross_track_km": 0.143074
+      },
+      {
+        "time_utc": "2026-12-06T17:24:00.000",
+        "element_set_age_hours": -3.599006,
+        "trajectory_file_age_hours": 43.942049,
+        "difference_km": 5.781987,
+        "radial_km": 0.150889,
+        "along_track_km": 5.778278,
+        "cross_track_km": 0.141801
+      },
+      {
+        "time_utc": "2026-12-06T17:28:00.000",
+        "element_set_age_hours": -3.532339,
+        "trajectory_file_age_hours": 44.008716,
+        "difference_km": 5.697311,
+        "radial_km": 0.098604,
+        "along_track_km": 5.694791,
+        "cross_track_km": 0.137787
+      },
+      {
+        "time_utc": "2026-12-06T17:32:00.000",
+        "element_set_age_hours": -3.465673,
+        "trajectory_file_age_hours": 44.075383,
+        "difference_km": 5.647564,
+        "radial_km": 0.042727,
+        "along_track_km": 5.64589,
+        "cross_track_km": 0.13068
+      },
+      {
+        "time_utc": "2026-12-06T17:36:00.000",
+        "element_set_age_hours": -3.399006,
+        "trajectory_file_age_hours": 44.142049,
+        "difference_km": 5.636637,
+        "radial_km": -0.018058,
+        "along_track_km": 5.635331,
+        "cross_track_km": 0.119974
+      },
+      {
+        "time_utc": "2026-12-06T17:40:00.000",
+        "element_set_age_hours": -3.332339,
+        "trajectory_file_age_hours": 44.208716,
+        "difference_km": 5.661049,
+        "radial_km": -0.083872,
+        "along_track_km": 5.659456,
+        "cross_track_km": 0.10486
+      },
+      {
+        "time_utc": "2026-12-06T17:44:00.000",
+        "element_set_age_hours": -3.265673,
+        "trajectory_file_age_hours": 44.275383,
+        "difference_km": 5.714454,
+        "radial_km": -0.148943,
+        "along_track_km": 5.711935,
+        "cross_track_km": 0.081247
+      },
+      {
+        "time_utc": "2026-12-06T17:48:00.000",
+        "element_set_age_hours": -3.199006,
+        "trajectory_file_age_hours": 44.342049,
+        "difference_km": 5.79252,
+        "radial_km": -0.204195,
+        "along_track_km": 5.788729,
+        "cross_track_km": 0.047036
+      },
+      {
+        "time_utc": "2026-12-06T17:52:00.000",
+        "element_set_age_hours": -3.132339,
+        "trajectory_file_age_hours": 44.408716,
+        "difference_km": 5.893317,
+        "radial_km": -0.240041,
+        "along_track_km": 5.888423,
+        "cross_track_km": 0.006739
+      },
+      {
+        "time_utc": "2026-12-06T17:56:00.000",
+        "element_set_age_hours": -3.065673,
+        "trajectory_file_age_hours": 44.475383,
+        "difference_km": 6.014,
+        "radial_km": -0.258646,
+        "along_track_km": 6.00833,
+        "cross_track_km": -0.035682
+      },
+      {
+        "time_utc": "2026-12-06T18:00:00.000",
+        "element_set_age_hours": -2.999006,
+        "trajectory_file_age_hours": 44.542049,
+        "difference_km": 6.143154,
+        "radial_km": -0.260577,
+        "along_track_km": 6.137153,
+        "cross_track_km": -0.076152
+      },
+      {
+        "time_utc": "2026-12-06T18:04:00.000",
+        "element_set_age_hours": -2.932339,
+        "trajectory_file_age_hours": 44.608716,
+        "difference_km": 6.27132,
+        "radial_km": -0.243238,
+        "along_track_km": 6.26563,
+        "cross_track_km": -0.110351
+      },
+      {
+        "time_utc": "2026-12-06T18:08:00.000",
+        "element_set_age_hours": -2.865673,
+        "trajectory_file_age_hours": 44.675383,
+        "difference_km": 6.391254,
+        "radial_km": -0.210174,
+        "along_track_km": 6.386353,
+        "cross_track_km": -0.135812
+      },
+      {
+        "time_utc": "2026-12-06T18:12:00.000",
+        "element_set_age_hours": -2.799006,
+        "trajectory_file_age_hours": 44.742049,
+        "difference_km": 6.492913,
+        "radial_km": -0.167756,
+        "along_track_km": 6.488922,
+        "cross_track_km": -0.153861
+      },
+      {
+        "time_utc": "2026-12-06T18:16:00.000",
+        "element_set_age_hours": -2.732339,
+        "trajectory_file_age_hours": 44.808716,
+        "difference_km": 6.568707,
+        "radial_km": -0.115665,
+        "along_track_km": 6.565706,
+        "cross_track_km": -0.161344
+      },
+      {
+        "time_utc": "2026-12-06T18:20:00.000",
+        "element_set_age_hours": -2.665673,
+        "trajectory_file_age_hours": 44.875383,
+        "difference_km": 6.618894,
+        "radial_km": -0.05803,
+        "along_track_km": 6.616877,
+        "cross_track_km": -0.152723
+      },
+      {
+        "time_utc": "2026-12-06T18:24:00.000",
+        "element_set_age_hours": -2.599006,
+        "trajectory_file_age_hours": 44.942049,
+        "difference_km": 6.637979,
+        "radial_km": -0.00409,
+        "along_track_km": 6.636675,
+        "cross_track_km": -0.131517
+      },
+      {
+        "time_utc": "2026-12-06T18:28:00.000",
+        "element_set_age_hours": -2.532339,
+        "trajectory_file_age_hours": 45.008716,
+        "difference_km": 6.623787,
+        "radial_km": 0.04582,
+        "along_track_km": 6.622736,
+        "cross_track_km": -0.108743
+      },
+      {
+        "time_utc": "2026-12-06T18:32:00.000",
+        "element_set_age_hours": -2.465673,
+        "trajectory_file_age_hours": 45.075383,
+        "difference_km": 6.579407,
+        "radial_km": 0.092947,
+        "along_track_km": 6.578149,
+        "cross_track_km": -0.088962
+      },
+      {
+        "time_utc": "2026-12-06T18:36:00.000",
+        "element_set_age_hours": -2.399006,
+        "trajectory_file_age_hours": 45.142049,
+        "difference_km": 6.510093,
+        "radial_km": 0.132893,
+        "along_track_km": 6.508361,
+        "cross_track_km": -0.06989
+      },
+      {
+        "time_utc": "2026-12-06T18:40:00.000",
+        "element_set_age_hours": -2.332339,
+        "trajectory_file_age_hours": 45.208716,
+        "difference_km": 6.419345,
+        "radial_km": 0.163008,
+        "along_track_km": 6.417072,
+        "cross_track_km": -0.051081
+      },
+      {
+        "time_utc": "2026-12-06T18:44:00.000",
+        "element_set_age_hours": -2.265673,
+        "trajectory_file_age_hours": 45.275383,
+        "difference_km": 6.314807,
+        "radial_km": 0.180905,
+        "along_track_km": 6.31213,
+        "cross_track_km": -0.032795
+      },
+      {
+        "time_utc": "2026-12-06T18:48:00.000",
+        "element_set_age_hours": -2.199006,
+        "trajectory_file_age_hours": 45.342049,
+        "difference_km": 6.20357,
+        "radial_km": 0.183406,
+        "along_track_km": 6.200843,
+        "cross_track_km": -0.013904
+      },
+      {
+        "time_utc": "2026-12-06T18:52:00.000",
+        "element_set_age_hours": -2.132339,
+        "trajectory_file_age_hours": 45.408716,
+        "difference_km": 6.091784,
+        "radial_km": 0.171558,
+        "along_track_km": 6.089366,
+        "cross_track_km": 0.005153
+      },
+      {
+        "time_utc": "2026-12-06T18:56:00.000",
+        "element_set_age_hours": -2.065673,
+        "trajectory_file_age_hours": 45.475383,
+        "difference_km": 5.987587,
+        "radial_km": 0.14715,
+        "along_track_km": 5.985731,
+        "cross_track_km": 0.023886
+      },
+      {
+        "time_utc": "2026-12-06T19:00:00.000",
+        "element_set_age_hours": -1.999006,
+        "trajectory_file_age_hours": 45.542049,
+        "difference_km": 5.89635,
+        "radial_km": 0.113491,
+        "along_track_km": 5.895092,
+        "cross_track_km": 0.044173
+      },
+      {
+        "time_utc": "2026-12-06T19:04:00.000",
+        "element_set_age_hours": -1.932339,
+        "trajectory_file_age_hours": 45.608716,
+        "difference_km": 5.825851,
+        "radial_km": 0.075435,
+        "along_track_km": 5.824997,
+        "cross_track_km": 0.065306
+      },
+      {
+        "time_utc": "2026-12-06T19:08:00.000",
+        "element_set_age_hours": -1.865673,
+        "trajectory_file_age_hours": 45.675383,
+        "difference_km": 5.782751,
+        "radial_km": 0.035259,
+        "along_track_km": 5.782006,
+        "cross_track_km": 0.085868
+      },
+      {
+        "time_utc": "2026-12-06T19:12:00.000",
+        "element_set_age_hours": -1.799006,
+        "trajectory_file_age_hours": 45.742049,
+        "difference_km": 5.771425,
+        "radial_km": -0.00939,
+        "along_track_km": 5.770464,
+        "cross_track_km": 0.104892
+      },
+      {
+        "time_utc": "2026-12-06T19:16:00.000",
+        "element_set_age_hours": -1.732339,
+        "trajectory_file_age_hours": 45.808716,
+        "difference_km": 5.789012,
+        "radial_km": -0.063148,
+        "along_track_km": 5.787411,
+        "cross_track_km": 0.120615
+      },
+      {
+        "time_utc": "2026-12-06T19:20:00.000",
+        "element_set_age_hours": -1.665673,
+        "trajectory_file_age_hours": 45.875383,
+        "difference_km": 5.827608,
+        "radial_km": -0.121974,
+        "along_track_km": 5.824927,
+        "cross_track_km": 0.127917
+      },
+      {
+        "time_utc": "2026-12-06T19:24:00.000",
+        "element_set_age_hours": -1.599006,
+        "trajectory_file_age_hours": 45.942049,
+        "difference_km": 5.884002,
+        "radial_km": -0.171506,
+        "along_track_km": 5.880215,
+        "cross_track_km": 0.123035
+      },
+      {
+        "time_utc": "2026-12-06T19:28:00.000",
+        "element_set_age_hours": -1.532339,
+        "trajectory_file_age_hours": 46.008716,
+        "difference_km": 5.960743,
+        "radial_km": -0.203751,
+        "along_track_km": 5.956325,
+        "cross_track_km": 0.105554
+      },
+      {
+        "time_utc": "2026-12-06T19:32:00.000",
+        "element_set_age_hours": -1.465673,
+        "trajectory_file_age_hours": 46.075383,
+        "difference_km": 6.056721,
+        "radial_km": -0.22048,
+        "along_track_km": 6.052203,
+        "cross_track_km": 0.078041
+      },
+      {
+        "time_utc": "2026-12-06T19:36:00.000",
+        "element_set_age_hours": -1.399006,
+        "trajectory_file_age_hours": 46.142049,
+        "difference_km": 6.164991,
+        "radial_km": -0.224385,
+        "along_track_km": 6.160741,
+        "cross_track_km": 0.045163
+      },
+      {
+        "time_utc": "2026-12-06T19:40:00.000",
+        "element_set_age_hours": -1.332339,
+        "trajectory_file_age_hours": 46.208716,
+        "difference_km": 6.276836,
+        "radial_km": -0.21757,
+        "along_track_km": 6.273052,
+        "cross_track_km": 0.012028
+      },
+      {
+        "time_utc": "2026-12-06T19:44:00.000",
+        "element_set_age_hours": -1.265673,
+        "trajectory_file_age_hours": 46.275383,
+        "difference_km": 6.383878,
+        "radial_km": -0.200436,
+        "along_track_km": 6.380695,
+        "cross_track_km": -0.021411
+      },
+      {
+        "time_utc": "2026-12-06T19:48:00.000",
+        "element_set_age_hours": -1.199006,
+        "trajectory_file_age_hours": 46.342049,
+        "difference_km": 6.480175,
+        "radial_km": -0.171534,
+        "along_track_km": 6.477644,
+        "cross_track_km": -0.058089
+      },
+      {
+        "time_utc": "2026-12-06T19:52:00.000",
+        "element_set_age_hours": -1.132339,
+        "trajectory_file_age_hours": 46.408716,
+        "difference_km": 6.561003,
+        "radial_km": -0.132167,
+        "along_track_km": 6.559002,
+        "cross_track_km": -0.093762
+      },
+      {
+        "time_utc": "2026-12-06T19:56:00.000",
+        "element_set_age_hours": -1.065673,
+        "trajectory_file_age_hours": 46.475383,
+        "difference_km": 6.623247,
+        "radial_km": -0.085484,
+        "along_track_km": 6.62164,
+        "cross_track_km": -0.118189
+      },
+      {
+        "time_utc": "2026-12-06T20:00:00.000",
+        "element_set_age_hours": -0.999006,
+        "trajectory_file_age_hours": 46.542049,
+        "difference_km": 6.663119,
+        "radial_km": -0.039113,
+        "along_track_km": 6.661719,
+        "cross_track_km": -0.130878
+      },
+      {
+        "time_utc": "2026-12-06T20:04:00.000",
+        "element_set_age_hours": -0.932339,
+        "trajectory_file_age_hours": 46.608716,
+        "difference_km": 6.680042,
+        "radial_km": 0.001161,
+        "along_track_km": 6.67862,
+        "cross_track_km": -0.137813
+      },
+      {
+        "time_utc": "2026-12-06T20:08:00.000",
+        "element_set_age_hours": -0.865673,
+        "trajectory_file_age_hours": 46.675383,
+        "difference_km": 6.675178,
+        "radial_km": 0.030968,
+        "along_track_km": 6.673583,
+        "cross_track_km": -0.14262
+      },
+      {
+        "time_utc": "2026-12-06T20:12:00.000",
+        "element_set_age_hours": -0.799006,
+        "trajectory_file_age_hours": 46.742049,
+        "difference_km": 6.651941,
+        "radial_km": 0.050375,
+        "along_track_km": 6.650162,
+        "cross_track_km": -0.145353
+      },
+      {
+        "time_utc": "2026-12-06T20:16:00.000",
+        "element_set_age_hours": -0.732339,
+        "trajectory_file_age_hours": 46.808716,
+        "difference_km": 6.615016,
+        "radial_km": 0.0613,
+        "along_track_km": 6.613149,
+        "cross_track_km": -0.144723
+      },
+      {
+        "time_utc": "2026-12-06T20:20:00.000",
+        "element_set_age_hours": -0.665673,
+        "trajectory_file_age_hours": 46.875383,
+        "difference_km": 6.572136,
+        "radial_km": 0.062123,
+        "along_track_km": 6.570364,
+        "cross_track_km": -0.139371
+      },
+      {
+        "time_utc": "2026-12-06T20:24:00.000",
+        "element_set_age_hours": -0.599006,
+        "trajectory_file_age_hours": 46.942049,
+        "difference_km": 6.527557,
+        "radial_km": 0.052986,
+        "along_track_km": 6.526094,
+        "cross_track_km": -0.127654
+      },
+      {
+        "time_utc": "2026-12-06T20:28:00.000",
+        "element_set_age_hours": -0.532339,
+        "trajectory_file_age_hours": 47.008716,
+        "difference_km": 6.486909,
+        "radial_km": 0.035769,
+        "along_track_km": 6.485924,
+        "cross_track_km": -0.107223
+      },
+      {
+        "time_utc": "2026-12-06T20:32:00.000",
+        "element_set_age_hours": -0.465673,
+        "trajectory_file_age_hours": 47.075383,
+        "difference_km": 6.454374,
+        "radial_km": 0.011873,
+        "along_track_km": 6.453893,
+        "cross_track_km": -0.077875
+      },
+      {
+        "time_utc": "2026-12-06T20:36:00.000",
+        "element_set_age_hours": -0.399006,
+        "trajectory_file_age_hours": 47.142049,
+        "difference_km": 6.432512,
+        "radial_km": -0.01359,
+        "along_track_km": 6.432371,
+        "cross_track_km": -0.040437
+      },
+      {
+        "time_utc": "2026-12-06T20:40:00.000",
+        "element_set_age_hours": -0.332339,
+        "trajectory_file_age_hours": 47.208716,
+        "difference_km": 6.424661,
+        "radial_km": -0.035452,
+        "along_track_km": 6.424562,
+        "cross_track_km": 0.002588
+      },
+      {
+        "time_utc": "2026-12-06T20:44:00.000",
+        "element_set_age_hours": -0.265673,
+        "trajectory_file_age_hours": 47.275383,
+        "difference_km": 6.433331,
+        "radial_km": -0.052136,
+        "along_track_km": 6.432933,
+        "cross_track_km": 0.049137
+      },
+      {
+        "time_utc": "2026-12-06T20:48:00.000",
+        "element_set_age_hours": -0.199006,
+        "trajectory_file_age_hours": 47.342049,
+        "difference_km": 6.460402,
+        "radial_km": -0.067055,
+        "along_track_km": 6.45934,
+        "cross_track_km": 0.096033
+      },
+      {
+        "time_utc": "2026-12-06T20:52:00.000",
+        "element_set_age_hours": -0.132339,
+        "trajectory_file_age_hours": 47.408716,
+        "difference_km": 6.499924,
+        "radial_km": -0.087968,
+        "along_track_km": 6.497852,
+        "cross_track_km": 0.138552
+      },
+      {
+        "time_utc": "2026-12-06T20:56:00.000",
+        "element_set_age_hours": -0.065673,
+        "trajectory_file_age_hours": 47.475383,
+        "difference_km": 6.540136,
+        "radial_km": -0.109868,
+        "along_track_km": 6.536955,
+        "cross_track_km": 0.171847
+      },
+      {
+        "time_utc": "2026-12-06T21:00:00.000",
+        "element_set_age_hours": 0.000994,
+        "trajectory_file_age_hours": 47.542049,
+        "difference_km": 6.577567,
+        "radial_km": -0.123589,
+        "along_track_km": 6.573593,
+        "cross_track_km": 0.192311
+      },
+      {
+        "time_utc": "2026-12-06T21:04:00.000",
+        "element_set_age_hours": 0.067661,
+        "trajectory_file_age_hours": 47.608716,
+        "difference_km": 6.61569,
+        "radial_km": -0.123805,
+        "along_track_km": 6.611533,
+        "cross_track_km": 0.199137
+      },
+      {
+        "time_utc": "2026-12-06T21:08:00.000",
+        "element_set_age_hours": 0.134327,
+        "trajectory_file_age_hours": 47.675383,
+        "difference_km": 6.65649,
+        "radial_km": -0.114277,
+        "along_track_km": 6.652734,
+        "cross_track_km": 0.19218
+      },
+      {
+        "time_utc": "2026-12-06T21:12:00.000",
+        "element_set_age_hours": 0.200994,
+        "trajectory_file_age_hours": 47.742049,
+        "difference_km": 6.698888,
+        "radial_km": -0.100395,
+        "along_track_km": 6.695938,
+        "cross_track_km": 0.171559
+      },
+      {
+        "time_utc": "2026-12-06T21:16:00.000",
+        "element_set_age_hours": 0.267661,
+        "trajectory_file_age_hours": 47.808716,
+        "difference_km": 6.739099,
+        "radial_km": -0.088248,
+        "along_track_km": 6.737096,
+        "cross_track_km": 0.138575
+      },
+      {
+        "time_utc": "2026-12-06T21:20:00.000",
+        "element_set_age_hours": 0.334327,
+        "trajectory_file_age_hours": 47.875383,
+        "difference_km": 6.772656,
+        "radial_km": -0.075561,
+        "along_track_km": 6.771572,
+        "cross_track_km": 0.094726
+      },
+      {
+        "time_utc": "2026-12-06T21:24:00.000",
+        "element_set_age_hours": 0.400994,
+        "trajectory_file_age_hours": 47.942049,
+        "difference_km": 6.800136,
+        "radial_km": -0.057265,
+        "along_track_km": 6.799771,
+        "cross_track_km": 0.041048
+      },
+      {
+        "time_utc": "2026-12-06T21:28:00.000",
+        "element_set_age_hours": 0.467661,
+        "trajectory_file_age_hours": 48.008716,
+        "difference_km": 6.822984,
+        "radial_km": -0.036849,
+        "along_track_km": 6.822858,
+        "cross_track_km": -0.018907
+      },
+      {
+        "time_utc": "2026-12-06T21:32:00.000",
+        "element_set_age_hours": 0.534327,
+        "trajectory_file_age_hours": 48.075383,
+        "difference_km": 6.838692,
+        "radial_km": -0.015295,
+        "along_track_km": 6.83826,
+        "cross_track_km": -0.075346
+      },
+      {
+        "time_utc": "2026-12-06T21:36:00.000",
+        "element_set_age_hours": 0.600994,
+        "trajectory_file_age_hours": 48.142049,
+        "difference_km": 6.84712,
+        "radial_km": 0.002638,
+        "along_track_km": 6.846024,
+        "cross_track_km": -0.122446
+      },
+      {
+        "time_utc": "2026-12-06T21:40:00.000",
+        "element_set_age_hours": 0.667661,
+        "trajectory_file_age_hours": 48.208716,
+        "difference_km": 6.848094,
+        "radial_km": 0.013425,
+        "along_track_km": 6.846343,
+        "cross_track_km": -0.154306
+      },
+      {
+        "time_utc": "2026-12-06T21:44:00.000",
+        "element_set_age_hours": 0.734327,
+        "trajectory_file_age_hours": 48.275383,
+        "difference_km": 6.843042,
+        "radial_km": 0.013942,
+        "along_track_km": 6.841051,
+        "cross_track_km": -0.164475
+      },
+      {
+        "time_utc": "2026-12-06T21:48:00.000",
+        "element_set_age_hours": 0.800994,
+        "trajectory_file_age_hours": 48.342049,
+        "difference_km": 6.835045,
+        "radial_km": 0.007101,
+        "along_track_km": 6.833324,
+        "cross_track_km": -0.153219
+      },
+      {
+        "time_utc": "2026-12-06T21:52:00.000",
+        "element_set_age_hours": 0.867661,
+        "trajectory_file_age_hours": 48.408716,
+        "difference_km": 6.829696,
+        "radial_km": -0.00692,
+        "along_track_km": 6.828526,
+        "cross_track_km": -0.126254
+      },
+      {
+        "time_utc": "2026-12-06T21:56:00.000",
+        "element_set_age_hours": 0.934327,
+        "trajectory_file_age_hours": 48.475383,
+        "difference_km": 6.831046,
+        "radial_km": -0.026483,
+        "along_track_km": 6.830413,
+        "cross_track_km": -0.089192
+      },
+      {
+        "time_utc": "2026-12-06T22:00:00.000",
+        "element_set_age_hours": 1.000994,
+        "trajectory_file_age_hours": 48.542049,
+        "difference_km": 6.84001,
+        "radial_km": -0.048903,
+        "along_track_km": 6.839678,
+        "cross_track_km": -0.046369
+      },
+      {
+        "time_utc": "2026-12-06T22:04:00.000",
+        "element_set_age_hours": 1.067661,
+        "trajectory_file_age_hours": 48.608716,
+        "difference_km": 6.856233,
+        "radial_km": -0.068955,
+        "along_track_km": 6.855886,
+        "cross_track_km": 0.00055
+      },
+      {
+        "time_utc": "2026-12-06T22:08:00.000",
+        "element_set_age_hours": 1.134327,
+        "trajectory_file_age_hours": 48.675383,
+        "difference_km": 6.880594,
+        "radial_km": -0.085389,
+        "along_track_km": 6.879877,
+        "cross_track_km": 0.050826
+      },
+      {
+        "time_utc": "2026-12-06T22:12:00.000",
+        "element_set_age_hours": 1.200994,
+        "trajectory_file_age_hours": 48.742049,
+        "difference_km": 6.910304,
+        "radial_km": -0.095975,
+        "along_track_km": 6.908909,
+        "cross_track_km": 0.10035
+      },
+      {
+        "time_utc": "2026-12-06T22:16:00.000",
+        "element_set_age_hours": 1.267661,
+        "trajectory_file_age_hours": 48.808716,
+        "difference_km": 6.943724,
+        "radial_km": -0.096732,
+        "along_track_km": 6.941522,
+        "cross_track_km": 0.145697
+      },
+      {
+        "time_utc": "2026-12-06T22:20:00.000",
+        "element_set_age_hours": 1.334327,
+        "trajectory_file_age_hours": 48.875383,
+        "difference_km": 6.980757,
+        "radial_km": -0.088384,
+        "along_track_km": 6.977757,
+        "cross_track_km": 0.184572
+      },
+      {
+        "time_utc": "2026-12-06T22:24:00.000",
+        "element_set_age_hours": 1.400994,
+        "trajectory_file_age_hours": 48.942049,
+        "difference_km": 7.020461,
+        "radial_km": -0.074377,
+        "along_track_km": 7.016821,
+        "cross_track_km": 0.213439
+      },
+      {
+        "time_utc": "2026-12-06T22:28:00.000",
+        "element_set_age_hours": 1.467661,
+        "trajectory_file_age_hours": 49.008716,
+        "difference_km": 7.057858,
+        "radial_km": -0.06256,
+        "along_track_km": 7.053854,
+        "cross_track_km": 0.229326
+      },
+      {
+        "time_utc": "2026-12-06T22:32:00.000",
+        "element_set_age_hours": 1.534327,
+        "trajectory_file_age_hours": 49.075383,
+        "difference_km": 7.07934,
+        "radial_km": -0.052901,
+        "along_track_km": 7.075359,
+        "cross_track_km": 0.231425
+      },
+      {
+        "time_utc": "2026-12-06T22:36:00.000",
+        "element_set_age_hours": 1.600994,
+        "trajectory_file_age_hours": 49.142049,
+        "difference_km": 7.081242,
+        "radial_km": -0.03328,
+        "along_track_km": 7.077625,
+        "cross_track_km": 0.223865
+      },
+      {
+        "time_utc": "2026-12-06T22:40:00.000",
+        "element_set_age_hours": 1.667661,
+        "trajectory_file_age_hours": 49.208716,
+        "difference_km": 7.06811,
+        "radial_km": -0.00478,
+        "along_track_km": 7.064911,
+        "cross_track_km": 0.21258
+      },
+      {
+        "time_utc": "2026-12-06T22:44:00.000",
+        "element_set_age_hours": 1.734327,
+        "trajectory_file_age_hours": 49.275383,
+        "difference_km": 7.040389,
+        "radial_km": 0.025066,
+        "along_track_km": 7.037653,
+        "cross_track_km": 0.194674
+      },
+      {
+        "time_utc": "2026-12-06T22:48:00.000",
+        "element_set_age_hours": 1.800994,
+        "trajectory_file_age_hours": 49.342049,
+        "difference_km": 7.000457,
+        "radial_km": 0.053383,
+        "along_track_km": 6.998303,
+        "cross_track_km": 0.16524
+      },
+      {
+        "time_utc": "2026-12-06T22:52:00.000",
+        "element_set_age_hours": 1.867661,
+        "trajectory_file_age_hours": 49.408716,
+        "difference_km": 6.952328,
+        "radial_km": 0.073833,
+        "along_track_km": 6.950871,
+        "cross_track_km": 0.12171
+      },
+      {
+        "time_utc": "2026-12-06T22:56:00.000",
+        "element_set_age_hours": 1.934327,
+        "trajectory_file_age_hours": 49.475383,
+        "difference_km": 6.898213,
+        "radial_km": 0.084286,
+        "along_track_km": 6.897365,
+        "cross_track_km": 0.067785
+      },
+      {
+        "time_utc": "2026-12-06T23:00:00.000",
+        "element_set_age_hours": 2.000994,
+        "trajectory_file_age_hours": 49.542049,
+        "difference_km": 6.843479,
+        "radial_km": 0.08815,
+        "along_track_km": 6.842907,
+        "cross_track_km": 0.007582
+      },
+      {
+        "time_utc": "2026-12-06T23:04:00.000",
+        "element_set_age_hours": 2.067661,
+        "trajectory_file_age_hours": 49.608716,
+        "difference_km": 6.797028,
+        "radial_km": 0.082006,
+        "along_track_km": 6.796305,
+        "cross_track_km": -0.055747
+      },
+      {
+        "time_utc": "2026-12-06T23:08:00.000",
+        "element_set_age_hours": 2.134327,
+        "trajectory_file_age_hours": 49.675383,
+        "difference_km": 6.760245,
+        "radial_km": 0.064519,
+        "along_track_km": 6.758903,
+        "cross_track_km": -0.118221
+      },
+      {
+        "time_utc": "2026-12-06T23:12:00.000",
+        "element_set_age_hours": 2.200994,
+        "trajectory_file_age_hours": 49.742049,
+        "difference_km": 6.734938,
+        "radial_km": 0.038622,
+        "along_track_km": 6.732599,
+        "cross_track_km": -0.173237
+      },
+      {
+        "time_utc": "2026-12-06T23:16:00.000",
+        "element_set_age_hours": 2.267661,
+        "trajectory_file_age_hours": 49.808716,
+        "difference_km": 6.719967,
+        "radial_km": 0.008177,
+        "along_track_km": 6.716604,
+        "cross_track_km": -0.212429
+      },
+      {
+        "time_utc": "2026-12-06T23:20:00.000",
+        "element_set_age_hours": 2.334327,
+        "trajectory_file_age_hours": 49.875383,
+        "difference_km": 6.715373,
+        "radial_km": -0.020996,
+        "along_track_km": 6.711141,
+        "cross_track_km": -0.237445
+      },
+      {
+        "time_utc": "2026-12-06T23:24:00.000",
+        "element_set_age_hours": 2.400994,
+        "trajectory_file_age_hours": 49.942049,
+        "difference_km": 6.720129,
+        "radial_km": -0.045718,
+        "along_track_km": 6.715355,
+        "cross_track_km": -0.249112
+      },
+      {
+        "time_utc": "2026-12-06T23:28:00.000",
+        "element_set_age_hours": 2.467661,
+        "trajectory_file_age_hours": 50.008716,
+        "difference_km": 6.732367,
+        "radial_km": -0.059976,
+        "along_track_km": 6.727725,
+        "cross_track_km": -0.242654
+      },
+      {
+        "time_utc": "2026-12-06T23:32:00.000",
+        "element_set_age_hours": 2.534327,
+        "trajectory_file_age_hours": 50.075383,
+        "difference_km": 6.75298,
+        "radial_km": -0.068697,
+        "along_track_km": 6.749209,
+        "cross_track_km": -0.214914
+      },
+      {
+        "time_utc": "2026-12-06T23:36:00.000",
+        "element_set_age_hours": 2.600994,
+        "trajectory_file_age_hours": 50.142049,
+        "difference_km": 6.779229,
+        "radial_km": -0.079361,
+        "along_track_km": 6.776672,
+        "cross_track_km": -0.168439
+      },
+      {
+        "time_utc": "2026-12-06T23:40:00.000",
+        "element_set_age_hours": 2.667661,
+        "trajectory_file_age_hours": 50.208716,
+        "difference_km": 6.806677,
+        "radial_km": -0.0906,
+        "along_track_km": 6.805223,
+        "cross_track_km": -0.107617
+      },
+      {
+        "time_utc": "2026-12-06T23:44:00.000",
+        "element_set_age_hours": 2.734327,
+        "trajectory_file_age_hours": 50.275383,
+        "difference_km": 6.837082,
+        "radial_km": -0.097105,
+        "along_track_km": 6.836297,
+        "cross_track_km": -0.036195
+      },
+      {
+        "time_utc": "2026-12-06T23:48:00.000",
+        "element_set_age_hours": 2.800994,
+        "trajectory_file_age_hours": 50.342049,
+        "difference_km": 6.869078,
+        "radial_km": -0.09866,
+        "along_track_km": 6.868243,
+        "cross_track_km": 0.041743
+      },
+      {
+        "time_utc": "2026-12-06T23:52:00.000",
+        "element_set_age_hours": 2.867661,
+        "trajectory_file_age_hours": 50.408716,
+        "difference_km": 6.900906,
+        "radial_km": -0.092618,
+        "along_track_km": 6.899209,
+        "cross_track_km": 0.121783
+      },
+      {
+        "time_utc": "2026-12-06T23:56:00.000",
+        "element_set_age_hours": 2.934327,
+        "trajectory_file_age_hours": 50.475383,
+        "difference_km": 6.933266,
+        "radial_km": -0.078442,
+        "along_track_km": 6.930005,
+        "cross_track_km": 0.197611
+      },
+      {
+        "time_utc": "2026-12-07T00:00:00.000",
+        "element_set_age_hours": 3.000994,
+        "trajectory_file_age_hours": 50.542049,
+        "difference_km": 6.965363,
+        "radial_km": -0.059315,
+        "along_track_km": 6.960153,
+        "cross_track_km": 0.262737
+      },
+      {
+        "time_utc": "2026-12-07T00:04:00.000",
+        "element_set_age_hours": 3.067661,
+        "trajectory_file_age_hours": 50.608716,
+        "difference_km": 6.997873,
+        "radial_km": -0.043358,
+        "along_track_km": 6.99076,
+        "cross_track_km": 0.312443
+      },
+      {
+        "time_utc": "2026-12-07T00:08:00.000",
+        "element_set_age_hours": 3.134327,
+        "trajectory_file_age_hours": 50.675383,
+        "difference_km": 7.023571,
+        "radial_km": -0.038484,
+        "along_track_km": 7.014839,
+        "cross_track_km": 0.348001
+      },
+      {
+        "time_utc": "2026-12-07T00:12:00.000",
+        "element_set_age_hours": 3.200994,
+        "trajectory_file_age_hours": 50.742049,
+        "difference_km": 7.040493,
+        "radial_km": -0.040168,
+        "along_track_km": 7.030618,
+        "cross_track_km": 0.370596
+      },
+      {
+        "time_utc": "2026-12-07T00:16:00.000",
+        "element_set_age_hours": 3.267661,
+        "trajectory_file_age_hours": 50.808716,
+        "difference_km": 7.054744,
+        "radial_km": -0.047618,
+        "along_track_km": 7.044514,
+        "cross_track_km": 0.376787
+      },
+      {
+        "time_utc": "2026-12-07T00:20:00.000",
+        "element_set_age_hours": 3.334327,
+        "trajectory_file_age_hours": 50.875383,
+        "difference_km": 7.06821,
+        "radial_km": -0.060132,
+        "along_track_km": 7.058422,
+        "cross_track_km": 0.366969
+      },
+      {
+        "time_utc": "2026-12-07T00:24:00.000",
+        "element_set_age_hours": 3.400994,
+        "trajectory_file_age_hours": 50.942049,
+        "difference_km": 7.082587,
+        "radial_km": -0.069633,
+        "along_track_km": 7.07409,
+        "cross_track_km": 0.33976
+      },
+      {
+        "time_utc": "2026-12-07T00:28:00.000",
+        "element_set_age_hours": 3.467661,
+        "trajectory_file_age_hours": 51.008716,
+        "difference_km": 7.102552,
+        "radial_km": -0.074262,
+        "along_track_km": 7.096186,
+        "cross_track_km": 0.29133
+      },
+      {
+        "time_utc": "2026-12-07T00:32:00.000",
+        "element_set_age_hours": 3.534327,
+        "trajectory_file_age_hours": 51.075383,
+        "difference_km": 7.128994,
+        "radial_km": -0.077789,
+        "along_track_km": 7.125127,
+        "cross_track_km": 0.221516
+      },
+      {
+        "time_utc": "2026-12-07T00:36:00.000",
+        "element_set_age_hours": 3.600994,
+        "trajectory_file_age_hours": 51.142049,
+        "difference_km": 7.16112,
+        "radial_km": -0.079758,
+        "along_track_km": 7.159411,
+        "cross_track_km": 0.13456
+      },
+      {
+        "time_utc": "2026-12-07T00:40:00.000",
+        "element_set_age_hours": 3.667661,
+        "trajectory_file_age_hours": 51.208716,
+        "difference_km": 7.203007,
+        "radial_km": -0.083396,
+        "along_track_km": 7.202424,
+        "cross_track_km": 0.037908
+      },
+      {
+        "time_utc": "2026-12-07T00:44:00.000",
+        "element_set_age_hours": 3.734327,
+        "trajectory_file_age_hours": 51.275383,
+        "difference_km": 7.253633,
+        "radial_km": -0.092774,
+        "along_track_km": 7.252802,
+        "cross_track_km": -0.058695
+      },
+      {
+        "time_utc": "2026-12-07T00:48:00.000",
+        "element_set_age_hours": 3.800994,
+        "trajectory_file_age_hours": 51.342049,
+        "difference_km": 7.311245,
+        "radial_km": -0.108109,
+        "along_track_km": 7.308911,
+        "cross_track_km": -0.149796
+      },
+      {
+        "time_utc": "2026-12-07T00:52:00.000",
+        "element_set_age_hours": 3.867661,
+        "trajectory_file_age_hours": 51.408716,
+        "difference_km": 7.372625,
+        "radial_km": -0.125491,
+        "along_track_km": 7.367921,
+        "cross_track_km": -0.231493
+      },
+      {
+        "time_utc": "2026-12-07T00:56:00.000",
+        "element_set_age_hours": 3.934327,
+        "trajectory_file_age_hours": 51.475383,
+        "difference_km": 7.438015,
+        "radial_km": -0.140296,
+        "along_track_km": 7.430713,
+        "cross_track_km": -0.29813
+      },
+      {
+        "time_utc": "2026-12-07T01:00:00.000",
+        "element_set_age_hours": 4.000994,
+        "trajectory_file_age_hours": 51.542049,
+        "difference_km": 7.506245,
+        "radial_km": -0.151567,
+        "along_track_km": 7.496805,
+        "cross_track_km": -0.344454
+      },
+      {
+        "time_utc": "2026-12-07T01:04:00.000",
+        "element_set_age_hours": 4.067661,
+        "trajectory_file_age_hours": 51.608716,
+        "difference_km": 7.574349,
+        "radial_km": -0.157581,
+        "along_track_km": 7.563724,
+        "cross_track_km": -0.368801
+      },
+      {
+        "time_utc": "2026-12-07T01:08:00.000",
+        "element_set_age_hours": 4.134327,
+        "trajectory_file_age_hours": 51.675383,
+        "difference_km": 7.639845,
+        "radial_km": -0.155903,
+        "along_track_km": 7.629337,
+        "cross_track_km": -0.368985
+      },
+      {
+        "time_utc": "2026-12-07T01:12:00.000",
+        "element_set_age_hours": 4.200994,
+        "trajectory_file_age_hours": 51.742049,
+        "difference_km": 7.702506,
+        "radial_km": -0.149356,
+        "along_track_km": 7.693591,
+        "cross_track_km": -0.339029
+      },
+      {
+        "time_utc": "2026-12-07T01:16:00.000",
+        "element_set_age_hours": 4.267661,
+        "trajectory_file_age_hours": 51.808716,
+        "difference_km": 7.757107,
+        "radial_km": -0.140002,
+        "along_track_km": 7.750861,
+        "cross_track_km": -0.277945
+      },
+      {
+        "time_utc": "2026-12-07T01:20:00.000",
+        "element_set_age_hours": 4.334327,
+        "trajectory_file_age_hours": 51.875383,
+        "difference_km": 7.802992,
+        "radial_km": -0.12485,
+        "along_track_km": 7.799616,
+        "cross_track_km": -0.192606
+      },
+      {
+        "time_utc": "2026-12-07T01:24:00.000",
+        "element_set_age_hours": 4.400994,
+        "trajectory_file_age_hours": 51.942049,
+        "difference_km": 7.840161,
+        "radial_km": -0.105972,
+        "along_track_km": 7.838943,
+        "cross_track_km": -0.088762
+      },
+      {
+        "time_utc": "2026-12-07T01:28:00.000",
+        "element_set_age_hours": 4.467661,
+        "trajectory_file_age_hours": 52.008716,
+        "difference_km": 7.868923,
+        "radial_km": -0.084475,
+        "along_track_km": 7.868427,
+        "cross_track_km": 0.025733
+      },
+      {
+        "time_utc": "2026-12-07T01:32:00.000",
+        "element_set_age_hours": 4.534327,
+        "trajectory_file_age_hours": 52.075383,
+        "difference_km": 7.892771,
+        "radial_km": -0.062736,
+        "along_track_km": 7.891233,
+        "cross_track_km": 0.142624
+      },
+      {
+        "time_utc": "2026-12-07T01:36:00.000",
+        "element_set_age_hours": 4.600994,
+        "trajectory_file_age_hours": 52.142049,
+        "difference_km": 7.913299,
+        "radial_km": -0.042469,
+        "along_track_km": 7.909168,
+        "cross_track_km": 0.25211
+      },
+      {
+        "time_utc": "2026-12-07T01:40:00.000",
+        "element_set_age_hours": 4.667661,
+        "trajectory_file_age_hours": 52.208716,
+        "difference_km": 7.933244,
+        "radial_km": -0.028261,
+        "along_track_km": 7.925816,
+        "cross_track_km": 0.342067
+      },
+      {
+        "time_utc": "2026-12-07T01:44:00.000",
+        "element_set_age_hours": 4.734327,
+        "trajectory_file_age_hours": 52.275383,
+        "difference_km": 7.952927,
+        "radial_km": -0.027493,
+        "along_track_km": 7.942786,
+        "cross_track_km": 0.400554
+      },
+      {
+        "time_utc": "2026-12-07T01:48:00.000",
+        "element_set_age_hours": 4.800994,
+        "trajectory_file_age_hours": 52.342049,
+        "difference_km": 7.969772,
+        "radial_km": -0.038862,
+        "along_track_km": 7.958415,
+        "cross_track_km": 0.423535
+      },
+      {
+        "time_utc": "2026-12-07T01:52:00.000",
+        "element_set_age_hours": 4.867661,
+        "trajectory_file_age_hours": 52.408716,
+        "difference_km": 7.9884,
+        "radial_km": -0.054184,
+        "along_track_km": 7.97748,
+        "cross_track_km": 0.414019
+      },
+      {
+        "time_utc": "2026-12-07T01:56:00.000",
+        "element_set_age_hours": 4.934327,
+        "trajectory_file_age_hours": 52.475383,
+        "difference_km": 8.013833,
+        "radial_km": -0.076674,
+        "along_track_km": 8.004415,
+        "cross_track_km": 0.380772
+      },
+      {
+        "time_utc": "2026-12-07T02:00:00.000",
+        "element_set_age_hours": 5.000994,
+        "trajectory_file_age_hours": 52.542049,
+        "difference_km": 8.043467,
+        "radial_km": -0.100605,
+        "along_track_km": 8.036125,
+        "cross_track_km": 0.328535
+      },
+      {
+        "time_utc": "2026-12-07T02:04:00.000",
+        "element_set_age_hours": 5.067661,
+        "trajectory_file_age_hours": 52.608716,
+        "difference_km": 8.083507,
+        "radial_km": -0.118105,
+        "along_track_km": 8.078501,
+        "cross_track_km": 0.258766
+      },
+      {
+        "time_utc": "2026-12-07T02:08:00.000",
+        "element_set_age_hours": 5.134327,
+        "trajectory_file_age_hours": 52.675383,
+        "difference_km": 8.138061,
+        "radial_km": -0.131329,
+        "along_track_km": 8.135192,
+        "cross_track_km": 0.171576
+      },
+      {
+        "time_utc": "2026-12-07T02:12:00.000",
+        "element_set_age_hours": 5.200994,
+        "trajectory_file_age_hours": 52.742049,
+        "difference_km": 8.204558,
+        "radial_km": -0.143013,
+        "along_track_km": 8.203003,
+        "cross_track_km": 0.071244
+      },
+      {
+        "time_utc": "2026-12-07T02:16:00.000",
+        "element_set_age_hours": 5.267661,
+        "trajectory_file_age_hours": 52.808716,
+        "difference_km": 8.280805,
+        "radial_km": -0.153448,
+        "along_track_km": 8.279324,
+        "cross_track_km": -0.031165
+      },
+      {
+        "time_utc": "2026-12-07T02:20:00.000",
+        "element_set_age_hours": 5.334327,
+        "trajectory_file_age_hours": 52.875383,
+        "difference_km": 8.363224,
+        "radial_km": -0.16037,
+        "along_track_km": 8.360762,
+        "cross_track_km": -0.124345
+      },
+      {
+        "time_utc": "2026-12-07T02:24:00.000",
+        "element_set_age_hours": 5.400994,
+        "trajectory_file_age_hours": 52.942049,
+        "difference_km": 8.447477,
+        "radial_km": -0.162757,
+        "along_track_km": 8.443516,
+        "cross_track_km": -0.201052
+      },
+      {
+        "time_utc": "2026-12-07T02:28:00.000",
+        "element_set_age_hours": 5.467661,
+        "trajectory_file_age_hours": 53.008716,
+        "difference_km": 8.528414,
+        "radial_km": -0.158965,
+        "along_track_km": 8.523028,
+        "cross_track_km": -0.258004
+      },
+      {
+        "time_utc": "2026-12-07T02:32:00.000",
+        "element_set_age_hours": 5.534327,
+        "trajectory_file_age_hours": 53.075383,
+        "difference_km": 8.601501,
+        "radial_km": -0.147864,
+        "along_track_km": 8.59515,
+        "cross_track_km": -0.295547
+      },
+      {
+        "time_utc": "2026-12-07T02:36:00.000",
+        "element_set_age_hours": 5.600994,
+        "trajectory_file_age_hours": 53.142049,
+        "difference_km": 8.664125,
+        "radial_km": -0.129746,
+        "along_track_km": 8.657481,
+        "cross_track_km": -0.313462
+      },
+      {
+        "time_utc": "2026-12-07T02:40:00.000",
+        "element_set_age_hours": 5.667661,
+        "trajectory_file_age_hours": 53.208716,
+        "difference_km": 8.713199,
+        "radial_km": -0.108236,
+        "along_track_km": 8.707003,
+        "cross_track_km": -0.310198
+      },
+      {
+        "time_utc": "2026-12-07T02:44:00.000",
+        "element_set_age_hours": 5.734327,
+        "trajectory_file_age_hours": 53.275383,
+        "difference_km": 8.745569,
+        "radial_km": -0.084228,
+        "along_track_km": 8.740522,
+        "cross_track_km": -0.28489
+      },
+      {
+        "time_utc": "2026-12-07T02:48:00.000",
+        "element_set_age_hours": 5.800994,
+        "trajectory_file_age_hours": 53.342049,
+        "difference_km": 8.762745,
+        "radial_km": -0.058028,
+        "along_track_km": 8.759367,
+        "cross_track_km": -0.236253
+      },
+      {
+        "time_utc": "2026-12-07T02:52:00.000",
+        "element_set_age_hours": 5.867661,
+        "trajectory_file_age_hours": 53.408716,
+        "difference_km": 8.765818,
+        "radial_km": -0.034134,
+        "along_track_km": 8.764246,
+        "cross_track_km": -0.162426
+      },
+      {
+        "time_utc": "2026-12-07T02:56:00.000",
+        "element_set_age_hours": 5.934327,
+        "trajectory_file_age_hours": 53.475383,
+        "difference_km": 8.755689,
+        "radial_km": -0.012642,
+        "along_track_km": 8.755391,
+        "cross_track_km": -0.071192
+      },
+      {
+        "time_utc": "2026-12-07T03:00:00.000",
+        "element_set_age_hours": 6.000994,
+        "trajectory_file_age_hours": 53.542049,
+        "difference_km": 8.736695,
+        "radial_km": 0.003544,
+        "along_track_km": 8.736646,
+        "cross_track_km": 0.029029
+      },
+      {
+        "time_utc": "2026-12-07T03:04:00.000",
+        "element_set_age_hours": 6.067661,
+        "trajectory_file_age_hours": 53.608716,
+        "difference_km": 8.710725,
+        "radial_km": 0.014407,
+        "along_track_km": 8.709751,
+        "cross_track_km": 0.129458
+      },
+      {
+        "time_utc": "2026-12-07T03:08:00.000",
+        "element_set_age_hours": 6.134327,
+        "trajectory_file_age_hours": 53.675383,
+        "difference_km": 8.685615,
+        "radial_km": 0.019866,
+        "along_track_km": 8.682794,
+        "cross_track_km": 0.220465
+      },
+      {
+        "time_utc": "2026-12-07T03:12:00.000",
+        "element_set_age_hours": 6.200994,
+        "trajectory_file_age_hours": 53.742049,
+        "difference_km": 8.664875,
+        "radial_km": 0.015908,
+        "along_track_km": 8.659956,
+        "cross_track_km": 0.291487
+      },
+      {
+        "time_utc": "2026-12-07T03:16:00.000",
+        "element_set_age_hours": 6.267661,
+        "trajectory_file_age_hours": 53.808716,
+        "difference_km": 8.649881,
+        "radial_km": 0.003425,
+        "along_track_km": 8.643517,
+        "cross_track_km": 0.331732
+      },
+      {
+        "time_utc": "2026-12-07T03:20:00.000",
+        "element_set_age_hours": 6.334327,
+        "trajectory_file_age_hours": 53.875383,
+        "difference_km": 8.643892,
+        "radial_km": -0.013928,
+        "along_track_km": 8.637275,
+        "cross_track_km": 0.337848
+      },
+      {
+        "time_utc": "2026-12-07T03:24:00.000",
+        "element_set_age_hours": 6.400994,
+        "trajectory_file_age_hours": 53.942049,
+        "difference_km": 8.648385,
+        "radial_km": -0.033959,
+        "along_track_km": 8.64272,
+        "cross_track_km": 0.311111
+      },
+      {
+        "time_utc": "2026-12-07T03:28:00.000",
+        "element_set_age_hours": 6.467661,
+        "trajectory_file_age_hours": 54.008716,
+        "difference_km": 8.667498,
+        "radial_km": -0.057095,
+        "along_track_km": 8.663423,
+        "cross_track_km": 0.259549
+      },
+      {
+        "time_utc": "2026-12-07T03:32:00.000",
+        "element_set_age_hours": 6.534327,
+        "trajectory_file_age_hours": 54.075383,
+        "difference_km": 8.701592,
+        "radial_km": -0.088538,
+        "along_track_km": 8.699113,
+        "cross_track_km": 0.187862
+      },
+      {
+        "time_utc": "2026-12-07T03:36:00.000",
+        "element_set_age_hours": 6.600994,
+        "trajectory_file_age_hours": 54.142049,
+        "difference_km": 8.747307,
+        "radial_km": -0.122047,
+        "along_track_km": 8.745821,
+        "cross_track_km": 0.105367
+      },
+      {
+        "time_utc": "2026-12-07T03:40:00.000",
+        "element_set_age_hours": 6.667661,
+        "trajectory_file_age_hours": 54.208716,
+        "difference_km": 8.807062,
+        "radial_km": -0.147524,
+        "along_track_km": 8.805801,
+        "cross_track_km": 0.020779
+      },
+      {
+        "time_utc": "2026-12-07T03:44:00.000",
+        "element_set_age_hours": 6.734327,
+        "trajectory_file_age_hours": 54.275383,
+        "difference_km": 8.885664,
+        "radial_km": -0.166188,
+        "along_track_km": 8.883893,
+        "cross_track_km": -0.062161
+      },
+      {
+        "time_utc": "2026-12-07T03:48:00.000",
+        "element_set_age_hours": 6.800994,
+        "trajectory_file_age_hours": 54.342049,
+        "difference_km": 8.977762,
+        "radial_km": -0.18295,
+        "along_track_km": 8.974844,
+        "cross_track_km": -0.137495
+      },
+      {
+        "time_utc": "2026-12-07T03:52:00.000",
+        "element_set_age_hours": 6.867661,
+        "trajectory_file_age_hours": 54.408716,
+        "difference_km": 9.074637,
+        "radial_km": -0.193394,
+        "along_track_km": 9.070397,
+        "cross_track_km": -0.198855
+      },
+      {
+        "time_utc": "2026-12-07T03:56:00.000",
+        "element_set_age_hours": 6.934327,
+        "trajectory_file_age_hours": 54.475383,
+        "difference_km": 9.170761,
+        "radial_km": -0.192907,
+        "along_track_km": 9.165531,
+        "cross_track_km": -0.242266
+      },
+      {
+        "time_utc": "2026-12-07T04:00:00.000",
+        "element_set_age_hours": 7.000994,
+        "trajectory_file_age_hours": 54.542049,
+        "difference_km": 9.26033,
+        "radial_km": -0.179484,
+        "along_track_km": 9.2548,
+        "cross_track_km": -0.264924
+      },
+      {
+        "time_utc": "2026-12-07T04:04:00.000",
+        "element_set_age_hours": 7.067661,
+        "trajectory_file_age_hours": 54.608716,
+        "difference_km": 9.340069,
+        "radial_km": -0.15533,
+        "along_track_km": 9.334925,
+        "cross_track_km": -0.268228
+      },
+      {
+        "time_utc": "2026-12-07T04:08:00.000",
+        "element_set_age_hours": 7.134327,
+        "trajectory_file_age_hours": 54.675383,
+        "difference_km": 9.405286,
+        "radial_km": -0.125631,
+        "along_track_km": 9.401047,
+        "cross_track_km": -0.25287
+      },
+      {
+        "time_utc": "2026-12-07T04:12:00.000",
+        "element_set_age_hours": 7.200994,
+        "trajectory_file_age_hours": 54.742049,
+        "difference_km": 9.452256,
+        "radial_km": -0.092859,
+        "along_track_km": 9.449242,
+        "cross_track_km": -0.219851
+      },
+      {
+        "time_utc": "2026-12-07T04:16:00.000",
+        "element_set_age_hours": 7.267661,
+        "trajectory_file_age_hours": 54.808716,
+        "difference_km": 9.47927,
+        "radial_km": -0.05916,
+        "along_track_km": 9.477554,
+        "cross_track_km": -0.170374
+      },
+      {
+        "time_utc": "2026-12-07T04:20:00.000",
+        "element_set_age_hours": 7.334327,
+        "trajectory_file_age_hours": 54.875383,
+        "difference_km": 9.485417,
+        "radial_km": -0.026343,
+        "along_track_km": 9.484766,
+        "cross_track_km": -0.107886
+      },
+      {
+        "time_utc": "2026-12-07T04:24:00.000",
+        "element_set_age_hours": 7.400994,
+        "trajectory_file_age_hours": 54.942049,
+        "difference_km": 9.472801,
+        "radial_km": 0.004924,
+        "along_track_km": 9.472734,
+        "cross_track_km": -0.035288
+      },
+      {
+        "time_utc": "2026-12-07T04:28:00.000",
+        "element_set_age_hours": 7.467661,
+        "trajectory_file_age_hours": 55.008716,
+        "difference_km": 9.447566,
+        "radial_km": 0.028986,
+        "along_track_km": 9.447406,
+        "cross_track_km": 0.046861
+      },
+      {
+        "time_utc": "2026-12-07T04:32:00.000",
+        "element_set_age_hours": 7.534327,
+        "trajectory_file_age_hours": 55.075383,
+        "difference_km": 9.411003,
+        "radial_km": 0.044026,
+        "along_track_km": 9.409967,
+        "cross_track_km": 0.132526
+      },
+      {
+        "time_utc": "2026-12-07T04:36:00.000",
+        "element_set_age_hours": 7.600994,
+        "trajectory_file_age_hours": 55.142049,
+        "difference_km": 9.368247,
+        "radial_km": 0.051112,
+        "along_track_km": 9.365694,
+        "cross_track_km": 0.21267
+      },
+      {
+        "time_utc": "2026-12-07T04:40:00.000",
+        "element_set_age_hours": 7.667661,
+        "trajectory_file_age_hours": 55.208716,
+        "difference_km": 9.322814,
+        "radial_km": 0.049004,
+        "along_track_km": 9.318489,
+        "cross_track_km": 0.27967
+      },
+      {
+        "time_utc": "2026-12-07T04:44:00.000",
+        "element_set_age_hours": 7.734327,
+        "trajectory_file_age_hours": 55.275383,
+        "difference_km": 9.280758,
+        "radial_km": 0.038166,
+        "along_track_km": 9.274918,
+        "cross_track_km": 0.326955
+      },
+      {
+        "time_utc": "2026-12-07T04:48:00.000",
+        "element_set_age_hours": 7.800994,
+        "trajectory_file_age_hours": 55.342049,
+        "difference_km": 9.248022,
+        "radial_km": 0.016968,
+        "along_track_km": 9.241585,
+        "cross_track_km": 0.344575
+      },
+      {
+        "time_utc": "2026-12-07T04:52:00.000",
+        "element_set_age_hours": 7.867661,
+        "trajectory_file_age_hours": 55.408716,
+        "difference_km": 9.22641,
+        "radial_km": -0.010158,
+        "along_track_km": 9.220487,
+        "cross_track_km": 0.330399
+      },
+      {
+        "time_utc": "2026-12-07T04:56:00.000",
+        "element_set_age_hours": 7.934327,
+        "trajectory_file_age_hours": 55.475383,
+        "difference_km": 9.220028,
+        "radial_km": -0.037511,
+        "along_track_km": 9.215498,
+        "cross_track_km": 0.286543
+      },
+      {
+        "time_utc": "2026-12-07T05:00:00.000",
+        "element_set_age_hours": 8.000994,
+        "trajectory_file_age_hours": 55.542049,
+        "difference_km": 9.233544,
+        "radial_km": -0.063546,
+        "along_track_km": 9.230817,
+        "cross_track_km": 0.215177
+      },
+      {
+        "time_utc": "2026-12-07T05:04:00.000",
+        "element_set_age_hours": 8.067661,
+        "trajectory_file_age_hours": 55.608716,
+        "difference_km": 9.269761,
+        "radial_km": -0.09276,
+        "along_track_km": 9.26846,
+        "cross_track_km": 0.124532
+      },
+      {
+        "time_utc": "2026-12-07T05:08:00.000",
+        "element_set_age_hours": 8.134327,
+        "trajectory_file_age_hours": 55.675383,
+        "difference_km": 9.326668,
+        "radial_km": -0.124754,
+        "along_track_km": 9.325808,
+        "cross_track_km": 0.021941
+      },
+      {
+        "time_utc": "2026-12-07T05:12:00.000",
+        "element_set_age_hours": 8.200994,
+        "trajectory_file_age_hours": 55.742049,
+        "difference_km": 9.398394,
+        "radial_km": -0.156324,
+        "along_track_km": 9.39673,
+        "cross_track_km": -0.082679
+      },
+      {
+        "time_utc": "2026-12-07T05:16:00.000",
+        "element_set_age_hours": 8.267661,
+        "trajectory_file_age_hours": 55.808716,
+        "difference_km": 9.480154,
+        "radial_km": -0.177821,
+        "along_track_km": 9.476806,
+        "cross_track_km": -0.178431
+      },
+      {
+        "time_utc": "2026-12-07T05:20:00.000",
+        "element_set_age_hours": 8.334327,
+        "trajectory_file_age_hours": 55.875383,
+        "difference_km": 9.574032,
+        "radial_km": -0.188857,
+        "along_track_km": 9.568771,
+        "cross_track_km": -0.255033
+      },
+      {
+        "time_utc": "2026-12-07T05:24:00.000",
+        "element_set_age_hours": 8.400994,
+        "trajectory_file_age_hours": 55.942049,
+        "difference_km": 9.673298,
+        "radial_km": -0.194783,
+        "along_track_km": 9.666531,
+        "cross_track_km": -0.304844
+      },
+      {
+        "time_utc": "2026-12-07T05:28:00.000",
+        "element_set_age_hours": 8.467661,
+        "trajectory_file_age_hours": 56.008716,
+        "difference_km": 9.769504,
+        "radial_km": -0.193445,
+        "along_track_km": 9.762176,
+        "cross_track_km": -0.32513
+      },
+      {
+        "time_utc": "2026-12-07T05:32:00.000",
+        "element_set_age_hours": 8.534327,
+        "trajectory_file_age_hours": 56.075383,
+        "difference_km": 9.858138,
+        "radial_km": -0.182883,
+        "along_track_km": 9.851326,
+        "cross_track_km": -0.317537
+      },
+      {
+        "time_utc": "2026-12-07T05:36:00.000",
+        "element_set_age_hours": 8.600994,
+        "trajectory_file_age_hours": 56.142049,
+        "difference_km": 9.935922,
+        "radial_km": -0.163,
+        "along_track_km": 9.930514,
+        "cross_track_km": -0.284357
+      },
+      {
+        "time_utc": "2026-12-07T05:40:00.000",
+        "element_set_age_hours": 8.667661,
+        "trajectory_file_age_hours": 56.208716,
+        "difference_km": 10.00198,
+        "radial_km": -0.135089,
+        "along_track_km": 9.998458,
+        "cross_track_km": -0.228446
+      },
+      {
+        "time_utc": "2026-12-07T05:44:00.000",
+        "element_set_age_hours": 8.734327,
+        "trajectory_file_age_hours": 56.275383,
+        "difference_km": 10.053784,
+        "radial_km": -0.101721,
+        "along_track_km": 10.052081,
+        "cross_track_km": -0.154589
+      },
+      {
+        "time_utc": "2026-12-07T05:48:00.000",
+        "element_set_age_hours": 8.800994,
+        "trajectory_file_age_hours": 56.342049,
+        "difference_km": 10.088128,
+        "radial_km": -0.065672,
+        "along_track_km": 10.087681,
+        "cross_track_km": -0.068614
+      },
+      {
+        "time_utc": "2026-12-07T05:52:00.000",
+        "element_set_age_hours": 8.867661,
+        "trajectory_file_age_hours": 56.408716,
+        "difference_km": 10.102451,
+        "radial_km": -0.028717,
+        "along_track_km": 10.102382,
+        "cross_track_km": 0.023695
+      },
+      {
+        "time_utc": "2026-12-07T05:56:00.000",
+        "element_set_age_hours": 8.934327,
+        "trajectory_file_age_hours": 56.475383,
+        "difference_km": 10.096227,
+        "radial_km": 0.00614,
+        "along_track_km": 10.095559,
+        "cross_track_km": 0.116014
+      },
+      {
+        "time_utc": "2026-12-07T06:00:00.000",
+        "element_set_age_hours": 9.000994,
+        "trajectory_file_age_hours": 56.542049,
+        "difference_km": 10.070732,
+        "radial_km": 0.037517,
+        "along_track_km": 10.068632,
+        "cross_track_km": 0.202185
+      },
+      {
+        "time_utc": "2026-12-07T06:04:00.000",
+        "element_set_age_hours": 9.067661,
+        "trajectory_file_age_hours": 56.608716,
+        "difference_km": 10.033792,
+        "radial_km": 0.060169,
+        "along_track_km": 10.029825,
+        "cross_track_km": 0.275659
+      },
+      {
+        "time_utc": "2026-12-07T06:08:00.000",
+        "element_set_age_hours": 9.134327,
+        "trajectory_file_age_hours": 56.675383,
+        "difference_km": 9.988416,
+        "radial_km": 0.069528,
+        "along_track_km": 9.982654,
+        "cross_track_km": 0.332043
+      },
+      {
+        "time_utc": "2026-12-07T06:12:00.000",
+        "element_set_age_hours": 9.200994,
+        "trajectory_file_age_hours": 56.742049,
+        "difference_km": 9.938823,
+        "radial_km": 0.06668,
+        "along_track_km": 9.931773,
+        "cross_track_km": 0.368296
+      },
+      {
+        "time_utc": "2026-12-07T06:16:00.000",
+        "element_set_age_hours": 9.267661,
+        "trajectory_file_age_hours": 56.808716,
+        "difference_km": 9.888078,
+        "radial_km": 0.053339,
+        "along_track_km": 9.880657,
+        "cross_track_km": 0.37929
+      },
+      {
+        "time_utc": "2026-12-07T06:20:00.000",
+        "element_set_age_hours": 9.334327,
+        "trajectory_file_age_hours": 56.875383,
+        "difference_km": 9.841169,
+        "radial_km": 0.034014,
+        "along_track_km": 9.834505,
+        "cross_track_km": 0.360521
+      },
+      {
+        "time_utc": "2026-12-07T06:24:00.000",
+        "element_set_age_hours": 9.400994,
+        "trajectory_file_age_hours": 56.942049,
+        "difference_km": 9.803914,
+        "radial_km": 0.010581,
+        "along_track_km": 9.798939,
+        "cross_track_km": 0.312128
+      },
+      {
+        "time_utc": "2026-12-07T06:28:00.000",
+        "element_set_age_hours": 9.467661,
+        "trajectory_file_age_hours": 57.008716,
+        "difference_km": 9.779903,
+        "radial_km": -0.014916,
+        "along_track_km": 9.777007,
+        "cross_track_km": 0.23752
+      },
+      {
+        "time_utc": "2026-12-07T06:32:00.000",
+        "element_set_age_hours": 9.534327,
+        "trajectory_file_age_hours": 57.075383,
+        "difference_km": 9.771904,
+        "radial_km": -0.040661,
+        "along_track_km": 9.770793,
+        "cross_track_km": 0.141688
+      },
+      {
+        "time_utc": "2026-12-07T06:36:00.000",
+        "element_set_age_hours": 9.600994,
+        "trajectory_file_age_hours": 57.142049,
+        "difference_km": 9.784294,
+        "radial_km": -0.062636,
+        "along_track_km": 9.784036,
+        "cross_track_km": 0.033601
+      },
+      {
+        "time_utc": "2026-12-07T06:40:00.000",
+        "element_set_age_hours": 9.667661,
+        "trajectory_file_age_hours": 57.208716,
+        "difference_km": 9.819913,
+        "radial_km": -0.08527,
+        "along_track_km": 9.819219,
+        "cross_track_km": -0.079815
+      },
+      {
+        "time_utc": "2026-12-07T06:44:00.000",
+        "element_set_age_hours": 9.734327,
+        "trajectory_file_age_hours": 57.275383,
+        "difference_km": 9.876399,
+        "radial_km": -0.109377,
+        "along_track_km": 9.873956,
+        "cross_track_km": -0.190505
+      },
+      {
+        "time_utc": "2026-12-07T06:48:00.000",
+        "element_set_age_hours": 9.800994,
+        "trajectory_file_age_hours": 57.342049,
+        "difference_km": 9.946826,
+        "radial_km": -0.134817,
+        "along_track_km": 9.941681,
+        "cross_track_km": -0.290108
+      },
+      {
+        "time_utc": "2026-12-07T06:52:00.000",
+        "element_set_age_hours": 9.867661,
+        "trajectory_file_age_hours": 57.408716,
+        "difference_km": 10.0216,
+        "radial_km": -0.154288,
+        "along_track_km": 10.013539,
+        "cross_track_km": -0.371095
+      },
+      {
+        "time_utc": "2026-12-07T06:56:00.000",
+        "element_set_age_hours": 9.934327,
+        "trajectory_file_age_hours": 57.475383,
+        "difference_km": 10.097525,
+        "radial_km": -0.161227,
+        "along_track_km": 10.087344,
+        "cross_track_km": -0.423666
+      },
+      {
+        "time_utc": "2026-12-07T07:00:00.000",
+        "element_set_age_hours": 10.000994,
+        "trajectory_file_age_hours": 57.542049,
+        "difference_km": 10.169226,
+        "radial_km": -0.156527,
+        "along_track_km": 10.158551,
+        "cross_track_km": -0.438742
+      },
+      {
+        "time_utc": "2026-12-07T07:04:00.000",
+        "element_set_age_hours": 10.067661,
+        "trajectory_file_age_hours": 57.608716,
+        "difference_km": 10.230072,
+        "radial_km": -0.14144,
+        "along_track_km": 10.220681,
+        "cross_track_km": -0.414792
+      },
+      {
+        "time_utc": "2026-12-07T07:08:00.000",
+        "element_set_age_hours": 10.134327,
+        "trajectory_file_age_hours": 57.675383,
+        "difference_km": 10.275808,
+        "radial_km": -0.115785,
+        "along_track_km": 10.269047,
+        "cross_track_km": -0.354245
+      },
+      {
+        "time_utc": "2026-12-07T07:12:00.000",
+        "element_set_age_hours": 10.200994,
+        "trajectory_file_age_hours": 57.742049,
+        "difference_km": 10.302639,
+        "radial_km": -0.076861,
+        "along_track_km": 10.29896,
+        "cross_track_km": -0.264369
+      },
+      {
+        "time_utc": "2026-12-07T07:16:00.000",
+        "element_set_age_hours": 10.267661,
+        "trajectory_file_age_hours": 57.808716,
+        "difference_km": 10.311671,
+        "radial_km": -0.028428,
+        "along_track_km": 10.310476,
+        "cross_track_km": -0.154379
+      },
+      {
+        "time_utc": "2026-12-07T07:20:00.000",
+        "element_set_age_hours": 10.334327,
+        "trajectory_file_age_hours": 57.875383,
+        "difference_km": 10.301329,
+        "radial_km": 0.020893,
+        "along_track_km": 10.301255,
+        "cross_track_km": -0.033094
+      },
+      {
+        "time_utc": "2026-12-07T07:24:00.000",
+        "element_set_age_hours": 10.400994,
+        "trajectory_file_age_hours": 57.942049,
+        "difference_km": 10.269889,
+        "radial_km": 0.065333,
+        "along_track_km": 10.269282,
+        "cross_track_km": 0.090547
+      },
+      {
+        "time_utc": "2026-12-07T07:28:00.000",
+        "element_set_age_hours": 10.467661,
+        "trajectory_file_age_hours": 58.008716,
+        "difference_km": 10.217671,
+        "radial_km": 0.101692,
+        "along_track_km": 10.21503,
+        "cross_track_km": 0.208858
+      },
+      {
+        "time_utc": "2026-12-07T07:32:00.000",
+        "element_set_age_hours": 10.534327,
+        "trajectory_file_age_hours": 58.075383,
+        "difference_km": 10.148404,
+        "radial_km": 0.12722,
+        "along_track_km": 10.142739,
+        "cross_track_km": 0.31427
+      },
+      {
+        "time_utc": "2026-12-07T07:36:00.000",
+        "element_set_age_hours": 10.600994,
+        "trajectory_file_age_hours": 58.142049,
+        "difference_km": 10.066072,
+        "radial_km": 0.140616,
+        "along_track_km": 10.057124,
+        "cross_track_km": 0.400357
+      },
+      {
+        "time_utc": "2026-12-07T07:40:00.000",
+        "element_set_age_hours": 10.667661,
+        "trajectory_file_age_hours": 58.208716,
+        "difference_km": 9.978048,
+        "radial_km": 0.143209,
+        "along_track_km": 9.966521,
+        "cross_track_km": 0.457596
+      },
+      {
+        "time_utc": "2026-12-07T07:44:00.000",
+        "element_set_age_hours": 10.734327,
+        "trajectory_file_age_hours": 58.275383,
+        "difference_km": 9.893105,
+        "radial_km": 0.132655,
+        "along_track_km": 9.880605,
+        "cross_track_km": 0.479127
+      },
+      {
+        "time_utc": "2026-12-07T07:48:00.000",
+        "element_set_age_hours": 10.800994,
+        "trajectory_file_age_hours": 58.342049,
+        "difference_km": 9.816399,
+        "radial_km": 0.1067,
+        "along_track_km": 9.804758,
+        "cross_track_km": 0.465864
+      },
+      {
+        "time_utc": "2026-12-07T07:52:00.000",
+        "element_set_age_hours": 10.867661,
+        "trajectory_file_age_hours": 58.408716,
+        "difference_km": 9.751131,
+        "radial_km": 0.069186,
+        "along_track_km": 9.741861,
+        "cross_track_km": 0.419423
+      },
+      {
+        "time_utc": "2026-12-07T07:56:00.000",
+        "element_set_age_hours": 10.934327,
+        "trajectory_file_age_hours": 58.475383,
+        "difference_km": 9.701686,
+        "radial_km": 0.02561,
+        "along_track_km": 9.695543,
+        "cross_track_km": 0.344258
+      },
+      {
+        "time_utc": "2026-12-07T08:00:00.000",
+        "element_set_age_hours": 11.000994,
+        "trajectory_file_age_hours": 58.542049,
+        "difference_km": 9.672985,
+        "radial_km": -0.019501,
+        "along_track_km": 9.669875,
+        "cross_track_km": 0.244508
+      },
+      {
+        "time_utc": "2026-12-07T08:04:00.000",
+        "element_set_age_hours": 11.067661,
+        "trajectory_file_age_hours": 58.608716,
+        "difference_km": 9.668078,
+        "radial_km": -0.061556,
+        "along_track_km": 9.66709,
+        "cross_track_km": 0.123778
+      },
+      {
+        "time_utc": "2026-12-07T08:08:00.000",
+        "element_set_age_hours": 11.134327,
+        "trajectory_file_age_hours": 58.675383,
+        "difference_km": 9.688049,
+        "radial_km": -0.096572,
+        "along_track_km": 9.687564,
+        "cross_track_km": -0.00846
+      },
+      {
+        "time_utc": "2026-12-07T08:12:00.000",
+        "element_set_age_hours": 11.200994,
+        "trajectory_file_age_hours": 58.742049,
+        "difference_km": 9.734334,
+        "radial_km": -0.122605,
+        "along_track_km": 9.732567,
+        "cross_track_km": -0.139208
+      },
+      {
+        "time_utc": "2026-12-07T08:16:00.000",
+        "element_set_age_hours": 11.267661,
+        "trajectory_file_age_hours": 58.808716,
+        "difference_km": 9.805819,
+        "radial_km": -0.142809,
+        "along_track_km": 9.801317,
+        "cross_track_km": -0.260542
+      },
+      {
+        "time_utc": "2026-12-07T08:20:00.000",
+        "element_set_age_hours": 11.334327,
+        "trajectory_file_age_hours": 58.875383,
+        "difference_km": 9.897856,
+        "radial_km": -0.159979,
+        "along_track_km": 9.889863,
+        "cross_track_km": -0.364082
+      },
+      {
+        "time_utc": "2026-12-07T08:24:00.000",
+        "element_set_age_hours": 11.400994,
+        "trajectory_file_age_hours": 58.942049,
+        "difference_km": 10.001881,
+        "radial_km": -0.17799,
+        "along_track_km": 9.990527,
+        "cross_track_km": -0.441926
+      },
+      {
+        "time_utc": "2026-12-07T08:28:00.000",
+        "element_set_age_hours": 11.467661,
+        "trajectory_file_age_hours": 59.008716,
+        "difference_km": 10.106879,
+        "radial_km": -0.193823,
+        "along_track_km": 10.093148,
+        "cross_track_km": -0.489695
+      },
+      {
+        "time_utc": "2026-12-07T08:32:00.000",
+        "element_set_age_hours": 11.534327,
+        "trajectory_file_age_hours": 59.075383,
+        "difference_km": 10.203214,
+        "radial_km": -0.19878,
+        "along_track_km": 10.188793,
+        "cross_track_km": -0.504546
+      },
+      {
+        "time_utc": "2026-12-07T08:36:00.000",
+        "element_set_age_hours": 11.600994,
+        "trajectory_file_age_hours": 59.142049,
+        "difference_km": 10.285246,
+        "radial_km": -0.185926,
+        "along_track_km": 10.272314,
+        "cross_track_km": -0.48092
+      },
+      {
+        "time_utc": "2026-12-07T08:40:00.000",
+        "element_set_age_hours": 11.667661,
+        "trajectory_file_age_hours": 59.208716,
+        "difference_km": 10.348501,
+        "radial_km": -0.152544,
+        "along_track_km": 10.338725,
+        "cross_track_km": -0.423061
+      },
+      {
+        "time_utc": "2026-12-07T08:44:00.000",
+        "element_set_age_hours": 11.734327,
+        "trajectory_file_age_hours": 59.275383,
+        "difference_km": 10.389133,
+        "radial_km": -0.101935,
+        "along_track_km": 10.383073,
+        "cross_track_km": -0.339855
+      },
+      {
+        "time_utc": "2026-12-07T08:48:00.000",
+        "element_set_age_hours": 11.800994,
+        "trajectory_file_age_hours": 59.342049,
+        "difference_km": 10.403776,
+        "radial_km": -0.0424,
+        "along_track_km": 10.400938,
+        "cross_track_km": -0.239279
+      },
+      {
+        "time_utc": "2026-12-07T08:52:00.000",
+        "element_set_age_hours": 11.867661,
+        "trajectory_file_age_hours": 59.408716,
+        "difference_km": 10.390147,
+        "radial_km": 0.020016,
+        "along_track_km": 10.389321,
+        "cross_track_km": -0.129547
+      },
+      {
+        "time_utc": "2026-12-07T08:56:00.000",
+        "element_set_age_hours": 11.934327,
+        "trajectory_file_age_hours": 59.475383,
+        "difference_km": 10.35089,
+        "radial_km": 0.078793,
+        "along_track_km": 10.350578,
+        "cross_track_km": -0.016019
+      }
+    ]
+  }
+}

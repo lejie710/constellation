@@ -16,12 +16,12 @@
   },
   "station": {
     "daysRequired": 3,
-    "daysCounted": 1,
-    "samplesCounted": 360,
+    "daysCounted": 2,
+    "samplesCounted": 720,
     "toleranceKm": 10,
     "result": "incomplete",
-    "beyondToleranceCounted": 0,
-    "largestKm": 3.709103,
+    "beyondToleranceCounted": 28,
+    "largestKm": 10.403776,
     "days": [
       {
         "date": "2026-12-02",
@@ -36,6 +36,13 @@
         "samples": 293,
         "largestKm": 1.279837,
         "beyondTolerance": 0
+      },
+      {
+        "date": "2026-12-07",
+        "counted": true,
+        "samples": 360,
+        "largestKm": 10.403776,
+        "beyondTolerance": 28
       }
     ],
     "amendedOn": "2026-12-03",
@@ -48,7 +55,7 @@
       },
       "fileAgeHours": {
         "smallest": 19.539283,
-        "largest": 43.464283
+        "largest": 59.475383
       }
     },
     "evidence": "evidence/station/summary.md"

@@ -608,6 +608,8 @@ test.describe('when something does not arrive', () => {
     await expect(page.locator('html')).not.toHaveClass(/no-objects/);
     await dashboardScript;
     await expect.poll(async () => (await later(page)).ask, { timeout: 60_000 }).toBe(true);
+    // The story comes in over a moment after its files arrive: a wait of the suite, not a tolerance.
+    await expect.poll(async () => (await later(page)).story.ready, { timeout: 60_000 }).toBe(true);
     expect(await later(page)).toEqual({
       dash: null,
       ask: true,

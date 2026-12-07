@@ -1,0 +1,11 @@
+HTTP 200 OK
+accept-ranges: bytes
+content-length: 717436
+content-type: binary/octet-stream
+date: Mon, 07 Dec 2026 06:25:38 GMT
+etag: "922e450208b41b4d70f559aa9ae538f5"
+last-modified: Fri, 04 Dec 2026 22:05:14 GMT
+server: AmazonS3
+x-amz-id-2: 7y+n02w14xwhSfieqmVNcARM3ypkUPaowrBWPfHYdPuX1Xmk1i5kWvQaXHwtp9UcOocE1uQAHc5+bmwi6kUXh9I2445ZRXcb
+x-amz-request-id: 4WXMW8QZT5J9CB67
+x-amz-server-side-encryption: AES256

@@ -2,7 +2,7 @@
 
 The site computes where every object is from published orbit parameters. This comparison asks whether that computing lands where another publisher says an object is. It takes one object, the International Space Station, computes its position with the site's own code, and compares it against the trajectory NASA publishes for the station.
 
-Where the measure stands is in `evidence/station/summary.md`, which a script writes. This page does not repeat the numbers of the days.
+Where the measure stands is in `evidence/station/summary.md`, which a script writes: since 2026-12-07 it is a miss, and it is not yet complete. This page gives the numbers of a day only where a decision or a caution rests on them (sections 2, 4 and 9); the summary and the day's evidence file are the source.
 
 One condition of the measure was changed after the first run. Section 2 says what was changed, when, what had been seen at that moment, and what it costs; the summary says the same above its results.
 
@@ -26,22 +26,37 @@ Stated once in code, in `verification/station/measure.ts`. As it stands now:
 - each sample within 12 hours of the element set's epoch;
 - no sample later than a manoeuvre the trajectory file lists.
 
-A result outside this is reported as a miss. Until three days count, the summary says `n of 3 days collected; not yet complete`.
+A result outside this is reported as a miss. Until three days count, the summary says `n of 3 days collected; not yet complete`, and when a counted day already holds a sample beyond 10 km it adds that the measure will be a miss. That is what it says since 2026-12-07 (see "The day of 2026-12-07" below).
 
 ### The amendment of 2026-12-03
 
 The measure was fixed on 2026-12-02, before the first measurement, and it then had one condition more: each sample also had to lie within 12 hours of the trajectory file's creation time. One condition has been changed since, once. This is the whole of it:
 
-|                                        |                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The first rule                         | A sample within 12 hours of the element set's epoch **and** within 12 hours of the trajectory file's creation time, and not after a listed manoeuvre                                                                                                                                                                                                                                                                |
-| What happened                          | The first run, on 2026-12-02, gave no sample. NASA's file had been created 31.5 hours before the element set's epoch, so no time lay inside both windows. The condition had assumed that NASA publishes a new file about daily; that had not been checked, and the file is replaced about three times a week                                                                                                        |
-| The change                             | Made on 2026-12-03, after that run. The condition on the file's creation time was removed. In its place the file's age at every sample (sample time minus creation time) is recorded, and its smallest, median and largest are reported for each day                                                                                                                                                                |
-| What stands                            | 10 km; 30 samples on each of 3 different days; 90 in all; within 12 hours of the element set's epoch; not after a listed manoeuvre                                                                                                                                                                                                                                                                                  |
-| What had been seen when it was changed | No result of this measure: under the first rule the first run had no sample to give. A comparison outside the measure had been seen, on the saved pair of files of section 6: 83 samples, 0.04 to 1.09 km                                                                                                                                                                                                           |
-| What it costs                          | A condition of the measure was changed after a first run, however little that run showed. And the comparison now reaches further from the file's creation time, where NASA's file is a longer prediction: a difference found there says less about the element set and the site's computing alone, and more about the two predictions together. On the first day the file was 19.5 to 43.5 hours old at the samples |
+|                                        |                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The first rule                         | A sample within 12 hours of the element set's epoch **and** within 12 hours of the trajectory file's creation time, and not after a listed manoeuvre                                                                                                                                                                                                                                                                                                            |
+| What happened                          | The first run, on 2026-12-02, gave no sample. NASA's file had been created 31.5 hours before the element set's epoch, so no time lay inside both windows. The condition had assumed that NASA publishes a new file about daily; that had not been checked, and the file is replaced about three times a week                                                                                                                                                    |
+| The change                             | Made on 2026-12-03, after that run. The condition on the file's creation time was removed. In its place the file's age at every sample (sample time minus creation time) is recorded, and its smallest, median and largest are reported for each day                                                                                                                                                                                                            |
+| What stands                            | 10 km; 30 samples on each of 3 different days; 90 in all; within 12 hours of the element set's epoch; not after a listed manoeuvre                                                                                                                                                                                                                                                                                                                              |
+| What had been seen when it was changed | No result of this measure: under the first rule the first run had no sample to give. A comparison outside the measure had been seen, on the saved pair of files of section 6: 83 samples, 0.04 to 1.09 km                                                                                                                                                                                                                                                       |
+| What it costs                          | A condition of the measure was changed after a first run, however little that run showed. And the comparison now reaches further from the file's creation time, where NASA's file is a longer prediction: a difference found there says less about the element set and the site's computing alone, and more about the two predictions together. On the first day the file was 19.5 to 43.5 hours old at the samples, and on the second counted day 35.5 to 59.5 |
 
 The first run's two saved files were computed again under the amended rule, with no new request; a test holds the 31.5 hours, and that every sample of that day is further than 12 hours from the file's creation time, to those files (`comparison.verify.ts`). The decision is recorded in `decisions.md`, decision 42.
+
+### The day of 2026-12-07: a miss
+
+The second counted day was taken on 2026-12-07 and has samples beyond 10 km. The measure asks for every sample within 10 km, so it is a miss from that day on, whatever the third day gives. It is also still not complete: the third day is taken to finish the count.
+
+What the day's evidence shows (`evidence/station/2026-12-07.json`, and the day's table in the summary):
+
+- 360 samples; 28 of them are beyond 10 km, the largest at 10.40 km. NASA's file had been created 47.5 hours before the element set's epoch and was 35.5 to 59.5 hours old at the samples. Its header lists no event and no manoeuvre.
+- The difference lies almost wholly along the orbit: 3.30 to 10.40 km along-track, while the radial part stays within 0.30 km and the cross-track part within 0.51 km.
+- It rises through the day's 24 hours, with a swing each orbit: 3.31 to 6.71 km over the first third of the samples, 5.64 to 7.44 km over the second, 7.51 to 10.40 km over the last. The 28 samples beyond the limit are among the last 50 of the day, where the file was 56.2 to 59.5 hours old and the element set 8.7 to 11.9 hours past its epoch.
+- Over the ages of the file that both counted days cover, 35.5 to 43.5 hours, the difference was 2.57 to 3.71 km on 2026-12-02 and 3.31 to 6.71 km on 2026-12-07. The two days have different files and different element sets.
+
+What it does not show. Through a day the file's age and the element set's age rise together, sample by sample, so one day cannot say which of the two predictions had drifted from the other, or whether both had. A difference along the orbit that grows with time is what a prediction of a low orbit gives as it ages, whoever made it. It is also what a fault in the site's own computing that grows with time would give, and the day cannot tell these apart. Its size is not explained either: the largest difference is beyond the few kilometres the limit was reasoned from (below), with every sample within 12 hours of the element set's epoch. A burn made before the file was created, or one the file did not foresee, would not be listed in its header (section 4), and nothing here shows one or rules one out. The miss is not explained here, and it is not put down to NASA's file.
+
+What was done about it: nothing. The limit stays 10 km. The day is not deleted, not taken again and not computed again with other inputs, and the rule is not amended a second time. The decision is recorded in `decisions.md`, decision 65.
 
 Why 10 km: the orbit model is good to about a kilometre at its epoch and loses a few kilometres a day in a low orbit, so honest agreement is a few kilometres at most. The faults worth catching are much larger. Leaving out the frame conversion moves the station by up to about 45 km, and a clock two seconds off moves it about 15 km. Ten kilometres sits between.
 
@@ -87,7 +102,7 @@ What the conversion leaves out, with the rough size of each at the station's dis
 
 Together under about 10 metres: a thousandth of the tolerance, and well below the differences the comparison finds.
 
-## 4. How to take a day (day two and day three)
+## 4. How to take a day (day three)
 
 You need the repository with `npm ci` done, Node 24 or later, and a network connection. Run everything from the repository's top folder.
 
@@ -101,7 +116,7 @@ It prints when the file was put on the server and how long ago, and whether a ru
 
 - If it says the file is one a run already fetched, **wait** for NASA to replace it. A day counts only with a file no counted day has used.
 - If the last counted day was taken **less than about a day and a half ago**, **wait**. A day counts only if none of its samples falls in hours an earlier counted day covered, which needs an element set whose epoch is at least 24 hours after that day's. The summary gives each day's epoch. A run too early uses up its UTC date and does not count: the run of 2026-12-03 was not counted for this reason, with 14 of its 293 samples in hours the day before had covered.
-- Otherwise go on to step 2. The file's age no longer decides whether samples exist. The older the file, the longer the prediction that is compared; the age is reported with the day.
+- Otherwise go on to step 2. The file's age no longer decides whether samples exist. The older the file, the longer the prediction that is compared; the age is reported with the day. The day of 2026-12-07 was taken with a file 35.5 to 59.5 hours old at the samples and is a miss (section 2).
 
 **Step 2. Take the day.**
 
@@ -216,4 +231,5 @@ The frame conversion follows Vallado, Crawford, Hujsak and Kelso, "Revisiting Sp
 - The sizes of what the frame conversion leaves out (section 3) are reasoned, not measured.
 - The failure paths of a real request (a status other than 200, a missing field, a size that does not match, a timeout) were not seen for real. The decisions that follow from them are tested with made-up requests (`run.verify.ts`); the reading of a real failed response is not.
 - The tool has been run on Windows only.
-- How NASA's prediction degrades with its age has not been measured here. Two days are not enough to say; the file's age is reported beside each day so that a reader can weigh it.
+- How NASA's prediction degrades with its age has not been measured here, and neither has how the element set's does. Across the three runs so far, the run whose file was older at its oldest sample had the larger largest difference (1.28 km in a run whose file was at most 15.8 hours old, 3.71 km at most 43.5 hours, 10.40 km at most 59.5 hours). Within a run the largest difference did not always fall where the file was oldest: in the run of 2026-12-03 it was the first sample, where the file was youngest. Each run has its own file and its own element set, and within a run the two ages rise together. That is not enough to say which prediction a difference belongs to; the file's age is reported beside each day so that a reader can weigh it.
+- Why the day of 2026-12-07 missed is not known (section 2).
