@@ -134,7 +134,7 @@ npm run check
 It runs, in order and stopping at the first failure: the type check, the lint and format check, this page's figures, the unit tests, the pipeline tests, the pipeline check, the verification runs, and a build with the end-to-end tests in Chrome. It takes about ten minutes. Each stage ends with a line like these:
 
 ```
-ok    README.md states 51 figures as their sources give them
+ok    README.md states 59 figures as their sources give them
  Test Files  64 passed (64)
       Tests  805 passed (805)
 174 passed
