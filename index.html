@@ -55,6 +55,52 @@
       if (matchMedia('(max-width:760px),(max-height:500px) and (pointer:coarse)').matches)
         document.write('<link id="phone-sheet" rel="stylesheet" href="phone.css">');
     </script>
+    <!-- The opening curtain is put up here, before the first paint, and only by a script: without
+         one it is never shown. It covers the first screen, so it is put up only where a visit
+         begins there: not at an address that names another place, not on a reload or a return
+         to a page that was left away from its top, and not when too little time is left before
+         its cap to read it. It comes down 4 seconds after the visit began, whatever has arrived
+         by then and whether or not the page's script runs; that script lifts it sooner, when
+         the points are ready (src/chrome/curtain.ts, src/core/curtain-words.ts).
+         The fade at the cap is the style sheet's own animations, which the browser runs however
+         busy the page's script is. They count from the moment they are first drawn, so each is
+         set here to count from the start of the visit. A visitor who scrolls, or moves the
+         keyboard's focus into the page, is shown the page at once. -->
+    <script>
+      (() => {
+        const at = performance.now();
+        if (
+          /^#?(now)?$/.test(location.hash) &&
+          !/[?&]view=dashboard(&|$)/.test(location.search) &&
+          !history.state?.curtainAway &&
+          at < 4000 - 400
+        ) {
+          const root = document.documentElement;
+          root.classList.add('has-curtain');
+          root.dataset.curtainAt = String(Math.round(at));
+          setTimeout(() => root.classList.add('curtain-lifted'), 4000 - at);
+          const fromTheStart = () => {
+            let found = 0;
+            for (const each of document.getAnimations()) {
+              if (!/^curtain-/.test(each.animationName)) continue;
+              if (each.startTime !== 0) each.startTime = 0;
+              found++;
+            }
+            if (found < 4 && !root.classList.contains('curtain-cut'))
+              requestAnimationFrame(fromTheStart);
+          };
+          requestAnimationFrame(fromTheStart);
+          const used = () => {
+            const lifts = parseFloat(root.style.getPropertyValue('--curtain-lifts')) || 4000;
+            if (performance.now() < lifts)
+              root.style.setProperty('--curtain-lifts', Math.round(performance.now()) + 'ms');
+            root.classList.add('curtain-lifted');
+          };
+          addEventListener('scroll', used, { once: true, passive: true });
+          addEventListener('focusin', used, { once: true });
+        }
+      })();
+    </script>
   </head>
   <body>
     <!-- The name, top left: drawn as paths, so it is there before any typeface or script. The
@@ -229,6 +275,22 @@
 
     <!-- Where the data is from, and its date. -->
     <p class="credit" id="credit"></p>
+
+    <!-- The opening curtain: the name, a progress line and one line of words on a dark ground,
+         over the first screen until the points are ready. Shown only once the first script of
+         this page has put it up. The page underneath is whole and is read by a screen reader as
+         it is without a curtain; of the curtain only the line of words is spoken, when it changes. -->
+    <div class="curtain" id="curtain">
+      <div class="curtain__in">
+        <div class="curtain__name"><!--WORDMARK--></div>
+        <div class="curtain__track" aria-hidden="true">
+          <i class="curtain__fill" id="curtain-fill"></i>
+        </div>
+        <p class="curtain__words" id="curtain-words" role="status">
+          <span>Fetching the picture of the Earth.</span>
+        </p>
+      </div>
+    </div>
 
     <!-- Without JavaScript nothing can be computed, so no number is shown: a still picture of the
          first screen, one sentence and the link to the method page, never a blank page. The

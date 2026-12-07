@@ -16,6 +16,10 @@
  * The opening camera move begins with the first points, so that it carries
  * them. When a step fails the page says what is missing and keeps the rest.
  *
+ * On a visit that begins at the first screen, all of this happens under the
+ * opening curtain (`src/chrome/curtain.ts`): it is told of each step, lifts
+ * when the points are ready, and changes nothing of what is listed here.
+ *
  * The dashboard, the last stop, is not part of this file's load: its script,
  * its style sheet and its data are asked for after the first picture, and it
  * builds its own part of the page (`src/dashboard`).
@@ -23,6 +27,7 @@
  * Everything that changes with time or scroll happens in one animation frame.
  */
 import { mountChrome, type ChromeProbe } from './chrome/chrome.ts';
+import { mountCurtain } from './chrome/curtain.ts';
 import type { Foot } from './chrome/foot.ts';
 import {
   drawsPicture,
@@ -522,6 +527,10 @@ function start(): void {
     console.error(`${what}: ${message}`);
   };
 
+  // ---- the opening curtain, where the page's own file has put one up. It is only told what
+  // happens below: nothing of the page waits for it or is changed by it.
+  const curtain = mountCurtain({ reducedMotion });
+
   // ---- words that need no data. The small line is written before anything slower is begun.
   elRule.textContent = ruleLine(MIN_ELEVATION_DEG, null);
 
@@ -529,7 +538,12 @@ function start(): void {
   // up, so the connection is not idle while the drawing code is made ready. The small pictures
   // of the Earth are already under way: the page itself asks for them (index.html).
   const elementOrbit = fetchElementOrbit();
-  elementOrbit.catch(() => undefined);
+  elementOrbit.then(
+    () => {
+      curtain.step({ file: true });
+    },
+    () => undefined,
+  );
 
   // ---- the picture
   let scene: GlobeScene | null = null;
@@ -541,7 +555,10 @@ function start(): void {
       problem('The picture cannot be drawn here', error);
     }
   }
-  if (scene === null) root.classList.add('no-picture');
+  if (scene === null) {
+    root.classList.add('no-picture');
+    curtain.step({ earth: 'none' });
+  }
   // ---- what this device is shown (src/core/device-level.ts): decided by what it can do, never by its name.
   let choice: LevelChoice = pickLevel({
     asked: askedLevel,
@@ -1368,7 +1385,10 @@ function start(): void {
     .catch((error: unknown) => {
       problem('The pictures of the Earth did not arrive', error);
     })
-    .finally(stageIsUp);
+    .finally(() => {
+      stageIsUp();
+      curtain.step({ earth: 'settled' });
+    });
 
   /** The large pictures replace the small ones. Without them the Earth keeps the small ones. */
   const largerPictures = (): void => {
@@ -1420,6 +1440,7 @@ function start(): void {
     root.classList.add('no-objects');
     elCount.removeAttribute('aria-busy');
     elRule.textContent = noObjectsLine();
+    curtain.lift();
     startMove();
     largerPictures();
   };
@@ -1567,6 +1588,7 @@ function start(): void {
     if (!probe.live) {
       probe.live = true;
       root.classList.add('is-live');
+      curtain.step({ live: true });
     }
   };
 
@@ -1604,6 +1626,7 @@ function start(): void {
   const live = async (orbit: OrbitClient): Promise<Uint32Array> => {
     const loaded = await orbit.loadColumns(await elementOrbit);
     probe.objects = loaded.noradIds.length;
+    curtain.step({ objects: loaded.noradIds.length });
     scene?.setObjectCount(loaded.noradIds.length);
     show(orbit, await orbit.frame(Date.now()));
     stageIsUp();

@@ -76,7 +76,8 @@ function snapshotFiles(): Plugin {
 /**
  * Writes into each page what is computed and not typed: the rounded number of
  * objects in the public description, from the snapshot's manifest, the
- * drawing of the name, from `src/assets/wordmark.svg`, and the tags of the
+ * drawing of the name, from `src/assets/wordmark.svg`, in the header and on
+ * the opening curtain, and the tags of the
  * link-preview picture, which exist only once the site's address is set. The
  * method page gets its whole text, composed from the figures a script wrote
  * from the evidence (`src/generated/`) and the manifest's counts, so that it
@@ -98,7 +99,7 @@ function pageWords(): Plugin {
         const isMethod = context.path.endsWith(`/${METHOD_PAGE}`);
         const page = html
           .replaceAll('%OBJECTS_ROUNDED%', roundedThousands(meta.counts.drawn))
-          .replace('<!--WORDMARK-->', wordmark.trim())
+          .replaceAll('<!--WORDMARK-->', wordmark.trim())
           .replace('<!--LINK_PREVIEW-->', linkPreviewTags(undefined, isMethod ? METHOD_PAGE : ''));
         if (!isMethod) return page;
         return page.replace(
