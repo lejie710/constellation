@@ -11,6 +11,9 @@ import {
   CURTAIN_AWAY_MARK,
   CURTAIN_CAP_MS,
   CURTAIN_FIRST_LINE,
+  CURTAIN_GROUND_FADES_MS,
+  CURTAIN_GROUND_WAITS_MS,
+  CURTAIN_LIFT_MS,
   CURTAIN_NO_FLASH_MS,
   curtainCovers,
 } from '../../src/core/curtain-words.ts';
@@ -110,6 +113,15 @@ describe('the page shell', () => {
       for (const name of ['curtain-fade', 'curtain-rise', 'curtain-gone']) {
         expect(css).toContain(`@keyframes ${name} {`);
       }
+      // The lift lasts as long as the method page and the first-paint report say it does: the
+      // ground waits, fades, and is gone at the end of its fade.
+      expect(css).toContain(
+        `curtain-fade ${String(CURTAIN_GROUND_FADES_MS)}ms ease-out calc(${cap} + ${String(CURTAIN_GROUND_WAITS_MS)}ms) forwards`,
+      );
+      expect(css).toContain(
+        `curtain-gone 0s linear calc(${cap} + ${String(CURTAIN_LIFT_MS)}ms) forwards`,
+      );
+      expect(CURTAIN_LIFT_MS).toBe(500);
       // No transition is left to wait for a script's class.
       const lifted = /html\.curtain-lifted::before,\s*\.curtain-lifted \.curtain \{([^}]*)\}/.exec(
         css,

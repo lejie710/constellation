@@ -246,16 +246,111 @@ const gzip = paintCase('gzip, level 6', true);
 const brotli = paintCase('brotli, quality 11', true);
 const none = paintCase('none', true);
 const open = paintCase('gzip, level 6', false);
+// The local measurement is of the page with its opening curtain: the sentence, the Earth and the
+// points are each timed from when a visitor can see them. A case is judged by its slowest run,
+// the sentence and the Earth against the one limit they share, and a miss is written as a miss.
+const paintEarthLimit = paint.limits.throttled.earthMs;
+const paintPointsLimit = paint.limits.throttled.pointsMs;
+const openLimit = paint.limits.unthrottled.pointsMs;
+const byHowMuch = (ms, limit) => (ms > limit ? `a miss by ${count(ms - limit)} ms` : 'met');
+/** The sentence and the Earth of a throttled case, in one clause: "each a miss by 1,480 ms". */
+const sharedVerdict = (one) => {
+  const sentenceOver = one.worstSentenceMs - paintEarthLimit;
+  const earthOver = one.worstEarthMs - paintEarthLimit;
+  if (sentenceOver > 0 && earthOver > 0) {
+    return sentenceOver === earthOver
+      ? `each a miss by ${count(earthOver)} ms`
+      : `a miss by ${count(sentenceOver)} and ${count(earthOver)} ms`;
+  }
+  if (sentenceOver > 0) return `the sentence a miss by ${count(sentenceOver)} ms, the Earth met`;
+  if (earthOver > 0) return `the sentence met, the Earth a miss by ${count(earthOver)} ms`;
+  return 'both met';
+};
+/** A throttled case's three parts, judged together: "the sentence and the Earth a miss, the points met". */
+const threeVerdict = (one) => {
+  const sentence = one.worstSentenceMs > paintEarthLimit;
+  const earth = one.worstEarthMs > paintEarthLimit;
+  const points = one.worstPointsMs > paintPointsLimit;
+  if (sentence && earth && points) return 'a miss in all three';
+  if (!sentence && !earth && !points) return 'met in all three';
+  const first =
+    sentence && earth
+      ? 'the sentence and the Earth a miss'
+      : !sentence && !earth
+        ? 'the sentence and the Earth met'
+        : `the sentence ${sentence ? 'a miss' : 'met'}, the Earth ${earth ? 'a miss' : 'met'}`;
+  return `${first}, the points ${points ? 'a miss' : 'met'}`;
+};
+const three = (one) =>
+  `${count(one.worstSentenceMs)}, ${count(one.worstEarthMs)} and ${count(one.worstPointsMs)} ms`;
 figure(
   PAINT,
-  `the Earth rendered at ${count(gzip.worstEarthMs)} ms against ${count(paint.limits.throttled.earthMs)}, and the points moving at ${count(gzip.worstPointsMs)} ms against ${count(paint.limits.throttled.pointsMs)}`,
+  `the sentence readable at ${count(gzip.worstSentenceMs)} ms and the Earth fully shown at ${count(gzip.worstEarthMs)} ms, ${sharedVerdict(gzip)}`,
 );
-figure(PAINT, `${count(brotli.worstEarthMs)} and ${count(brotli.worstPointsMs)} ms with brotli`);
 figure(
   PAINT,
-  `${count(none.worstEarthMs)} and ${count(none.worstPointsMs)} ms with no compression`,
+  `the points seen moving at ${count(gzip.worstPointsMs)} ms, ${gzip.worstPointsMs > paintPointsLimit ? 'a miss' : 'met'}`,
 );
-figure(PAINT, `${count(open.worstPointsMs)} ms on an unthrottled connection`);
+figure(
+  PAINT,
+  `the sentence readable at ${count(gzip.worstSentenceMs)} ms against ${count(paintEarthLimit)}, ${byHowMuch(gzip.worstSentenceMs, paintEarthLimit)}; the Earth fully shown at ${count(gzip.worstEarthMs)} ms, ${byHowMuch(gzip.worstEarthMs, paintEarthLimit)}; the points seen moving at ${count(gzip.worstPointsMs)} ms against ${count(paintPointsLimit)}: ${gzip.worstPointsMs > paintPointsLimit ? 'a miss' : 'met'}`,
+);
+figure(PAINT, `${three(brotli)} with brotli: ${threeVerdict(brotli)}`);
+figure(PAINT, `${three(none)} with no compression: ${threeVerdict(none)}`);
+figure(
+  PAINT,
+  `${count(open.worstPointsMs)} ms on an unthrottled connection, against ${count(openLimit)}: ${open.worstPointsMs > openLimit ? 'a miss' : 'met'}`,
+);
+// The page can be live before a visitor sees it, while the curtain is still lifting.
+if (open.worstPointsLiveMs < open.worstPointsMs) {
+  figure(PAINT, `the page had drawn the points by ${count(open.worstPointsLiveMs)} ms`);
+}
+const sentenceOver = gzip.worstSentenceMs - paintEarthLimit;
+const earthOverLocal = gzip.worstEarthMs - paintEarthLimit;
+if (sentenceOver <= 0 || earthOverLocal <= 0) {
+  throw new Error(
+    'The local sentence or Earth is inside its limit: the README words them as misses, and its words must change.',
+  );
+}
+figure(
+  PAINT,
+  sentenceOver === earthOverLocal
+    ? `outside their limit by ${count(earthOverLocal)} ms each`
+    : `outside their limit by ${count(sentenceOver)} and ${count(earthOverLocal)} ms`,
+);
+figure(
+  PAINT,
+  gzip.worstPointsMs > paintPointsLimit
+    ? `the points are outside theirs by ${count(gzip.worstPointsMs - paintPointsLimit)} ms`
+    : `the points are inside theirs by ${count(paintPointsLimit - gzip.worstPointsMs)} ms`,
+);
+figure(
+  PAINT,
+  open.worstPointsMs > openLimit
+    ? `the unthrottled case outside its own by ${count(open.worstPointsMs - openLimit)} ms`
+    : `the unthrottled case inside its own by ${count(openLimit - open.worstPointsMs)} ms`,
+);
+// Without compression the README says only what was measured: the points' limit is missed by
+// far, and the Earth is later than with compression. Its sentence does not wait for the bytes.
+if (
+  none.worstPointsMs < 2 * paintPointsLimit ||
+  none.worstEarthMs <= gzip.worstEarthMs ||
+  paint.cases.some((one) => one.compression === 'none' && !one.throttled)
+) {
+  throw new Error(
+    'Without compression the points are not far outside their limit, the Earth is not later than with gzip, or an unthrottled case was measured: the README words it otherwise, and its words must change.',
+  );
+}
+figure(
+  PAINT,
+  `misses the points' limit by far as well (${count(none.worstPointsMs)} ms against ${count(paintPointsLimit)}), and the Earth is later still (${count(none.worstEarthMs)} ms); the unthrottled case was not measured without compression`,
+);
+const curtainLoads = paint.cases.flatMap((one) => one.runs);
+figure(
+  PAINT,
+  `the curtain was up in ${String(curtainLoads.filter((run) => run.curtainShown).length)} of its ${String(curtainLoads.length)} loads`,
+);
+figure(PAINT, `Measured locally on ${day(paint.measured_utc)} in Chrome`);
 figure(
   PAINT,
   `${String(paint.throttle.megabitsPerSecond)} megabits a second with ${String(paint.throttle.delayMs)} ms of delay`,

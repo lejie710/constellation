@@ -27,6 +27,17 @@ export const CURTAIN_NO_FLASH_MS = 400;
 export const CURTAIN_FULL_LINE_MS = 150;
 
 /**
+ * The lift, from the moment it begins: the name, the line and the words go
+ * first, the dark ground waits this long for them and then fades for this
+ * long. The style sheet sets the same two numbers (src/styles/page.css).
+ */
+export const CURTAIN_GROUND_WAITS_MS = 120;
+export const CURTAIN_GROUND_FADES_MS = 380;
+
+/** From the moment the lift begins to the moment the curtain is gone and the page is uncovered. */
+export const CURTAIN_LIFT_MS = CURTAIN_GROUND_WAITS_MS + CURTAIN_GROUND_FADES_MS;
+
+/**
  * The mark the page keeps in its history entry while it is away from its top.
  * A reload or a return brings the visitor back to where they were, which is
  * not the first screen, so no curtain is put up for an entry that carries it.

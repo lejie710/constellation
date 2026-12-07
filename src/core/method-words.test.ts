@@ -8,6 +8,7 @@ import {
   desktopFramesWords,
   dialParagraph,
   drawnParagraph,
+  curtainPaintWords,
   firstPaintCaseWords,
   firstPaintWords,
   junkParagraph,
@@ -20,6 +21,7 @@ import {
   overheadParagraph,
   percentWords,
   phoneFramesWords,
+  publishedPaintWords,
   pickParagraph,
   privacyWords,
   questionsParagraph,
@@ -37,6 +39,7 @@ import {
   utcDay,
   type DesktopFrames,
   type FirstPaint,
+  type PublishedPaint,
   type MethodFigures,
   type PhoneFrames,
   type RuleFacts,
@@ -457,35 +460,82 @@ const PAINT: FirstPaint = {
     {
       compression: 'gzip, level 6',
       throttled: true,
+      curtainShownRuns: 0,
       sentenceMs: 620,
+      worstSentenceMs: 640,
       earthMs: 2955,
       worstEarthMs: 2965,
       pointsMs: 9759,
       worstPointsMs: 9793,
+      worstPointsLiveMs: 9793,
       bytesBeforePoints: 1_644_234,
     },
     {
       compression: 'none',
       throttled: true,
+      curtainShownRuns: 0,
       sentenceMs: 796,
+      worstSentenceMs: 812,
       earthMs: 5377,
       worstEarthMs: 5384,
       pointsMs: 27_588,
       worstPointsMs: 27_602,
+      worstPointsLiveMs: 27_602,
       bytesBeforePoints: 5_169_773,
     },
     {
       compression: 'gzip, level 6',
       throttled: false,
+      curtainShownRuns: 0,
       sentenceMs: 224,
+      worstSentenceMs: 236,
       earthMs: 608,
       worstEarthMs: 618,
       pointsMs: 987,
       worstPointsMs: 1006,
+      worstPointsLiveMs: 1006,
       bytesBeforePoints: 1_644_234,
     },
   ],
   evidence: 'evidence/first-paint/report.md',
+};
+/** The same measurement of a page with the opening curtain, up in every load. */
+const UNDER_CURTAIN: FirstPaint = {
+  ...PAINT,
+  cases: [
+    {
+      compression: 'gzip, level 6',
+      throttled: true,
+      curtainShownRuns: 3,
+      sentenceMs: 4484,
+      worstSentenceMs: 4484,
+      earthMs: 4484,
+      worstEarthMs: 4485,
+      pointsMs: 8719,
+      worstPointsMs: 8747,
+      worstPointsLiveMs: 8747,
+      bytesBeforePoints: 1_439_478,
+    },
+    {
+      compression: 'gzip, level 6',
+      throttled: false,
+      curtainShownRuns: 3,
+      sentenceMs: 1746,
+      worstSentenceMs: 1776,
+      earthMs: 1747,
+      worstEarthMs: 1777,
+      pointsMs: 1747,
+      worstPointsMs: 1777,
+      worstPointsLiveMs: 1150,
+      bytesBeforePoints: 1_475_415,
+    },
+  ],
+};
+const PUBLISHED: PublishedPaint = {
+  measuredUtc: '2026-12-06T11:39:09Z',
+  curtainShownRuns: 0,
+  miss: true,
+  evidence: 'evidence/first-paint/live.md',
 };
 
 describe('what a measurement was taken on', () => {
@@ -560,11 +610,11 @@ describe('first paint', () => {
     const [within, missed, plain] = PAINT.cases;
     if (within === undefined || missed === undefined || plain === undefined) throw new Error();
     expect(firstPaintCaseWords(within, LIMITS)).toEqual({
-      text: 'Throttled, gzip, level 6: the Earth fully shown after 2,965 ms, points moving after 9,793 ms, 1,644,234 bytes sent before the points; within the limits.',
+      text: 'Throttled, gzip, level 6: the sentence readable after 640 ms (within), the Earth fully shown after 2,965 ms (within), points moving after 9,793 ms (within), 1,644,234 bytes sent before the points; within the limits.',
       miss: false,
     });
     expect(firstPaintCaseWords(missed, LIMITS)).toEqual({
-      text: 'Throttled, no compression: the Earth fully shown after 5,384 ms, points moving after 27,602 ms, 5,169,773 bytes sent before the points; a miss.',
+      text: 'Throttled, no compression: the sentence readable after 812 ms (within), the Earth fully shown after 5,384 ms (a miss), points moving after 27,602 ms (a miss), 5,169,773 bytes sent before the points; a miss.',
       miss: true,
     });
     expect(firstPaintCaseWords(plain, LIMITS)).toEqual({
@@ -579,10 +629,65 @@ describe('first paint', () => {
     expect(firstPaintCaseWords({ ...within, worstEarthMs: 3000 }, LIMITS).miss).toBe(false);
     expect(firstPaintCaseWords({ ...within, worstEarthMs: 3001 }, LIMITS).miss).toBe(true);
     expect(firstPaintCaseWords({ ...within, worstPointsMs: 10_001 }, LIMITS).miss).toBe(true);
+    expect(firstPaintCaseWords({ ...within, worstSentenceMs: 3000 }, LIMITS).miss).toBe(false);
+    expect(firstPaintCaseWords({ ...within, worstSentenceMs: 3001 }, LIMITS).miss).toBe(true);
     expect(firstPaintCaseWords({ ...plain, worstPointsMs: 3001 }, LIMITS)).toEqual({
       text: 'Not throttled, gzip, level 6: points moving after 3,001 ms, a miss.',
       miss: true,
     });
+  });
+
+  it('judges the sentence and the Earth as a visitor sees them under the curtain: each a miss', () => {
+    const [throttled, open] = UNDER_CURTAIN.cases;
+    if (throttled === undefined || open === undefined) throw new Error();
+    expect(firstPaintCaseWords(throttled, LIMITS)).toEqual({
+      text: 'Throttled, gzip, level 6: the sentence readable after 4,484 ms (a miss), the Earth fully shown after 4,485 ms (a miss), points moving after 8,747 ms (within), 1,439,478 bytes sent before the points; a miss.',
+      miss: true,
+    });
+    // The points are judged from when they can be seen; when the page had them is said beside it.
+    expect(firstPaintCaseWords(open, LIMITS)).toEqual({
+      text: 'Not throttled, gzip, level 6: points moving after 1,777 ms, within the limit. The page had drawn them after 1,150 ms, under the opening curtain.',
+      miss: false,
+    });
+    expect(firstPaintCaseWords({ ...open, worstPointsMs: 3001 }, LIMITS).miss).toBe(true);
+    // Points that were seen as soon as the page had them are not said to have been under it.
+    expect(firstPaintCaseWords({ ...open, worstPointsLiveMs: 1777 }, LIMITS).text).not.toContain(
+      'curtain',
+    );
+    expect(firstPaintWords(UNDER_CURTAIN, 'a', 'b', 'c', 'd').miss).toBe(true);
+  });
+
+  it('says what the curtain covers and that its limits are not moved, only where it was up', () => {
+    expect(curtainPaintWords(PAINT)).toBe('');
+    expect(firstPaintWords(PAINT, 'a', 'b', 'c', 'd').text).not.toContain('curtain');
+    const words = firstPaintWords(UNDER_CURTAIN, 'a', 'b', 'c', 'd').text;
+    expect(words).toContain(
+      'A visit that begins at the first screen begins under the opening curtain: a dark ground with the name on it, which covers the sentence, the Earth and the points until the points are ready or 4,000 ms after the visit began, whichever is first. ' +
+        'It then takes about 500 ms to lift, and nothing below is counted as seen before it is gone: each time is the moment a visitor can see the thing. ' +
+        'The limits were written down before the curtain and are not moved: wherever the points take longer than 3,000 ms, the curtain is still up at that limit, so the sentence and the Earth are a miss, and are stated as one. ' +
+        'Times are from the start of the navigation.',
+    );
+    // A limit the curtain's cap is inside of is not said to be missed by it.
+    const wide = { ...LIMITS, throttled: { earthMs: 4000, pointsMs: 10_000 } };
+    expect(curtainPaintWords({ ...UNDER_CURTAIN, limits: wide })).not.toContain('a miss');
+  });
+
+  it('says when the published site was measured, and that it has not been with the curtain', () => {
+    expect(publishedPaintWords(PUBLISHED)).toBe(
+      'The published site was last measured on 6 December 2026, before it had the opening curtain, and missed a limit there: evidence/first-paint/live.md. With the curtain it has not been measured.',
+    );
+    expect(publishedPaintWords({ ...PUBLISHED, miss: false })).toContain(
+      'and was within its limits there: ',
+    );
+    expect(
+      publishedPaintWords({
+        ...PUBLISHED,
+        measuredUtc: '2026-12-09T08:00:00Z',
+        curtainShownRuns: 6,
+      }),
+    ).toBe(
+      'The published site was measured on 9 December 2026, with the opening curtain, and missed a limit there: evidence/first-paint/live.md.',
+    );
   });
 
   it('states the limits and the connection, and is a miss when one case is', () => {
@@ -615,7 +720,17 @@ describe('what was measured, from the generated figures', () => {
       expect(each.limits.length).toBeGreaterThan(20);
       expect(readFileSync(resolve(ROOT, each.evidence)).length).toBeGreaterThan(0);
       expect(each.text).not.toMatch(/undefined|NaN/);
+      for (const one of each.cases) expect(one.text).not.toMatch(/undefined|NaN/);
     }
+  });
+
+  it('points from the local first paint to the measurement of the published site', () => {
+    const desk = measureWords(method).find((each) => each.key === 'paint-desk');
+    expect(desk?.limits).toContain(publishedPaintWords(method.firstPaint.published));
+    expect(desk?.limits).toContain(method.firstPaint.published.evidence);
+    expect(
+      readFileSync(resolve(ROOT, method.firstPaint.published.evidence)).length,
+    ).toBeGreaterThan(0);
   });
 });
 

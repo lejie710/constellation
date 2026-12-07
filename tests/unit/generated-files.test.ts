@@ -143,16 +143,59 @@ describe('the figures of the method page', () => {
       const record = readJson(path) as {
         measured_utc: string;
         limits: unknown;
-        cases: { compression: string; worstEarthMs: number; worstPointsMs: number }[];
+        cases: {
+          compression: string;
+          curtainShownRuns: number;
+          worstSentenceMs: number;
+          worstEarthMs: number;
+          worstPointsMs: number;
+          worstPointsLiveMs: number;
+        }[];
       };
       const paint = figures.firstPaint[which];
       expect(paint.measuredUtc).toBe(record.measured_utc);
       expect(paint.limits).toEqual(record.limits);
-      expect(
-        paint.cases.map((each) => [each.compression, each.worstEarthMs, each.worstPointsMs]),
-      ).toEqual(
-        record.cases.map((each) => [each.compression, each.worstEarthMs, each.worstPointsMs]),
-      );
+      const figuresOf = (each: (typeof record.cases)[number]): (string | number)[] => [
+        each.compression,
+        each.curtainShownRuns,
+        each.worstSentenceMs,
+        each.worstEarthMs,
+        each.worstPointsMs,
+        each.worstPointsLiveMs,
+      ];
+      expect(paint.cases.map(figuresOf)).toEqual(record.cases.map(figuresOf));
+      // The points are judged from when a visitor can see them, never from before the page is live.
+      for (const each of paint.cases) {
+        expect(each.worstPointsMs).toBeGreaterThanOrEqual(each.worstPointsLiveMs);
+      }
+    }
+  });
+
+  it('say of the published site when it was measured, and whether the curtain was up there', () => {
+    const live = readJson('evidence/first-paint/live.json') as {
+      measured_utc: string;
+      limits: { throttled: { earthMs: number; pointsMs: number } };
+      cases: {
+        throttled: boolean;
+        worstEarthMs: number;
+        worstPointsMs: number;
+        runs: { curtainShown?: boolean }[];
+      }[];
+    };
+    const published = figures.firstPaint.published;
+    expect(published.measuredUtc).toBe(live.measured_utc);
+    expect(published.evidence).toBe('evidence/first-paint/live.md');
+    expect(published.curtainShownRuns).toBe(
+      live.cases.flatMap((each) => each.runs).filter((run) => run.curtainShown === true).length,
+    );
+    const slow = live.cases.find((each) => each.throttled);
+    if (slow === undefined) throw new Error('The published measurement has no throttled case');
+    // A miss of the Earth or of the points there is a miss here.
+    if (
+      slow.worstEarthMs > live.limits.throttled.earthMs ||
+      slow.worstPointsMs > live.limits.throttled.pointsMs
+    ) {
+      expect(published.miss).toBe(true);
     }
   });
 
