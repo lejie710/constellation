@@ -339,11 +339,32 @@ const publishedPaintOf = (path, read) => {
     evidence: read,
   };
 };
+// `live.json` is the measurement the tool wrote last, and is the one stated as the site's state.
+// A measurement of the published site kept beside it is a copy of the tool's two files under the
+// day it was taken, `live-2026-12-07.json` and `.md`: it is stated as an earlier one, with its own
+// verdict, and never stands for the last.
+const EARLIER_PUBLISHED = /^live-\d{4}-\d{2}-\d{2}\.json$/;
 const firstPaint = {
   desktop: firstPaintOf('evidence/first-paint/report.json', 'evidence/first-paint/report.md'),
   phone: firstPaintOf('evidence/first-paint/phone.json', 'evidence/first-paint/phone.md'),
   published: publishedPaintOf('evidence/first-paint/live.json', 'evidence/first-paint/live.md'),
+  publishedEarlier: readdirSync(resolve(ROOT, 'evidence/first-paint'))
+    .filter((name) => EARLIER_PUBLISHED.test(name))
+    .sort()
+    .map((name) =>
+      publishedPaintOf(
+        `evidence/first-paint/${name}`,
+        `evidence/first-paint/${name.replace(/\.json$/, '.md')}`,
+      ),
+    ),
 };
+if (
+  firstPaint.publishedEarlier.some((each) => each.measuredUtc >= firstPaint.published.measuredUtc)
+) {
+  throw new Error(
+    'A measurement of the published site kept under its day is not earlier than live.json',
+  );
+}
 
 // ---- the publishers of the raw data, their terms and when their files were downloaded
 const rawSources = readJson('data/raw/sources.json');

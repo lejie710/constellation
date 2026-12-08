@@ -199,6 +199,45 @@ describe('the figures of the method page', () => {
     }
   });
 
+  it('say the same of each measurement of the published site kept from before the last one', () => {
+    const kept = readdirSync(resolve(ROOT, 'evidence/first-paint'))
+      .filter((name) => /^live-\d{4}-\d{2}-\d{2}\.json$/.test(name))
+      .sort();
+    const earlier = figures.firstPaint.publishedEarlier;
+    expect(earlier.map((each) => each.evidence)).toEqual(
+      kept.map((name) => `evidence/first-paint/${name.replace(/\.json$/, '.md')}`),
+    );
+    kept.forEach((name, at) => {
+      const record = readJson(`evidence/first-paint/${name}`) as {
+        measured_utc: string;
+        limits: { throttled: { earthMs: number; pointsMs: number } };
+        cases: {
+          throttled: boolean;
+          worstEarthMs: number;
+          worstPointsMs: number;
+          runs: { curtainShown?: boolean }[];
+        }[];
+      };
+      const one = earlier[at];
+      if (one === undefined) throw new Error(`No figures of ${name}`);
+      // The file is named by the day it was measured, and is older than the last measurement.
+      expect(name).toBe(`live-${record.measured_utc.slice(0, 10)}.json`);
+      expect(one.measuredUtc).toBe(record.measured_utc);
+      expect(one.measuredUtc < figures.firstPaint.published.measuredUtc).toBe(true);
+      expect(one.curtainShownRuns).toBe(
+        record.cases.flatMap((each) => each.runs).filter((run) => run.curtainShown === true).length,
+      );
+      const slow = record.cases.find((each) => each.throttled);
+      if (slow === undefined) throw new Error(`${name} has no throttled case`);
+      if (
+        slow.worstEarthMs > record.limits.throttled.earthMs ||
+        slow.worstPointsMs > record.limits.throttled.pointsMs
+      ) {
+        expect(one.miss).toBe(true);
+      }
+    });
+  });
+
   it('name the libraries the site ships, as pinned, and every publisher of the raw data', () => {
     const packages = readJson('package.json') as { dependencies: Record<string, string> };
     expect(figures.libraries.map((library) => [library.name, library.version])).toEqual(

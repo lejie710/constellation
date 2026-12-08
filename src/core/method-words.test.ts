@@ -21,7 +21,9 @@ import {
   overheadParagraph,
   percentWords,
   phoneFramesWords,
+  earlierPublishedPaintWords,
   publishedPaintWords,
+  publishedPaintsWords,
   pickParagraph,
   privacyWords,
   questionsParagraph,
@@ -690,6 +692,29 @@ describe('first paint', () => {
     );
   });
 
+  it('states a measurement of the published site kept from before the last one, with its own result', () => {
+    const last = { ...PUBLISHED, measuredUtc: '2026-12-08T00:38:38Z', curtainShownRuns: 6 };
+    const first: PublishedPaint = {
+      measuredUtc: '2026-12-07T14:31:01Z',
+      curtainShownRuns: 5,
+      miss: true,
+      evidence: 'evidence/first-paint/live-2026-12-07.md',
+    };
+    expect(earlierPublishedPaintWords(first)).toBe(
+      'An earlier measurement of it, on 7 December 2026, with the opening curtain, missed a limit there: evidence/first-paint/live-2026-12-07.md.',
+    );
+    expect(earlierPublishedPaintWords({ ...first, curtainShownRuns: 0, miss: false })).toBe(
+      'An earlier measurement of it, on 7 December 2026, before it had the opening curtain, was within its limits there: evidence/first-paint/live-2026-12-07.md.',
+    );
+    // The last measurement is stated first, and the earlier one never in its place.
+    expect(publishedPaintsWords(last, [first])).toBe(
+      'The published site was measured on 8 December 2026, with the opening curtain, and missed a limit there: evidence/first-paint/live.md. ' +
+        'An earlier measurement of it, on 7 December 2026, with the opening curtain, missed a limit there: evidence/first-paint/live-2026-12-07.md. ' +
+        'Each was taken with the throttle laid over the measuring machine’s own connection to the host, which is not the same from one day to the next, so each is stated with its own result.',
+    );
+    expect(publishedPaintsWords(last, [])).toBe(publishedPaintWords(last));
+  });
+
   it('states the limits and the connection, and is a miss when one case is', () => {
     const words = firstPaintWords(PAINT, 'paint', 'First paint', 'a desktop window', 'Not all.');
     expect(words.text).toContain('loaded with a cold cache in a desktop window, 3 times');
@@ -731,6 +756,12 @@ describe('what was measured, from the generated figures', () => {
     expect(
       readFileSync(resolve(ROOT, method.firstPaint.published.evidence)).length,
     ).toBeGreaterThan(0);
+    // A measurement kept from before the last one is stated after it, with its own file.
+    for (const earlier of method.firstPaint.publishedEarlier) {
+      expect(desk?.limits).toContain(earlierPublishedPaintWords(earlier));
+      expect(readFileSync(resolve(ROOT, earlier.evidence)).length).toBeGreaterThan(0);
+      expect(earlier.measuredUtc < method.firstPaint.published.measuredUtc).toBe(true);
+    }
   });
 });
 
