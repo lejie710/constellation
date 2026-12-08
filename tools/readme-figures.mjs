@@ -42,6 +42,7 @@ const PROOF = 'src/generated/proof.json';
 const ACCOUNTING = 'data/snapshot/accounting.json';
 const PAINT = 'evidence/first-paint/report.json';
 const LIVE = 'evidence/first-paint/live.json';
+const LIVE_EARLIER = 'evidence/first-paint/live-2026-12-07.json';
 const DESK = 'evidence/frame-rate/desktop.json';
 const PHONE = 'evidence/phone/frame-rate.json';
 const PROVED = 'evidence/tests-can-fail/report.json';
@@ -361,64 +362,126 @@ figure(
 );
 
 // ---- first paint on the published site
+// `live.json` is the measurement the tool wrote last. A measurement kept from before it is a copy
+// of the tool's two files under its day; it is stated with its own verdict, as an earlier one.
 const live = json(LIVE);
-const liveCase = (throttled) => live.cases.find((one) => one.throttled === throttled);
-const slow = liveCase(true);
-const fast = liveCase(false);
+const earlier = json(LIVE_EARLIER);
+if (earlier.measured_utc >= live.measured_utc) {
+  throw new Error(`${LIVE_EARLIER} is not earlier than ${LIVE}`);
+}
 const earthLimit = live.limits.throttled.earthMs;
 const pointsLimit = live.limits.throttled.pointsMs;
-// A case is judged by its slowest run, and a miss is written as a miss.
-const earthOver = slow.worstEarthMs - earthLimit;
-const pointsOver = slow.worstPointsMs - pointsLimit;
-const earthRuns = slow.runs.map((run) => run.earthMs).sort((a, b) => a - b);
-figure(
-  LIVE,
-  earthOver > 0
-    ? `the Earth fully shown at ${count(slow.worstEarthMs)} ms, ${count(earthOver)} over its limit`
-    : `the Earth fully shown at ${count(slow.worstEarthMs)} ms, met`,
-);
-figure(LIVE, `the points at ${count(slow.worstPointsMs)} ms, ${pointsOver > 0 ? 'a miss' : 'met'}`);
-figure(
-  LIVE,
-  earthOver > 0
-    ? `the Earth misses its limit by ${count(earthOver)} ms`
-    : `the Earth is inside its limit by ${count(-earthOver)} ms`,
-);
-figure(
-  LIVE,
-  `its three runs were ${earthRuns
+const fastLimit = live.limits.unthrottled.pointsMs;
+for (const one of [live, earlier]) {
+  if (
+    one.throttle.megabitsPerSecond !== paint.throttle.megabitsPerSecond ||
+    one.throttle.delayMs !== paint.throttle.delayMs
+  ) {
+    throw new Error('A published and the local first paint were not throttled alike.');
+  }
+  if (
+    one.limits.throttled.earthMs !== paintEarthLimit ||
+    one.limits.throttled.pointsMs !== paintPointsLimit ||
+    one.limits.unthrottled.pointsMs !== openLimit
+  ) {
+    throw new Error('A published and the local first paint were not judged by the same limits.');
+  }
+}
+figure(LIVE, 'Every one was measured with the same throttle');
+const liveCase = (record, throttled) => record.cases.find((one) => one.throttled === throttled);
+const sorted = (values) => [...values].sort((a, b) => a - b);
+const listed = (values) =>
+  `${values
     .slice(0, -1)
     .map((ms) => count(ms))
-    .join(', ')} and ${count(earthRuns.at(-1))} ms against ${count(earthLimit)}`,
-);
+    .join(', ')} and ${count(values.at(-1))}`;
+const loadsWithCurtain = (record) => {
+  const loads = record.cases.flatMap((one) => one.runs);
+  return `${String(loads.filter((run) => run.curtainShown).length)} of its ${String(loads.length)} loads`;
+};
+const inOrOut = (ms, limit) =>
+  ms > limit ? `outside by ${count(ms - limit)} ms` : `inside by ${count(limit - ms)} ms`;
+// A case is judged by its slowest run, and a miss is written as a miss.
+const publishedFigures = (source, record) => {
+  const slow = liveCase(record, true);
+  const fast = liveCase(record, false);
+  const on = day(record.measured_utc);
+  // The table of measures.
+  figure(
+    source,
+    `On ${on}: the sentence readable at ${count(slow.worstSentenceMs)} ms and the Earth fully shown at ${count(slow.worstEarthMs)} ms, ${sharedVerdict(slow)}; the points seen moving at ${count(slow.worstPointsMs)} ms, ${byHowMuch(slow.worstPointsMs, pointsLimit)}`,
+  );
+  // The numbers in full.
+  figure(
+    source,
+    `On ${on}, at the slowest of three runs: the sentence readable at ${count(slow.worstSentenceMs)} ms against ${count(earthLimit)}, ${byHowMuch(slow.worstSentenceMs, earthLimit)}; the Earth fully shown at ${count(slow.worstEarthMs)} ms, ${byHowMuch(slow.worstEarthMs, earthLimit)}; the points seen moving at ${count(slow.worstPointsMs)} ms against ${count(pointsLimit)}: ${byHowMuch(slow.worstPointsMs, pointsLimit)}`,
+  );
+  figure(source, `The curtain was up in ${loadsWithCurtain(record)}`);
+  // The limits: each part against its limit, by how much.
+  figure(
+    source,
+    `On ${on} the sentence is ${inOrOut(slow.worstSentenceMs, earthLimit)}, the Earth ${inOrOut(slow.worstEarthMs, earthLimit)}, the points ${inOrOut(slow.worstPointsMs, pointsLimit)} and the unthrottled case ${inOrOut(fast.worstPointsMs, fastLimit)}`,
+  );
+  return { slow, fast };
+};
+
+// The last measurement.
+const { slow, fast } = publishedFigures(LIVE, live);
 figure(
   LIVE,
-  pointsOver > 0
-    ? `the points are outside their limit by ${count(pointsOver)} ms`
-    : `the points are inside their limit by ${count(-pointsOver)} ms`,
+  `${count(fast.worstPointsMs)} ms on an unthrottled connection to the published site, against ${count(fastLimit)}: ${byHowMuch(fast.worstPointsMs, fastLimit)}`,
 );
-figure(
-  LIVE,
-  `the Earth fully shown at ${count(slow.worstEarthMs)} ms against ${count(earthLimit)}, ${
-    earthOver > 0 ? `a miss by ${count(earthOver)} ms` : 'met'
-  } (${count(slow.earthMs)} ms at the middle run), and the points moving at ${count(slow.worstPointsMs)} ms against ${count(pointsLimit)}: ${
-    pointsOver > 0 ? 'a miss' : 'met'
-  }`,
-);
-figure(
-  LIVE,
-  `${count(fast.worstPointsMs)} ms on an unthrottled connection to the published site, against ${count(live.limits.unthrottled.pointsMs)}: ${
-    fast.worstPointsMs > live.limits.unthrottled.pointsMs ? 'a miss' : 'met'
-  }`,
-);
-figure(LIVE, `Measured on ${day(live.measured_utc)} in Chrome`);
-if (
-  live.throttle.megabitsPerSecond !== paint.throttle.megabitsPerSecond ||
-  live.throttle.delayMs !== paint.throttle.delayMs
-) {
-  throw new Error('The published and the local first paint were not throttled alike.');
+if (fast.worstPointsLiveMs < fast.worstPointsMs) {
+  figure(LIVE, `the page there had drawn the points by ${count(fast.worstPointsLiveMs)} ms`);
 }
-figure(LIVE, 'Both were measured with the same throttle');
+figure(
+  LIVE,
+  `on ${day(live.measured_utc)} the Earth's three runs were ${listed(sorted(slow.runs.map((run) => run.earthMs)))} ms against ${count(earthLimit)}, and the points are ${inOrOut(slow.worstPointsMs, pointsLimit)}`,
+);
+
+// The measurement kept from before it.
+const { slow: slowBefore, fast: fastBefore } = publishedFigures(LIVE_EARLIER, earlier);
+const outsideRuns = (runs, limit) => runs.filter((ms) => ms > limit).length;
+const slowPointsBefore = sorted(slowBefore.runs.map((run) => run.pointsMs));
+const fastPointsBefore = sorted(fastBefore.runs.map((run) => run.pointsMs));
+figure(
+  LIVE_EARLIER,
+  `its three runs were ${listed(slowPointsBefore)} ms, ${String(outsideRuns(slowPointsBefore, pointsLimit))} of them outside`,
+);
+figure(
+  LIVE_EARLIER,
+  `Unthrottled that day the points were seen at ${count(fastBefore.worstPointsMs)} ms at the slowest run, against ${count(fastLimit)}: ${byHowMuch(fastBefore.worstPointsMs, fastLimit)}; its three runs were ${listed(fastPointsBefore)} ms, ${String(outsideRuns(fastPointsBefore, fastLimit))} of them outside`,
+);
+figure(
+  LIVE_EARLIER,
+  `on ${day(earlier.measured_utc)} the points were ${inOrOut(slowBefore.worstPointsMs, pointsLimit)}`,
+);
+// The load in which no curtain was up: when its first content was painted.
+const bare = earlier.cases.flatMap((one) => one.runs).filter((run) => !run.curtainShown);
+if (bare.length !== 1) {
+  throw new Error(
+    `${LIVE_EARLIER} has ${String(bare.length)} loads without the curtain: the README words it as one, and its words must change.`,
+  );
+}
+figure(LIVE_EARLIER, `first contentful paint at ${count(bare[0].firstContentfulPaintMs)} ms`);
+const BOTH = `${LIVE}, ${LIVE_EARLIER}`;
+figure(
+  BOTH,
+  `The two differ by ${count(Math.abs(slowBefore.worstPointsMs - slow.worstPointsMs))} ms in the points at the slowest run`,
+);
+figure(
+  BOTH,
+  `taken on ${day(earlier.measured_utc).replace(/ \w+ \d{4}$/, '')} and ${day(live.measured_utc)}`,
+);
+
+if (
+  slowBefore.compression !== slow.compression ||
+  slowBefore.bytesBeforePoints !== slow.bytesBeforePoints
+) {
+  throw new Error(
+    'The two published measurements differ in what the host sent before the points: the README states one figure for both.',
+  );
+}
 const liveEncoding = slow.compression.replace("the host's own: ", '');
 // The encoding was recorded for the element file only, and is stated of that file only.
 figure(
@@ -426,19 +489,18 @@ figure(
   `the published host sends ${count(slow.bytesBeforePoints)} bytes; it answered with ${liveEncoding} for the element file, the only file whose encoding was recorded`,
 );
 figure(LIVE, `whose host answered with ${liveEncoding} for the element file`);
-// A measurement written before the tool watched the page's workers has no such field, and says
-// of other hosts only what was seen from the page itself.
-const elsewhere = live.asked_elsewhere_and_not_reached;
-figure(
-  LIVE,
-  live.other_hosts_watched_for === undefined
-    ? elsewhere.length === 0
-      ? "no request to another host was seen from the page itself, and a worker's requests were not watched"
-      : `the page itself asked for ${elsewhere.join(', ')} and did not reach it, and a worker's requests were not watched`
-    : elsewhere.length === 0
-      ? 'the page and its workers asked for nothing elsewhere before the measurement ended'
-      : `${elsewhere.join(', ')} was asked for and not reached`,
-);
+// Both measurements watched the page and its workers for requests to another host.
+for (const one of [live, earlier]) {
+  if (
+    one.other_hosts_watched_for === undefined ||
+    one.asked_elsewhere_and_not_reached.join(', ') !== 'celestrak.org'
+  ) {
+    throw new Error(
+      'A published measurement did not watch the workers, or saw another host than celestrak.org asked for: the README words it otherwise.',
+    );
+  }
+}
+figure(BOTH, 'in both celestrak.org was asked for and not reached');
 
 // ---- the tests can fail
 const proved = json(PROVED);

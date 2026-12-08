@@ -255,11 +255,19 @@
       "evidence": "evidence/first-paint/phone.md"
     },
     "published": {
-      "measuredUtc": "2026-12-06T11:39:09Z",
-      "curtainShownRuns": 0,
+      "measuredUtc": "2026-12-08T00:38:38Z",
+      "curtainShownRuns": 6,
       "miss": true,
       "evidence": "evidence/first-paint/live.md"
-    }
+    },
+    "publishedEarlier": [
+      {
+        "measuredUtc": "2026-12-07T14:31:01Z",
+        "curtainShownRuns": 5,
+        "miss": true,
+        "evidence": "evidence/first-paint/live-2026-12-07.md"
+      }
+    ]
   },
   "sources": [
     {
@@ -308,6 +316,8 @@
     "evidence/downloads/fonts.json",
     "evidence/downloads/npm-packages.json",
     "evidence/downloads/python-packages.json",
+    "evidence/first-paint/live-2026-12-07.json",
+    "evidence/first-paint/live-2026-12-07.md",
     "evidence/first-paint/live.json",
     "evidence/first-paint/live.md",
     "evidence/first-paint/phone.json",

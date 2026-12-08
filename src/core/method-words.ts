@@ -228,7 +228,10 @@ export interface MethodFigures {
   readonly firstPaint: {
     readonly desktop: FirstPaint;
     readonly phone: FirstPaint;
+    /** The measurement of the published site the tool wrote last. */
     readonly published: PublishedPaint;
+    /** Measurements of the published site kept from before it, oldest first. */
+    readonly publishedEarlier: readonly PublishedPaint[];
   };
   readonly sources: readonly SourceRecord[];
   readonly libraries: readonly LibraryRecord[];
@@ -687,6 +690,30 @@ export function publishedPaintWords(published: PublishedPaint): string {
     : `The published site was last measured on ${utcDay(published.measuredUtc)}, before it had the opening curtain, and ${result}: ${published.evidence}. With the curtain it has not been measured.`;
 }
 
+/** A measurement of the published site kept from before the last one, with its own verdict. */
+export function earlierPublishedPaintWords(earlier: PublishedPaint): string {
+  const result = earlier.miss ? 'missed a limit there' : 'was within its limits there';
+  const curtain =
+    earlier.curtainShownRuns > 0 ? 'with the opening curtain' : 'before it had the opening curtain';
+  return `An earlier measurement of it, on ${utcDay(earlier.measuredUtc)}, ${curtain}, ${result}: ${earlier.evidence}.`;
+}
+
+/** Every measurement of the published site: the last, then each kept from before it. */
+export function publishedPaintsWords(
+  published: PublishedPaint,
+  earlier: readonly PublishedPaint[],
+): string {
+  return [
+    publishedPaintWords(published),
+    ...[...earlier].reverse().map(earlierPublishedPaintWords),
+    ...(earlier.length > 0
+      ? [
+          'Each was taken with the throttle laid over the measuring machine’s own connection to the host, which is not the same from one day to the next, so each is stated with its own result.',
+        ]
+      : []),
+  ].join(' ');
+}
+
 /** First paint in one window: the limits, then each case. `where` names the window: "a desktop window". */
 export function firstPaintWords(
   paint: FirstPaint,
@@ -723,7 +750,7 @@ export function measureWords(figures: MethodFigures): readonly MeasureWords[] {
       'paint-desk',
       'First paint, a desktop window',
       'a desktop window',
-      `Not measured here: a real slow connection, a host’s own compression settings, and a second machine. ${publishedPaintWords(figures.firstPaint.published)}`,
+      `Not measured here: a real slow connection, a host’s own compression settings, and a second machine. ${publishedPaintsWords(figures.firstPaint.published, figures.firstPaint.publishedEarlier)}`,
     ),
     firstPaintWords(
       figures.firstPaint.phone,

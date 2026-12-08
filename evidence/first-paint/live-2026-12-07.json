@@ -1,0 +1,171 @@
+{
+  "made_by": "node tools/measure-first-paint.mjs --live https://lejie710.github.io/constellation/",
+  "address": "https://lejie710.github.io/constellation/",
+  "other_hosts_watched_for": "the page and its workers",
+  "asked_elsewhere_and_not_reached": [
+    "celestrak.org"
+  ],
+  "measured_utc": "2026-12-07T14:31:01Z",
+  "system": "Windows_NT 10.0.26100, x64, 16 logical processors",
+  "browser": "Chrome 158.0.8127.108, headless, 1440 by 900",
+  "graphics": "the machine’s graphics processor, through Direct3D 11",
+  "throttle": {
+    "megabitsPerSecond": 1.6,
+    "delayMs": 150
+  },
+  "limits": {
+    "throttled": {
+      "earthMs": 3000,
+      "pointsMs": 10000
+    },
+    "unthrottled": {
+      "pointsMs": 3000
+    }
+  },
+  "runs_per_case": 3,
+  "objects": 29401,
+  "cases": [
+    {
+      "compression": "the host's own: gzip",
+      "throttled": true,
+      "runs": [
+        {
+          "sentenceMs": 4482,
+          "firstContentfulPaintMs": 2508,
+          "curtainShown": true,
+          "curtainGoneMs": 4482,
+          "earthBeginsMs": 4454,
+          "earthFadedInMs": 4861,
+          "earthMs": 4861,
+          "pointsMs": 11980,
+          "pointsLiveMs": 11980,
+          "objects": 29401,
+          "graphics": "the machine’s graphics processor, through Direct3D 11",
+          "bytesBeforePoints": 1468452,
+          "elementsEncoding": "gzip",
+          "askedElsewhereAndNotReached": [
+            "celestrak.org"
+          ]
+        },
+        {
+          "sentenceMs": 4474,
+          "firstContentfulPaintMs": 1656,
+          "curtainShown": true,
+          "curtainGoneMs": 4474,
+          "earthBeginsMs": 5322,
+          "earthFadedInMs": 5724,
+          "earthMs": 5724,
+          "pointsMs": 11957,
+          "pointsLiveMs": 11957,
+          "objects": 29401,
+          "graphics": "the machine’s graphics processor, through Direct3D 11",
+          "bytesBeforePoints": 1468452,
+          "elementsEncoding": "gzip",
+          "askedElsewhereAndNotReached": [
+            "celestrak.org"
+          ]
+        },
+        {
+          "sentenceMs": 4478,
+          "firstContentfulPaintMs": 1708,
+          "curtainShown": true,
+          "curtainGoneMs": 4478,
+          "earthBeginsMs": 3245,
+          "earthFadedInMs": 3644,
+          "earthMs": 4478,
+          "pointsMs": 10090,
+          "pointsLiveMs": 10090,
+          "objects": 29401,
+          "graphics": "the machine’s graphics processor, through Direct3D 11",
+          "bytesBeforePoints": 1468452,
+          "elementsEncoding": "gzip",
+          "askedElsewhereAndNotReached": [
+            "celestrak.org"
+          ]
+        }
+      ],
+      "sentenceMs": 4478,
+      "worstSentenceMs": 4482,
+      "firstContentfulPaintMs": 1708,
+      "curtainShownRuns": 3,
+      "earthBeginsMs": 4454,
+      "earthFadedInMs": 4861,
+      "earthMs": 4861,
+      "pointsMs": 11957,
+      "worstPointsMs": 11980,
+      "pointsLiveMs": 11957,
+      "worstPointsLiveMs": 11980,
+      "worstEarthMs": 5724,
+      "bytesBeforePoints": 1468452
+    },
+    {
+      "compression": "the host's own: gzip",
+      "throttled": false,
+      "runs": [
+        {
+          "sentenceMs": 4488,
+          "firstContentfulPaintMs": 1468,
+          "curtainShown": true,
+          "curtainGoneMs": 4488,
+          "earthBeginsMs": 2106,
+          "earthFadedInMs": 2503,
+          "earthMs": 4488,
+          "pointsMs": 5163,
+          "pointsLiveMs": 5163,
+          "objects": 29401,
+          "graphics": "the machine’s graphics processor, through Direct3D 11",
+          "bytesBeforePoints": 1466893,
+          "elementsEncoding": "gzip",
+          "askedElsewhereAndNotReached": []
+        },
+        {
+          "sentenceMs": 4024,
+          "firstContentfulPaintMs": 4024,
+          "curtainShown": false,
+          "curtainGoneMs": null,
+          "earthBeginsMs": 4521,
+          "earthFadedInMs": 4928,
+          "earthMs": 4928,
+          "pointsMs": 12902,
+          "pointsLiveMs": 12902,
+          "objects": 29401,
+          "graphics": "the machine’s graphics processor, through Direct3D 11",
+          "bytesBeforePoints": 1468452,
+          "elementsEncoding": "gzip",
+          "askedElsewhereAndNotReached": [
+            "celestrak.org"
+          ]
+        },
+        {
+          "sentenceMs": 3863,
+          "firstContentfulPaintMs": 1256,
+          "curtainShown": true,
+          "curtainGoneMs": 3863,
+          "earthBeginsMs": 1517,
+          "earthFadedInMs": 1924,
+          "earthMs": 3864,
+          "pointsMs": 3863,
+          "pointsLiveMs": 3016,
+          "objects": 29401,
+          "graphics": "the machine’s graphics processor, through Direct3D 11",
+          "bytesBeforePoints": 1466893,
+          "elementsEncoding": "gzip",
+          "askedElsewhereAndNotReached": []
+        }
+      ],
+      "sentenceMs": 4024,
+      "worstSentenceMs": 4488,
+      "firstContentfulPaintMs": 1468,
+      "curtainShownRuns": 2,
+      "earthBeginsMs": 2106,
+      "earthFadedInMs": 2503,
+      "earthMs": 4488,
+      "pointsMs": 5163,
+      "worstPointsMs": 12902,
+      "pointsLiveMs": 5163,
+      "worstPointsLiveMs": 12902,
+      "worstEarthMs": 4928,
+      "bytesBeforePoints": 1466893
+    }
+  ]
+}
