@@ -185,6 +185,9 @@ test.describe('the method page', () => {
     }
     if (counted.length < 3) {
       expect(station).toContain(`${String(counted.length)} of 3 days so far: not complete.`);
+    } else {
+      expect(station).toContain(`All ${String(counted.length)} days are in:`);
+      expect(station).not.toContain('not complete');
     }
     if (counted.length > 0) {
       expect(station).toContain(`${formatCount(samples)} samples`);

@@ -114,20 +114,26 @@ figure(
 figure(PROOF, `${String(proof.orbit.passed)} of ${String(proof.orbit.cases)} published cases`);
 figure(PROOF, `case ${proof.orbit.missedCases.join(', ')}`);
 const station = proof.station;
+// Complete once every required day is counted; until then the README says "not complete".
+const stationComplete = station.result !== 'incomplete';
 figure(
   PROOF,
-  `${String(station.daysCounted)} of ${String(station.daysRequired)} days, not complete`,
+  `${String(station.daysCounted)} of ${String(station.daysRequired)} days, ${stationComplete ? 'complete' : 'not complete'}`,
 );
 figure(
   PROOF,
   `${count(station.samplesCounted)} samples, the largest difference ${station.largestKm.toFixed(2)} km against a limit of ${String(station.toleranceKm)} km`,
 );
-// A sample beyond the limit on a counted day makes the measure a miss before it is complete.
+// A sample beyond the limit on a counted day makes the measure a miss before it is complete,
+// and "already" is said only until it is complete.
 const beyond = station.beyondToleranceCounted;
+if (stationComplete && (station.result === 'miss') !== beyond > 0) {
+  throw new Error(`${PROOF}: the station's result and its samples beyond the limit disagree.`);
+}
 if (beyond > 0) {
   figure(
     PROOF,
-    `already a miss: ${count(beyond)} ${beyond === 1 ? 'sample is' : 'samples are'} beyond the limit`,
+    `${stationComplete ? 'complete, and a miss' : 'already a miss'}: ${count(beyond)} ${beyond === 1 ? 'sample is' : 'samples are'} beyond the limit`,
   );
 }
 for (const one of station.days) {
@@ -184,6 +190,15 @@ for (const one of countedDays.filter((each) => each.beyondTolerance > 0)) {
     figure(
       firstSource,
       `against ${firstAge.smallest.toFixed(1)} to ${firstAge.largest.toFixed(1)} hours on ${dayAndMonth(firstCounted.date)}`,
+    );
+  }
+  // The file's age on every other counted day, each from that day's own file.
+  for (const other of countedDays.filter((each) => each !== one && each !== firstCounted)) {
+    const otherSource = `evidence/station/${other.date}.json`;
+    const otherAge = json(otherSource).computation.summary.trajectory_file_age_hours;
+    figure(
+      otherSource,
+      `and ${otherAge.smallest.toFixed(1)} to ${otherAge.largest.toFixed(1)} hours on ${dayAndMonth(other.date)}`,
     );
   }
 }

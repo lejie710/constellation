@@ -343,7 +343,16 @@ test.describe('how we know it is right', () => {
       largest = Math.max(largest, ...record.computation.samples.map((s) => s.difference_km));
     }
     const summary = readFileSync(resolve(ROOT, 'evidence/station/summary.md'), 'utf8');
-    expect(summary).toContain(`${String(counted.length)} of 3 days collected`);
+    // The summary's own statement changes its words once every day is counted.
+    if (counted.length < 3) {
+      expect(summary).toContain(`${String(counted.length)} of 3 days collected`);
+    } else {
+      expect(summary).toMatch(
+        new RegExp(
+          `\\*\\*${String(counted.length)} days and \\d+ samples collected; (MISS|PASS): `,
+        ),
+      );
+    }
     expect(station.startsWith(`${String(counted.length)} of 3 days of comparison`)).toBe(true);
     expect(station).toContain('NASA’s published trajectory');
     if (counted.length < 3) expect(station).toContain('so far, not complete');
